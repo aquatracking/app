@@ -5,6 +5,8 @@ type ParamValue = string | number | bigint | boolean
 export type ScannedRoutes = {
   ALL: {
     'health_checks.live': { paramsTuple?: []; params?: {} }
+    'service_worker.show': { paramsTuple?: []; params?: {} }
+    'offline.show': { paramsTuple?: []; params?: {} }
     'oauth.protected_resource': { paramsTuple?: []; params?: {} }
     'oauth.protected_resource_root': { paramsTuple?: []; params?: {} }
     'oauth.authorization_server': { paramsTuple?: []; params?: {} }
@@ -62,6 +64,8 @@ export type ScannedRoutes = {
   }
   GET: {
     'health_checks.live': { paramsTuple?: []; params?: {} }
+    'service_worker.show': { paramsTuple?: []; params?: {} }
+    'offline.show': { paramsTuple?: []; params?: {} }
     'oauth.protected_resource': { paramsTuple?: []; params?: {} }
     'oauth.protected_resource_root': { paramsTuple?: []; params?: {} }
     'oauth.authorization_server': { paramsTuple?: []; params?: {} }
@@ -88,6 +92,8 @@ export type ScannedRoutes = {
   }
   HEAD: {
     'health_checks.live': { paramsTuple?: []; params?: {} }
+    'service_worker.show': { paramsTuple?: []; params?: {} }
+    'offline.show': { paramsTuple?: []; params?: {} }
     'oauth.protected_resource': { paramsTuple?: []; params?: {} }
     'oauth.protected_resource_root': { paramsTuple?: []; params?: {} }
     'oauth.authorization_server': { paramsTuple?: []; params?: {} }

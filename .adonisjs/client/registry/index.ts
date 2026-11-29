@@ -14,6 +14,18 @@ const routes = {
     tokens: [[0,"health"],[0,"live"]],
     types: placeholder as Registry['health_checks.live']['types'],
   },
+  'service_worker.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/sw.js',
+    tokens: [[0,"sw.js"]],
+    types: placeholder as Registry['service_worker.show']['types'],
+  },
+  'offline.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/offline',
+    tokens: [[0,"offline"]],
+    types: placeholder as Registry['offline.show']['types'],
+  },
   'oauth.protected_resource': {
     methods: ["GET","HEAD"],
     pattern: '/.well-known/oauth-protected-resource/mcp',

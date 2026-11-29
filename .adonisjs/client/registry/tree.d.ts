@@ -5,6 +5,12 @@ export interface ApiDefinition {
   healthChecks: {
     live: typeof routes['health_checks.live']
   }
+  serviceWorker: {
+    show: typeof routes['service_worker.show']
+  }
+  offline: {
+    show: typeof routes['offline.show']
+  }
   oauth: {
     protectedResource: typeof routes['oauth.protected_resource']
     protectedResourceRoot: typeof routes['oauth.protected_resource_root']

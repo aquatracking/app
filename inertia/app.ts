@@ -6,6 +6,7 @@ import { createInertiaApp } from '@inertiajs/vue3'
 import { TuyauProvider } from '@adonisjs/inertia/vue'
 import { loadTranslations } from '~/composables/use_i18n'
 import { createSSRApp, type DefineComponent, h } from 'vue'
+import { registerServiceWorker } from '~/service_worker'
 import { resolvePageComponent } from '@adonisjs/inertia/helpers'
 
 createInertiaApp({
@@ -26,3 +27,5 @@ createInertiaApp({
       .mount(el)
   },
 })
+
+registerServiceWorker()

@@ -13,7 +13,11 @@ const SETUP_ROUTES = new Set(['setup.show', 'setup.store'])
  * Routes that stay reachable during setup. Static files are served by a
  * server middleware, before the router: they never reach this one.
  */
-const ALWAYS_REACHABLE_ROUTES = new Set(['health_checks.live'])
+const ALWAYS_REACHABLE_ROUTES = new Set([
+  'health_checks.live',
+  'service_worker.show',
+  'offline.show',
+])
 
 /**
  * While no user exists, every page redirects to the setup screen. Once

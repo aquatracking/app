@@ -9,5 +9,11 @@
   "timezones": {
     "search": "Rechercher un fuseau horaire",
     "empty": "Aucun fuseau horaire trouvé"
+  },
+  "offline": {
+    "title": "Pas de connexion",
+    "message": "Impossible de joindre AquaTracking. Vérifiez votre connexion, puis réessayez.",
+    "retry": "Réessayer",
+    "notification": "Pas de connexion. Réessayez quand le réseau sera revenu."
   }
 }

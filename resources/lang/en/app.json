@@ -9,5 +9,11 @@
   "timezones": {
     "search": "Search for a time zone",
     "empty": "No time zone found"
+  },
+  "offline": {
+    "title": "No connection",
+    "message": "AquaTracking can't be reached. Check your connection, then try again.",
+    "retry": "Try again",
+    "notification": "No connection. Try again once the network is back."
   }
 }
