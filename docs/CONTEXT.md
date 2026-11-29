@@ -20,6 +20,10 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Se souvenir de moi** (`rememberMe`) — Option de connexion qui garde la session ouverte jusqu'à 1 an sur l'appareil (remember me token d'Adonis).
 
+**App installée** — L'instance ouverte depuis l'écran d'accueil ou le menu des applications, en plein écran (PWA, mode `standalone`). Mêmes pages, mêmes règles et même compte que dans le navigateur : ce n'est pas une autre application. Libellés : « app installée » (fr), « installed app » (en). Pas d'identifiant propre dans le code ([09](features/09-pwa.md)).
+
+**Page hors ligne** (`offline`) — Page affichée par le service worker quand une page ne peut pas être chargée faute de réseau. Seule page gardée en cache : rien de l'application n'est consultable hors ligne.
+
 **Blocage progressif** — Blocage temporaire des tentatives de connexion après trop d'échecs, dont la durée double à chaque récidive (15 min, 30 min, 1 h… jusqu'à 24 h).
 
 **Dernière activité** (`User.lastSeenAt`) — Moment approximatif (à l'heure près) de la dernière utilisation de l'application par l'utilisateur. Plus fiable qu'une « dernière connexion », car une session « se souvenir de moi » peut durer un an sans nouvelle connexion.

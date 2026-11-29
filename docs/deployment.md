@@ -279,6 +279,18 @@ aquatracking.example.com {
 }
 ```
 
+## Application installable
+
+L'instance s'installe comme une application sur un téléphone ou un ordinateur ([09](features/09-pwa.md)), seulement si elle est servie en HTTPS :
+
+- **Android** (Chrome) : menu **⋮** → **Installer l'application** (ou **Ajouter à l'écran d'accueil**) ;
+- **iOS** (Safari) : bouton **Partager** → **Sur l'écran d'accueil** ;
+- **ordinateur** (Chrome, Edge) : icône d'installation dans la barre d'adresse.
+
+Sur certains systèmes (iOS notamment), fermer l'app installée efface la session : cochez **Se souvenir de moi** à la connexion pour ne pas avoir à vous reconnecter à chaque ouverture.
+
+Le service worker est servi sur `/sw.js` et la page hors ligne sur `/offline` : le reverse proxy doit les transmettre à l'application, comme le reste. Il se met à jour de lui-même à chaque nouvelle version de l'image.
+
 ## Sessions
 
 La session est gardée dans un cookie chiffré, sans trace côté serveur : elle ne peut pas être révoquée, et une copie du cookie reste valide tant que `APP_KEY` ne change pas, même après une déconnexion ou un changement de mot de passe. Voir la **limite connue** dans la [spec 02](features/02-auth-profile.md#connexion) et l'[architecture](architecture.md). Pour invalider toutes les sessions (cookie volé, appareil perdu), changez `APP_KEY` et redémarrez : tout le monde devra se reconnecter.
