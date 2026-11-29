@@ -87,7 +87,7 @@ Consignes pour toute relecture de PR, humaine ou IA. Le but est de trouver ce qu
 - Les textes de l'interface existent en `fr` et en `en`.
 - Les migrations ont un `down` qui fonctionne.
 - Pas de secret, de `console.log` ou de code mort laissé dans le diff.
-- Rien hors du périmètre de la spec annoncée, et aucune fonctionnalité hors 2.0 glissée en passant.
+- Rien hors du périmètre de la spec annoncée, et aucune fonctionnalité « hors périmètre » de la [vision](docs/vision.md) glissée en passant.
 
 ### Rendu de la relecture
 Classer chaque remarque en **bloquant** (bug, faille, écart avec la doc, critère sans test), **à corriger** (convention non respectée, test faible) ou **suggestion**. Pour chacune : `fichier:ligne`, le problème, et la règle ou le document concerné.

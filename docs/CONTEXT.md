@@ -80,6 +80,16 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Intervalle** (`SeriesBin`) — Période d'une série agrégée, de durée fixe (de 1 minute à plusieurs jours), avec la moyenne, le minimum, le maximum et le nombre de ses mesures. Un intervalle d'un jour ou plus est compté en jours locaux.
 
+## Assistants (2.1)
+
+**Assistant** — IA (Claude, ChatGPT…) qui consulte les vivariums d'un utilisateur et saisit des relevés en son nom, avec ses droits, au travers d'une application connectée. **Libellé d'interface et de spec** seulement : ce n'est pas une entité. Un assistant ne supprime jamais rien : ni relevé, ni mesure.
+
+**Serveur MCP** (`/mcp`) — Point d'accès de l'instance auquel un assistant se branche. Terme technique : employé dans les specs, et dans l'interface seulement là où l'on explique comment brancher un assistant.
+
+**Application connectée** (`ConnectedApp`) — Autorisation qu'un utilisateur a donnée à un client d'assistant (claude.ai, chatgpt.com…) d'accéder à ses vivariums. Une seule par utilisateur et par client : se reconnecter la remplace. Porte des droits d'accès, une date de création et une dernière utilisation ; expire après 90 jours sans usage ; l'utilisateur peut la révoquer. Un administrateur ne voit pas celles des autres utilisateurs. Libellés : « application connectée » (fr), « connected app » (en).
+
+**Droits d'accès** (`ConnectedApp.scopes`) — `read` (lire vivariums, dernières valeurs, historique, séries) ou `read` et `write` (en plus, créer un relevé et modifier un relevé sans rien en retirer). Valent pour tous les vivariums de l'utilisateur, archivés compris en lecture. Libellés : « lecture seule », « lecture et saisie » (fr) ; « read only », « read and write » (en).
+
 ## Hors périmètre 2.0
 
 Termes réservés aux évolutions prévues dans la [vision](vision.md), à ne pas utiliser dans le code de la 2.0 :

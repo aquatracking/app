@@ -230,6 +230,28 @@ L'application limite les tentatives de connexion, de « mot de passe oublié » 
 
 N'utilisez pas `uniquelocal` sans y réfléchir : il fait confiance à tout le réseau local (`192.168.0.0/16`, `10.0.0.0/8`…), pas seulement à votre proxy. Derrière un proxy qui **ajoute** l'adresse du client à un `X-Forwarded-For` reçu (Nginx avec `$proxy_add_x_forwarded_for`, par exemple), un poste du réseau local peut alors envoyer un faux `X-Forwarded-For`, choisir l'IP vue par l'application et contourner la limitation de débit. Caddy, qui par défaut remplace l'en-tête reçu au lieu de le compléter, n'a pas ce problème, mais une plage précise reste préférable.
 
+## Assistants IA (MCP)
+
+Depuis la 2.1, chaque utilisateur peut brancher un assistant (Claude, ChatGPT) sur l'instance pour consulter ses bacs et saisir des relevés ([08](features/08-mcp.md)). L'instance sert elle-même de serveur d'autorisation OAuth : rien à installer ni à configurer de plus.
+
+Conditions :
+
+- **`APP_URL` doit être exactement l'URL publique** (même schéma, même hôte, sans `/` final). Les assistants comparent à l'identique l'`issuer` OAuth et l'URL du serveur MCP (`APP_URL` + `/mcp`) avec celle que l'utilisateur a collée.
+- **L'instance doit être joignable depuis les serveurs des assistants**, et pas seulement depuis votre réseau : ce sont eux qui appellent `/mcp`, `/oauth/token` et `/.well-known/…`. Si vous filtrez par adresse IP, autorisez au moins `160.79.104.0/21` (sortie d'Anthropic) et les adresses de sortie publiées par OpenAI. Une instance accessible seulement en réseau local ou par VPN ne peut pas servir les assistants web.
+- **L'instance doit pouvoir faire des requêtes HTTPS sortantes** : à chaque autorisation, elle lit le document qui décrit l'assistant (par exemple `https://chatgpt.com/oauth/client.json`). Les adresses privées et locales sont toujours refusées.
+
+Brancher un assistant (les écrans changent souvent, d'où des étapes générales) : l'utilisateur copie l'URL du serveur MCP depuis **Profil → Applications connectées**, puis l'ajoute comme **connecteur personnalisé** dans les réglages de son assistant (claude.ai : Réglages → Connecteurs ; ChatGPT : Réglages → Applications, mode développeur). L'assistant ouvre une page de l'instance : l'utilisateur s'y connecte, choisit « Lecture seule » ou « Lecture et saisie » et autorise. Sur un plan Team ou Enterprise de Claude, c'est un propriétaire de l'organisation qui ajoute le connecteur.
+
+Pour **désactiver** les assistants sur l'instance, bloquez ces chemins au reverse proxy. Avec Caddy :
+
+```
+aquatracking.example.com {
+	@assistants path /mcp /oauth/* /.well-known/oauth-*
+	respond @assistants 404
+	reverse_proxy app:3333
+}
+```
+
 ## Sessions
 
 La session est gardée dans un cookie chiffré, sans trace côté serveur : elle ne peut pas être révoquée, et une copie du cookie reste valide tant que `APP_KEY` ne change pas, même après une déconnexion ou un changement de mot de passe. Voir la **limite connue** dans la [spec 02](features/02-auth-profile.md#connexion) et l'[architecture](architecture.md). Pour invalider toutes les sessions (cookie volé, appareil perdu), changez `APP_KEY` et redémarrez : tout le monde devra se reconnecter.

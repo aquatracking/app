@@ -4,7 +4,7 @@ PostgreSQL. Noms de tables et colonnes en `snake_case`, modèles Lucid en `camel
 
 ## Conventions
 
-- **Identifiants** : UUIDv7, générés côté application dans un hook `beforeCreate` commun aux modèles ([ADR 0002](adr/0002-postgresql-uuidv7.md)). Fonctionne quelle que soit la version de PostgreSQL. Exceptions : les tables gérées par une bibliothèque, `remember_me_tokens` et `rate_limits` (voir plus bas).
+- **Identifiants** : UUIDv7, générés côté application dans un hook `beforeCreate` commun aux modèles ([ADR 0002](adr/0002-postgresql-uuidv7.md)). Fonctionne quelle que soit la version de PostgreSQL. Exceptions : les tables gérées par une bibliothèque, `remember_me_tokens`, `auth_access_tokens` et `rate_limits` (voir plus bas).
 - **Énumérations** : colonnes `text` avec contrainte `CHECK`, et l'énumération TypeScript correspondante dans le modèle. Ajouter une valeur = une migration qui modifie la contrainte.
 - **Booléens** : `boolean not null default false` (jamais une chaîne).
 - **Tokens** : seul le hash SHA-256 est stocké ; le token en clair n'existe que dans le lien.
@@ -22,7 +22,9 @@ users 1───* vivariums 1───* tracked_measures *───1 measure_typ
   │              └────────* measures *───────────────┘
   ├───* invitations (invited_by_id)
   ├───* password_reset_tokens
-  └───* remember_me_tokens
+  ├───* remember_me_tokens
+  ├───* oauth_authorization_codes
+  └───* connected_apps 1───* auth_access_tokens
 ```
 
 ## Tables
@@ -69,6 +71,39 @@ Une invitation est supprimée quand elle est utilisée ou révoquée. La renouve
 | `expires_at` | timestamptz | création + 1 heure |
 
 Au plus un token actif par utilisateur : en générer un supprime les précédents. Supprimé après usage.
+
+### `connected_apps`
+Application connectée d'un assistant ([08](features/08-mcp.md)).
+
+| Colonne | Type | Règles |
+|---|---|---|
+| `id` | uuid | PK |
+| `user_id` | uuid | FK `users` cascade |
+| `client_id` | text | requis, URL HTTPS du document de métadonnées du client (CIMD), ≤ 2048 caractères |
+| `client_name` | text | requis, ≤ 200 caractères : `client_name` du document, ou domaine du `client_id` à défaut. Copié au consentement, affiché dans le profil |
+| `scopes` | text[] | requis, `CHECK (scopes = '{read}' or scopes = '{read,write}')` |
+| `refresh_token_hash` | text | requis, unique. Haché du jeton de rafraîchissement en cours ; remplacé à chaque rafraîchissement (usage unique) |
+| `last_used_at` | timestamptz | nullable. Dernier appel de `/mcp`, mis à jour au plus une fois par heure ; avec `created_at`, sert à l'expiration après 90 jours sans usage |
+
+Unique (`user_id`, `client_id`) : une seule application connectée par utilisateur et par client. Une nouvelle autorisation du même client supprime l'ancienne ligne (et ses jetons, par cascade) avant d'insérer la nouvelle. Supprimée à la révocation, à la réinitialisation du mot de passe de l'utilisateur, avec le compte, ou quand elle est trouvée expirée.
+
+### `oauth_authorization_codes`
+| Colonne | Type | Règles |
+|---|---|---|
+| `id` | uuid | PK |
+| `user_id` | uuid | FK `users` cascade |
+| `token_hash` | text | unique |
+| `client_id` | text | requis, comme `connected_apps.client_id` |
+| `client_name` | text | requis, comme `connected_apps.client_name` |
+| `redirect_uri` | text | requis, URL de retour exacte de la demande |
+| `code_challenge` | text | requis, défi PKCE S256 |
+| `scopes` | text[] | requis, même contrainte que `connected_apps.scopes` |
+| `expires_at` | timestamptz | création + 5 minutes |
+
+Supprimé à sa première présentation à `/oauth/token`, que l'échange réussisse ou non. Les codes expirés de l'utilisateur sont supprimés à chaque nouveau code. L'application connectée n'est créée qu'à l'échange du code : un consentement sans échange ne laisse qu'un code, qui expire.
+
+### `auth_access_tokens`
+Table standard des access tokens d'`@adonisjs/auth`, utilisée avec `ConnectedApp` comme modèle « tokenable » ([ADR 0008](adr/0008-serveur-oauth-integre-cimd.md)) : `tokenable_id` uuid → `connected_apps.id` en cascade, `hash` unique, `abilities` (droits de l'application connectée), `expires_at` (création + 1 heure), `last_used_at`. Comme `remember_me_tokens`, sa clé `id` est un entier auto-incrémenté et elle est exclue de la génération de `database/schema.ts`. Les jetons expirés de l'application connectée sont supprimés à chaque nouveau jeton.
 
 ### `vivariums`
 | Colonne | Type | Règles |
