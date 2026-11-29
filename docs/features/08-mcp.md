@@ -90,7 +90,7 @@ Consulter ses bacs et saisir un relevé en parlant à son assistant IA (Claude, 
 - Les erreurs suivent OAuth (`invalid_grant`, `invalid_request`, `invalid_target`, `unsupported_grant_type`), avec le statut 400.
 - Un jeton d'accès n'est valable que pour `/mcp`. Il est refusé par toutes les autres routes, et une session ne donne pas accès à `/mcp`.
 
-### Application connectée ([CONTEXT](../CONTEXT.md#assistants-21))
+### Application connectée ([CONTEXT](../CONTEXT.md#assistants))
 - Une seule par utilisateur et par client (`client_id`).
 - Elle **expire après 90 jours sans usage** : ses jetons sont alors refusés et elle n'apparaît plus dans le profil. Elle est supprimée à la première tentative d'usage ou au premier affichage du profil qui la trouve expirée.
 - Sa **dernière utilisation** est mise à jour à chaque appel de `/mcp` authentifié, au plus une fois par heure.

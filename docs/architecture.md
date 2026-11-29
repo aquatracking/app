@@ -110,7 +110,7 @@ tests/helpers/
 
 - **Contrôleurs fins** : valider → autoriser → appeler le modèle ou un service → transformer → rendre ou rediriger. Pas de SQL brut dans un contrôleur.
 - **Modèles** : colonnes, relations, *query scopes* et petites méthodes métier sur l'instance (`vivarium.isArchived`). Pas d'envoi d'email ni d'accès au conteneur depuis un modèle.
-- **Services** : les **opérations métier** vivent dans des services appelables hors requête HTTP, car d'autres points d'entrée les appelleront (outils MCP en 2.1, API capteurs plus tard). Sont concernés au minimum :
+- **Services** : les **opérations métier** vivent dans des services appelables hors requête HTTP, car d'autres points d'entrée les appelleront (outils MCP, API capteurs plus tard). Sont concernés au minimum :
   - créer, modifier et supprimer un relevé (`ReadingService`) ;
   - calculer les dernières valeurs et les séries de graphes (`MeasureSeriesService`) ;
   - créer les mesures suivies par défaut d'un vivarium ;

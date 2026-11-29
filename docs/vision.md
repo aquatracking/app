@@ -34,7 +34,9 @@ AquaTracking permet de **noter ses relevés en quelques secondes et de visualise
 
 L'ordre est celui de l'implémentation : chaque feature est livrable et testable seule.
 
-## Périmètre 2.1
+## Après la 2.0
+
+Features développées après la 2.0, publiées dans une version à définir.
 
 | # | Feature | Spec |
 |---|---|---|

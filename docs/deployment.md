@@ -232,7 +232,7 @@ N'utilisez pas `uniquelocal` sans y réfléchir : il fait confiance à tout le r
 
 ## Assistants IA (MCP)
 
-Depuis la 2.1, chaque utilisateur peut brancher un assistant (Claude, ChatGPT) sur l'instance pour consulter ses bacs et saisir des relevés ([08](features/08-mcp.md)). L'instance sert elle-même de serveur d'autorisation OAuth : rien à installer ni à configurer de plus.
+Chaque utilisateur peut brancher un assistant (Claude, ChatGPT) sur l'instance pour consulter ses bacs et saisir des relevés ([08](features/08-mcp.md)). L'instance sert elle-même de serveur d'autorisation OAuth : rien à installer ni à configurer de plus.
 
 ### Conditions
 

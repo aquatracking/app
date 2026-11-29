@@ -80,7 +80,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Intervalle** (`SeriesBin`) — Période d'une série agrégée, de durée fixe (de 1 minute à plusieurs jours), avec la moyenne, le minimum, le maximum et le nombre de ses mesures. Un intervalle d'un jour ou plus est compté en jours locaux.
 
-## Assistants (2.1)
+## Assistants
 
 **Assistant** — IA (Claude, ChatGPT…) qui consulte les vivariums d'un utilisateur et saisit des relevés en son nom, avec ses droits, au travers d'une application connectée. **Libellé d'interface et de spec** seulement : ce n'est pas une entité. Un assistant ne supprime jamais rien : ni relevé, ni mesure.
 
