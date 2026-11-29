@@ -180,6 +180,29 @@ test.group('Assistants: tokens', (group) => {
     expectStatus(await refresh(client, second.body().refresh_token), 200)
   })
 
+  test('MCP-10 a refresh that fails to issue the access token leaves the refresh token usable', async ({
+    client,
+    assert,
+  }) => {
+    const user = await UserFactory.create()
+    const { code, verifier } = await issueCode(user)
+    const first = bodyOf(await exchange(client, { code, code_verifier: verifier }))
+
+    const create = ConnectedApp.accessTokens.create
+    ConnectedApp.accessTokens.create = async () => {
+      throw new Error('access token refused by the test')
+    }
+    try {
+      expectStatus(await refresh(client, first.refresh_token), 500)
+    } finally {
+      ConnectedApp.accessTokens.create = create
+    }
+
+    const retried = await refresh(client, first.refresh_token)
+    retried.assertStatus(200)
+    assert.notEqual(retried.body().refresh_token, first.refresh_token)
+  })
+
   test('MCP-11 connecting the same client again replaces the connected app and its tokens', async ({
     client,
     assert,

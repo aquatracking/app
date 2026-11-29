@@ -7,6 +7,7 @@ import db from '@adonisjs/lucid/services/db'
 import string from '@adonisjs/core/helpers/string'
 import { isUniqueViolation } from '#database/errors'
 import { urlFor } from '@adonisjs/core/services/url_builder'
+import type { AccessToken } from '@adonisjs/auth/access_tokens'
 import OauthException from '#exceptions/oauth_exception'
 import { hashToken } from '#models/mixins/with_one_time_token'
 import OauthAuthorizationCode from '#models/oauth_authorization_code'
@@ -284,12 +285,22 @@ export class OAuthService {
     if ('error' in outcome) {
       throw new OauthException('invalid_grant', outcome.error)
     }
-    return this.tokenResponse(outcome.app, outcome.refreshToken)
+    return this.tokenResponse(
+      outcome.app,
+      await this.issueAccessToken(outcome.app),
+      outcome.refreshToken
+    )
   }
 
   /**
    * Rotates the refresh token of a connected app and issues a new access
    * token. The refresh token presented is no longer accepted afterwards.
+   *
+   * The access token is created first: when its creation fails, nothing
+   * has changed and the assistant can refresh again. The rotation is then
+   * a conditional update: of two concurrent refreshes with the same
+   * token, only one replaces it, and the other one's access token is
+   * deleted.
    */
   protected async refresh(params: Record<string, unknown>) {
     const { refresh_token: presented, client_id: clientId } = this.requireStrings(params, [
@@ -297,38 +308,45 @@ export class OAuthService {
       'client_id',
     ])
     this.assertResource(params.resource)
+    const refused = new OauthException('invalid_grant', 'Unknown, used or expired refresh_token')
 
-    const outcome = await db.transaction(async (trx) => {
-      const app = await ConnectedApp.query({ client: trx })
-        .where('refresh_token_hash', hashToken(presented))
-        .forUpdate()
-        .first()
-      if (!app || app.clientId !== clientId) {
-        return null
-      }
-      if (app.isExpired) {
-        await app.useTransaction(trx).delete()
-        return null
-      }
-      const refreshToken = this.generateRefreshToken()
-      app.refreshTokenHash = hashToken(refreshToken)
-      await app.useTransaction(trx).save()
-      return { app, refreshToken }
-    })
-
-    if (!outcome) {
-      throw new OauthException('invalid_grant', 'Unknown, used or expired refresh_token')
+    const presentedHash = hashToken(presented)
+    const app = await ConnectedApp.findBy('refresh_token_hash', presentedHash)
+    if (!app || app.clientId !== clientId) {
+      throw refused
     }
-    return this.tokenResponse(outcome.app, outcome.refreshToken)
+    if (app.isExpired) {
+      await app.delete()
+      throw refused
+    }
+
+    const accessToken = await this.issueAccessToken(app)
+    const refreshToken = this.generateRefreshToken()
+    const rotated = await ConnectedApp.query()
+      .where('id', app.id)
+      .where('refresh_token_hash', presentedHash)
+      .update({ refresh_token_hash: hashToken(refreshToken) })
+    if (Number(rotated[0]) !== 1) {
+      await ConnectedApp.accessTokens.delete(app, accessToken.identifier)
+      throw refused
+    }
+    return this.tokenResponse(app, accessToken, refreshToken)
   }
 
   /**
    * Issues an access token to the connected app, after deleting its
    * expired ones.
    */
-  protected async tokenResponse(app: ConnectedApp, refreshToken: string): Promise<TokenResponse> {
+  protected async issueAccessToken(app: ConnectedApp) {
     await this.connectedAppService.deleteExpiredAccessTokens(app)
-    const accessToken = await ConnectedApp.accessTokens.create(app, app.scopes)
+    return ConnectedApp.accessTokens.create(app, app.scopes)
+  }
+
+  protected tokenResponse(
+    app: ConnectedApp,
+    accessToken: AccessToken,
+    refreshToken: string
+  ): TokenResponse {
     return {
       access_token: accessToken.value!.release(),
       token_type: 'Bearer',

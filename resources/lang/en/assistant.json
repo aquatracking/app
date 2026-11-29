@@ -5,6 +5,7 @@
     "measure_type_not_found": "This parameter is neither tracked nor measured on this tank.",
     "nothing_to_update": "Send at least one value or a new date.",
     "internal": "An unexpected error occurred. Please try again in a moment.",
-    "invalid_date": "Send a valid date as YYYY-MM-DD."
+    "invalid_date": "Send a valid date as YYYY-MM-DD.",
+    "invalid_date_range": "The end date cannot be before the start date."
   }
 }

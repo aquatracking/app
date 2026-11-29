@@ -82,6 +82,7 @@ Consulter ses bacs et saisir un relevé en parlant à son assistant IA (Claude, 
 - **`grant_type=refresh_token`** :
   - paramètres `refresh_token`, `client_id` et `resource` ;
   - le jeton de rafraîchissement est **à usage unique** : chaque rafraîchissement en délivre un nouveau, et l'ancien n'est plus accepté ;
+  - le nouveau jeton d'accès est créé avant que le jeton de rafraîchissement soit remplacé : si sa création échoue, l'ancien jeton de rafraîchissement reste valable ; de deux rafraîchissements simultanés avec le même jeton, un seul aboutit ;
   - le rafraîchissement est refusé si l'application connectée a expiré.
 - Une réponse réussie contient :
   - un **jeton d'accès** valable **1 heure** ;
@@ -133,7 +134,7 @@ Chaque outil passe par les mêmes validators, la même policy (`VivariumPolicy`)
 | `create_reading` | `write` | `vivariumId`, `measuredAt` (facultatif), `values` (code du type → nombre) | Le relevé créé |
 | `update_reading` | `write` | `vivariumId`, `measuredAt` (instant UTC du relevé, tel que renvoyé par `list_readings`), `newMeasuredAt` (facultatif), `values` (code du type → nombre) | Le relevé modifié |
 
-**Filtre par dates de `list_readings`** : `from` et `to` sont des jours locaux de l'utilisateur, inclus ; un jour local va de minuit à minuit dans son fuseau (23 à 25 heures aux changements d'heure). Une date mal formée est refusée avec un message dans sa langue.
+**Filtre par dates de `list_readings`** : `from` et `to` sont des jours locaux de l'utilisateur, inclus ; un jour local va de minuit à minuit dans son fuseau (23 à 25 heures aux changements d'heure). Une date mal formée, ou un `to` antérieur à `from`, est refusé avec un message dans sa langue.
 
 **Saisie de la date** : `measuredAt` de `create_reading` et `newMeasuredAt` de `update_reading` sont une date et heure **locale sans décalage** (`2026-11-29T08:30`), interprétée dans le fuseau de l'utilisateur, comme le formulaire. Une valeur avec un décalage ou un `Z` est refusée. Sans `measuredAt`, `create_reading` prend maintenant.
 
@@ -221,7 +222,7 @@ Voir le [modèle de données](../data-model.md).
 ### Jetons
 - **MCP-8** L'échange d'un code valide avec le bon `code_verifier` renvoie un jeton d'accès valable 1 heure, un jeton de rafraîchissement et les droits accordés, et crée l'application connectée.
 - **MCP-9** L'échange est refusé (`invalid_grant`) avec un mauvais `code_verifier`, un autre `client_id`, une autre URL de retour, un code expiré (plus de 5 minutes) ou un code déjà présenté. Dans ce dernier cas, le second échange est refusé même si le premier a réussi.
-- **MCP-10** Un rafraîchissement renvoie un nouveau jeton d'accès et un nouveau jeton de rafraîchissement. L'ancien jeton de rafraîchissement est ensuite refusé.
+- **MCP-10** Un rafraîchissement renvoie un nouveau jeton d'accès et un nouveau jeton de rafraîchissement. L'ancien jeton de rafraîchissement est ensuite refusé. Si la création du jeton d'accès échoue, l'ancien jeton de rafraîchissement reste valable.
 - **MCP-11** Se reconnecter avec le même client remplace l'application connectée : les droits sont ceux du nouveau consentement, et les anciens jetons d'accès et de rafraîchissement sont refusés.
 - **MCP-12** Un jeton d'accès expiré est refusé par `/mcp` (401). Un jeton d'accès est refusé par les routes de l'interface, et une session est refusée par `/mcp`.
 - **MCP-13** Une application connectée inutilisée depuis plus de 90 jours n'apparaît plus dans le profil, et ses jetons (accès et rafraîchissement) sont refusés.
@@ -247,4 +248,4 @@ Voir le [modèle de données](../data-model.md).
 - **MCP-27** Une requête `/mcp` avec un `Origin` étranger est refusée (403). `GET /mcp` et `DELETE /mcp` répondent 405.
 - **MCP-28** Au-delà de 60 appels par minute, `/mcp` répond 429 avec `Retry-After` pour cette application connectée seulement. Au-delà de 30 échecs d'authentification par minute par IP, `/mcp` répond 429, avant même de vérifier le jeton ; les appels authentifiés ne comptent pas dans cette limite. Au-delà de 20 requêtes par minute par IP, `/oauth/token` et `/oauth/authorize` répondent 429 avec `Retry-After`.
 - **MCP-29** Un appel d'outil écrit une ligne de log avec l'utilisateur, l'application connectée, l'outil et le résultat, sans les valeurs saisies ni le jeton.
-- **MCP-30** Pour un utilisateur en `Europe/Paris`, `list_readings` avec `from` = `to` = `2025-10-26` (jour de 25 heures) renvoie les relevés de ce jour local, de 00:00 à 23:59 heure de Paris, et seulement eux ; `from` seul ou `to` seul borne d'un côté ; une date mal formée est refusée.
+- **MCP-30** Pour un utilisateur en `Europe/Paris`, `list_readings` avec `from` = `to` = `2025-10-26` (jour de 25 heures) renvoie les relevés de ce jour local, de 00:00 à 23:59 heure de Paris, et seulement eux ; `from` seul ou `to` seul borne d'un côté ; une date mal formée ou un `to` antérieur à `from` est refusé.

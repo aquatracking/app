@@ -347,6 +347,14 @@ test.group('Assistants: tools', (group) => {
     })
     assert.isTrue(invalid.isError)
     assert.equal(invalid.text, 'Send a valid date as YYYY-MM-DD.')
+
+    const reversed = await callTool(client, token, 'list_readings', {
+      vivariumId: vivarium.id,
+      from: '2025-10-27',
+      to: '2025-10-26',
+    })
+    assert.isTrue(reversed.isError)
+    assert.equal(reversed.text, 'The end date cannot be before the start date.')
   })
 
   test('MCP-18 create_reading records the reading at the local time of the user, truncated to the minute', async ({

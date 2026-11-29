@@ -46,12 +46,20 @@ export function registerListReadings(server: McpServer, context: AssistantContex
     ({ vivariumId, type, from, to, page }) =>
       runTool(context, 'list_readings', async () => {
         const vivarium = await findVivarium(context, vivariumId, 'view')
+        const start = from === undefined ? undefined : startOfLocalDay(from)
+        const end = to === undefined ? undefined : startOfLocalDay(to).plus({ days: 1 })
+        if (start && end && end <= start) {
+          throw new ToolRefusal(
+            'E_INVALID_DATE_RANGE',
+            context.i18n.t('assistant.errors.invalid_date_range')
+          )
+        }
         const service = await app.container.make(ReadingService)
         const { readings, meta } = await service.history(vivarium, {
           page: page ?? 1,
           code: type ?? null,
-          from: from === undefined ? undefined : startOfLocalDay(from).toUTC(),
-          to: to === undefined ? undefined : startOfLocalDay(to).plus({ days: 1 }).toUTC(),
+          from: start?.toUTC(),
+          to: end?.toUTC(),
         })
         return {
           page: meta.currentPage,
