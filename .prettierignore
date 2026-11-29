@@ -5,3 +5,5 @@ database/schema.ts
 pnpm-lock.yaml
 yarn.lock
 *.md
+# JavaScript, not HTML: the Edge formatter would break its statements
+resources/views/service_worker.edge

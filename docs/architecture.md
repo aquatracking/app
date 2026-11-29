@@ -38,6 +38,7 @@ On n'écrit pas ce que le framework fournit. Avant d'ajouter une abstraction, v�
 | Traductions | `@adonisjs/i18n` (serveur) + mêmes fichiers côté Vue | Un seul jeu de fichiers `resources/lang/{fr,en}/*.json`. Le client ne charge que la langue de la page (un chunk par langue), avant de la rendre, et jamais `emails.json`, `validator.json` ni `assistant.json` (messages des outils MCP), utilisés seulement par le serveur (`inertia/composables/use_i18n.ts`) |
 | Fichiers | Drive, disque `vivariums` local | Servis par un contrôleur protégé par la policy |
 | Envois de fichiers | Bodyparser, `multipart.autoProcess` limité à une route | Voir [Envois de fichiers](#envois-de-fichiers) |
+| Application installable (PWA) | Manifest statique (`public/manifest.webmanifest`) servi par `@adonisjs/static` ; service worker **écrit à la main**, servi à la racine par `ServiceWorkerController` (`/sw.js`) | Aucune brique Adonis ne le fournit, et `vite-plugin-pwa` suppose un `index.html` produit par Vite. Ne met en cache que les assets de Vite et la page hors ligne (template Edge `offline`, hors Inertia), jamais une page ni une donnée d'utilisateur ([09](features/09-pwa.md)) |
 | Santé | Route `/health/live` seulement, servie par un contrôleur simple (`HealthChecksController`) qui répond 200 | Sonde de vivacité pour Docker et les orchestrateurs : elle dit seulement que le serveur HTTP répond, il n'y a rien à vérifier. La classe `HealthChecks` d'Adonis sert aux rapports de disponibilité (base, mémoire, disque), qu'on n'expose pas : pas de `/health/ready` public, son rapport expose des détails du serveur (versions, mémoire, disque) |
 | Variables d'environnement | `start/env.ts`, `Env.schema` | Secrets en `Env.schema.secret()`. Le préfixe `file:` (Docker secrets) n'est résolu que dans un fichier `.env`, pas dans l'environnement du processus ([déploiement](deployment.md#secrets-dans-des-fichiers)) |
 | Données de référence | Seeder idempotent du catalogue | Lancé à chaque démarrage, comme les migrations |
@@ -64,6 +65,8 @@ app/
   controllers/
     setup_controller.ts
     health_checks_controller.ts  # /health/live
+    service_worker_controller.ts # /sw.js (PWA)
+    offline_controller.ts        # page hors ligne (PWA)
     auth/…                       # session, password_reset, registration
     profile_controller.ts
     admin/…                      # users, invitations
@@ -77,6 +80,7 @@ app/
     mcp_controller.ts            # /mcp
   exceptions/                    # handler.ts, NotifiedException et une classe par erreur métier (code E_…)
   helpers/instants.ts            # instants et points de séries envoyés aux pages (ISO, UTC), partagés par les transformers
+  helpers/app_version.ts         # version de package.json (serveur MCP, cache du service worker)
   mails/                         # invitation_notification, password_reset_notification
   mcp/                           # construction du serveur MCP et un fichier par outil (tools/)
   models/                        # user, invitation, password_reset_token, vivarium, measure_type, tracked_measure, measure,
@@ -96,11 +100,14 @@ inertia/
   components/ui/                 # shadcn-vue (généré)
   components/                    # composants métier
   composables/                   # use_dates, use_i18n, use_measures, use_now, use_vivarium
+  service_worker.ts              # enregistrement du service worker (production seulement)
   layouts/app.vue
 database/
   migrations/
   seeders/catalog_seeder.ts
 resources/lang/{fr,en}/
+resources/views/                 # inertia_layout, offline (page hors ligne autonome), emails/
+public/                          # favicon, manifest.webmanifest, icons/ ; assets/ produit par Vite
 start/                           # routes, kernel (middleware), env, limiter, session, validator
 tests/functional/<feature>/…
 tests/helpers/

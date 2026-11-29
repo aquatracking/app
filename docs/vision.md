@@ -41,8 +41,11 @@ Features développées après la 2.0, publiées dans une version à définir.
 | # | Feature | Spec |
 |---|---|---|
 | 8 | Assistants : serveur MCP et applications connectées | [08-mcp](features/08-mcp.md) |
+| 9 | Application installable (PWA) | [09-pwa](features/09-pwa.md) |
 
 Un assistant IA (Claude, ChatGPT) consulte les bacs et saisit des relevés au nom de l'utilisateur (« quel est mon dernier KH ? », « ajoute un relevé pH 7,2 »), depuis le web ou le téléphone. L'instance sert elle-même de serveur d'autorisation OAuth ([ADR 0008](adr/0008-serveur-oauth-integre-cimd.md)) ; les outils réutilisent les services métier ([architecture](architecture.md)).
+
+L'instance s'installe sur l'écran d'accueil du téléphone et s'ouvre en plein écran, pour noter un relevé devant le bac. Sans réseau, une page l'indique, et un relevé qui n'a pas pu être envoyé reste dans le formulaire.
 
 ## Hors périmètre (le modèle ne doit pas les bloquer)
 
@@ -54,6 +57,7 @@ Un assistant IA (Claude, ChatGPT) consulte les bacs et saisit des relevés au no
 - **Mise à jour en direct** du tableau de bord et des graphes quand une mesure arrive (utile surtout avec les capteurs) : SSE via `@adonisjs/transmit`, canal par vivarium autorisé par la policy, puis rechargement partiel Inertia des props concernées.
 - **Suppression d'un vivarium** : pas prévue, on archive. Si le besoin apparaît, une corbeille propre aux vivariums (récupérables 30 jours, puis purge), pas un soft delete généralisé.
 - **Changement d'email** : seulement si SMTP est configuré, avec un lien de confirmation envoyé à la nouvelle adresse (le changement ne s'applique qu'au clic). Sans SMTP, à voir : modification par un administrateur.
+- **Hors ligne** : consulter les dernières pages vues sans réseau (cache de données propres à chaque utilisateur, à vider à la déconnexion), puis saisir des relevés hors ligne, envoyés à la reconnexion (file d'attente, conflits de minute, CSRF). L'application installable ([09](features/09-pwa.md)) ne met en cache que les assets et la page hors ligne.
 - **Partage** d'un vivarium avec d'autres utilisateurs (table de membres).
 - Double authentification (TOTP), sessions multiples et « déconnecter tous les appareils », export des données, unités alternatives (°F…).
 

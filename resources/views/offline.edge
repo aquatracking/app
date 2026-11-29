@@ -1,0 +1,90 @@
+{{-- Offline page of the installable app (docs/features/09-pwa.md): kept in cache by the service worker, so it loads no other file. --}}
+<!DOCTYPE html>
+<html lang="{{ i18n.locale }}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <title>{{ i18n.t('app.offline.title') }} · {{ i18n.t('app.name') }}</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --background: #ffffff;
+        --foreground: #0a0a0a;
+        --muted: #737373;
+        --primary: #171717;
+        --primary-foreground: #fafafa;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #0a0a0a;
+          --foreground: #fafafa;
+          --muted: #a1a1a1;
+          --primary: #e5e5e5;
+          --primary-foreground: #171717;
+        }
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        box-sizing: border-box;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: system-ui, sans-serif;
+        text-align: center;
+      }
+      main {
+        max-width: 22rem;
+      }
+      h1 {
+        margin: 1rem 0 0.5rem;
+        font-size: 1.25rem;
+      }
+      p {
+        margin: 0 0 1.5rem;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      button {
+        border: 0;
+        border-radius: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font: inherit;
+        font-weight: 500;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 32 32"
+        width="56"
+        height="56"
+        aria-hidden="true"
+      >
+        <path
+          fill="#0e7490"
+          d="M16 2c5.5 7.4 10 13.2 10 18.5a10 10 0 0 1-20 0C6 15.2 10.5 9.4 16 2z"
+        />
+        <path
+          fill="#ffffff"
+          fill-opacity=".55"
+          d="M11.5 19.5a1.5 1.5 0 0 1 3 0 3.5 3.5 0 0 0 3.5 3.5 1.5 1.5 0 0 1 0 3 6.5 6.5 0 0 1-6.5-6.5z"
+        />
+      </svg>
+      <h1>{{ i18n.t('app.offline.title') }}</h1>
+      <p>{{ i18n.t('app.offline.message') }}</p>
+      <button type="button" onclick="location.reload()">{{ i18n.t('app.offline.retry') }}</button>
+    </main>
+  </body>
+</html>

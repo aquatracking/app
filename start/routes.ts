@@ -20,6 +20,13 @@ import {
 router.get('/health/live', [controllers.HealthChecks, 'live'])
 
 /**
+ * Installable app (docs/features/09-pwa.md): the service worker, served
+ * from the root, and the offline page it keeps in cache.
+ */
+router.get('/sw.js', [controllers.ServiceWorker, 'show'])
+router.get('/offline', [controllers.Offline, 'show'])
+
+/**
  * Assistants (docs/features/08-mcp.md): OAuth discovery and tokens, and
  * the MCP server, authenticated by an access token of a connected app.
  * The consent page is with the pages of signed-in users.
