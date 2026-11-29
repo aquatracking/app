@@ -167,10 +167,12 @@ test.group('Assistants: tools', (group) => {
     })
     assert.equal(series.measureType.code, 'ph')
     assert.deepEqual(
-      series.series.points.map((point: { value: number }) => point.value),
+      series.points.map((point: { value: number }) => point.value),
       [7, 7.3]
     )
-    assert.equal(series.series.stats.max, 7.3)
+    assert.equal(series.stats.max, 7.3)
+    assert.match(series.points[0].measuredAt.utc, /Z$/)
+    assert.match(series.points[0].measuredAt.local, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
 
     const unknown = await callTool(client, token, 'get_series', {
       vivariumId: vivarium.id,
@@ -227,13 +229,124 @@ test.group('Assistants: tools', (group) => {
       .qs({ range: '7d' })
       .withInertia()
       .loginAs(user)
-    const chartSeries = (chart.inertiaProps as { series: Record<string, unknown> }).series
-    assert.isNotEmpty(series.series.bins)
-    assert.isEmpty(series.series.points)
-    assert.deepEqual(
-      { ...series.series, start: undefined, end: undefined },
-      { ...chartSeries, start: undefined, end: undefined }
+    const chartSeries = (chart.inertiaProps as { series: { stats: Record<string, unknown> } })
+      .series
+    /**
+     * 501 measures: aggregated for the assistant into 100 intervals at
+     * most, with the statistics of the chart.
+     */
+    assert.isEmpty(series.points)
+    assert.isNotEmpty(series.bins)
+    assert.isAtMost(series.bins.length, 100)
+    assert.equal(
+      series.bins.reduce((total: number, bin: { count: number }) => total + bin.count, 0),
+      501
     )
+    assert.match(series.bins[0].start.local, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
+    assert.isAtMost(Date.parse(series.bins.at(-1).end.utc), Date.parse(series.end.utc))
+    const { last: lastPoint, largestVariation, ...stats } = series.stats
+    const {
+      last: chartLast,
+      largestVariation: chartVariation,
+      ...chartStats
+    } = chartSeries.stats as typeof series.stats
+    assert.deepEqual(stats, chartStats)
+    assert.equal(lastPoint.measuredAt.utc, chartLast.measuredAt)
+    assert.equal(largestVariation.delta, chartVariation.delta)
+  })
+
+  test('MCP-17 get_series keeps the raw values of up to 200 measures, and ends its last interval with the range', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumTracking(['ph'])
+    const ph = await MeasureType.findByOrFail('code', 'ph')
+    const start = DateTime.utc().minus({ days: 300 }).startOf('day')
+    await Measure.createMany(
+      Array.from({ length: 150 }, (_, index) => ({
+        vivariumId: vivarium.id,
+        measureTypeId: ph.id,
+        value: 7,
+        measuredAt: start.plus({ days: index * 2 }),
+        source: 'manual' as const,
+      }))
+    )
+    const { token } = await connectApp(user, ['read'])
+
+    const { data } = await callTool(client, token, 'get_series', {
+      vivariumId: vivarium.id,
+      type: 'ph',
+      range: '1y',
+    })
+
+    assert.lengthOf(data.points, 150)
+    assert.isEmpty(data.bins)
+    assert.isNull(data.interval)
+
+    /**
+     * 100 more measures, the last one a minute ago: aggregated, and the
+     * last interval stops at the end of the range, not a few days later.
+     */
+    await Measure.createMany(
+      Array.from({ length: 100 }, (_, index) => ({
+        vivariumId: vivarium.id,
+        measureTypeId: ph.id,
+        value: 7.2,
+        measuredAt: DateTime.utc()
+          .minus({ minutes: 1 + index * 60 })
+          .startOf('minute'),
+        source: 'manual' as const,
+      }))
+    )
+    const { data: aggregated } = await callTool(client, token, 'get_series', {
+      vivariumId: vivarium.id,
+      type: 'ph',
+      range: '1y',
+    })
+    assert.isEmpty(aggregated.points)
+    assert.isAtMost(aggregated.bins.length, 100)
+    assert.equal(aggregated.bins.at(-1).end.utc, aggregated.end.utc)
+  })
+
+  test('MCP-30 list_readings keeps the readings of the local days asked, a 25-hour day included', async ({
+    client,
+    assert,
+  }) => {
+    const owner = await UserFactory.merge({ timezone: 'Europe/Paris' }).create()
+    const { user, vivarium } = await vivariumTracking(['ph'], owner)
+    /**
+     * 2025-10-26 in Paris: from 2025-10-25T22:00Z to 2025-10-26T23:00Z.
+     */
+    for (const [instant, ph] of [
+      ['2025-10-25T21:59:00Z', 6.9],
+      ['2025-10-25T22:00:00Z', 7],
+      ['2025-10-26T22:59:00Z', 7.1],
+      ['2025-10-26T23:00:00Z', 7.2],
+    ] as const) {
+      await storeMeasures(vivarium, instant, { ph })
+    }
+    const { token } = await connectApp(user, ['read'])
+    const values = async (args: Record<string, string>) => {
+      const { data, text } = await callTool(client, token, 'list_readings', {
+        vivariumId: vivarium.id,
+        ...args,
+      })
+      assert.isNotNull(data, text)
+      return data.readings.map(
+        (reading: { values: { value: number }[] }) => reading.values[0].value
+      )
+    }
+
+    assert.deepEqual(await values({ from: '2025-10-26', to: '2025-10-26' }), [7.1, 7])
+    assert.deepEqual(await values({ from: '2025-10-26' }), [7.2, 7.1, 7])
+    assert.deepEqual(await values({ to: '2025-10-26' }), [7.1, 7, 6.9])
+
+    const invalid = await callTool(client, token, 'list_readings', {
+      vivariumId: vivarium.id,
+      from: '26/10/2025',
+    })
+    assert.isTrue(invalid.isError)
+    assert.equal(invalid.text, 'Send a valid date as YYYY-MM-DD.')
   })
 
   test('MCP-18 create_reading records the reading at the local time of the user, truncated to the minute', async ({

@@ -7,8 +7,17 @@ import { CHART_RANGES, MeasureSeriesService } from '#services/measure_series_ser
 import AssistantSeriesTransformer from '#transformers/assistant_series_transformer'
 
 /**
- * The series of a type over a range, as its chart shows it
- * (docs/features/08-mcp.md).
+ * A series sent to an assistant keeps its raw values up to 200 measures,
+ * then is aggregated into 100 intervals at most: lighter than a chart,
+ * which draws up to one point per pixel, without intervals of only one or
+ * two measures just above the limit.
+ */
+const ASSISTANT_SERIES_POINTS = 200
+const ASSISTANT_SERIES_INTERVALS = 100
+
+/**
+ * The series of a type over a range, computed like its chart but
+ * aggregated beyond 200 measures (docs/features/08-mcp.md).
  */
 export function registerGetSeries(server: McpServer, context: AssistantContext) {
   server.registerTool(
@@ -16,7 +25,7 @@ export function registerGetSeries(server: McpServer, context: AssistantContext) 
     {
       title: 'Get a series',
       description:
-        'Returns the evolution of a parameter of a tank over a range, as its chart: raw points (UTC instants) when there are at most 500, otherwise intervals with average, min, max and count. Also returns statistics of the range (min, max, average, last value, largest variation).',
+        "Returns the evolution of a parameter of a tank over a range: raw points when the range has at most 200 measures, otherwise at most 100 intervals with average, min, max and count. Instants are given in UTC and in the user's local time. Also returns statistics of the range (min, max, average, last value, largest variation).",
       inputSchema: z.object({
         vivariumId: z.string().describe('Id from list_vivariums'),
         type: z.string().describe('Parameter code, e.g. "ph"'),
@@ -37,8 +46,15 @@ export function registerGetSeries(server: McpServer, context: AssistantContext) 
         }
         const series = await service.series(vivarium, types.measureType, range, {
           timezone: context.timezone,
+          maxPoints: ASSISTANT_SERIES_POINTS,
+          maxIntervals: ASSISTANT_SERIES_INTERVALS,
         })
-        return AssistantSeriesTransformer.transform(series, types.measureType, context.i18n)
+        return AssistantSeriesTransformer.transform(
+          series,
+          types.measureType,
+          context.timezone,
+          context.i18n
+        )
       })
   )
 }

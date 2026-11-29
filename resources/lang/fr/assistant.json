@@ -4,6 +4,7 @@
     "reading_not_found": "Relevé introuvable à cette date et cette heure.",
     "measure_type_not_found": "Ce paramètre n'est ni suivi ni mesuré sur ce bac.",
     "nothing_to_update": "Indiquez au moins une valeur ou une nouvelle date.",
-    "internal": "Une erreur inattendue s'est produite. Réessayez dans un instant."
+    "internal": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
+    "invalid_date": "Indiquez une date valide au format AAAA-MM-JJ."
   }
 }
