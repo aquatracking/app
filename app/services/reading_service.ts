@@ -180,9 +180,14 @@ export class ReadingService {
   /**
    * A page of the history: readings from the most recent, never split
    * between two pages. Filtered by type, a reading has only the measure
-   * of this type. A constant number of queries whatever the page size.
+   * of this type. Optionally limited to readings from "from" included to
+   * "to" excluded (the assistants, docs/features/08-mcp.md). A constant
+   * number of queries whatever the page size.
    */
-  async history(vivarium: Vivarium, options: { page: number; code?: string | null }) {
+  async history(
+    vivarium: Vivarium,
+    options: { page: number; code?: string | null; from?: DateTime; to?: DateTime }
+  ) {
     const type = options.code ? await MeasureType.findBy('code', options.code) : null
     const filtered = !!options.code
 
@@ -195,6 +200,8 @@ export class ReadingService {
       .if(filtered, (query) =>
         type ? query.where('measure_type_id', type.id) : query.whereRaw('false')
       )
+      .if(options.from, (query) => query.where('measured_at', '>=', options.from!.toISO()!))
+      .if(options.to, (query) => query.where('measured_at', '<', options.to!.toISO()!))
       .groupBy('measured_at')
       .orderBy('measured_at', 'desc')
       .select('measured_at')

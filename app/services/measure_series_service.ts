@@ -68,7 +68,8 @@ export interface SeriesStats {
 
 /**
  * The series of a chart: raw "points" when the range has at most
- * MAX_CHART_POINTS measures, otherwise "bins" of "interval". Empty
+ * MAX_CHART_POINTS measures (or the "maxPoints" asked), otherwise "bins"
+ * of "interval". Empty
  * without any measure in the range ("stats" null).
  */
 export interface MeasureSeries {
@@ -101,6 +102,16 @@ interface Options {
    */
   timezone: string
   now?: DateTime
+  /**
+   * Measures of a range beyond which its series is aggregated:
+   * MAX_CHART_POINTS for a chart, fewer for an assistant
+   * (docs/features/08-mcp.md).
+   */
+  maxPoints?: number
+  /**
+   * Intervals at most of an aggregated series: "maxPoints" by default.
+   */
+  maxIntervals?: number
 }
 
 interface MeasureRow {
@@ -217,7 +228,12 @@ export class MeasureSeriesService {
     vivarium: Vivarium,
     measureType: MeasureType,
     range: ChartRange,
-    { timezone, now = DateTime.now() }: Options
+    {
+      timezone,
+      now = DateTime.now(),
+      maxPoints = MAX_CHART_POINTS,
+      maxIntervals = maxPoints,
+    }: Options
   ): Promise<MeasureSeries> {
     const start = await this.seriesStart(vivarium, measureType, range, timezone, now)
     const empty = { range, start, end: now, interval: null, points: [], bins: [], stats: null }
@@ -238,14 +254,14 @@ export class MeasureSeriesService {
       return { ...empty, start }
     }
 
-    if (stats.count <= MAX_CHART_POINTS) {
+    if (stats.count <= maxPoints) {
       const rows: MeasureRow[] = await inRange()
         .select('measure_type_id', 'value', 'measured_at')
         .orderBy('measured_at', 'asc')
       return { ...empty, start, points: rows.map(toPoint), stats }
     }
 
-    const interval = this.interval(start, now)
+    const interval = this.interval(start, now, maxIntervals)
     /**
      * Intervals of a day or more are binned on the local time, where
      * every day lasts 24 hours, then converted back to instants.
@@ -333,21 +349,25 @@ export class MeasureSeriesService {
   }
 
   /**
-   * The smallest interval that cuts the range into at most
-   * MAX_CHART_POINTS intervals. In whole days from one day: a local day
-   * lasts at most 25 hours, hence the extra day in the count.
+   * The smallest interval that cuts the range into at most "maxIntervals"
+   * intervals. In whole days from one day: a local day lasts at most 25
+   * hours, hence the extra day in the count.
    */
-  private interval(start: DateTime, end: DateTime): NonNullable<MeasureSeries['interval']> {
+  private interval(
+    start: DateTime,
+    end: DateTime,
+    maxIntervals: number
+  ): NonNullable<MeasureSeries['interval']> {
     const span = end.toMillis() - start.toMillis()
     const minutes = SUB_DAY_INTERVALS.find(
-      (size) => Math.ceil(span / (size * 60 * 1000)) <= MAX_CHART_POINTS
+      (size) => Math.ceil(span / (size * 60 * 1000)) <= maxIntervals
     )
     if (minutes) {
       return minutes % 60 === 0
         ? { unit: 'hour', size: minutes / 60 }
         : { unit: 'minute', size: minutes }
     }
-    return { unit: 'day', size: Math.ceil((span / DAY_MS + 1) / MAX_CHART_POINTS) }
+    return { unit: 'day', size: Math.ceil((span / DAY_MS + 1) / maxIntervals) }
   }
 
   private async stats(

@@ -7,15 +7,17 @@ import type { NormalizeConstructor } from '@adonisjs/core/types/helpers'
 
 /**
  * SHA-256 hash of a one-time token, the only form stored in the database.
+ * Also the hash of the refresh token of a connected app.
  */
-function hashToken(token: string): string {
+export function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex')
 }
 
 /**
  * Gives a model with "token_hash" and "expires_at" columns the handling of
- * a one-time link (invitation, password reset): the token only exists in
- * the link, the database keeps its hash (docs/data-model.md).
+ * a one-time link (invitation, password reset) or code (OAuth
+ * authorization): the token only exists in the link or the response, the
+ * database keeps its hash (docs/data-model.md).
  */
 export function withOneTimeToken<Model extends NormalizeConstructor<typeof BaseModel>>(
   superclass: Model

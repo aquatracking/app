@@ -6,6 +6,11 @@
 /// <reference path="./manifest.d.ts" />
 import type { InferData, InferVariants } from '@adonisjs/core/types/transformers'
 import type { InferSharedProps, InferFlashData } from '@adonisjs/inertia/types'
+import type AssistantReadingTransformer from '#transformers/assistant_reading_transformer'
+import type AssistantSeriesTransformer from '#transformers/assistant_series_transformer'
+import type AssistantTileTransformer from '#transformers/assistant_tile_transformer'
+import type AssistantVivariumTransformer from '#transformers/assistant_vivarium_transformer'
+import type ConnectedAppTransformer from '#transformers/connected_app_transformer'
 import type InvitationTransformer from '#transformers/invitation_transformer'
 import type MeasureSeriesTransformer from '#transformers/measure_series_transformer'
 import type MeasureTransformer from '#transformers/measure_transformer'
@@ -20,6 +25,26 @@ import type VivariumTransformer from '#transformers/vivarium_transformer'
 import type InertiaMiddleware from '#middleware/inertia_middleware'
 
 export namespace Data {
+  export type AssistantReading = InferData<AssistantReadingTransformer>
+  export namespace AssistantReading {
+    export type Variants = InferVariants<AssistantReadingTransformer>
+  }
+  export type AssistantSeries = InferData<AssistantSeriesTransformer>
+  export namespace AssistantSeries {
+    export type Variants = InferVariants<AssistantSeriesTransformer>
+  }
+  export type AssistantTile = InferData<AssistantTileTransformer>
+  export namespace AssistantTile {
+    export type Variants = InferVariants<AssistantTileTransformer>
+  }
+  export type AssistantVivarium = InferData<AssistantVivariumTransformer>
+  export namespace AssistantVivarium {
+    export type Variants = InferVariants<AssistantVivariumTransformer>
+  }
+  export type ConnectedApp = InferData<ConnectedAppTransformer>
+  export namespace ConnectedApp {
+    export type Variants = InferVariants<ConnectedAppTransformer>
+  }
   export type Invitation = InferData<InvitationTransformer>
   export namespace Invitation {
     export type Variants = InferVariants<InvitationTransformer>

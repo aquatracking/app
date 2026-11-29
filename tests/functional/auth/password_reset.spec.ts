@@ -188,7 +188,7 @@ test.group('Password reset', (group) => {
     client,
   }) => {
     const user = await UserFactory.create()
-    const service = new PasswordResetService()
+    const service = await app.container.make(PasswordResetService)
 
     const expired = await service.createToken(user)
     await PasswordResetToken.query()
@@ -208,7 +208,7 @@ test.group('Password reset', (group) => {
 
   test('AUTH-9 a refused link does not change the password', async ({ client, assert }) => {
     const user = await UserFactory.merge({ email: 'ada@example.com' }).create()
-    const service = new PasswordResetService()
+    const service = await app.container.make(PasswordResetService)
     const replaced = await service.createToken(user)
     await service.createToken(user)
 
@@ -230,7 +230,8 @@ test.group('Password reset', (group) => {
     const user = await UserFactory.merge({ email: 'ada@example.com' }).create()
     await User.rememberMeTokens.create(user, '1 year')
     await User.rememberMeTokens.create(user, '1 year')
-    const token = await new PasswordResetService().createToken(user)
+    const passwordResetService = await app.container.make(PasswordResetService)
+    const token = await passwordResetService.createToken(user)
 
     const response = await resetPassword(client, token)
 
@@ -249,7 +250,8 @@ test.group('Password reset', (group) => {
     assert,
   }) => {
     const user = await UserFactory.merge({ email: 'ada@example.com' }).create()
-    const token = await new PasswordResetService().createToken(user)
+    const passwordResetService = await app.container.make(PasswordResetService)
+    const token = await passwordResetService.createToken(user)
 
     const response = await resetPassword(client, token, 'short')
 

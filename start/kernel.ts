@@ -48,4 +48,5 @@ export const middleware = router.named({
   admin: () => import('#middleware/admin_middleware'),
   auth: () => import('#middleware/auth_middleware'),
   guest: () => import('#middleware/guest_middleware'),
+  mcpAuth: () => import('#middleware/mcp_auth_middleware'),
 })

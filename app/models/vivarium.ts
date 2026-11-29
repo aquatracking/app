@@ -3,6 +3,7 @@ import { hasMany, scope } from '@adonisjs/lucid/orm'
 import Measure from '#models/measure'
 import TrackedMeasure from '#models/tracked_measure'
 import type { HasMany } from '@adonisjs/lucid/types/relations'
+import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import { VivariumSchema } from '#database/schema'
 import { withUuidV7 } from '#models/mixins/with_uuid_v7'
 import ArchivedVivariumException from '#exceptions/archived_vivarium_exception'
@@ -66,6 +67,15 @@ export default class Vivarium extends compose(VivariumSchema, withUuidV7) {
    */
   static archived = scope((query) => {
     query.whereNotNull('archived_at')
+  })
+
+  /**
+   * Adds the instant of the last reading of each vivarium, as
+   * "$extras.lastMeasuredAt" (null without any), in the same query
+   * (docs/features/06-measures.md).
+   */
+  static withLastReading = scope((query: ModelQueryBuilderContract<typeof Vivarium>) => {
+    query.withAggregate('measures', (measures) => measures.max('measured_at').as('lastMeasuredAt'))
   })
 
   get profile(): VivariumProfile {

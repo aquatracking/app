@@ -230,6 +230,55 @@ L'application limite les tentatives de connexion, de « mot de passe oublié » 
 
 N'utilisez pas `uniquelocal` sans y réfléchir : il fait confiance à tout le réseau local (`192.168.0.0/16`, `10.0.0.0/8`…), pas seulement à votre proxy. Derrière un proxy qui **ajoute** l'adresse du client à un `X-Forwarded-For` reçu (Nginx avec `$proxy_add_x_forwarded_for`, par exemple), un poste du réseau local peut alors envoyer un faux `X-Forwarded-For`, choisir l'IP vue par l'application et contourner la limitation de débit. Caddy, qui par défaut remplace l'en-tête reçu au lieu de le compléter, n'a pas ce problème, mais une plage précise reste préférable.
 
+## Assistants IA (MCP)
+
+Chaque utilisateur peut brancher un assistant (Claude, ChatGPT) sur l'instance pour consulter ses bacs et saisir des relevés ([08](features/08-mcp.md)). L'instance sert elle-même de serveur d'autorisation OAuth : rien à installer ni à configurer de plus.
+
+### Conditions
+
+- **`APP_URL` doit être exactement l'URL publique** (même schéma, même hôte, sans `/` final). Les assistants comparent à l'identique l'`issuer` OAuth et l'URL du serveur MCP (`APP_URL` + `/mcp`) avec celle que l'utilisateur a collée.
+- **L'instance doit être joignable depuis les serveurs des assistants**, et pas seulement depuis votre réseau : ce sont eux qui appellent `/mcp`, `/oauth/token` et `/.well-known/…`. Une instance accessible seulement en réseau local ou par VPN ne peut pas servir les assistants web. Si vous filtrez par adresse IP, autorisez :
+  - Claude : les plages de la page [IP addresses](https://platform.claude.com/docs/en/api/ip-addresses) d'Anthropic ;
+  - ChatGPT : les plages de la liste [`chatgpt-connectors.json`](https://openai.com/chatgpt-connectors.json), décrite dans la page [IP egress ranges](https://developers.openai.com/api/docs/guides/ip-addresses) d'OpenAI. Elle change souvent : relisez-la régulièrement.
+- **Le reverse proxy doit transmettre ces requêtes telles quelles** : l'en-tête `Authorization` des requêtes et l'en-tête `WWW-Authenticate` des réponses 401, et les chemins `/.well-known/oauth-protected-resource…` et `/.well-known/oauth-authorization-server` jusqu'à l'application (certains proxys ou hébergeurs gardent `/.well-known/` pour eux, pour les certificats par exemple). Caddy, Traefik et Nginx les transmettent par défaut.
+- **L'instance doit pouvoir faire des requêtes HTTPS sortantes** : à chaque autorisation, elle lit le document qui décrit l'assistant (par exemple `https://chatgpt.com/oauth/client.json`). Les adresses privées et locales sont toujours refusées.
+- **`TRUSTED_PROXIES` doit être renseigné** ([plus haut](#trusted_proxies)) : sinon les limites par adresse IP de `/oauth/*` et `/mcp` sont communes à tout le monde.
+
+### Vérifier l'installation
+
+```bash
+curl https://aquatracking.example.com/.well-known/oauth-authorization-server
+```
+
+doit renvoyer un JSON dont `issuer` est exactement `APP_URL`, et
+
+```bash
+curl -i -X POST https://aquatracking.example.com/mcp
+```
+
+doit répondre `401` avec un en-tête `WWW-Authenticate: Bearer resource_metadata="…"`. Une page HTML, un `404` ou un `401` sans cet en-tête indiquent un reverse proxy qui ne transmet pas la requête.
+
+### Brancher un assistant
+
+L'utilisateur copie l'URL du serveur MCP depuis **Profil → Applications connectées**, puis :
+
+- **claude.ai** (et Claude Desktop, mobile) : page [Connecteurs](https://claude.ai/customize/connectors), **Ajouter** → **Ajouter un connecteur personnalisé**, colle l'URL, garde l'option d'authentification détectée (client OAuth : « identité publiée de Claude ») puis **Connecter**. Sur un plan Team ou Enterprise, c'est un propriétaire de l'organisation qui ajoute le connecteur dans les paramètres de l'organisation, puis chaque membre s'y connecte avec son compte ; le plan gratuit permet un seul connecteur personnalisé ([documentation d'Anthropic](https://claude.com/docs/connectors/custom/add-unlisted)).
+- **ChatGPT** (sur le web) : [chatgpt.com/plugins](https://chatgpt.com/plugins), bouton **+** → **Add custom MCP server**, colle l'URL dans **Server URL**, choisit l'authentification **OAuth**, puis crée et installe le plugin ([documentation d'OpenAI](https://developers.openai.com/api/docs/guides/developer-mode)). Selon le plan et les réglages de l'espace de travail, l'option peut demander d'activer le mode développeur.
+
+L'assistant ouvre alors une page de l'instance : l'utilisateur s'y connecte, choisit « Lecture seule » ou « Lecture et saisie » et autorise. Ces écrans changent souvent chez les éditeurs : en cas de doute, suivez leur documentation.
+
+### Désactiver les assistants
+
+Bloquez ces chemins au reverse proxy. La page de consentement (`/oauth/authorize`) est alors bloquée elle aussi, ce qui est voulu. Avec Caddy :
+
+```
+aquatracking.example.com {
+	@assistants path /mcp /oauth/* /.well-known/oauth-*
+	respond @assistants 404
+	reverse_proxy app:3333
+}
+```
+
 ## Sessions
 
 La session est gardée dans un cookie chiffré, sans trace côté serveur : elle ne peut pas être révoquée, et une copie du cookie reste valide tant que `APP_KEY` ne change pas, même après une déconnexion ou un changement de mot de passe. Voir la **limite connue** dans la [spec 02](features/02-auth-profile.md#connexion) et l'[architecture](architecture.md). Pour invalider toutes les sessions (cookie volé, appareil perdu), changez `APP_KEY` et redémarrez : tout le monde devra se reconnecter.

@@ -1,0 +1,42 @@
+import app from '@adonisjs/core/services/app'
+import type ConnectedApp from '#models/connected_app'
+import i18nManager from '@adonisjs/i18n/services/main'
+import { McpServer } from '@modelcontextprotocol/server'
+import type { AssistantContext } from '#mcp/context'
+import { registerGetSeries } from '#mcp/tools/get_series'
+import { registerGetVivarium } from '#mcp/tools/get_vivarium'
+import { registerListReadings } from '#mcp/tools/list_readings'
+import { registerCreateReading } from '#mcp/tools/create_reading'
+import { registerUpdateReading } from '#mcp/tools/update_reading'
+import { registerListVivariums } from '#mcp/tools/list_vivariums'
+
+/**
+ * The MCP server of a call, for its connected app
+ * (docs/features/08-mcp.md): tools only, the writing ones only with the
+ * "write" right. The app's user must be preloaded.
+ */
+export function createMcpServer(connectedApp: ConnectedApp) {
+  const user = connectedApp.user
+  const context: AssistantContext = {
+    app: connectedApp,
+    timezone: user.timezone,
+    i18n: i18nManager.locale(user.locale),
+  }
+  const server = new McpServer(
+    { name: 'AquaTracking', version: app.version?.toString() ?? '0.0.0' },
+    {
+      instructions:
+        "AquaTracking tracks the water and climate parameters of the user's tanks (aquariums, terrariums, paludariums). Start with list_vivariums to get the tanks, the user's time zone and local time. Dates sent to tools are local times in that zone. Nothing can be deleted through these tools.",
+    }
+  )
+
+  registerListVivariums(server, context)
+  registerGetVivarium(server, context)
+  registerListReadings(server, context)
+  registerGetSeries(server, context)
+  if (connectedApp.canWrite) {
+    registerCreateReading(server, context)
+    registerUpdateReading(server, context)
+  }
+  return server
+}

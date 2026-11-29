@@ -23,6 +23,7 @@
     "#helpers/*": "./app/helpers/*.js",
     "#models/*": "./app/models/*.js",
     "#mails/*": "./app/mails/*.js",
+    "#mcp/*": "./app/mcp/*.js",
     "#services/*": "./app/services/*.js",
     "#listeners/*": "./app/listeners/*.js",
     "#events/*": "./app/events/*.js",
@@ -82,6 +83,7 @@
     "@inertiajs/core": "^3.7.1",
     "@inertiajs/vue3": "^3.7.1",
     "@lucide/vue": "^1.81.0",
+    "@modelcontextprotocol/server": "2.4.0",
     "@tuyau/core": "^1.2.2",
     "@unovis/ts": "^1.8.1",
     "@unovis/vue": "^1.8.1",
@@ -101,7 +103,8 @@
     "uuid": "^14.0.3",
     "vue": "^3.5.43",
     "vue-draggable-plus": "0.6.1",
-    "vue-sonner": "^2.0.9"
+    "vue-sonner": "^2.0.9",
+    "zod": "^4.6.7"
   },
   "hotHook": {
     "boundaries": [

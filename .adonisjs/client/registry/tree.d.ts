@@ -5,6 +5,19 @@ export interface ApiDefinition {
   healthChecks: {
     live: typeof routes['health_checks.live']
   }
+  oauth: {
+    protectedResource: typeof routes['oauth.protected_resource']
+    protectedResourceRoot: typeof routes['oauth.protected_resource_root']
+    authorizationServer: typeof routes['oauth.authorization_server']
+  }
+  oauthTokens: {
+    store: typeof routes['oauth_tokens.store']
+  }
+  mcp: {
+    handle: typeof routes['mcp.handle']
+    get: typeof routes['mcp.get']
+    delete: typeof routes['mcp.delete']
+  }
   setup: {
     show: typeof routes['setup.show']
     store: typeof routes['setup.store']
@@ -28,6 +41,13 @@ export interface ApiDefinition {
     edit: typeof routes['profile.edit']
     update: typeof routes['profile.update']
     updatePassword: typeof routes['profile.update_password']
+  }
+  connectedApps: {
+    destroy: typeof routes['connected_apps.destroy']
+  }
+  oauthAuthorizations: {
+    show: typeof routes['oauth_authorizations.show']
+    store: typeof routes['oauth_authorizations.store']
   }
   vivariums: {
     index: typeof routes['vivariums.index']

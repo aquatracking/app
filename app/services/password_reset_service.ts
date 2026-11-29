@@ -1,4 +1,5 @@
 import env from '#start/env'
+import { inject } from '@adonisjs/core'
 import { DateTime } from 'luxon'
 import User from '#models/user'
 import app from '@adonisjs/core/services/app'
@@ -6,6 +7,7 @@ import mail from '@adonisjs/mail/services/main'
 import db from '@adonisjs/lucid/services/db'
 import { urlFor } from '@adonisjs/core/services/url_builder'
 import PasswordResetToken from '#models/password_reset_token'
+import { ConnectedAppService } from '#services/connected_app_service'
 import PasswordResetNotification from '#mails/password_reset_notification'
 import InvalidPasswordResetTokenException from '#exceptions/invalid_password_reset_token_exception'
 
@@ -13,7 +15,10 @@ import InvalidPasswordResetTokenException from '#exceptions/invalid_password_res
  * Password reset links: valid 1 hour, used once, at most one per user
  * (docs/features/02-auth-profile.md).
  */
+@inject()
 export class PasswordResetService {
+  constructor(protected connectedAppService: ConnectedAppService) {}
+
   /**
    * Creates a link for the user and returns its token. The previous links
    * of the user stop working.
@@ -76,8 +81,9 @@ export class PasswordResetService {
   }
 
   /**
-   * Sets the new password of the link's user. The link is used up, and
-   * the devices kept signed in by "remember me" are signed out.
+   * Sets the new password of the link's user. The link is used up, the
+   * devices kept signed in by "remember me" are signed out, and the
+   * connected apps of the assistants are revoked (docs/features/08-mcp.md).
    *
    * @throws InvalidPasswordResetTokenException when the link is unknown,
    *   expired or already used
@@ -95,6 +101,7 @@ export class PasswordResetService {
 
       await PasswordResetToken.query({ client: trx }).where('userId', user.id).delete()
       await user.deleteRememberMeTokens({ client: trx })
+      await this.connectedAppService.revokeAll(user, trx)
       return user
     })
   }

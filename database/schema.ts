@@ -7,6 +7,29 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class ConnectedAppSchema extends BaseModel {
+  static $columns = ['clientId', 'clientName', 'createdAt', 'id', 'lastUsedAt', 'refreshTokenHash', 'scopes', 'updatedAt', 'userId'] as const
+  $columns = ConnectedAppSchema.$columns
+  @column()
+  declare clientId: string
+  @column()
+  declare clientName: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column.dateTime()
+  declare lastUsedAt: DateTime | null
+  @column()
+  declare refreshTokenHash: string
+  @column()
+  declare scopes: string[]
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare userId: string
+}
+
 export class InvitationSchema extends BaseModel {
   static $columns = ['createdAt', 'email', 'expiresAt', 'id', 'invitedById', 'tokenHash', 'updatedAt'] as const
   $columns = InvitationSchema.$columns
@@ -60,6 +83,33 @@ export class MeasureSchema extends BaseModel {
   declare value: number
   @column()
   declare vivariumId: string
+}
+
+export class OauthAuthorizationCodeSchema extends BaseModel {
+  static $columns = ['clientId', 'clientName', 'codeChallenge', 'createdAt', 'expiresAt', 'id', 'redirectUri', 'scopes', 'tokenHash', 'updatedAt', 'userId'] as const
+  $columns = OauthAuthorizationCodeSchema.$columns
+  @column()
+  declare clientId: string
+  @column()
+  declare clientName: string
+  @column()
+  declare codeChallenge: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare expiresAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare redirectUri: string
+  @column()
+  declare scopes: string[]
+  @column()
+  declare tokenHash: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare userId: string
 }
 
 export class PasswordResetTokenSchema extends BaseModel {

@@ -1,0 +1,29 @@
+{
+  "authorize": {
+    "title": "Connecter un assistant",
+    "description": "{name} demande l'accès à tous vos bacs, archivés compris.",
+    "client_host": "Application identifiée par {host}",
+    "redirect_host": "Vous serez ensuite renvoyé vers {host}.",
+    "access_label": "Accès accordé",
+    "read": "Lecture seule",
+    "read_description": "Consulter vos bacs, leurs dernières valeurs, leur historique et l'évolution de leurs paramètres.",
+    "write": "Lecture et saisie",
+    "write_description": "En plus, créer des relevés et compléter ou corriger des relevés existants. L'assistant ne peut rien supprimer.",
+    "revoke_hint": "Vous pourrez couper cet accès à tout moment depuis votre profil. Il expire de lui-même après 90 jours sans utilisation.",
+    "allow": "Autoriser",
+    "deny": "Refuser",
+    "provider_notice": "Les données consultées par l'assistant sont transmises à l'éditeur de l'assistant ({host}) et traitées selon ses propres conditions."
+  },
+  "error": {
+    "title": "Connexion impossible",
+    "invalid_client_id": "L'application qui demande l'accès n'est pas identifiée correctement.",
+    "invalid_redirect_uri": "L'adresse de retour de l'application n'est pas autorisée.",
+    "invalid_client_document": "La description de l'application est invalide.",
+    "unreachable_client_document": "La description de l'application n'a pas pu être lue.",
+    "expired_request": "Cette demande a expiré. Relancez la connexion depuis votre assistant.",
+    "invalid_request": "La demande de l'application est incomplète ou invalide.",
+    "invalid_scope": "L'application demande des droits que l'instance ne connaît pas.",
+    "invalid_target": "L'application ne vise pas le serveur MCP de cette instance.",
+    "unsupported_response_type": "L'application utilise un type de demande que l'instance ne prend pas en charge."
+  }
+}

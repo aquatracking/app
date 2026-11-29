@@ -14,6 +14,48 @@ const routes = {
     tokens: [[0,"health"],[0,"live"]],
     types: placeholder as Registry['health_checks.live']['types'],
   },
+  'oauth.protected_resource': {
+    methods: ["GET","HEAD"],
+    pattern: '/.well-known/oauth-protected-resource/mcp',
+    tokens: [[0,".well-known"],[0,"oauth-protected-resource"],[0,"mcp"]],
+    types: placeholder as Registry['oauth.protected_resource']['types'],
+  },
+  'oauth.protected_resource_root': {
+    methods: ["GET","HEAD"],
+    pattern: '/.well-known/oauth-protected-resource',
+    tokens: [[0,".well-known"],[0,"oauth-protected-resource"]],
+    types: placeholder as Registry['oauth.protected_resource_root']['types'],
+  },
+  'oauth.authorization_server': {
+    methods: ["GET","HEAD"],
+    pattern: '/.well-known/oauth-authorization-server',
+    tokens: [[0,".well-known"],[0,"oauth-authorization-server"]],
+    types: placeholder as Registry['oauth.authorization_server']['types'],
+  },
+  'oauth_tokens.store': {
+    methods: ["POST"],
+    pattern: '/oauth/token',
+    tokens: [[0,"oauth"],[0,"token"]],
+    types: placeholder as Registry['oauth_tokens.store']['types'],
+  },
+  'mcp.handle': {
+    methods: ["POST"],
+    pattern: '/mcp',
+    tokens: [[0,"mcp"]],
+    types: placeholder as Registry['mcp.handle']['types'],
+  },
+  'mcp.get': {
+    methods: ["GET","HEAD"],
+    pattern: '/mcp',
+    tokens: [[0,"mcp"]],
+    types: placeholder as Registry['mcp.get']['types'],
+  },
+  'mcp.delete': {
+    methods: ["DELETE"],
+    pattern: '/mcp',
+    tokens: [[0,"mcp"]],
+    types: placeholder as Registry['mcp.delete']['types'],
+  },
   'setup.show': {
     methods: ["GET","HEAD"],
     pattern: '/setup',
@@ -97,6 +139,24 @@ const routes = {
     pattern: '/profile/password',
     tokens: [[0,"profile"],[0,"password"]],
     types: placeholder as Registry['profile.update_password']['types'],
+  },
+  'connected_apps.destroy': {
+    methods: ["DELETE"],
+    pattern: '/profile/connected-apps/:id',
+    tokens: [[0,"profile"],[0,"connected-apps"],[1,"id"]],
+    types: placeholder as Registry['connected_apps.destroy']['types'],
+  },
+  'oauth_authorizations.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/oauth/authorize',
+    tokens: [[0,"oauth"],[0,"authorize"]],
+    types: placeholder as Registry['oauth_authorizations.show']['types'],
+  },
+  'oauth_authorizations.store': {
+    methods: ["POST"],
+    pattern: '/oauth/authorize',
+    tokens: [[0,"oauth"],[0,"authorize"]],
+    types: placeholder as Registry['oauth_authorizations.store']['types'],
   },
   'vivariums.index': {
     methods: ["GET","HEAD"],

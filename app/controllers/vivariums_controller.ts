@@ -171,8 +171,6 @@ export default class VivariumsController {
    * ("lastMeasuredAt"), by name.
    */
   private withLastReading(query: ModelQueryBuilderContract<typeof Vivarium>) {
-    return query
-      .withAggregate('measures', (measures) => measures.max('measured_at').as('lastMeasuredAt'))
-      .orderBy('name', 'asc')
+    return query.withScopes((scopes) => scopes.withLastReading()).orderBy('name', 'asc')
   }
 }

@@ -25,3 +25,18 @@ export const setupThrottle = limiter.define('setup', () => {
 export const forgotPasswordThrottle = limiter.define('forgot_password', () => {
   return limiter.allowRequests(3).every('1 hour')
 })
+
+/**
+ * Authorization requests of the assistants, which fetch the document of
+ * the client, and token requests: 20 per minute and per IP each
+ * (docs/features/08-mcp.md). The calls of /mcp are limited by
+ * McpAuthMiddleware: failed authentications per IP, calls per connected
+ * app.
+ */
+export const oauthAuthorizeThrottle = limiter.define('oauth_authorize', () => {
+  return limiter.allowRequests(20).every('1 minute')
+})
+
+export const oauthTokenThrottle = limiter.define('oauth_token', () => {
+  return limiter.allowRequests(20).every('1 minute')
+})
