@@ -1,4 +1,4 @@
-import app from '@adonisjs/core/services/app'
+import { APP_VERSION } from '#helpers/app_version'
 import type ConnectedApp from '#models/connected_app'
 import i18nManager from '@adonisjs/i18n/services/main'
 import { McpServer } from '@modelcontextprotocol/server'
@@ -23,7 +23,7 @@ export function createMcpServer(connectedApp: ConnectedApp) {
     i18n: i18nManager.locale(user.locale),
   }
   const server = new McpServer(
-    { name: 'AquaTracking', version: app.version?.toString() ?? '0.0.0' },
+    { name: 'AquaTracking', version: APP_VERSION },
     {
       instructions:
         "AquaTracking tracks the water and climate parameters of the user's tanks (aquariums, terrariums, paludariums). Start with list_vivariums to get the tanks, the user's time zone and local time. Dates sent to tools are local times in that zone. Nothing can be deleted through these tools.",
