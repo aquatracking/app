@@ -46,10 +46,10 @@ Consulter ses bacs et saisir un relevé en parlant à son assistant IA (Claude, 
   - délai de 5 secondes, corps de 10 Ko au plus, type JSON.
 - Le document est refusé si :
   - son `client_id` n'est pas exactement l'URL lue ;
-  - ses `redirect_uris` ne contiennent pas l'URL de retour demandée, à l'identique ;
-  - il déclare une méthode d'authentification autre que `none`.
-- Une URL de retour est en `https`, ou en `http` sur `localhost`, `127.0.0.1` ou `[::1]` (clients locaux).
-- Tant que le client ou l'URL de retour ne sont pas établis, une erreur s'affiche sur une **page d'erreur de l'instance** et ne redirige jamais vers l'URL de retour.
+  - ses `redirect_uris` ne contiennent pas l'URL de retour demandée, à l'identique.
+- La méthode d'authentification que le document déclare (`token_endpoint_auth_method`) est ignorée : tout client est traité comme public, authentifié seulement par PKCE et son URL de retour. ChatGPT, par exemple, déclare `private_key_jwt` et accepte aussi `none`.
+- Une URL de retour est en `https`, ou en `http` sur `localhost`, `127.0.0.1` ou `[::1]` (clients locaux), sans fragment ni identifiants, et fait au plus 2048 caractères.
+- Une demande invalide affiche une **page d'erreur de l'instance** et ne redirige jamais vers l'URL de retour, même une fois le client établi : avec les documents de métadonnées, n'importe qui peut déclarer une URL de retour, et une redirection automatique ferait de l'instance un redirecteur ouvert (RFC 9700). Seules les réponses à un consentement (« Autoriser », « Refuser ») vont à l'URL de retour.
 
 ### Autorisation et consentement
 - `GET /oauth/authorize` exige :
@@ -57,7 +57,7 @@ Consulter ses bacs et saisir un relevé en parlant à son assistant IA (Claude, 
   - `client_id` et `redirect_uri` ;
   - `code_challenge` avec `code_challenge_method=S256` ;
   - `resource` égal à `APP_URL` + `/mcp` (RFC 8707) ;
-  - `state`, que l'instance renvoie tel quel.
+  - `state`, facultatif, renvoyé tel quel s'il est fourni.
 - `scope` est facultatif. Les valeurs acceptées sont `read` et `write`, et `write` implique `read`. Sans `scope`, c'est `read write`.
 - Un utilisateur non connecté passe par la connexion habituelle ([02](02-auth-profile.md)), puis revient sur la demande avec tous ses paramètres.
 - La **page de consentement** affiche :
@@ -68,7 +68,8 @@ Consulter ses bacs et saisir un relevé en parlant à son assistant IA (Claude, 
   - les boutons « Autoriser » et « Refuser ».
 - **Autoriser** crée un code d'autorisation à usage unique, valable 5 minutes. L'instance redirige ensuite vers l'URL de retour avec `code`, `state` et `iss` (RFC 9207).
 - **Refuser** redirige vers l'URL de retour avec `error=access_denied`, `state` et `iss`.
-- Une demande invalide une fois le client et l'URL de retour établis (`resource` absent ou faux, `code_challenge` absent, `scope` inconnu) redirige avec l'erreur OAuth correspondante (`invalid_request`, `invalid_scope`).
+- Une demande invalide une fois le client et l'URL de retour établis affiche la page d'erreur avec l'erreur OAuth correspondante : `unsupported_response_type` (`response_type` autre que `code`), `invalid_request` (`code_challenge` absent ou méthode autre que `S256`, `state` de plus de 512 caractères), `invalid_target` (`resource` absent ou faux, RFC 8707), `invalid_scope` (`scope` inconnu).
+- La page de consentement porte la demande dans son formulaire, **chiffrée** avec la clé de l'instance pour cet utilisateur et valable 10 minutes, plutôt que dans le cookie de session, que ses URL pourraient faire dépasser 4 Ko. Plusieurs demandes peuvent ainsi attendre en même temps, dans plusieurs onglets. La réponse de l'utilisateur renvoie cette demande chiffrée, sa décision et les droits choisis. Une demande illisible, expirée ou chiffrée pour un autre utilisateur affiche la page d'erreur de l'instance.
 
 ### Jetons
 - `POST /oauth/token` accepte un corps `application/x-www-form-urlencoded`, sans cookie ni jeton CSRF. Il renvoie du JSON, avec `Cache-Control: no-store`.
@@ -85,7 +86,7 @@ Consulter ses bacs et saisir un relevé en parlant à son assistant IA (Claude, 
   - un **jeton d'accès** valable **1 heure** ;
   - un **jeton de rafraîchissement** ;
   - `token_type: "Bearer"`, `expires_in` et `scope` (les droits accordés).
-- Les erreurs suivent OAuth (`invalid_grant`, `invalid_request`, `unsupported_grant_type`), avec le statut 400.
+- Les erreurs suivent OAuth (`invalid_grant`, `invalid_request`, `invalid_target`, `unsupported_grant_type`), avec le statut 400.
 - Un jeton d'accès n'est valable que pour `/mcp`. Il est refusé par toutes les autres routes, et une session ne donne pas accès à `/mcp`.
 
 ### Application connectée ([CONTEXT](../CONTEXT.md#assistants-21))
@@ -94,7 +95,7 @@ Consulter ses bacs et saisir un relevé en parlant à son assistant IA (Claude, 
 - Sa **dernière utilisation** est mise à jour à chaque appel de `/mcp` authentifié, au plus une fois par heure.
 - Elle est supprimée, avec ses jetons :
   - quand l'utilisateur la **révoque** ;
-  - quand il **réinitialise son mot de passe** ([02](02-auth-profile.md), comme les remember me tokens) ;
+  - quand il **réinitialise son mot de passe** ([02](02-auth-profile.md), comme les remember me tokens), avec ses codes d'autorisation en attente ;
   - quand son compte est supprimé (cascade).
 - Changer son mot de passe depuis le profil ne la révoque pas.
 - Un administrateur ne voit pas les applications connectées des autres utilisateurs.
@@ -108,13 +109,15 @@ Consulter ses bacs et saisir un relevé en parlant à son assistant IA (Claude, 
 
 ### Serveur MCP
 - Transport **Streamable HTTP sans état** (SDK TypeScript officiel v2, `@modelcontextprotocol/server`) :
-  - une requête `POST /mcp` par message, avec une réponse JSON ;
+  - une requête `POST /mcp` par message, sans abonnement (`subscriptions/listen` refusé). La réponse est en JSON pour la révision 2026-07-28, jamais un flux ouvert ; une requête de l'ancienne révision (sans `MCP-Protocol-Version` 2026-07-28) est servie sans état par le SDK, avec une réponse en flux SSE d'un seul message ;
+  - le corps est transmis brut au SDK, sans passer par les transformations du bodyparser (espaces retirés, chaînes vides changées en `null`) ;
   - `GET /mcp` et `DELETE /mcp` répondent 405 ;
   - les versions du protocole acceptées sont celles que gère le SDK, y compris 2025-11-25 pour les assistants qui ne sont pas encore passés à 2026-07-28.
 - Une requête avec un en-tête `Origin` différent de l'origine de `APP_URL` est refusée (403). Sans `Origin`, comme pour les appels de serveur à serveur, elle est acceptée.
 - Le serveur se présente sous le nom `AquaTracking`, avec la version de `package.json`. Il n'expose que des **outils** : ni ressources ni prompts.
-- La liste des outils dépend des droits : une application connectée en lecture seule ne voit pas les outils de saisie. Un appel à un outil de saisie sans le droit `write` est refusé.
-- Les noms, descriptions et schémas des outils sont en anglais. Les **messages d'erreur** renvoyés à l'assistant (validation, règles métier) sont dans la **langue de l'utilisateur**, avec les mêmes textes que l'interface.
+- La liste des outils dépend des droits : une application connectée en lecture seule ne voit pas les outils de saisie. Un appel à un outil de saisie sans le droit `write` est refusé par le SDK comme un outil inconnu.
+- Les noms, descriptions et schémas des outils sont en anglais. Les **messages d'erreur** renvoyés à l'assistant (validation, règles métier) sont dans la **langue de l'utilisateur**, avec les mêmes textes que l'interface, chaque message de validation précédé du champ concerné (`values.ph: …`).
+- Exception : un argument qui ne respecte pas le schéma de l'outil (type JSON inattendu, champ requis absent, valeur hors de l'énumération) et un outil inconnu sont refusés par le SDK avant l'outil, en anglais, comme une erreur de protocole ou d'outil : ces appels ne sont pas journalisés par l'application.
 - Une erreur métier ou de validation est un résultat d'outil en erreur (`isError: true`) avec son message, pas une erreur du protocole. Un vivarium inexistant ou qui appartient à un autre utilisateur donne la même erreur « bac introuvable », comme les 404 de l'interface.
 
 ### Outils
@@ -158,7 +161,7 @@ Les valeurs sont des nombres JSON : pas de virgule décimale.
 Les limites passent par `@adonisjs/limiter` (store existant). Un dépassement répond **429** avec `Retry-After`.
 - `GET /oauth/authorize`, qui lit le document du client : 20 requêtes par minute par IP ;
 - `POST /oauth/token` : 20 requêtes par minute par IP ;
-- `POST /mcp` : 60 requêtes par minute par application connectée.
+- `POST /mcp` : 120 requêtes par minute par IP, avant la vérification du jeton (vérifier un jeton écrit sa dernière utilisation, même quand son secret est faux), puis 60 par minute par application connectée.
 
 ### Journalisation
 Chaque appel d'outil est journalisé dans les logs JSON de l'application. Le journal contient :
@@ -169,7 +172,7 @@ Chaque appel d'outil est journalisé dans les logs JSON de l'application. Le jou
 Rien n'est conservé en base : un relevé saisi par un assistant ne garde pas son origine.
 
 ### Ajouts à la feature 02
-- La réinitialisation du mot de passe supprime aussi les applications connectées de l'utilisateur (critère MCP-22).
+- La réinitialisation du mot de passe supprime aussi les applications connectées de l'utilisateur et ses codes d'autorisation en attente (critère MCP-22).
 - La page de profil reçoit la section « Applications connectées ».
 
 ## Données
@@ -185,12 +188,13 @@ Voir le [modèle de données](../data-model.md).
 ## Routes et pages
 | Méthode | Route | Action | Page |
 |---|---|---|---|
-| GET | `/.well-known/oauth-protected-resource/mcp` et `/.well-known/oauth-protected-resource` | `oauth_metadata.protectedResource` | — (JSON) |
-| GET | `/.well-known/oauth-authorization-server` | `oauth_metadata.authorizationServer` | — (JSON) |
+| GET | `/.well-known/oauth-protected-resource/mcp` et `/.well-known/oauth-protected-resource` | `oauth.protected_resource` et `oauth.protected_resource_root` | — (JSON) |
+| GET | `/.well-known/oauth-authorization-server` | `oauth.authorization_server` | — (JSON) |
 | GET | `/oauth/authorize` | `oauth_authorizations.show` | `oauth/authorize` (consentement) ou `oauth/error` |
 | POST | `/oauth/authorize` | `oauth_authorizations.store` | — (redirection vers le client) |
 | POST | `/oauth/token` | `oauth_tokens.store` | — (JSON) |
-| POST | `/mcp` | `mcp.handle` | — (JSON-RPC) |
+| POST | `/mcp` | `mcp.handle` (middleware `mcpAuth`) | — (JSON-RPC) |
+| GET, DELETE | `/mcp` | `mcp.methodNotAllowed` (routes `mcp.get`, `mcp.delete`) | — (405) |
 | DELETE | `/profile/connected-apps/:id` | `connected_apps.destroy` | — (retour au profil) |
 
 `/oauth/token` et `/mcp` sont exclus de la protection CSRF : ils n'utilisent ni cookie ni session.
@@ -208,8 +212,8 @@ Voir le [modèle de données](../data-model.md).
 - **MCP-3** Un `client_id` dont l'hôte se résout vers une adresse de bouclage ou privée (`127.0.0.1`, `10.0.0.5`, `::1`) est refusé sans que l'instance s'y connecte. Une redirection HTTP du document n'est pas suivie.
 - **MCP-4** Un utilisateur non connecté qui ouvre une demande d'autorisation passe par la connexion, puis voit le consentement de la même demande.
 - **MCP-5** La page de consentement, rendue par le serveur (SSR), affiche le nom du client, le domaine de son `client_id` et les droits demandés. Pour un client qui demande `read write`, l'utilisateur peut n'accorder que la lecture.
-- **MCP-6** « Autoriser » redirige vers l'URL de retour avec `code`, le `state` reçu et `iss` = `APP_URL`. « Refuser » redirige avec `error=access_denied`, le `state` et `iss`, et ne crée ni code ni application connectée.
-- **MCP-7** Une demande sans `code_challenge`, avec `code_challenge_method=plain`, sans `resource` ou avec un autre `resource` est refusée avec l'erreur OAuth correspondante.
+- **MCP-6** « Autoriser » redirige vers l'URL de retour avec `code`, le `state` reçu et `iss` = `APP_URL`. « Refuser » redirige avec `error=access_denied`, le `state` et `iss`, et ne crée ni code ni application connectée. Une réponse sans demande valide de l'utilisateur (illisible, expirée après 10 minutes, ou d'un autre utilisateur) est refusée.
+- **MCP-7** Une demande sans `code_challenge`, avec `code_challenge_method=plain`, sans `resource` ou avec un autre `resource`, avec un `scope` inconnu, un `response_type` autre que `code` ou un `state` de plus de 512 caractères affiche la page d'erreur de l'instance avec l'erreur OAuth correspondante, sans rediriger vers l'URL de retour ni créer de code.
 
 ### Jetons
 - **MCP-8** L'échange d'un code valide avec le bon `code_verifier` renvoie un jeton d'accès valable 1 heure, un jeton de rafraîchissement et les droits accordés, et crée l'application connectée.
@@ -224,19 +228,19 @@ Voir le [modèle de données](../data-model.md).
 - **MCP-15** `list_vivariums` renvoie les vivariums de l'utilisateur, archivés marqués, avec son fuseau et son heure locale, et aucun vivarium d'un autre utilisateur. Le résultat est le même pour un administrateur.
 - **MCP-16** `get_vivarium`, `list_readings`, `get_series`, `create_reading` et `update_reading` sur le vivarium d'un autre utilisateur, ou sur un identifiant inexistant, renvoient la même erreur « bac introuvable » et ne modifient rien.
 - **MCP-17** `get_vivarium`, `list_readings` et `get_series` renvoient les mêmes dernières valeurs, variations, relevés paginés et séries que le tableau de bord, l'historique et le graphe pour les mêmes données.
-- **MCP-18** Pour un utilisateur en `Europe/Paris`, `create_reading` avec `measuredAt` = `2027-01-15T18:00:37` enregistre les mesures à `17:00:00Z`, avec `source = manual`. Une valeur hors bornes, un type non suivi, une date dans le futur ou avant la mise en service, une heure inexistante ou un type déjà mesuré à cette minute sont refusés avec un message en français, et aucune mesure n'est créée. Une `measuredAt` avec décalage (`+01:00` ou `Z`) est refusée.
+- **MCP-18** Pour un utilisateur en `Europe/Paris`, `create_reading` avec `measuredAt` = `2026-01-15T18:00:37` enregistre les mesures à `17:00:00Z`, avec `source = manual`. Une valeur hors bornes, un type non suivi, une date dans le futur ou avant la mise en service, une heure inexistante ou un type déjà mesuré à cette minute sont refusés avec un message en français, et aucune mesure n'est créée. Une `measuredAt` avec décalage (`+01:00` ou `Z`) est refusée.
 - **MCP-19** `update_reading` remplace les valeurs fournies, ajoute les types absents, laisse intacts les types non fournis et déplace le relevé avec `newMeasuredAt`. Sans `newMeasuredAt`, l'instant est conservé, y compris pour un relevé situé dans la seconde occurrence d'une heure répétée. Il n'existe aucun moyen de retirer une valeur, et aucun outil ne supprime de relevé.
 - **MCP-20** `create_reading` et `update_reading` sur un vivarium archivé sont refusés et ne créent ni ne modifient aucune mesure. Les outils de lecture fonctionnent sur un vivarium archivé.
 - **MCP-21** Les messages d'erreur des outils sont dans la langue de l'utilisateur (`fr` et `en`).
 
 ### Profil et révocation
-- **MCP-22** ([AUTH-10](02-auth-profile.md)) Une réinitialisation du mot de passe supprime les applications connectées de l'utilisateur, et leurs jetons sont ensuite refusés. Un changement de mot de passe depuis le profil ne les supprime pas.
+- **MCP-22** ([AUTH-10](02-auth-profile.md)) Une réinitialisation du mot de passe supprime les applications connectées de l'utilisateur et ses codes d'autorisation en attente, et leurs jetons et codes sont ensuite refusés. Un changement de mot de passe depuis le profil ne les supprime pas.
 - **MCP-23** La section du profil, rendue par le serveur (SSR), affiche l'URL du serveur MCP et les applications connectées de l'utilisateur seul, avec leurs droits et leur dernière utilisation.
 - **MCP-24** Révoquer une application connectée la supprime avec ses jetons : l'appel suivant à `/mcp` répond 401 et le rafraîchissement est refusé. Révoquer l'application connectée d'un autre utilisateur répond 404 et ne supprime rien.
 - **MCP-25** Supprimer un utilisateur depuis l'administration supprime ses applications connectées, ses codes d'autorisation et ses jetons.
 - **MCP-26** La dernière utilisation d'une application connectée est mise à jour par un appel à `/mcp`, au plus une fois par heure.
 
 ### Protection
-- **MCP-27** Une requête `/mcp` avec un `Origin` étranger est refusée (403). `GET /mcp` répond 405.
-- **MCP-28** Au-delà de 60 appels par minute, `/mcp` répond 429 avec `Retry-After` pour cette application connectée seulement. Au-delà de 20 requêtes par minute par IP, `/oauth/token` et `/oauth/authorize` répondent 429.
+- **MCP-27** Une requête `/mcp` avec un `Origin` étranger est refusée (403). `GET /mcp` et `DELETE /mcp` répondent 405.
+- **MCP-28** Au-delà de 60 appels par minute, `/mcp` répond 429 avec `Retry-After` pour cette application connectée seulement. Au-delà de 120 requêtes par minute par IP, `/mcp` répond 429, avant même de vérifier le jeton. Au-delà de 20 requêtes par minute par IP, `/oauth/token` et `/oauth/authorize` répondent 429 avec `Retry-After`.
 - **MCP-29** Un appel d'outil écrit une ligne de log avec l'utilisateur, l'application connectée, l'outil et le résultat, sans les valeurs saisies ni le jeton.

@@ -5,15 +5,17 @@ type Messages = Record<string, string>
 
 /**
  * The translation files of the server ("resources/lang/<locale>/<file>.json"),
- * loaded on demand, one chunk per language (vite.config.ts). The emails
- * and the validation messages are only used by the server: validation
- * errors reach the pages already translated.
+ * loaded on demand, one chunk per language (vite.config.ts). The emails,
+ * the validation messages and the messages sent to the assistants are
+ * only used by the server: validation errors reach the pages already
+ * translated.
  */
 const files = import.meta.glob<Record<string, unknown>>(
   [
     '../../resources/lang/*/*.json',
     '!../../resources/lang/*/emails.json',
     '!../../resources/lang/*/validator.json',
+    '!../../resources/lang/*/assistant.json',
   ],
   { import: 'default' }
 )

@@ -10,9 +10,46 @@
 import { middleware } from '#start/kernel'
 import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
-import { forgotPasswordThrottle, setupThrottle } from '#start/limiter'
+import {
+  forgotPasswordThrottle,
+  mcpThrottle,
+  oauthAuthorizeThrottle,
+  oauthTokenThrottle,
+  setupThrottle,
+} from '#start/limiter'
 
 router.get('/health/live', [controllers.HealthChecks, 'live'])
+
+/**
+ * Assistants (docs/features/08-mcp.md): OAuth discovery and tokens, and
+ * the MCP server, authenticated by an access token of a connected app.
+ * The consent page is with the pages of signed-in users.
+ */
+router
+  .get('/.well-known/oauth-protected-resource/mcp', [
+    controllers.oauth.OauthMetadata,
+    'protectedResource',
+  ])
+  .as('oauth.protected_resource')
+router
+  .get('/.well-known/oauth-protected-resource', [
+    controllers.oauth.OauthMetadata,
+    'protectedResource',
+  ])
+  .as('oauth.protected_resource_root')
+router
+  .get('/.well-known/oauth-authorization-server', [
+    controllers.oauth.OauthMetadata,
+    'authorizationServer',
+  ])
+  .as('oauth.authorization_server')
+router.post('/oauth/token', [controllers.oauth.OauthTokens, 'store']).use(oauthTokenThrottle)
+router
+  .post('/mcp', [controllers.Mcp, 'handle'])
+  .use([mcpThrottle, middleware.mcpAuth()])
+  .as('mcp.handle')
+router.get('/mcp', [controllers.Mcp, 'methodNotAllowed']).as('mcp.get')
+router.delete('/mcp', [controllers.Mcp, 'methodNotAllowed']).as('mcp.delete')
 
 router.get('/setup', [controllers.Setup, 'show'])
 router.post('/setup', [controllers.Setup, 'store']).use(setupThrottle)
@@ -44,6 +81,14 @@ router
     router.get('/profile', [controllers.Profile, 'edit'])
     router.put('/profile', [controllers.Profile, 'update'])
     router.put('/profile/password', [controllers.Profile, 'updatePassword'])
+    router
+      .delete('/profile/connected-apps/:id', [controllers.ConnectedApps, 'destroy'])
+      .where('id', router.matchers.uuid())
+
+    router
+      .get('/oauth/authorize', [controllers.oauth.OauthAuthorizations, 'show'])
+      .use(oauthAuthorizeThrottle)
+    router.post('/oauth/authorize', [controllers.oauth.OauthAuthorizations, 'store'])
 
     /**
      * Vivariums (docs/features/04-vivariums.md). The home page lists them.

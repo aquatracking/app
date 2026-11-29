@@ -13,5 +13,25 @@
     "new": "Nouveau mot de passe",
     "submit": "Changer le mot de passe"
   },
-  "password_changed": "Votre mot de passe a été changé."
+  "password_changed": "Votre mot de passe a été changé.",
+  "connected_apps": {
+    "title": "Applications connectées",
+    "description": "Assistants IA (Claude, ChatGPT…) qui peuvent consulter vos bacs et saisir des relevés.",
+    "mcp_url": "URL du serveur MCP",
+    "mcp_url_hint": "Collez cette URL dans les réglages de votre assistant, comme connecteur personnalisé.",
+    "copy": "Copier",
+    "copied": "URL copiée.",
+    "empty": "Aucune application connectée.",
+    "read": "Lecture seule",
+    "write": "Lecture et saisie",
+    "connected_on": "Connectée le {date}",
+    "last_used": "Dernière utilisation : {date}",
+    "never_used": "Jamais utilisée",
+    "revoke": "Révoquer",
+    "revoke_title": "Révoquer {name} ?",
+    "revoke_description": "L'assistant n'aura plus accès à vos bacs. Pour le reconnecter, il faudra l'autoriser de nouveau.",
+    "revoke_submit": "Révoquer l'accès",
+    "cancel": "Annuler",
+    "revoked": "L'accès de {name} a été révoqué."
+  }
 }

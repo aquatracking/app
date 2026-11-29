@@ -30,5 +30,11 @@ export default {
         },
       },
     },
+    /**
+     * Rights of an assistant (docs/features/08-mcp.md): PostgreSQL returns
+     * a "text[]" as an array of strings.
+     */
+    connected_apps: { columns: { scopes: { tsType: 'string[]' } } },
+    oauth_authorization_codes: { columns: { scopes: { tsType: 'string[]' } } },
   },
 } satisfies SchemaRules

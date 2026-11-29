@@ -5,6 +5,13 @@ type ParamValue = string | number | bigint | boolean
 export type ScannedRoutes = {
   ALL: {
     'health_checks.live': { paramsTuple?: []; params?: {} }
+    'oauth.protected_resource': { paramsTuple?: []; params?: {} }
+    'oauth.protected_resource_root': { paramsTuple?: []; params?: {} }
+    'oauth.authorization_server': { paramsTuple?: []; params?: {} }
+    'oauth_tokens.store': { paramsTuple?: []; params?: {} }
+    'mcp.handle': { paramsTuple?: []; params?: {} }
+    'mcp.get': { paramsTuple?: []; params?: {} }
+    'mcp.delete': { paramsTuple?: []; params?: {} }
     'setup.show': { paramsTuple?: []; params?: {} }
     'setup.store': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
@@ -19,6 +26,9 @@ export type ScannedRoutes = {
     'profile.edit': { paramsTuple?: []; params?: {} }
     'profile.update': { paramsTuple?: []; params?: {} }
     'profile.update_password': { paramsTuple?: []; params?: {} }
+    'connected_apps.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'oauth_authorizations.show': { paramsTuple?: []; params?: {} }
+    'oauth_authorizations.store': { paramsTuple?: []; params?: {} }
     'vivariums.index': { paramsTuple?: []; params?: {} }
     'vivariums.archived': { paramsTuple?: []; params?: {} }
     'vivariums.create': { paramsTuple?: []; params?: {} }
@@ -52,12 +62,17 @@ export type ScannedRoutes = {
   }
   GET: {
     'health_checks.live': { paramsTuple?: []; params?: {} }
+    'oauth.protected_resource': { paramsTuple?: []; params?: {} }
+    'oauth.protected_resource_root': { paramsTuple?: []; params?: {} }
+    'oauth.authorization_server': { paramsTuple?: []; params?: {} }
+    'mcp.get': { paramsTuple?: []; params?: {} }
     'setup.show': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
     'registration.create': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'password_reset.create': { paramsTuple?: []; params?: {} }
     'password_reset.edit': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'profile.edit': { paramsTuple?: []; params?: {} }
+    'oauth_authorizations.show': { paramsTuple?: []; params?: {} }
     'vivariums.index': { paramsTuple?: []; params?: {} }
     'vivariums.archived': { paramsTuple?: []; params?: {} }
     'vivariums.create': { paramsTuple?: []; params?: {} }
@@ -73,12 +88,17 @@ export type ScannedRoutes = {
   }
   HEAD: {
     'health_checks.live': { paramsTuple?: []; params?: {} }
+    'oauth.protected_resource': { paramsTuple?: []; params?: {} }
+    'oauth.protected_resource_root': { paramsTuple?: []; params?: {} }
+    'oauth.authorization_server': { paramsTuple?: []; params?: {} }
+    'mcp.get': { paramsTuple?: []; params?: {} }
     'setup.show': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
     'registration.create': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'password_reset.create': { paramsTuple?: []; params?: {} }
     'password_reset.edit': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'profile.edit': { paramsTuple?: []; params?: {} }
+    'oauth_authorizations.show': { paramsTuple?: []; params?: {} }
     'vivariums.index': { paramsTuple?: []; params?: {} }
     'vivariums.archived': { paramsTuple?: []; params?: {} }
     'vivariums.create': { paramsTuple?: []; params?: {} }
@@ -93,12 +113,15 @@ export type ScannedRoutes = {
     'admin.invitations.index': { paramsTuple?: []; params?: {} }
   }
   POST: {
+    'oauth_tokens.store': { paramsTuple?: []; params?: {} }
+    'mcp.handle': { paramsTuple?: []; params?: {} }
     'setup.store': { paramsTuple?: []; params?: {} }
     'session.store': { paramsTuple?: []; params?: {} }
     'registration.store': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'password_reset.store': { paramsTuple?: []; params?: {} }
     'password_reset.update': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'session.destroy': { paramsTuple?: []; params?: {} }
+    'oauth_authorizations.store': { paramsTuple?: []; params?: {} }
     'vivariums.store': { paramsTuple?: []; params?: {} }
     'vivariums.archive': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vivariums.unarchive': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -108,6 +131,15 @@ export type ScannedRoutes = {
     'admin.invitations.store': { paramsTuple?: []; params?: {} }
     'admin.invitations.renew': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
+  DELETE: {
+    'mcp.delete': { paramsTuple?: []; params?: {} }
+    'connected_apps.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'vivarium_images.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'tracked_measures.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'trackedMeasureId': ParamValue} }
+    'measures.destroy_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
+    'admin.users.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.invitations.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+  }
   PUT: {
     'profile.update': { paramsTuple?: []; params?: {} }
     'profile.update_password': { paramsTuple?: []; params?: {} }
@@ -116,13 +148,6 @@ export type ScannedRoutes = {
     'tracked_measures.reorder': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.update_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'admin.users.toggle_admin': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-  }
-  DELETE: {
-    'vivarium_images.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'tracked_measures.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'trackedMeasureId': ParamValue} }
-    'measures.destroy_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
-    'admin.users.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'admin.invitations.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {

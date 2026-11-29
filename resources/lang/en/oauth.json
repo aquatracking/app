@@ -1,0 +1,28 @@
+{
+  "authorize": {
+    "title": "Connect an assistant",
+    "description": "{name} asks for access to your tanks.",
+    "client_host": "App identified by {host}",
+    "redirect_host": "You will then be sent back to {host}.",
+    "access_label": "Access granted",
+    "read": "Read only",
+    "read_description": "View your tanks, their last values, their history and their charts.",
+    "write": "Read and write",
+    "write_description": "Also create readings and complete or correct existing readings. The assistant cannot delete anything.",
+    "revoke_hint": "You can remove this access at any time from your profile.",
+    "allow": "Allow",
+    "deny": "Deny"
+  },
+  "error": {
+    "title": "Cannot connect",
+    "invalid_client_id": "The app asking for access is not properly identified.",
+    "invalid_redirect_uri": "The return address of the app is not allowed.",
+    "invalid_client_document": "The description of the app is invalid.",
+    "unreachable_client_document": "The description of the app could not be read.",
+    "expired_request": "This request has expired. Start the connection again from your assistant.",
+    "invalid_request": "The request of the app is incomplete or invalid.",
+    "invalid_scope": "The app asks for rights this instance does not know.",
+    "invalid_target": "The app does not target the MCP server of this instance.",
+    "unsupported_response_type": "The app uses a type of request this instance does not support."
+  }
+}

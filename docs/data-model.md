@@ -93,14 +93,14 @@ Unique (`user_id`, `client_id`) : une seule application connectée par utilisate
 | `id` | uuid | PK |
 | `user_id` | uuid | FK `users` cascade |
 | `token_hash` | text | unique |
-| `client_id` | text | requis, comme `connected_apps.client_id` |
-| `client_name` | text | requis, comme `connected_apps.client_name` |
+| `client_id` | text | requis, ≤ 2048 caractères, comme `connected_apps.client_id` |
+| `client_name` | text | requis, ≤ 200 caractères, comme `connected_apps.client_name` |
 | `redirect_uri` | text | requis, URL de retour exacte de la demande |
 | `code_challenge` | text | requis, défi PKCE S256 |
 | `scopes` | text[] | requis, même contrainte que `connected_apps.scopes` |
 | `expires_at` | timestamptz | création + 5 minutes |
 
-Supprimé à sa première présentation à `/oauth/token`, que l'échange réussisse ou non. Les codes expirés de l'utilisateur sont supprimés à chaque nouveau code. L'application connectée n'est créée qu'à l'échange du code : un consentement sans échange ne laisse qu'un code, qui expire.
+Supprimé à sa première présentation à `/oauth/token`, que l'échange réussisse ou non, et à la réinitialisation du mot de passe de l'utilisateur. Les codes expirés de l'utilisateur sont supprimés à chaque nouveau code. L'application connectée n'est créée qu'à l'échange du code : un consentement sans échange ne laisse qu'un code, qui expire.
 
 ### `auth_access_tokens`
 Table standard des access tokens d'`@adonisjs/auth`, utilisée avec `ConnectedApp` comme modèle « tokenable » ([ADR 0008](adr/0008-serveur-oauth-integre-cimd.md)) : `tokenable_id` uuid → `connected_apps.id` en cascade, `hash` unique, `abilities` (droits de l'application connectée), `expires_at` (création + 1 heure), `last_used_at`. Comme `remember_me_tokens`, sa clé `id` est un entier auto-incrémenté et elle est exclue de la génération de `database/schema.ts`. Les jetons expirés de l'application connectée sont supprimés à chaque nouveau jeton.

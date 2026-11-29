@@ -36,7 +36,14 @@ const shieldConfig = defineConfig({
      * Route patterns to exclude from CSRF checks.
      * Useful for external webhooks or API endpoints.
      */
-    exceptRoutes: [],
+    exceptRoutes: [
+      /**
+       * Called by the assistants, without cookie nor session
+       * (docs/features/08-mcp.md).
+       */
+      '/oauth/token',
+      '/mcp',
+    ],
 
     /**
      * Expose an encrypted XSRF-TOKEN cookie for frontend HTTP clients.

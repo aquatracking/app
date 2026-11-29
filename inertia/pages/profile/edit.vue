@@ -9,13 +9,20 @@ import { useI18n } from '~/composables/use_i18n'
 import NameFields from '~/components/users/name_fields.vue'
 import PasswordFields from '~/components/users/password_fields.vue'
 import PreferenceFields from '~/components/users/preference_fields.vue'
+import ConnectedAppsCard from '~/components/users/connected_apps_card.vue'
+import type { Data } from '@generated/data'
 import { browserTimezone, listedTimezone } from '~/timezones'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '~/components/ui/field'
 
 defineOptions({ layout: AppLayout })
 
-const props = defineProps<{ locales: string[]; timezones: string[] }>()
+const props = defineProps<{
+  locales: string[]
+  timezones: string[]
+  mcpUrl: string
+  connectedApps: Data.ConnectedApp[]
+}>()
 
 const { t } = useI18n()
 const page = usePage()
@@ -132,5 +139,7 @@ onMounted(() => {
         </Form>
       </CardContent>
     </Card>
+
+    <ConnectedAppsCard :mcp-url="props.mcpUrl" :connected-apps="props.connectedApps" />
   </div>
 </template>

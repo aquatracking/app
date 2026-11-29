@@ -142,7 +142,8 @@ test.group('Administration of users', (group) => {
     const admin = await UserFactory.merge({ isAdmin: true }).create()
     const user = await UserFactory.merge({ email: 'grace@example.com', isAdmin: true }).create()
     await User.rememberMeTokens.create(user, '1 year')
-    await new PasswordResetService().createToken(user)
+    const passwordResetService = await app.container.make(PasswordResetService)
+    await passwordResetService.createToken(user)
 
     const response = await deleteUser(client, admin, user, ' Grace@Example.com ')
 
@@ -231,7 +232,8 @@ test.group('Administration of users', (group) => {
   }) => {
     const admin = await UserFactory.merge({ isAdmin: true }).create()
     const user = await UserFactory.merge({ email: 'grace@example.com' }).create()
-    const previous = await new PasswordResetService().createToken(user)
+    const passwordResetService = await app.container.make(PasswordResetService)
+    const previous = await passwordResetService.createToken(user)
 
     const response = await createPasswordReset(client, admin, user)
 
