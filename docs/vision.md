@@ -36,7 +36,7 @@ L'ordre est celui de l'implémentation : chaque feature est livrable et testable
 
 ## Après la 2.0
 
-Features développées après la 2.0, publiées dans une version à définir.
+Features développées après la 2.0, publiées en **2.1.0**.
 
 | # | Feature | Spec |
 |---|---|---|
