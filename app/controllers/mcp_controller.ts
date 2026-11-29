@@ -23,6 +23,9 @@ const handler = createMcpHandler(
  */
 export default class McpController {
   async handle({ request, response, connectedApp }: HttpContext) {
+    if (!connectedApp) {
+      throw new Error('McpController needs McpAuthMiddleware')
+    }
     /**
      * The raw body: the body parser trims strings and turns empty ones
      * into null, which would change the arguments of the tools.

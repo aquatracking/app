@@ -234,13 +234,22 @@ test.group('Assistants: connected apps', (group) => {
     expectStatus(await mcpRequest(client, other.token, { method: 'tools/list' }), 200)
   })
 
-  test('MCP-28 beyond 120 calls per minute and per IP, /mcp answers 429 before checking the token', async ({
+  test('MCP-28 beyond 30 failed authentications per minute and per IP, /mcp answers 429 before checking the token', async ({
     assert,
     client,
   }) => {
-    await UserFactory.create()
+    /**
+     * Authenticated calls do not count per IP: three connected apps,
+     * 150 calls from the same address, each app under its own 60.
+     */
+    for (let index = 0; index < 3; index++) {
+      const { token } = await connectApp(await UserFactory.create())
+      for (let call = 0; call < 50; call++) {
+        expectStatus(await mcpRequest(client, token, { method: 'tools/list' }), 200)
+      }
+    }
 
-    for (let call = 0; call < 120; call++) {
+    for (let call = 0; call < 30; call++) {
       expectStatus(await mcpRequest(client, 'mat_1.wrong', { method: 'tools/list' }), 401)
     }
     const limited = await mcpRequest(client, 'mat_1.wrong', { method: 'tools/list' })

@@ -113,6 +113,39 @@ test.group('Assistants: discovery and authorization', (group) => {
     assert.isNull(await OauthAuthorizationCode.findBy('user_id', user.id))
   })
 
+  test('MCP-2 a loopback redirect URI is compared without its port, any other one exactly', async ({
+    client,
+  }) => {
+    const user = await UserFactory.create()
+    serveClients({
+      [CLIENT_ID]: clientDocument({
+        redirect_uris: [REDIRECT_URI, 'http://localhost/callback', 'http://127.0.0.1/callback'],
+      }),
+    })
+    const { challenge } = pkce()
+    const authorize = (redirectUri: string) =>
+      client
+        .get('/oauth/authorize')
+        .qs(authorizeQuery(challenge, { redirect_uri: redirectUri }))
+        .withInertia()
+        .loginAs(user)
+        .redirects(0)
+
+    for (const accepted of ['http://localhost:51234/callback', 'http://127.0.0.1:8080/callback']) {
+      const response = await authorize(accepted)
+      response.assertStatus(200)
+      response.assertInertiaComponent('oauth/authorize')
+    }
+    for (const refused of [
+      'http://localhost:51234/other',
+      'https://assistant.example.com:8443/oauth/callback',
+    ]) {
+      const response = await authorize(refused)
+      response.assertStatus(400)
+      response.assertInertiaPropsContains({ reason: 'invalid_redirect_uri' })
+    }
+  })
+
   test('MCP-4 a guest goes through the login, then sees the consent of the same request', async ({
     client,
     assert,

@@ -12,7 +12,6 @@ import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
 import {
   forgotPasswordThrottle,
-  mcpThrottle,
   oauthAuthorizeThrottle,
   oauthTokenThrottle,
   setupThrottle,
@@ -44,10 +43,7 @@ router
   ])
   .as('oauth.authorization_server')
 router.post('/oauth/token', [controllers.oauth.OauthTokens, 'store']).use(oauthTokenThrottle)
-router
-  .post('/mcp', [controllers.Mcp, 'handle'])
-  .use([mcpThrottle, middleware.mcpAuth()])
-  .as('mcp.handle')
+router.post('/mcp', [controllers.Mcp, 'handle']).use(middleware.mcpAuth()).as('mcp.handle')
 router.get('/mcp', [controllers.Mcp, 'methodNotAllowed']).as('mcp.get')
 router.delete('/mcp', [controllers.Mcp, 'methodNotAllowed']).as('mcp.delete')
 

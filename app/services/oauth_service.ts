@@ -223,58 +223,63 @@ export class OAuthService {
     } = this.requireStrings(params, ['code', 'code_verifier', 'client_id', 'redirect_uri'])
     this.assertResource(params.resource)
 
-    let outcome: { app: ConnectedApp; refreshToken: string } | { error: string }
-    try {
-      outcome = await db.transaction(async (trx) => {
-        const row = await OauthAuthorizationCode.query({ client: trx })
-          .where('token_hash', hashToken(code))
-          .forUpdate()
-          .first()
-        if (!row) {
-          return { error: 'Unknown or already used code' }
-        }
-        /**
-         * Deleted before any check, and the transaction is committed even
-         * when one fails: a code is presented only once.
-         */
-        await row.useTransaction(trx).delete()
-        if (row.expiresAt <= DateTime.now()) {
-          return { error: 'Expired code' }
-        }
-        if (row.clientId !== clientId || row.redirectUri !== redirectUri) {
-          return { error: 'The code was issued to another client or redirect_uri' }
-        }
-        if (!CODE_VERIFIER.test(verifier) || this.challengeOf(verifier) !== row.codeChallenge) {
-          return { error: 'Invalid code_verifier' }
-        }
-
-        await ConnectedApp.query({ client: trx })
-          .where('user_id', row.userId)
-          .where('client_id', row.clientId)
-          .delete()
-        const refreshToken = this.generateRefreshToken()
-        const app = await ConnectedApp.create(
-          {
-            userId: row.userId,
-            clientId: row.clientId,
-            clientName: row.clientName,
-            scopes: row.scopes,
-            refreshTokenHash: hashToken(refreshToken),
-          },
-          { client: trx }
-        )
-        return { app, refreshToken }
-      })
-    } catch (error) {
-      /**
-       * Two codes of the same user and client exchanged at once: the
-       * second insertion breaks the unique index.
-       */
-      if (isUniqueViolation(error)) {
-        throw new OauthException('invalid_grant', 'Concurrent authorization of the same client')
+    const outcome = await db.transaction(async (trx) => {
+      const row = await OauthAuthorizationCode.query({ client: trx })
+        .where('token_hash', hashToken(code))
+        .forUpdate()
+        .first()
+      if (!row) {
+        return { error: 'Unknown or already used code' }
       }
-      throw error
-    }
+      /**
+       * Deleted before any check, and the transaction is committed even
+       * when one fails: a code is presented only once. The lock on the
+       * code is held until the connected app exists, which a password
+       * reset waits for (ConnectedAppService.revokeAll).
+       */
+      await row.useTransaction(trx).delete()
+      if (row.expiresAt <= DateTime.now()) {
+        return { error: 'Expired code' }
+      }
+      if (row.clientId !== clientId || row.redirectUri !== redirectUri) {
+        return { error: 'The code was issued to another client or redirect_uri' }
+      }
+      if (!CODE_VERIFIER.test(verifier) || this.challengeOf(verifier) !== row.codeChallenge) {
+        return { error: 'Invalid code_verifier' }
+      }
+
+      /**
+       * In a savepoint: when two codes of the same user and client are
+       * exchanged at once, the second insertion breaks the unique index
+       * and only the savepoint is rolled back, not the deletion of the
+       * code.
+       */
+      try {
+        return await trx.transaction(async (savepoint) => {
+          await ConnectedApp.query({ client: savepoint })
+            .where('user_id', row.userId)
+            .where('client_id', row.clientId)
+            .delete()
+          const refreshToken = this.generateRefreshToken()
+          const app = await ConnectedApp.create(
+            {
+              userId: row.userId,
+              clientId: row.clientId,
+              clientName: row.clientName,
+              scopes: row.scopes,
+              refreshTokenHash: hashToken(refreshToken),
+            },
+            { client: savepoint }
+          )
+          return { app, refreshToken }
+        })
+      } catch (error) {
+        if (isUniqueViolation(error)) {
+          return { error: 'Concurrent authorization of the same client' }
+        }
+        throw error
+      }
+    })
 
     if ('error' in outcome) {
       throw new OauthException('invalid_grant', outcome.error)

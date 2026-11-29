@@ -46,7 +46,7 @@ Consulter ses bacs et saisir un relevé en parlant à son assistant IA (Claude, 
   - délai de 5 secondes, corps de 10 Ko au plus, type JSON.
 - Le document est refusé si :
   - son `client_id` n'est pas exactement l'URL lue ;
-  - ses `redirect_uris` ne contiennent pas l'URL de retour demandée, à l'identique.
+  - ses `redirect_uris` ne contiennent pas l'URL de retour demandée, à l'identique ; seule exception, une URL de retour en `http` sur `localhost`, `127.0.0.1` ou `[::1]` est comparée sans son port : un client local (Claude Code) déclare `http://localhost/callback` et écoute sur un port choisi à chaque connexion (RFC 8252, section 7.3).
 - La méthode d'authentification que le document déclare (`token_endpoint_auth_method`) est ignorée : tout client est traité comme public, authentifié seulement par PKCE et son URL de retour. ChatGPT, par exemple, déclare `private_key_jwt` et accepte aussi `none`.
 - Une URL de retour est en `https`, ou en `http` sur `localhost`, `127.0.0.1` ou `[::1]` (clients locaux), sans fragment ni identifiants, et fait au plus 2048 caractères.
 - Une demande invalide affiche une **page d'erreur de l'instance** et ne redirige jamais vers l'URL de retour, même une fois le client établi : avec les documents de métadonnées, n'importe qui peut déclarer une URL de retour, et une redirection automatique ferait de l'instance un redirecteur ouvert (RFC 9700). Seules les réponses à un consentement (« Autoriser », « Refuser ») vont à l'URL de retour.
@@ -164,7 +164,7 @@ Les valeurs sont des nombres JSON : pas de virgule décimale.
 Les limites passent par `@adonisjs/limiter` (store existant). Un dépassement répond **429** avec `Retry-After`.
 - `GET /oauth/authorize`, qui lit le document du client : 20 requêtes par minute par IP ;
 - `POST /oauth/token` : 20 requêtes par minute par IP ;
-- `POST /mcp` : 120 requêtes par minute par IP, avant la vérification du jeton (vérifier un jeton écrit sa dernière utilisation, même quand son secret est faux), puis 60 par minute par application connectée.
+- `POST /mcp` : 60 requêtes par minute par application connectée, et 30 **échecs d'authentification** par minute par IP ; au-delà, l'IP est refusée avant même la vérification du jeton (vérifier un jeton écrit sa dernière utilisation, même quand son secret est faux). Seuls les échecs comptent par IP : les assistants de tous les utilisateurs d'une instance appellent depuis les mêmes adresses de leur éditeur.
 
 ### Journalisation
 Chaque appel d'outil est journalisé dans les logs JSON de l'application. Le journal contient :
@@ -211,7 +211,7 @@ Voir le [modèle de données](../data-model.md).
 
 ### Découverte et autorisation
 - **MCP-1** `POST /mcp` sans jeton répond 401 avec `WWW-Authenticate` qui pointe vers les métadonnées de la ressource protégée. Ces métadonnées et celles du serveur d'autorisation contiennent les champs de la spec : `resource` = `APP_URL/mcp`, `issuer` = `APP_URL`, `S256`, `none`, `client_id_metadata_document_supported: true`.
-- **MCP-2** Une demande d'autorisation avec un `client_id` qui n'est pas une URL HTTPS, dont le document est introuvable, invalide, trop gros ou dont le `client_id` ne correspond pas, ou dont l'URL de retour n'est pas dans `redirect_uris`, affiche la page d'erreur de l'instance sans rediriger.
+- **MCP-2** Une URL de retour `http://localhost:51234/callback` est acceptée pour un client qui déclare `http://localhost/callback`, mais pas `http://localhost:51234/other`, ni une URL HTTPS qui ne diffère que par le port. Une demande d'autorisation avec un `client_id` qui n'est pas une URL HTTPS, dont le document est introuvable, invalide, trop gros ou dont le `client_id` ne correspond pas, ou dont l'URL de retour n'est pas dans `redirect_uris`, affiche la page d'erreur de l'instance sans rediriger.
 - **MCP-3** Un `client_id` dont l'hôte se résout vers une adresse de bouclage ou privée (`127.0.0.1`, `10.0.0.5`, `::1`) est refusé sans que l'instance s'y connecte. Une redirection HTTP du document n'est pas suivie.
 - **MCP-4** Un utilisateur non connecté qui ouvre une demande d'autorisation passe par la connexion, puis voit le consentement de la même demande.
 - **MCP-5** La page de consentement, rendue par le serveur (SSR), affiche le nom du client, le domaine de son `client_id`, les droits demandés, que l'accès porte sur tous les bacs et que les données consultées sont transmises à l'éditeur de l'assistant. Pour un client qui demande `read write`, l'utilisateur peut n'accorder que la lecture.
@@ -245,6 +245,6 @@ Voir le [modèle de données](../data-model.md).
 
 ### Protection
 - **MCP-27** Une requête `/mcp` avec un `Origin` étranger est refusée (403). `GET /mcp` et `DELETE /mcp` répondent 405.
-- **MCP-28** Au-delà de 60 appels par minute, `/mcp` répond 429 avec `Retry-After` pour cette application connectée seulement. Au-delà de 120 requêtes par minute par IP, `/mcp` répond 429, avant même de vérifier le jeton. Au-delà de 20 requêtes par minute par IP, `/oauth/token` et `/oauth/authorize` répondent 429 avec `Retry-After`.
+- **MCP-28** Au-delà de 60 appels par minute, `/mcp` répond 429 avec `Retry-After` pour cette application connectée seulement. Au-delà de 30 échecs d'authentification par minute par IP, `/mcp` répond 429, avant même de vérifier le jeton ; les appels authentifiés ne comptent pas dans cette limite. Au-delà de 20 requêtes par minute par IP, `/oauth/token` et `/oauth/authorize` répondent 429 avec `Retry-After`.
 - **MCP-29** Un appel d'outil écrit une ligne de log avec l'utilisateur, l'application connectée, l'outil et le résultat, sans les valeurs saisies ni le jeton.
 - **MCP-30** Pour un utilisateur en `Europe/Paris`, `list_readings` avec `from` = `to` = `2025-10-26` (jour de 25 heures) renvoie les relevés de ce jour local, de 00:00 à 23:59 heure de Paris, et seulement eux ; `from` seul ou `to` seul borne d'un côté ; une date mal formée est refusée.

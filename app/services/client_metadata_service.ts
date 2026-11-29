@@ -108,7 +108,42 @@ function isAcceptedRedirectUri(value: string) {
   if (url.protocol === 'https:') {
     return true
   }
-  return url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+  return url.protocol === 'http:' && LOOPBACK_HOSTS.includes(url.hostname)
+}
+
+const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]']
+
+/**
+ * Whether a redirect URI requested matches one the client registered:
+ * identical, or, on the loopback over HTTP, identical but for the port.
+ * A native client (Claude Code) registers "http://localhost/callback"
+ * and listens on a port chosen at each sign-in (RFC 8252, section 7.3).
+ */
+function matchesRedirectUri(registered: unknown, requested: string) {
+  if (typeof registered !== 'string') {
+    return false
+  }
+  if (registered === requested) {
+    return true
+  }
+  let registeredUrl: URL
+  let requestedUrl: URL
+  try {
+    registeredUrl = new URL(registered)
+    requestedUrl = new URL(requested)
+  } catch {
+    return false
+  }
+  if (
+    registeredUrl.protocol !== 'http:' ||
+    requestedUrl.protocol !== 'http:' ||
+    !LOOPBACK_HOSTS.includes(registeredUrl.hostname)
+  ) {
+    return false
+  }
+  registeredUrl.port = ''
+  requestedUrl.port = ''
+  return registeredUrl.href === requestedUrl.href
 }
 
 /**
@@ -142,7 +177,7 @@ export class ClientMetadataService {
       throw new InvalidOauthClientException('invalid_client_document')
     }
     const redirectUris = Array.isArray(document.redirect_uris) ? document.redirect_uris : []
-    if (!redirectUris.includes(redirectUri)) {
+    if (!redirectUris.some((registered) => matchesRedirectUri(registered, redirectUri))) {
       throw new InvalidOauthClientException('invalid_redirect_uri')
     }
     /**
