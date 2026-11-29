@@ -1,17 +1,18 @@
 {
   "authorize": {
     "title": "Connecter un assistant",
-    "description": "{name} demande l'accès à vos bacs.",
+    "description": "{name} demande l'accès à tous vos bacs, archivés compris.",
     "client_host": "Application identifiée par {host}",
     "redirect_host": "Vous serez ensuite renvoyé vers {host}.",
     "access_label": "Accès accordé",
     "read": "Lecture seule",
-    "read_description": "Consulter vos bacs, leurs dernières valeurs, leur historique et leurs graphes.",
+    "read_description": "Consulter vos bacs, leurs dernières valeurs, leur historique et l'évolution de leurs paramètres.",
     "write": "Lecture et saisie",
     "write_description": "En plus, créer des relevés et compléter ou corriger des relevés existants. L'assistant ne peut rien supprimer.",
-    "revoke_hint": "Vous pourrez couper cet accès à tout moment depuis votre profil.",
+    "revoke_hint": "Vous pourrez couper cet accès à tout moment depuis votre profil. Il expire de lui-même après 90 jours sans utilisation.",
     "allow": "Autoriser",
-    "deny": "Refuser"
+    "deny": "Refuser",
+    "provider_notice": "Les données consultées par l'assistant sont transmises à l'éditeur de l'assistant ({host}) et traitées selon ses propres conditions."
   },
   "error": {
     "title": "Connexion impossible",

@@ -165,7 +165,11 @@ test.group('Assistants: discovery and authorization', (group) => {
 
     response.assertStatus(200)
     const page = textOf(renderedPage(response))
-    assert.include(page, "Test Assistant demande l'accès à vos bacs.")
+    assert.include(page, "Test Assistant demande l'accès à tous vos bacs, archivés compris.")
+    assert.include(
+      page,
+      "Les données consultées par l'assistant sont transmises à l'éditeur de l'assistant (assistant.example.com)"
+    )
     assert.include(page, 'Application identifiée par assistant.example.com')
     assert.include(page, 'Lecture et saisie')
     assert.include(page, 'Lecture seule')

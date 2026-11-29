@@ -1,17 +1,18 @@
 {
   "authorize": {
     "title": "Connect an assistant",
-    "description": "{name} asks for access to your tanks.",
+    "description": "{name} asks for access to all your tanks, archived ones included.",
     "client_host": "App identified by {host}",
     "redirect_host": "You will then be sent back to {host}.",
     "access_label": "Access granted",
     "read": "Read only",
-    "read_description": "View your tanks, their last values, their history and their charts.",
+    "read_description": "View your tanks, their last values, their history and how their parameters change over time.",
     "write": "Read and write",
     "write_description": "Also create readings and complete or correct existing readings. The assistant cannot delete anything.",
-    "revoke_hint": "You can remove this access at any time from your profile.",
+    "revoke_hint": "You can remove this access at any time from your profile. It expires on its own after 90 days without use.",
     "allow": "Allow",
-    "deny": "Deny"
+    "deny": "Deny",
+    "provider_notice": "The data the assistant reads is sent to the assistant's provider ({host}) and handled under its own terms."
   },
   "error": {
     "title": "Cannot connect",

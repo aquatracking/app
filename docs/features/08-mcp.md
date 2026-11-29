@@ -64,6 +64,7 @@ Consulter ses bacs et saisir un relevé en parlant à son assistant IA (Claude, 
   - le nom déclaré par le client (`client_name`, sinon le domaine) ;
   - le **domaine du `client_id`** (`claude.ai`, `chatgpt.com`), toujours, car le nom est choisi par le client ;
   - le domaine de l'URL de retour, s'il diffère ;
+  - que l'accès porte sur **tous** les bacs de l'utilisateur, archivés compris, que les données consultées sont transmises à l'éditeur de l'assistant, et que l'accès expire après 90 jours sans usage ;
   - les droits demandés : « Lecture seule » ou « Lecture et saisie ». Si le client demande `write`, l'utilisateur peut aussi n'accorder que la lecture ;
   - les boutons « Autoriser » et « Refuser ».
 - **Autoriser** crée un code d'autorisation à usage unique, valable 5 minutes. L'instance redirige ensuite vers l'URL de retour avec `code`, `state` et `iss` (RFC 9207).
@@ -211,7 +212,7 @@ Voir le [modèle de données](../data-model.md).
 - **MCP-2** Une demande d'autorisation avec un `client_id` qui n'est pas une URL HTTPS, dont le document est introuvable, invalide, trop gros ou dont le `client_id` ne correspond pas, ou dont l'URL de retour n'est pas dans `redirect_uris`, affiche la page d'erreur de l'instance sans rediriger.
 - **MCP-3** Un `client_id` dont l'hôte se résout vers une adresse de bouclage ou privée (`127.0.0.1`, `10.0.0.5`, `::1`) est refusé sans que l'instance s'y connecte. Une redirection HTTP du document n'est pas suivie.
 - **MCP-4** Un utilisateur non connecté qui ouvre une demande d'autorisation passe par la connexion, puis voit le consentement de la même demande.
-- **MCP-5** La page de consentement, rendue par le serveur (SSR), affiche le nom du client, le domaine de son `client_id` et les droits demandés. Pour un client qui demande `read write`, l'utilisateur peut n'accorder que la lecture.
+- **MCP-5** La page de consentement, rendue par le serveur (SSR), affiche le nom du client, le domaine de son `client_id`, les droits demandés, que l'accès porte sur tous les bacs et que les données consultées sont transmises à l'éditeur de l'assistant. Pour un client qui demande `read write`, l'utilisateur peut n'accorder que la lecture.
 - **MCP-6** « Autoriser » redirige vers l'URL de retour avec `code`, le `state` reçu et `iss` = `APP_URL`. « Refuser » redirige avec `error=access_denied`, le `state` et `iss`, et ne crée ni code ni application connectée. Une réponse sans demande valide de l'utilisateur (illisible, expirée après 10 minutes, ou d'un autre utilisateur) est refusée.
 - **MCP-7** Une demande sans `code_challenge`, avec `code_challenge_method=plain`, sans `resource` ou avec un autre `resource`, avec un `scope` inconnu, un `response_type` autre que `code` ou un `state` de plus de 512 caractères affiche la page d'erreur de l'instance avec l'erreur OAuth correspondante, sans rediriger vers l'URL de retour ni créer de code.
 

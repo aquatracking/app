@@ -45,6 +45,7 @@ const answering = ref(false)
         <p v-if="props.client.redirectHost !== props.client.host">
           {{ t('oauth.authorize.redirect_host', { host: props.client.redirectHost }) }}
         </p>
+        <p>{{ t('oauth.authorize.provider_notice', { host: props.client.host }) }}</p>
       </CardDescription>
     </CardHeader>
     <CardContent>
