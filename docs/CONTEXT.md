@@ -60,15 +60,11 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Catalogue** (`app/catalog/measure_types.ts`) — La source unique des types de mesure et des mesures suivies par défaut pour chaque profil. Synchronisé en base à chaque déploiement. Aucune entrée n'en est jamais retirée : un type qui ne doit plus être proposé y reste indéfiniment, marqué **retiré** (`retired`), et garde ses règles (bornes, décimales), qu'il ait des mesures ou non. Un code présent en base et absent du catalogue est donc toujours une erreur ([ADR 0005](adr/0005-catalogue-types-de-mesure-fixe.md)).
 
-**Bornes de plausibilité** (`min`, `max` du catalogue) — Valeurs en dehors desquelles une saisie est forcément une erreur (pH hors de 0–14, température hors de −10–60 °C). Elles servent à la validation. Ce ne sont **pas** des seuils.
-
-**Seuil** — *Hors périmètre 2.0.* Plage min/max souhaitée pour une mesure suivie sur un vivarium donné, qui déclenchera tuiles colorées et alertes.
-
-**Péremption** — *Hors périmètre 2.0.* Durée, propre à chaque type de mesure, au-delà de laquelle la dernière valeur n'est plus représentative de l'état du bac.
+**Bornes de plausibilité** (`min`, `max` du catalogue) — Valeurs en dehors desquelles une saisie est forcément une erreur (pH hors de 0–14, température hors de −10–60 °C). Elles servent à la validation. Ce ne sont **pas** des plages cibles.
 
 **Mesure suivie** (`TrackedMeasure`) — Type de mesure que l'utilisateur suit sur un vivarium, avec sa position d'affichage. Les mesures suivies déterminent les tuiles du tableau de bord et les champs du formulaire de relevé. Ne plus suivre un type ne supprime pas ses mesures. L'interface dit « paramètre suivi » (« paramètres suivis », en anglais « tracked parameters »), comme pour le type de mesure ; le code garde `TrackedMeasure` et les specs « mesure suivie », hors objectifs et récits utilisateur (voir Type de mesure).
 
-**Mesure** (`Measure`) — Une valeur d'un type de mesure, sur un vivarium, à un instant donné (`measuredAt`). A une source : `manual` (saisie) ou `device` (capteur, hors périmètre 2.0).
+**Mesure** (`Measure`) — Une valeur d'un type de mesure, sur un vivarium, à un instant donné (`measuredAt`). A une source : `manual` (saisie) ou `device` (capteur, feuille de route).
 
 **Relevé** (`reading`) — Action de saisir en une fois plusieurs mesures prises au même moment (un test en bandelette, une série de tests en gouttes). Le formulaire de relevé crée une mesure par valeur remplie, toutes au même instant, tronqué à la minute. Un relevé est identifié par son vivarium et cet instant : saisir la même minute le complète, et « Modifier le relevé » permet de le corriger. Ce n'est **pas** une entité en base : `reading` n'existe que dans les routes, les actions et l'interface.
 
@@ -94,8 +90,32 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Droits d'accès** (`ConnectedApp.scopes`) — `read` (lire vivariums, dernières valeurs, historique, séries) ou `read` et `write` (en plus, créer un relevé et modifier un relevé sans rien en retirer). Valent pour tous les vivariums de l'utilisateur, archivés compris en lecture. Libellés : « lecture seule », « lecture et saisie » (fr) ; « read only », « read and write » (en).
 
-## Hors périmètre 2.0
+## Feuille de route
 
-Termes réservés aux évolutions prévues dans la [vision](vision.md), à ne pas utiliser dans le code de la 2.0 :
+Termes réservés aux features prévues dans la [feuille de route](vision.md#feuille-de-route), à ne pas utiliser dans le code avant la feature qui les introduit :
 
-**Capteur** (`device`) — Appareil qui envoie des mesures automatiquement. Seule exception : la valeur `device` de `measures.source`, déjà prévue pour ne pas migrer la table à l'arrivée des capteurs ([data-model](data-model.md#measures)). **Mesure calculée** — Type dérivé d'autres mesures, calculé à la lecture. **Journal** — Événements datés d'un vivarium (maintenance, population, notes). **Partage** — Accès d'autres utilisateurs à un vivarium.
+**Capteur** (`device`) — Appareil qui envoie des mesures automatiquement. Seule exception : la valeur `device` de `measures.source`, déjà prévue pour ne pas migrer la table à l'arrivée des capteurs ([data-model](data-model.md#measures)).
+
+**Mesure calculée** — Type de mesure dérivé d'autres mesures, calculé à la lecture.
+
+**Méthode** (`Measure.method`) — Façon dont une mesure manuelle a été prise : bandelette (`strip`), test en gouttes ou réactif (`reagent`), appareil électronique (`meter`). Facultative ; une mesure suivie peut avoir une méthode par défaut. Une mesure de capteur n'en a pas : sa source suffit.
+
+**Plage cible** (`target`) — Zone de valeurs visée pour une mesure suivie sur un vivarium (ex. 25–26 °C). Bornes min et max facultatives. Ce ne sont pas les bornes de plausibilité. *Remplace « seuil ».*
+
+**Limites d'alerte** (`alert`) — Valeurs min et max d'une mesure suivie au-delà desquelles l'état du bac pose problème (ex. 24 et 28 °C). Facultatives, en dehors de la plage cible. Entre la plage cible et les limites d'alerte, la valeur est « à surveiller ».
+
+**Journal** (`log`) — Ensemble des entrées datées d'un vivarium : ce qui lui est arrivé en dehors des mesures.
+
+**Entrée du journal** (`LogEntry`) — Un fait daté du journal, d'une catégorie tirée d'un catalogue fixe (changement d'eau, ajout de produit, entretien, note…), avec les champs propres à sa catégorie. Libellés : « journal », « entrée » (fr) ; « log », « entry » (en). Pas « événement », réservé aux événements techniques.
+
+**Habitant** (`Inhabitant`) — Espèce animale (faune) ou végétale (flore) présente dans un vivarium. Son nombre d'individus se calcule à partir des entrées du journal (ajout, mort, retrait) et des comptages. Un habitant **non compté** (colonie) n'a qu'un nombre estimé. **Population** — Ensemble des habitants d'un vivarium. Libellés : « habitants », « population » (fr) ; « inhabitants », « population » (en).
+
+**Comptage** (`census`) — Entrée du journal qui constate le nombre d'individus d'un habitant et remplace le nombre calculé. L'**écart** avec le nombre calculé est affiché ; ce n'est ni une mort ni un ajout, mais un constat (naissances, disparitions, cause inconnue).
+
+**Matériel** (`Equipment`) — Équipement d'un vivarium (filtre, éclairage, chauffage…), désigné par son modèle. Ses entretiens sont des entrées du journal.
+
+**Tâche récurrente** — Action à refaire à intervalle régulier sur un vivarium (« changer 15 L chaque semaine »), liée à une catégorie d'entrée du journal. **Échéance** — Date à laquelle une tâche récurrente est à refaire, calculée depuis la dernière entrée de sa catégorie ; ou date à laquelle une mesure arrive à péremption.
+
+**Péremption** — Durée, propre à chaque type de mesure, au-delà de laquelle la dernière valeur n'est plus représentative de l'état du bac. Produit une échéance de test.
+
+**Partage** — Accès d'autres utilisateurs à un vivarium.
