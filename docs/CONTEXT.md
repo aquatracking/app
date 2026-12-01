@@ -126,4 +126,4 @@ Termes réservés aux features prévues dans la [feuille de route](vision.md#feu
 
 **Bilan** (`Review`) — Avis daté produit périodiquement par le conseiller sur un vivarium, conservé et consultable. Ce n'est pas une entrée du journal : le journal contient des faits, le bilan un avis. Libellés : « bilan » (fr), « review » (en).
 
-**Fournisseur d'IA** (`AiProvider`) — Service d'IA compatible avec l'API OpenAI, local ou en ligne, que l'administrateur configure pour l'instance. Sans fournisseur, pas de conseiller.
+**Fournisseur d'IA** (`AiProvider`) — Service d'IA, local ou en ligne, que l'administrateur configure pour l'instance. Sans fournisseur, pas de conseiller.
