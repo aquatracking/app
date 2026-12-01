@@ -94,7 +94,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 Termes réservés aux features prévues dans la [feuille de route](vision.md#feuille-de-route), à ne pas utiliser dans le code avant la feature qui les introduit :
 
-**En projet** — État d'un vivarium en cours de conception, avant sa mise en service : pas encore de date de mise en service, aucun relevé possible. Il devient **en service** quand on renseigne cette date. Cycle de vie : en projet → en service → archivé. Libellés : « en projet » (fr), « planned » (en). Contredit pour l'instant la règle « un vivarium non archivé est en service » et la date de mise en service obligatoire : à revoir avec la feature qui l'introduit.
+**En projet** — État d'un vivarium en cours de conception, avant sa mise en service : pas encore de date de mise en service, aucun relevé possible. Il devient **en service** quand on renseigne cette date. Cycle de vie : en projet → en service → archivé. Libellés : « en projet » (fr), « in design » (en). Contredit pour l'instant la règle « un vivarium non archivé est en service » et la date de mise en service obligatoire : à revoir avec la feature qui l'introduit.
 
 **Capteur** (`device`) — Appareil qui envoie des mesures automatiquement. Seule exception : la valeur `device` de `measures.source`, déjà prévue pour ne pas migrer la table à l'arrivée des capteurs ([data-model](data-model.md#measures)).
 
@@ -110,11 +110,11 @@ Termes réservés aux features prévues dans la [feuille de route](vision.md#feu
 
 **Entrée du journal** (`LogEntry`) — Un fait daté du journal, d'une catégorie tirée d'un catalogue fixe (changement d'eau, ajout de produit, entretien, note…), avec les champs propres à sa catégorie. Libellés : « journal », « entrée » (fr) ; « log », « entry » (en). Pas « événement », réservé aux événements techniques.
 
-**Habitant** (`Inhabitant`) — Espèce animale (faune) ou végétale (flore) présente dans un vivarium. Son nombre d'individus se calcule à partir des entrées du journal (ajout, mort, retrait) et des comptages. Un habitant **non compté** (colonie) n'a qu'un nombre estimé. **Population** — Ensemble des habitants d'un vivarium. Libellés : « habitants », « population » (fr) ; « inhabitants », « population » (en).
+**Habitant** (`Inhabitant`) — Espèce animale (faune) ou végétale (flore) présente dans un vivarium. Son nombre d'individus se calcule à partir des entrées du journal (ajout, mort, retrait) et des comptages. Un habitant **non compté** (colonie) n'a qu'un nombre estimé. Un habitant est **présent** ou **prévu** : un habitant prévu a un nombre prévu, ne compte pas dans la population et devient présent à son **arrivée** (entrée « ajout » du journal), dans un bac en projet comme en service. Libellés : « prévu » (fr), « planned » (en). **Population** — Ensemble des habitants d'un vivarium. Libellés : « habitants », « population » (fr) ; « inhabitants », « population » (en).
 
 **Comptage** (`census`) — Entrée du journal qui constate le nombre d'individus d'un habitant et remplace le nombre calculé. L'**écart** avec le nombre calculé est affiché ; ce n'est ni une mort ni un ajout, mais un constat (naissances, disparitions, cause inconnue).
 
-**Matériel** (`Equipment`) — Équipement d'un vivarium (filtre, éclairage, chauffage…), désigné par son modèle. Ses entretiens sont des entrées du journal.
+**Matériel** (`Equipment`) — Équipement d'un vivarium (filtre, éclairage, chauffage…), désigné par son modèle. Ses entretiens sont des entrées du journal. Il peut être **prévu**, comme un habitant, jusqu'à son installation.
 
 **Tâche récurrente** — Action à refaire à intervalle régulier sur un vivarium (« changer 15 L chaque semaine »), liée à une catégorie d'entrée du journal. **Échéance** — Date à laquelle une tâche récurrente est à refaire, calculée depuis la dernière entrée de sa catégorie ; ou date à laquelle une mesure arrive à péremption.
 
