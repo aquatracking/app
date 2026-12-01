@@ -94,6 +94,8 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 Termes réservés aux features prévues dans la [feuille de route](vision.md#feuille-de-route), à ne pas utiliser dans le code avant la feature qui les introduit :
 
+**En projet** — État d'un vivarium en cours de conception, avant sa mise en service : pas encore de date de mise en service, aucun relevé possible. Il devient **en service** quand on renseigne cette date. Cycle de vie : en projet → en service → archivé. Libellés : « en projet » (fr), « planned » (en). Contredit pour l'instant la règle « un vivarium non archivé est en service » et la date de mise en service obligatoire : à revoir avec la feature qui l'introduit.
+
 **Capteur** (`device`) — Appareil qui envoie des mesures automatiquement. Seule exception : la valeur `device` de `measures.source`, déjà prévue pour ne pas migrer la table à l'arrivée des capteurs ([data-model](data-model.md#measures)).
 
 **Mesure calculée** — Type de mesure dérivé d'autres mesures, calculé à la lecture.
@@ -119,3 +121,9 @@ Termes réservés aux features prévues dans la [feuille de route](vision.md#feu
 **Péremption** — Durée, propre à chaque type de mesure, au-delà de laquelle la dernière valeur n'est plus représentative de l'état du bac. Produit une échéance de test.
 
 **Partage** — Accès d'autres utilisateurs à un vivarium.
+
+**Conseiller** (`Advisor`) — IA intégrée à l'instance qui analyse d'elle-même les données d'un vivarium et donne des conseils. Lecture seule. Facultatif, désactivé par défaut pour chaque utilisateur. À ne pas confondre avec un **assistant**, IA externe branchée par une application connectée. Libellés : « conseiller » (fr), « advisor » (en).
+
+**Bilan** (`Review`) — Avis daté produit périodiquement par le conseiller sur un vivarium, conservé et consultable. Ce n'est pas une entrée du journal : le journal contient des faits, le bilan un avis. Libellés : « bilan » (fr), « review » (en).
+
+**Fournisseur d'IA** (`AiProvider`) — Service d'IA compatible avec l'API OpenAI, local ou en ligne, que l'administrateur configure pour l'instance. Sans fournisseur, pas de conseiller.
