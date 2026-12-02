@@ -43,6 +43,7 @@
     "width": "Width",
     "height": "Height",
     "volume": "Net volume (L)",
+    "volume_hint": "Water the tank actually holds: the gross volume minus substrate and decor, often 10 to 25% less. The most reliable way is to count the water you pour in when filling it.",
     "volume_suggestion": "Gross volume from the dimensions: {volume, number} L",
     "use_volume": "Use it",
     "started_on": "Set up on",

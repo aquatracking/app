@@ -222,6 +222,7 @@ const suggestedVolume = computed(() => {
           step="0.1"
           :aria-invalid="!!errors.volumeLiters"
         />
+        <FieldDescription>{{ t('vivariums.form.volume_hint') }}</FieldDescription>
         <div v-if="suggestedVolume !== null" class="flex flex-wrap items-center gap-2 text-sm">
           <span>{{ t('vivariums.form.volume_suggestion', { volume: suggestedVolume }) }}</span>
           <Button
