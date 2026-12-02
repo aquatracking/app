@@ -20,7 +20,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 - Si le vivarium ne suit aucun type, à la place des tuiles : un message qui invite à en ajouter, avec un lien vers les mesures suivies ([05](05-tracked-measures.md)), sauf si archivé.
 - Cliquer sur une tuile ouvre le graphe du type.
 - Bouton « Nouveau relevé » ([06](06-measures.md)), sauf si archivé.
-- Pas de couleur liée à une valeur « bonne » ou « mauvaise » : ce sera le rôle des seuils (hors périmètre 2.0).
+- Pas de couleur liée à une valeur « bonne » ou « mauvaise » : ce sera le rôle des plages cibles ([feuille de route](../vision.md#feuille-de-route)).
 
 ### Graphe d'un type (`/vivariums/:id/charts/:code`)
 - Plages : 7 jours, 30 jours (défaut), 3 mois, 6 mois, 1 an, tout. La plage choisie est dans l'URL : `?range=` parmi `7d`, `30d`, `3m`, `6m`, `1y`, `all`.
