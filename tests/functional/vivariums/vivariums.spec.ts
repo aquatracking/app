@@ -316,6 +316,26 @@ test.group('Vivariums', (group) => {
     assert.deepEqual(selectedOptions(response, 'climate'), ['temperate'])
   })
 
+  test('VIV-21 the create and edit forms rendered by the server explain the net volume in the language of the user', async ({
+    client,
+    assert,
+  }) => {
+    const french = await UserFactory.merge({ locale: 'fr' }).create()
+    const english = await UserFactory.merge({ locale: 'en' }).create()
+    const vivarium = await VivariumFactory.merge({ userId: french.id }).create()
+
+    const frenchCreation = await client.get('/vivariums/create').loginAs(french)
+    const frenchEdition = await client.get(`/vivariums/${vivarium.id}/edit`).loginAs(french)
+    const englishCreation = await client.get('/vivariums/create').loginAs(english)
+
+    for (const response of [frenchCreation, frenchEdition]) {
+      response.assertStatus(200)
+      assert.include(response.text(), 'le volume brut moins le sol et le décor')
+    }
+    englishCreation.assertStatus(200)
+    assert.include(englishCreation.text(), 'the gross volume minus substrate and decor')
+  })
+
   test('VIV-4 a set-up date after today in the time zone of the user is refused', async ({
     client,
     assert,

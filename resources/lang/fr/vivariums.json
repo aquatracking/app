@@ -43,6 +43,7 @@
     "width": "Largeur",
     "height": "Hauteur",
     "volume": "Volume net (L)",
+    "volume_hint": "Eau réellement contenue dans le bac : le volume brut moins le sol et le décor, souvent 10 à 25 % de moins. Le plus fiable est de compter l'eau versée au remplissage.",
     "volume_suggestion": "Volume brut d'après les dimensions : {volume, number} L",
     "use_volume": "L'utiliser",
     "started_on": "Mise en service",
