@@ -191,6 +191,29 @@ test.group('Measure series', (group) => {
     assert.equal(variation.to.measuredAt.toISO(), '2026-03-10T11:00:00.000Z')
   })
 
+  test('CHT-18 the value axis goes from the lowest to the highest raw measure when they span more than the minimum span, also aggregated', async ({
+    assert,
+  }) => {
+    const { vivarium } = await vivariumTracking(['ph'])
+    const start = utc('2026-03-08T00:00:00Z')
+    await storeSeries(
+      vivarium,
+      'ph',
+      Array.from({ length: 600 }, (_, index) => ({
+        measuredAt: start.plus({ minutes: 5 * index }),
+        value: index === 300 ? 6.1 : index % 2 === 0 ? 6.8 : 7.2,
+      }))
+    )
+    const options = { timezone: 'UTC', now: utc('2026-03-10T12:00:00Z') }
+
+    const aggregated = await series(vivarium, 'ph', '7d', options)
+    assert.isNotEmpty(aggregated.bins)
+    assert.deepEqual(aggregated.valueAxis, [6.1, 7.2])
+
+    const empty = await series(vivarium, 'ph', '7d', { ...options, now: start.minus({ days: 8 }) })
+    assert.isNull(empty.valueAxis)
+  })
+
   test('CHT-6 statistics of a known data set', async ({ assert }) => {
     const { vivarium } = await vivariumTracking(['ph'])
     await storeMeasures(vivarium, '2026-03-05T08:00:00Z', { ph: 7 })

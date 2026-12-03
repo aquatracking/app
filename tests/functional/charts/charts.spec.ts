@@ -14,6 +14,7 @@ type ChartProps = {
     start: string
     points: { measuredAt: string; value: number }[]
     stats: { count: number } | null
+    valueAxis: [number, number] | null
   }
 }
 
@@ -44,6 +45,26 @@ test.group('Charts', (group) => {
       props.trackedTypes.map(({ code }) => code),
       ['temperature', 'ph']
     )
+  })
+
+  test('CHT-18 the value axis of a chart spans at least the minimum span of the type, within its bounds of plausibility', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumTracking(['temperature', 'no3'])
+    await storeMeasures(vivarium, daysAgo(3), { temperature: 24.2, no3: 1 })
+    await storeMeasures(vivarium, daysAgo(2), { temperature: 24.1, no3: 2 })
+
+    const axis = async (code: string) => {
+      const response = await client
+        .get(`/vivariums/${vivarium.id}/charts/${code}`)
+        .withInertia()
+        .loginAs(user)
+      return (response.inertiaProps as ChartProps).series.valueAxis
+    }
+
+    assert.deepEqual(await axis('temperature'), [23.15, 25.15])
+    assert.deepEqual(await axis('no3'), [0, 10])
   })
 
   test('CHT-7 a missing or invalid range is the default one, 30 days', async ({

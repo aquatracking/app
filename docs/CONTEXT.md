@@ -62,6 +62,8 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Bornes de plausibilité** (`min`, `max` du catalogue) — Valeurs en dehors desquelles une saisie est forcément une erreur (pH hors de 0–14, température hors de −10–60 °C). Elles servent à la validation. Ce ne sont **pas** des plages cibles.
 
+**Échelle minimale** (`minSpan` du catalogue) — Amplitude que l'axe des valeurs d'un graphe ou d'une mini-courbe couvre au moins, centrée sur les valeurs, pour qu'une petite variation ne remplisse pas toute la hauteur. Propre à chaque type de mesure, elle ne dépend pas de `decimals`.
+
 **Mesure suivie** (`TrackedMeasure`) — Type de mesure que l'utilisateur suit sur un vivarium, avec sa position d'affichage. Les mesures suivies déterminent les tuiles du tableau de bord et les champs du formulaire de relevé. Ne plus suivre un type ne supprime pas ses mesures. L'interface dit « paramètre suivi » (« paramètres suivis », en anglais « tracked parameters »), comme pour le type de mesure ; le code garde `TrackedMeasure` et les specs « mesure suivie », hors objectifs et récits utilisateur (voir Type de mesure).
 
 **Mesure** (`Measure`) — Une valeur d'un type de mesure, sur un vivarium, à un instant donné (`measuredAt`). A une source : `manual` (saisie) ou `device` (capteur, feuille de route).
