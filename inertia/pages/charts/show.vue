@@ -27,7 +27,9 @@ defineOptions({ layout: AppLayout })
  * Chart of a measure type of a vivarium (docs/features/07-charts.md):
  * its values over a range on a real time axis, in the time zone of the
  * user, the min–max band of the intervals when the series is aggregated,
- * and the statistics of the range. Also for a type no longer tracked.
+ * and the statistics of the range. The value axis, computed by the server,
+ * spans at least the minimum span of the type. Also for a type no longer
+ * tracked.
  */
 const props = defineProps<{
   vivarium: Data.Vivarium
@@ -240,6 +242,7 @@ function changeType(event: Event) {
             v-if="mounted"
             :data="rows"
             :x-domain="xDomain"
+            :y-domain="props.series.valueAxis ?? undefined"
             :margin="{ top: 8, right: 8, bottom: 0, left: 0 }"
           >
             <VisArea

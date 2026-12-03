@@ -9,7 +9,7 @@ Fournir dès l'installation un catalogue de paramètres utiles, et permettre à 
 
 ## Catalogue
 
-Défini dans `app/catalog/measure_types.ts` ([ADR 0005](../adr/0005-catalogue-types-de-mesure-fixe.md)). Chaque entrée : `code`, `unit`, `decimals`, `min`/`max` de plausibilité, liste des profils où le type est suivi par défaut.
+Défini dans `app/catalog/measure_types.ts` ([ADR 0005](../adr/0005-catalogue-types-de-mesure-fixe.md)). Chaque entrée : `code`, `unit`, `decimals`, `min`/`max` de plausibilité, échelle minimale des graphes (`minSpan`, [07](07-charts.md) ; dans le code seulement, pas en base), liste des profils où le type est suivi par défaut.
 
 **Sens de `decimals`** : c'est la précision **maximale** acceptée à la saisie et affichée, pas un format imposé.
 - La valeur est stockée telle que saisie (`numeric(10,3)`), sans arrondi.
@@ -17,25 +17,25 @@ Défini dans `app/catalog/measure_types.ts` ([ADR 0005](../adr/0005-catalogue-ty
 - Affichage sans zéros forcés : `10` s'affiche « 10 », `7,25` reste « 7,25 », jamais « 10,0 ».
 - Les futures plages cibles compareront les valeurs stockées. Être généreux sur `decimals` ne coûte donc rien : il suffit qu'un kit ou un appareil courant ne soit jamais bloqué.
 
-| Code | Libellé (fr) | Unité | Déc. | Plausibilité | Suivi par défaut |
-|---|---|---|---|---|---|
-| `temperature` | Température | °C | 1 | −10 – 60 | tous |
-| `ph` | pH | | 2 | 0 – 14 | eau douce, saumâtre, mer |
-| `gh` | Dureté totale (GH) | °dGH | 0 | 0 – 50 | eau douce |
-| `kh` | Dureté carbonatée (KH) | °dKH | 1 | 0 – 50 | eau douce, saumâtre, mer |
-| `no2` | Nitrites (NO₂) | mg/L | 3 | 0 – 50 | eau douce, saumâtre |
-| `no3` | Nitrates (NO₃) | mg/L | 1 | 0 – 500 | eau douce, saumâtre, mer |
-| `nh3` | Ammoniac / ammonium (NH₃/NH₄⁺) | mg/L | 2 | 0 – 50 | — |
-| `po4` | Phosphates (PO₄) | mg/L | 3 | 0 – 50 | mer |
-| `salinity` | Salinité | ppt | 1 | 0 – 50 | saumâtre, mer |
-| `specific_gravity` | Densité | | 3 | 1,000 – 1,040 | — |
-| `ca` | Calcium (Ca) | mg/L | 0 | 0 – 1000 | mer |
-| `mg` | Magnésium (Mg) | mg/L | 0 | 0 – 3000 | mer |
-| `co2` | CO₂ | mg/L | 0 | 0 – 200 | — |
-| `fe` | Fer (Fe) | mg/L | 2 | 0 – 10 | — |
-| `conductivity` | Conductivité | µS/cm | 0 | 0 – 100000 | — |
-| `humidity` | Humidité | % | 0 | 0 – 100 | terrarium (tous climats), paludarium |
-| `illuminance` | Luminosité | lux | 0 | 0 – 200000 | — |
+| Code | Libellé (fr) | Unité | Déc. | Plausibilité | Éch. min. | Suivi par défaut |
+|---|---|---|---|---|---|---|
+| `temperature` | Température | °C | 1 | −10 – 60 | 2 | tous |
+| `ph` | pH | | 2 | 0 – 14 | 0,5 | eau douce, saumâtre, mer |
+| `gh` | Dureté totale (GH) | °dGH | 0 | 0 – 50 | 4 | eau douce |
+| `kh` | Dureté carbonatée (KH) | °dKH | 1 | 0 – 50 | 2 | eau douce, saumâtre, mer |
+| `no2` | Nitrites (NO₂) | mg/L | 3 | 0 – 50 | 0,5 | eau douce, saumâtre |
+| `no3` | Nitrates (NO₃) | mg/L | 1 | 0 – 500 | 10 | eau douce, saumâtre, mer |
+| `nh3` | Ammoniac / ammonium (NH₃/NH₄⁺) | mg/L | 2 | 0 – 50 | 0,5 | — |
+| `po4` | Phosphates (PO₄) | mg/L | 3 | 0 – 50 | 0,1 | mer |
+| `salinity` | Salinité | ppt | 1 | 0 – 50 | 2 | saumâtre, mer |
+| `specific_gravity` | Densité | | 3 | 1,000 – 1,040 | 0,004 | — |
+| `ca` | Calcium (Ca) | mg/L | 0 | 0 – 1000 | 50 | mer |
+| `mg` | Magnésium (Mg) | mg/L | 0 | 0 – 3000 | 100 | mer |
+| `co2` | CO₂ | mg/L | 0 | 0 – 200 | 10 | — |
+| `fe` | Fer (Fe) | mg/L | 2 | 0 – 10 | 0,1 | — |
+| `conductivity` | Conductivité | µS/cm | 0 | 0 – 100000 | 100 | — |
+| `humidity` | Humidité | % | 0 | 0 – 100 | 10 | terrarium (tous climats), paludarium |
+| `illuminance` | Luminosité | lux | 0 | 0 – 200000 | 1000 | — |
 
 La **densité** est un type distinct de la salinité, et non une autre unité : la conversion dépend de la température, et beaucoup de réfractomètres et densimètres affichent directement la densité. Un récifaliste qui mesure ainsi suit la densité à la place, ou en plus, de la salinité.
 

@@ -3,6 +3,7 @@ import { inject } from '@adonisjs/core'
 import type Vivarium from '#models/vivarium'
 import db from '@adonisjs/lucid/services/db'
 import MeasureType from '#models/measure_type'
+import { MeasureTypeCatalog } from '#catalog/measure_types'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
 
 /**
@@ -80,7 +81,17 @@ export interface MeasureSeries {
   points: SeriesPoint[]
   bins: SeriesBin[]
   stats: SeriesStats | null
+  /**
+   * Bounds of the value axis, from the raw measures of the range; null
+   * without any.
+   */
+  valueAxis: ValueAxis | null
 }
+
+/**
+ * Lowest and highest values of the value axis of a chart or a sparkline.
+ */
+export type ValueAxis = [number, number]
 
 /**
  * A tile of the dashboard (docs/CONTEXT.md): the last value of a tracked
@@ -92,7 +103,12 @@ export interface Tile {
   measureType: MeasureType
   last: SeriesPoint | null
   variation: number | null
-  sparkline: { start: DateTime; end: DateTime; points: SeriesPoint[] }
+  sparkline: {
+    start: DateTime
+    end: DateTime
+    points: SeriesPoint[]
+    valueAxis: ValueAxis | null
+  }
 }
 
 interface Options {
@@ -127,7 +143,10 @@ interface MeasureRow {
  */
 @inject()
 export class MeasureSeriesService {
-  constructor(protected trackedMeasureService: TrackedMeasureService) {}
+  constructor(
+    protected trackedMeasureService: TrackedMeasureService,
+    protected catalog: MeasureTypeCatalog
+  ) {}
 
   /**
    * The range of the URL, the default one when missing or invalid.
@@ -181,6 +200,7 @@ export class MeasureSeriesService {
       const ofType = (row: MeasureRow) => row.measure_type_id === measureType.id
       const [last, previous] = recentRows.filter(ofType)
       const sparkline = sparklineRows.filter(ofType).map(toPoint)
+      const values = sparkline.map(({ value }) => value)
       return {
         measureType,
         last: last ? toPoint(last) : null,
@@ -192,6 +212,10 @@ export class MeasureSeriesService {
           start: sparklineStart,
           end: sparklineEnd,
           points: sparkline.length >= 2 ? sparkline : [],
+          valueAxis:
+            sparkline.length >= 2
+              ? this.valueAxis(measureType, Math.min(...values), Math.max(...values))
+              : null,
         },
       }
     })
@@ -236,7 +260,16 @@ export class MeasureSeriesService {
     }: Options
   ): Promise<MeasureSeries> {
     const start = await this.seriesStart(vivarium, measureType, range, timezone, now)
-    const empty = { range, start, end: now, interval: null, points: [], bins: [], stats: null }
+    const empty = {
+      range,
+      start,
+      end: now,
+      interval: null,
+      points: [],
+      bins: [],
+      stats: null,
+      valueAxis: null,
+    }
     if (!start) {
       return { ...empty, start: now }
     }
@@ -253,12 +286,13 @@ export class MeasureSeriesService {
     if (!stats) {
       return { ...empty, start }
     }
+    const valueAxis = this.valueAxis(measureType, stats.min, stats.max)
 
     if (stats.count <= maxPoints) {
       const rows: MeasureRow[] = await inRange()
         .select('measure_type_id', 'value', 'measured_at')
         .orderBy('measured_at', 'asc')
-      return { ...empty, start, points: rows.map(toPoint), stats }
+      return { ...empty, start, points: rows.map(toPoint), stats, valueAxis }
     }
 
     const interval = this.interval(start, now, maxIntervals)
@@ -310,7 +344,28 @@ export class MeasureSeriesService {
         count: row.count,
       })),
       stats,
+      valueAxis,
     }
+  }
+
+  /**
+   * The value axis of a chart or a sparkline (docs/features/07-charts.md):
+   * from the lowest to the highest value, widened to the minimum span of
+   * the type around their middle, then shifted to stay within its bounds
+   * of plausibility.
+   */
+  protected valueAxis(measureType: MeasureType, lowest: number, highest: number): ValueAxis {
+    const { minSpan, min, max } = this.catalog.find(measureType.code)!
+    if (highest - lowest >= minSpan) {
+      return [lowest, highest]
+    }
+    const middle = (lowest + highest) / 2
+    const low = Math.min(Math.max(middle - minSpan / 2, min), max - minSpan)
+    /**
+     * Half the span may have one more decimal than the values.
+     */
+    const decimals = measureType.decimals + 1
+    return [round(low, decimals), round(low + minSpan, decimals)]
   }
 
   /**

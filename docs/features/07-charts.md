@@ -15,7 +15,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 - Une **tuile par mesure suivie**, dans l'ordre des mesures suivies :
   - libellé, dernière valeur avec unité, ancienneté (« il y a 3 jours ») ;
   - variation par rapport à la mesure précédente du même type (flèche et écart, ex. « ▲ 0,3 ») ;
-  - mini-courbe des 30 derniers jours (même bornes que la plage `30d`), sur un axe temporel réel et sans axes, si au moins 2 mesures sur la période ;
+  - mini-courbe des 30 derniers jours (même bornes que la plage `30d`), sur un axe temporel réel et sans axes, si au moins 2 mesures sur la période ; son axe des valeurs suit la règle d'échelle minimale du graphe ;
   - « Aucune mesure » si le type n'a jamais été mesuré.
 - Si le vivarium ne suit aucun type, à la place des tuiles : un message qui invite à en ajouter, avec un lien vers les mesures suivies ([05](05-tracked-measures.md)), sauf si archivé.
 - Cliquer sur une tuile ouvre le graphe du type.
@@ -27,6 +27,12 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 - Bornes d'une plage : elle se termine maintenant et commence à minuit local, de sorte qu'elle compte sa durée **aujourd'hui compris** : `7d` est aujourd'hui et les 6 jours précédents, `3m` commence le lendemain de la même date 3 mois plus tôt (de même pour `30d`, `6m`, `1y`). `all` commence à minuit local du jour de la première mesure du type.
 - Courbe des valeurs dans le temps, axe des abscisses temporel réel (des mesures irrégulières ne sont pas espacées régulièrement), points visibles quand il y a moins de 100 points.
 - Infobulle : date et heure, valeur.
+- **Échelle minimale** : l'axe des valeurs couvre au moins l'échelle minimale du type (`minSpan`, [05](05-tracked-measures.md)), centrée sur les valeurs, pour qu'une petite variation (24,2 puis 24,1 °C) ne remplisse pas toute la hauteur du graphe.
+  - Si les valeurs de la plage s'étendent sur moins que `minSpan`, l'axe a pour largeur `minSpan` et pour milieu le milieu de leur minimum et de leur maximum ; sinon il va de leur minimum à leur maximum.
+  - L'axe ne sort pas des bornes de plausibilité : s'il commence sous `min`, il est décalé pour commencer à `min` (0 mg/L pour les nitrates) ; s'il finit au-dessus de `max`, pour finir à `max` (100 % d'humidité).
+  - Les valeurs prises en compte sont les mesures brutes de la plage, même quand la série est agrégée : le minimum et le maximum de la bande min–max.
+  - L'axe est calculé par le serveur (`MeasureSeriesService`) et envoyé à la page avec la série. Il ne part pas de 0 : seule `minSpan` fixe l'échelle, elle ne dépend pas de `decimals`.
+  - La même règle s'applique à la mini-courbe d'une tuile, sur les mesures de ses 30 jours.
 - Axe, infobulles et statistiques en heure locale du **fuseau de l'utilisateur**. Les limites de plage (« 7 jours ») et les intervalles d'agrégation d'un jour ou plus sont calculés en jours locaux : un jour de changement d'heure dure 23 ou 25 heures et reste un seul intervalle.
 - **Agrégation** : si la plage contient plus de `MAX_CHART_POINTS` (500, justification dans [data-model](../data-model.md)) mesures, le serveur renvoie au plus 500 intervalles (`date_bin`), avec moyenne, min et max par intervalle ; le graphe affiche la moyenne et une bande min–max. Sinon, valeurs brutes.
   - La durée d'un intervalle est la plus petite de 1, 5, 15 et 30 minutes, 1, 3, 6 et 12 heures qui découpe la plage en au plus 500 intervalles (ex. `7d` → 30 min, `30d` → 3 h). Au-delà, c'est un nombre entier de jours : le nombre de jours de la plage plus un (marge pour les jours de 25 heures), divisé par 500 et arrondi à l'entier supérieur (ex. `1y` → 1 jour ; une plage de 999,5 jours → 3 jours, et non 2). Les intervalles commencent au début de la plage.
@@ -72,3 +78,4 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 - **CHT-15** Une plage agrégée est découpée en au plus 500 intervalles qui partent de son début. Les intervalles de moins d'un jour sont la plus petite durée de la liste qui le permet (le 10 mars à midi : `7d` → 30 min, `30d` → 3 h, `3m` → 6 h, `6m` → 12 h) ; au-delà, le nombre de jours de la plage plus un, divisé par 500 et arrondi à l'entier supérieur (`1y` → 1 jour, `all` de 999,5 jours → 3 jours).
 - **CHT-16** À égalité, la plus grande variation retenue est la plus récente ; avec une seule mesure, il n'y en a aucune.
 - **CHT-17** La page du graphe rendue par le serveur (SSR) a le type affiché comme choix de la liste des types, y compris un type qui n'est plus suivi.
+- **CHT-18** L'axe des valeurs du graphe et de la mini-courbe couvre au moins l'échelle minimale du type, centrée sur les valeurs : des températures de 24,1 et 24,2 °C (échelle 2 °C) donnent un axe de 23,15 à 25,15 °C ; des nitrates de 1 et 2 mg/L (échelle 10 mg/L) un axe de 0 à 10 mg/L, sans descendre sous la borne de plausibilité ; des valeurs qui s'étendent sur plus que l'échelle minimale donnent un axe de leur minimum à leur maximum, y compris quand la série est agrégée.

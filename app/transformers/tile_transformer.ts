@@ -6,7 +6,7 @@ import type { Tile } from '#services/measure_series_service'
 /**
  * A tile of the dashboard. Instants in UTC, values as numbers: shown
  * without forced trailing zeros. The sparkline carries the bounds of the
- * 30d range, its time axis.
+ * 30d range, its time axis, and those of its value axis.
  */
 export default class TileTransformer extends BaseTransformer<Tile> {
   toObject() {
@@ -19,6 +19,7 @@ export default class TileTransformer extends BaseTransformer<Tile> {
         start: iso(sparkline.start),
         end: iso(sparkline.end),
         points: sparkline.points.map(point),
+        valueAxis: sparkline.valueAxis,
       },
     }
   }

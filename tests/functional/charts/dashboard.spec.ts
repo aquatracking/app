@@ -13,7 +13,12 @@ type Tile = {
   measureType: { code: string; unit: string; decimals: number }
   last: { measuredAt: string; value: number } | null
   variation: number | null
-  sparkline: { start: string; end: string; points: { measuredAt: string; value: number }[] }
+  sparkline: {
+    start: string
+    end: string
+    points: { measuredAt: string; value: number }[]
+    valueAxis: [number, number] | null
+  }
 }
 
 /**
@@ -98,7 +103,7 @@ test.group('Dashboard tiles', (group) => {
         measureType: { code: 'ph', unit: '', decimals: 2 },
         last: null,
         variation: null,
-        sparkline: { points: [] },
+        sparkline: { points: [], valueAxis: null },
       }
     )
     assert.isTrue(DateTime.fromISO(start).isValid)
@@ -134,6 +139,25 @@ test.group('Dashboard tiles', (group) => {
     const start = end.setZone('Pacific/Auckland').startOf('day').minus({ days: 29 })
     assert.equal(sparkline.start, start.toUTC().toISO({ suppressMilliseconds: true }))
     assert.equal(DateTime.fromISO(sparkline.start, { zone: 'Pacific/Auckland' }).hour, 0)
+  })
+
+  test('CHT-18 the value axis of a sparkline spans at least the minimum span of the type, within its bounds of plausibility', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumTracking(['temperature', 'humidity', 'ph'])
+    await storeMeasures(vivarium, daysAgo(3), { temperature: 24.2, humidity: 99, ph: 7 })
+    await storeMeasures(vivarium, daysAgo(2), { temperature: 24.1, humidity: 100 })
+
+    const response = await client.get(`/vivariums/${vivarium.id}`).withInertia().loginAs(user)
+
+    const axes = Object.fromEntries(
+      (response.inertiaProps.tiles as Tile[]).map(({ measureType, sparkline }) => [
+        measureType.code,
+        sparkline.valueAxis,
+      ])
+    )
+    assert.deepEqual(axes, { temperature: [23.15, 25.15], humidity: [90, 100], ph: null })
   })
 
   test('CHT-3 the dashboard runs the same number of queries with 2 and 15 tracked measures', async ({

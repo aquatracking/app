@@ -23,28 +23,21 @@ const WIDTH = 100
 const HEIGHT = 32
 
 /**
- * The sparkline on a real time axis, the bounds of the 30d range, as SVG
- * coordinates.
+ * The sparkline on a real time axis, the bounds of the 30d range, and on
+ * the value axis computed by the server (minimum span of the type), as
+ * SVG coordinates.
  */
 const sparkline = computed(() => {
-  const points = props.tile.sparkline.points.map(({ measuredAt, value }) => ({
-    x: new Date(measuredAt).getTime(),
-    y: value,
-  }))
-  if (points.length < 2) {
+  const { start, end, points, valueAxis } = props.tile.sparkline
+  if (points.length < 2 || !valueAxis) {
     return null
   }
-  const ys = points.map(({ y }) => y)
-  const [minX, maxX, minY, maxY] = [
-    new Date(props.tile.sparkline.start).getTime(),
-    new Date(props.tile.sparkline.end).getTime(),
-    Math.min(...ys),
-    Math.max(...ys),
-  ]
+  const [minX, maxX] = [new Date(start).getTime(), new Date(end).getTime()]
+  const [minY, maxY] = valueAxis
   return points
-    .map(({ x, y }) => {
-      const left = ((x - minX) / (maxX - minX || 1)) * WIDTH
-      const top = maxY === minY ? HEIGHT / 2 : HEIGHT - ((y - minY) / (maxY - minY)) * HEIGHT
+    .map(({ measuredAt, value }) => {
+      const left = ((new Date(measuredAt).getTime() - minX) / (maxX - minX || 1)) * WIDTH
+      const top = HEIGHT - ((value - minY) / (maxY - minY)) * HEIGHT
       return `${left.toFixed(1)},${top.toFixed(1)}`
     })
     .join(' ')
