@@ -49,7 +49,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 - Lecture seule : consultable aussi sur un vivarium archivé.
 
 ### Performance
-- Le tableau de bord exécute un nombre de requêtes **constant**, quel que soit le nombre de mesures suivies : une requête `LATERAL` pour la dernière et l'avant-dernière valeur de chaque mesure suivie (deux lignes par type, lues à rebours sur l'index unique), une requête pour les mini-courbes (pas de N+1, cf. le correctif de la v0.1.1), agrégée au-delà de 100 mesures par type ([12](12-sensors.md)).
+- Le tableau de bord exécute un nombre de requêtes **constant**, quel que soit le nombre de mesures suivies : une requête `LATERAL` pour la dernière et l'avant-dernière valeur de chaque mesure suivie (deux lignes par type, lues à rebours sur l'index unique), une requête `LATERAL` pour la mesure de 48 h à 24 h avant chaque dernière valeur (variation sur 24 h d'un capteur, [12](12-sensors.md)), une requête pour les mini-courbes (pas de N+1, cf. le correctif de la v0.1.1), agrégée au-delà de 100 mesures par type ([12](12-sensors.md)).
 - La série d'un graphe est calculée par `MeasureSeriesService`. Ses tests appellent directement le service (agrégation, statistiques), dans la suite `functional` car le calcul se fait en SQL ([architecture](../architecture.md#tests)).
 
 ## Données

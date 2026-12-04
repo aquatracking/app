@@ -288,7 +288,8 @@ export class ReadingService {
   /**
    * Writes manual measures at an instant, over the measures of the
    * sensors there; "moved" are the measures of a moved reading, which
-   * keep their id. A type left unwritten got a manual measure from a
+   * keep their id, unless they replace a measure of a sensor, whose row
+   * they take over. A type left unwritten got a manual measure from a
    * concurrent reading since "assertFree": the change is refused.
    */
   private async write(

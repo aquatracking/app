@@ -31,35 +31,40 @@ export default class DevicesController {
   /**
    * The sensors page. The owner also gets the Home Assistant guide and
    * the token shown once, flashed (InertiaMiddleware.flash). With
-   * "?deviceId=…&from=…&to=…" (partial reload), the number
-   * of measures of a sensor over a period, announced before deleting
-   * them.
+   * "?deviceId=…&from=…&to=…" (partial reload of "periodCount" alone, the
+   * other props being lazy), the number of measures of a sensor over a
+   * period, announced before deleting them.
    */
   async index({ params, auth, bouncer, request, inertia }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
     const user = auth.getUserOrFail()
     const owner = await bouncer.with(VivariumPolicy).allows('manage', vivarium)
-    const devices = await this.deviceService.list(vivarium)
-    const tracked = owner ? await this.trackedMeasureService.list(vivarium) : []
-    const deviceTypes = await this.readingService.measuredTypes(vivarium, 'device')
 
     return inertia.render('devices/index', {
       vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forViewer'),
-      devices: DeviceTransformer.transform(devices),
+      devices: async () => DeviceTransformer.transform(await this.deviceService.list(vivarium)),
       isOwner: owner,
-      deviceTypes: deviceTypes.map(({ code }) => ({ code })),
-      guide: owner
-        ? {
-            url: urlFor('device_api.store', {}, { prefixUrl: env.get('APP_URL') }),
-            parameters: tracked.map(({ measureType }) => ({
-              code: measureType.code,
-              unit: measureType.unit,
-            })),
-          }
-        : null,
+      deviceTypes: async () => {
+        const types = await this.readingService.measuredTypes(vivarium, 'device')
+        return types.map(({ code }) => ({ code }))
+      },
+      guide: async () => {
+        if (!owner) {
+          return null
+        }
+        const tracked = await this.trackedMeasureService.list(vivarium)
+        return {
+          url: urlFor('device_api.store', {}, { prefixUrl: env.get('APP_URL') }),
+          parameters: tracked.map(({ measureType }) => ({
+            code: measureType.code,
+            unit: measureType.unit,
+          })),
+        }
+      },
       periodCount: inertia.optional(async () => {
         const deviceId = request.input('deviceId')
+        const devices = await Device.query().where('vivarium_id', vivarium.id)
         const device = devices.find(({ id }) => id === deviceId)
         if (!device) {
           return null

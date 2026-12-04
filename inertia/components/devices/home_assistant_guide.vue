@@ -35,6 +35,7 @@ const yaml = computed(() =>
   <div class="flex flex-col gap-3 text-sm">
     <p class="text-muted-foreground">{{ t('devices.guide.intro') }}</p>
     <CopyField :value="yaml" :label="t('devices.guide.title')" multiline />
+    <p class="text-muted-foreground">{{ t('devices.guide.existing') }}</p>
     <p class="text-muted-foreground">{{ t('devices.guide.triggers') }}</p>
     <template v-if="props.parameters.length > 0">
       <p class="text-muted-foreground">{{ t('devices.guide.parameters') }}</p>

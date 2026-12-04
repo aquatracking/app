@@ -97,7 +97,7 @@ Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, so
 - Le graphe ne distingue pas encore la source des points ([feuille de route](../vision.md#feuille-de-route)).
 
 ### Historique ([06](06-measures.md))
-- L'historique gagne un filtre **Source**, dans l'URL (`?source=`) : « Relevés » (défaut, `manual`), « Tous les capteurs » (`devices`) ou un capteur précis (son identifiant), désactivés compris. Il se combine avec le filtre par type. Une source inconnue renvoie une liste vide. Le filtre n'est proposé que si le vivarium a au moins un capteur.
+- L'historique gagne un filtre **Source**, dans l'URL (`?source=`) : « Relevés » (défaut, `manual`), « Tous les capteurs » (`devices`) ou un capteur précis (son identifiant), désactivés compris. Il se combine avec le filtre par type ; changer de source retire le type choisi, qui peut ne pas avoir de mesure de la nouvelle source. Une source inconnue renvoie une liste vide. Le filtre n'est proposé que si le vivarium a au moins un capteur.
 - « Relevés » est l'historique actuel, inchangé : les mesures de capteur n'y apparaissent jamais.
 - Le filtre par type propose les types qui ont au moins une mesure **de la source choisie** : un type mesuré seulement par un capteur n'est pas proposé avec « Relevés ».
 - Avec une source capteur, l'historique n'est **pas groupé par minute** : une ligne par mesure (date et heure, paramètre, valeur, nom du capteur), de la plus récente à la plus ancienne, **50 par page**. Deux capteurs, ou deux types d'un même capteur, à la même minute donnent plusieurs lignes.
@@ -106,7 +106,7 @@ Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, so
 
 ### Supprimer une période
 - Sur la page des capteurs, l'action « Supprimer des mesures » d'un capteur ouvre une fenêtre : début et fin (date et heure, dans le fuseau de l'utilisateur, fin comprise) et, facultativement, un paramètre.
-- Avant d'envoyer, la fenêtre affiche le **nombre de mesures** de ce capteur qui seront supprimées, calculé par le serveur pour la période choisie. La suppression est confirmée.
+- Avant d'envoyer, la fenêtre affiche le **nombre de mesures** de ce capteur qui seront supprimées, calculé par le serveur pour la période choisie ; « Supprimer » reste inactif tant que ce nombre n'est pas connu ou qu'il vaut zéro. La suppression est ensuite confirmée par un `AlertDialog` qui rappelle ce nombre.
 - Ne supprime que les mesures **de ce capteur** : ni les relevés, ni les mesures d'un autre capteur.
 - Début après la fin : refusé avec un message sur le champ. Heure inexistante ou ambiguë au changement d'heure : mêmes règles que le relevé ([06](06-measures.md)).
 
@@ -115,7 +115,7 @@ Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, so
 - Liste des capteurs, actifs puis désactivés, chacun par nom :
   - état (actif, désactivé) ;
   - dernier envoi : ancienneté (« il y a 2 min »), résultat et motifs de refus traduits dans la langue de celui qui regarde (« en partie refusé : l'humidité n'est pas suivie sur ce bac ») ; « Jamais » si aucun envoi ;
-  - menu `⋯` : « Supprimer des mesures » (propriétaire et membres) et, pour le propriétaire, « Renommer », « Régénérer le jeton », « Désactiver » ou « Réactiver », « Supprimer » (seulement sans mesure). Désactiver, régénérer et supprimer sont confirmés.
+  - menu `⋯` : « Supprimer des mesures » (propriétaire et membres, seulement si le capteur a des mesures) et, pour le propriétaire, « Renommer », « Régénérer le jeton », « Désactiver » ou « Réactiver », « Supprimer » (seulement sans mesure). Désactiver, régénérer et supprimer sont confirmés.
 - Pour le propriétaire : « Nouveau capteur », action principale de l'en-tête (masquée sur un bac archivé), qui ouvre une fenêtre avec le nom.
 - Sans capteur : une explication (un capteur envoie lui-même ses mesures, par exemple depuis Home Assistant) et, pour le propriétaire, l'invitation à en créer un.
 - **Jeton affiché une fois** : après la création, la réactivation ou la régénération, la page affiche le jeton dans une fenêtre, avec un bouton pour le copier et le guide Home Assistant rempli avec ce jeton. Il passe par un flash à usage unique, comme un lien d'invitation généré ([architecture](../architecture.md#rendu-et-formulaires)) : recharger la page ne le montre plus.
@@ -133,7 +133,7 @@ Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, so
       content_type: "application/json"
       payload: '{"measures": [{"type": "temperature", "value": {{ states("sensor.bac_salon_temperature") }}}]}'
 
-  automation:
+  automation aquatracking:
     - alias: "AquaTracking – bac salon"
       triggers:
         - trigger: state
@@ -146,6 +146,7 @@ Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, so
       actions:
         - action: rest_command.aquatracking_bac_salon
   ```
+- Le bloc se colle dans `configuration.yaml` sans toucher à l'existant : l'automatisation est sous sa propre clé `automation aquatracking:`, que Home Assistant fusionne avec `automation: !include automations.yaml` de la configuration par défaut. Si `configuration.yaml` a déjà une clé `rest_command:`, le guide dit d'y ajouter seulement la commande, une clé en double écrasant l'autre.
 - Il explique pourquoi les deux déclencheurs : un changement d'état envoie aussitôt, l'envoi toutes les 5 minutes garde la tuile à jour quand la valeur ne bouge pas. Plus d'un envoi par minute ne sert à rien : seul le dernier de la minute est gardé.
 - Il conseille de garder le jeton dans `secrets.yaml` et indique où lire le résultat d'un envoi : le dernier envoi sur cette page.
 

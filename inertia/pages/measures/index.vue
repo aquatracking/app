@@ -80,8 +80,12 @@ const qs = computed(() => {
  */
 const chartable = computed(() => props.measuredTypes.some(({ code }) => code === props.type))
 
+/**
+ * A new source starts without a type: the type filtered may not have
+ * measures from it.
+ */
 function filter(change: { type?: string; source?: string }) {
-  const type = change.type ?? props.type ?? ''
+  const type = change.source === undefined ? (change.type ?? props.type ?? '') : ''
   const source = change.source ?? props.source ?? ''
   router.get(
     { route: 'measures.index', routeParams: { id: props.vivarium.id } },

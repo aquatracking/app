@@ -44,8 +44,8 @@
       "boundOrder.alertMin": "Enter a value at least equal to the lower alert limit ({value})",
       "boundOrder.targetMin": "Enter a value at least equal to the bottom of the target range ({value})",
       "boundOrder.targetMax": "Enter a value at least equal to the top of the target range ({value})",
-      "database.unique": "This name is already used",
-      "periodOrder": "The end cannot be before the start"
+      "periodOrder": "The end cannot be before the start",
+      "name.database.unique": "This name is already used"
     }
   }
 }

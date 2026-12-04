@@ -11,7 +11,9 @@ export interface GuideParameter {
  * (docs/features/12-sensors.md#guide-home-assistant): a "rest_command"
  * that sends the state of an entity, and an automation that runs it on
  * each change of state and every 5 minutes. The temperature, the most
- * common sensor, when the vivarium tracks it.
+ * common sensor, when the vivarium tracks it. The automation has a key of
+ * its own, merged by Home Assistant with "automation: !include …" of the
+ * default configuration.
  */
 export function homeAssistantYaml(options: {
   url: string
@@ -41,8 +43,8 @@ export function homeAssistantYaml(options: {
     content_type: "application/json"
     payload: '{"measures": [{"type": "${code}", "value": {{ states("${entity}") }}}]}'
 
-automation:
-  - alias: "AquaTracking – ${options.name.replace(/"/g, "'")}"
+automation aquatracking:
+  - alias: "AquaTracking – ${options.name.replace(/[\\"]/g, "'")}"
     triggers:
       - trigger: state
         entity_id: ${entity}

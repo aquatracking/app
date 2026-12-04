@@ -52,7 +52,9 @@
     "type": "Paramètre",
     "all_types": "Tous les paramètres",
     "count": "{count, plural, =0 {Aucune mesure sur cette période.} one {# mesure sera supprimée.} other {# mesures seront supprimées.}}",
-    "submit": "Supprimer"
+    "submit": "Supprimer",
+    "confirm_title": "Supprimer {count, plural, one {# mesure} other {# mesures}} de {name} ?",
+    "confirm_description": "Elles seront supprimées définitivement."
   },
   "token": {
     "title": "Jeton de {name}",
@@ -63,7 +65,8 @@
   },
   "guide": {
     "title": "Guide Home Assistant",
-    "intro": "Rien à installer : ajoutez une commande REST et une automatisation à votre configuration. Remplacez l'entité par celle de votre capteur, et le jeton par le vôtre, de préférence gardé dans secrets.yaml.",
+    "intro": "Rien à installer : collez ce bloc dans configuration.yaml. Remplacez l'entité par celle de votre capteur, et gardez de préférence le jeton dans secrets.yaml.",
+    "existing": "L'automatisation a sa propre clé, automation aquatracking:, qui s'ajoute à vos automatisations. Si votre configuration a déjà une clé rest_command:, ajoutez-y seulement la commande : une clé en double écraserait l'autre.",
     "triggers": "Deux déclencheurs : un changement d'état envoie aussitôt, l'envoi toutes les 5 minutes garde la tuile à jour quand la valeur ne bouge pas. Plus d'un envoi par minute ne sert à rien : seul le dernier de la minute est gardé.",
     "parameters": "Paramètres suivis de ce bac, avec leur code et leur unité. L'entité Home Assistant doit être dans la même unité.",
     "no_parameters": "Ce bac ne suit aucun paramètre : ajoutez des paramètres suivis, sinon les envois seront refusés.",
