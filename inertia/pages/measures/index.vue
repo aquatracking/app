@@ -9,6 +9,7 @@ import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { Link, useRouter } from '@adonisjs/inertia/vue'
 import { useMeasures } from '~/composables/use_measures'
+import { STATUS_COLORS, STATUS_ICONS, useTargetRanges } from '~/composables/use_target_ranges'
 import { Alert, AlertDescription } from '~/components/ui/alert'
 import ReadingForm from '~/components/measures/reading_form.vue'
 import { Dialog, DialogContent } from '~/components/ui/dialog'
@@ -36,6 +37,16 @@ const { t } = useI18n()
 const router = useRouter()
 const { formatDateTime } = useDates()
 const { typeLabel, formatValue } = useMeasures()
+const { statusLabel } = useTargetRanges()
+
+/**
+ * Values outside the current target range are coloured, with an icon and
+ * a label for screen readers (docs/features/10-target-ranges.md). On
+ * target, nothing: the history stays quiet.
+ */
+function flagged(status: Data.Reading['measures'][number]['status']) {
+  return status === 'watch' || status === 'alert' ? status : null
+}
 
 /**
  * Filter and page kept by the edit and delete forms and the pagination.
@@ -144,7 +155,22 @@ function closeEdit(open: boolean) {
         <dl class="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
           <div v-for="measure in reading.measures" :key="measure.id" class="flex flex-col">
             <dt class="text-sm text-muted-foreground">{{ typeLabel(measure.measureType) }}</dt>
-            <dd>
+            <dd
+              :class="[
+                'flex items-center gap-1',
+                flagged(measure.status) && STATUS_COLORS[flagged(measure.status)!].text,
+              ]"
+              :data-status="measure.status ?? undefined"
+            >
+              <component
+                :is="STATUS_ICONS[flagged(measure.status)!]"
+                v-if="flagged(measure.status)"
+                class="size-4 shrink-0"
+                aria-hidden="true"
+              />
+              <span v-if="flagged(measure.status)" class="sr-only">{{
+                t('target_ranges.status_prefix', { status: statusLabel(flagged(measure.status)!) })
+              }}</span>
               <Link
                 v-if="props.type && !props.vivarium.isArchived"
                 route="measures.edit_reading"

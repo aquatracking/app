@@ -50,7 +50,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Tableau de bord** (`vivariums.show`) — Page d'un vivarium : en-tête, une tuile par mesure suivie, accès au relevé, à l'historique et aux graphes.
 
-**Tuile** (`Tile`) — Carré du tableau de bord pour une mesure suivie : dernière valeur, ancienneté, variation et mini-courbe.
+**Tuile** (`Tile`) — Carré du tableau de bord pour une mesure suivie : dernière valeur, ancienneté, variation, mini-courbe et, si la mesure suivie en a un, état.
 
 **Mini-courbe** (`Tile.sparkline`) — Petite courbe sans axes d'une tuile : les mesures des 30 derniers jours, sur un axe temporel qui couvre toute la plage `30d`, affichée à partir de 2 mesures.
 
@@ -69,6 +69,14 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 **Mesure** (`Measure`) — Une valeur d'un type de mesure, sur un vivarium, à un instant donné (`measuredAt`). A une source : `manual` (saisie) ou `device` (capteur, feuille de route).
 
 **Relevé** (`reading`) — Action de saisir en une fois plusieurs mesures prises au même moment (un test en bandelette, une série de tests en gouttes). Le formulaire de relevé crée une mesure par valeur remplie, toutes au même instant, tronqué à la minute. Un relevé est identifié par son vivarium et cet instant : saisir la même minute le complète, et « Modifier le relevé » permet de le corriger. Ce n'est **pas** une entité en base : `reading` n'existe que dans les routes, les actions et l'interface.
+
+**Plage cible** (`target`) — Zone de valeurs visée pour une mesure suivie sur un vivarium (ex. 25–26 °C). Bornes min et max facultatives. Ce ne sont pas les bornes de plausibilité. Une seule plage par mesure suivie, sans historique. Libellés : « plage cible » (fr), « target range » (en). *Remplace « seuil ».*
+
+**Limites d'alerte** (`alert`) — Valeurs min et max d'une mesure suivie au-delà desquelles l'état du bac pose problème (ex. 24 et 28 °C). Facultatives, en dehors de la plage cible. Entre la plage cible et les limites d'alerte, la valeur est « à surveiller ». Libellés : « limites d'alerte » (fr), « alert limits » (en).
+
+**Valeurs recommandées** (`recommended`, du catalogue) — Plage cible et limites d'alerte proposées par le catalogue pour un type de mesure et un type d'eau, seulement là où elles ne dépendent pas des espèces (toxiques, chimie de l'eau de mer). Copiées dans la mesure suivie quand elle est créée (création du vivarium ou ajout), puis propres à l'utilisateur : changer le catalogue ne modifie pas les plages déjà enregistrées.
+
+**État** (`TargetStatus`) — Situation de la dernière valeur d'une mesure suivie par rapport à sa plage cible et à ses limites d'alerte, bornes comprises : **dans la cible** (`on_target`), **à surveiller** (`watch`, hors de la plage cible mais dans les limites d'alerte) ou **hors limites** (`alert`, au-delà d'une limite d'alerte). Une borne absente ne limite pas ce côté ; sans aucune borne, la mesure suivie n'a pas d'état. Libellés : « dans la cible », « à surveiller », « hors limites » (fr) ; « on target », « watch », « out of limits » (en).
 
 **Historique** (`measures.index`) — Liste des relevés d'un vivarium, du plus récent au plus ancien, filtrable par type de mesure.
 
@@ -90,7 +98,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Application connectée** (`ConnectedApp`) — Autorisation qu'un utilisateur a donnée à un client d'assistant (claude.ai, chatgpt.com…) d'accéder à ses vivariums. Une seule par utilisateur et par client : se reconnecter la remplace. Porte des droits d'accès, une date de création et une dernière utilisation ; expire après 90 jours sans usage ; l'utilisateur peut la révoquer. Un administrateur ne voit pas celles des autres utilisateurs. Libellés : « application connectée » (fr), « connected app » (en).
 
-**Droits d'accès** (`ConnectedApp.scopes`) — `read` (lire vivariums, dernières valeurs, historique, séries) ou `read` et `write` (en plus, créer un relevé et modifier un relevé sans rien en retirer). Valent pour tous les vivariums de l'utilisateur, archivés compris en lecture. Libellés : « lecture seule », « lecture et saisie » (fr) ; « read only », « read and write » (en).
+**Droits d'accès** (`ConnectedApp.scopes`) — `read` (lire vivariums, dernières valeurs, historique, séries) ou `read` et `write` (en plus, créer un relevé, modifier un relevé sans rien en retirer et régler les plages cibles et limites d'alerte). Valent pour tous les vivariums de l'utilisateur, archivés compris en lecture. Libellés : « lecture seule », « lecture et saisie » (fr) ; « read only », « read and write » (en).
 
 ## Feuille de route
 
@@ -103,10 +111,6 @@ Termes réservés aux features prévues dans la [feuille de route](vision.md#feu
 **Mesure calculée** — Type de mesure dérivé d'autres mesures, calculé à la lecture.
 
 **Méthode** (`Measure.method`) — Façon dont une mesure manuelle a été prise : bandelette (`strip`), test en gouttes ou réactif (`reagent`), appareil électronique (`meter`). Facultative ; une mesure suivie peut avoir une méthode par défaut. Une mesure de capteur n'en a pas : sa source suffit.
-
-**Plage cible** (`target`) — Zone de valeurs visée pour une mesure suivie sur un vivarium (ex. 25–26 °C). Bornes min et max facultatives. Ce ne sont pas les bornes de plausibilité. *Remplace « seuil ».*
-
-**Limites d'alerte** (`alert`) — Valeurs min et max d'une mesure suivie au-delà desquelles l'état du bac pose problème (ex. 24 et 28 °C). Facultatives, en dehors de la plage cible. Entre la plage cible et les limites d'alerte, la valeur est « à surveiller ».
 
 **Journal** (`log`) — Ensemble des entrées datées d'un vivarium : ce qui lui est arrivé en dehors des mesures.
 

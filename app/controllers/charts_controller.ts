@@ -31,6 +31,7 @@ export default class ChartsController {
     const range = MeasureSeriesService.parseRange(request.qs().range)
     const series = await this.measureSeriesService.series(vivarium, types.measureType, range, {
       timezone: auth.getUserOrFail().timezone,
+      targetRange: types.trackedMeasure?.targetRange ?? null,
     })
     const fields = vivarium.isArchived ? [] : await this.readingService.fieldTypes(vivarium)
 

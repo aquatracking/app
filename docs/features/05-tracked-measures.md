@@ -15,7 +15,7 @@ Défini dans `app/catalog/measure_types.ts` ([ADR 0005](../adr/0005-catalogue-ty
 - La valeur est stockée telle que saisie (`numeric(10,3)`), sans arrondi.
 - Une saisie avec plus de décimales que permis est refusée, avec un message qui indique la précision attendue. Les zéros finaux ne comptent pas : `25,30` vaut 25,3 et est accepté en température (1 décimale).
 - Affichage sans zéros forcés : `10` s'affiche « 10 », `7,25` reste « 7,25 », jamais « 10,0 ».
-- Les futures plages cibles compareront les valeurs stockées. Être généreux sur `decimals` ne coûte donc rien : il suffit qu'un kit ou un appareil courant ne soit jamais bloqué.
+- Les plages cibles ([10](10-target-ranges.md)) comparent les valeurs stockées. Être généreux sur `decimals` ne coûte donc rien : il suffit qu'un kit ou un appareil courant ne soit jamais bloqué.
 
 | Code | Libellé (fr) | Unité | Déc. | Plausibilité | Éch. min. | Suivi par défaut |
 |---|---|---|---|---|---|---|
@@ -54,6 +54,7 @@ Justification des décimales notables : pH au 0,01 (pH-mètres, suivi récifal) 
 - À la création d'un vivarium, une mesure suivie est créée pour chaque type « suivi par défaut » de son profil, dans l'ordre du catalogue, dans la transaction de `VivariumService.create` (critère VIV-5 de [04](04-vivariums.md), reporté ici).
 - L'utilisateur peut **ajouter** n'importe quel type du catalogue non encore suivi et non retiré (ajouté en dernière position), **retirer** un type suivi et **réordonner** les types suivis (glisser-déposer, y compris au toucher, et flèches haut/bas). Chaque déplacement est enregistré aussitôt.
 - Retirer un type ne supprime aucune mesure. Le réajouter fait réapparaître sa dernière valeur et son historique.
+- Une mesure suivie porte aussi sa plage cible et ses limites d'alerte, préremplies par les valeurs recommandées du catalogue à sa création ; retirer un type les perd, après confirmation s'il en avait ([10](10-target-ranges.md)).
 - Un vivarium peut ne suivre aucun type. La page des mesures suivies l'indique ; le tableau de bord ([07](07-charts.md)) et le relevé ([06](06-measures.md)) invitent alors à en ajouter.
 - Sur un vivarium **archivé**, les mesures suivies sont figées : ajout, retrait et réordonnancement sont refusés (le bac est en lecture seule, comme pour les relevés). Il faut le désarchiver d'abord. Une modification envoyée au moment de l'archivage est refusée de même : sa transaction verrouille le bac en lecture et revérifie qu'il n'est pas archivé ([04](04-vivariums.md)).
 - Changer le type d'eau ou le climat d'un vivarium ne touche pas aux mesures suivies (TRK-15).
@@ -67,6 +68,7 @@ Justification des décimales notables : pH au 0,01 (pH-mètres, suivi récifal) 
 | GET | `/vivariums/:id/tracked-measures` | `tracked_measures.index` | `tracked_measures/index` |
 | POST | `/vivariums/:id/tracked-measures` | `tracked_measures.store` | — |
 | PUT | `/vivariums/:id/tracked-measures/order` | `tracked_measures.reorder` | — |
+| PUT | `/vivariums/:id/tracked-measures/:trackedMeasureId` | `tracked_measures.update` | — (plages, ajoutée par [10](10-target-ranges.md)) |
 | DELETE | `/vivariums/:id/tracked-measures/:trackedMeasureId` | `tracked_measures.destroy` | — |
 
 ## Critères d'acceptation

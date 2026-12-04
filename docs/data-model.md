@@ -146,8 +146,12 @@ Le libellé vient de l'i18n (`measure_types.<code>`). Les bornes de plausibilit�
 | `vivarium_id` | uuid | FK `vivariums` cascade |
 | `measure_type_id` | uuid | FK `measure_types` restrict |
 | `position` | smallint | ordre des tuiles et des champs du relevé |
+| `target_min`, `target_max` | numeric(10,3) | nullable. Plage cible ([10](features/10-target-ranges.md)) ; dans les bornes de plausibilité et les décimales du type (contrôle applicatif) |
+| `alert_min`, `alert_max` | numeric(10,3) | nullable. Limites d'alerte, mêmes contrôles |
 
-Unique (`vivarium_id`, `measure_type_id`). Accueillera plus tard `min_value`, `max_value` et les préférences d'alerte.
+Unique (`vivarium_id`, `measure_type_id`).
+
+`CHECK` d'ordre sur chaque paire de bornes renseignées : `alert_min ≤ target_min ≤ target_max ≤ alert_max`, égalité comprise (six contraintes de la forme `a IS NULL OR b IS NULL OR a <= b`, pour qu'une borne absente au milieu n'empêche pas de comparer les autres). Les bornes ne sont pas versionnées : seule la plage actuelle existe.
 
 ### `measures`
 | Colonne | Type | Règles |
@@ -168,6 +172,7 @@ Une mesure peut exister pour un type qui n'est plus suivi : l'historique reste c
 ## Requêtes clés
 
 - **Dernière et avant-dernière valeur par type** (tuiles du tableau de bord) : `tracked_measures CROSS JOIN LATERAL (… ORDER BY measured_at DESC LIMIT 2)`, qui parcourt l'index unique à rebours. Le coût dépend du nombre de mesures suivies, pas du nombre de mesures du vivarium.
+- **État des mesures suivies de l'accueil** ([10](features/10-target-ranges.md)) : la dernière valeur de chaque mesure suivie des vivariums affichés, en une seule requête (`tracked_measures` des vivariums de la liste `CROSS JOIN LATERAL (… LIMIT 1)` sur l'index unique), comparée aux bornes pour compter les « hors limites » et « à surveiller » par vivarium.
 - **Date du dernier relevé** de chaque vivarium d'une liste (une sous-requête `max(measured_at)` par vivarium, en une seule requête) et **plus ancien relevé** (`min(measured_at)`) : servis par l'index (`vivarium_id`, `measured_at`), qui donne la valeur sans lire les mesures.
 - **Historique** : les instants distincts des relevés, du plus récent, 20 par page, puis leurs mesures. Non filtré, la page parcourt l'index (`vivarium_id`, `measured_at`) à rebours et s'arrête à la page ; filtré par type, elle utilise l'index unique. Le nombre total de relevés (pagination) compte encore tous les instants, en lisant l'index seul.
 - **Types mesurés** d'un vivarium (filtres de l'historique) : une semi-jointure de `measure_types` vers l'index unique, une recherche par type du catalogue.

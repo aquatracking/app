@@ -260,6 +260,12 @@ const routes = {
     tokens: [[0,"vivariums"],[1,"id"],[0,"tracked-measures"],[0,"order"]],
     types: placeholder as Registry['tracked_measures.reorder']['types'],
   },
+  'tracked_measures.update': {
+    methods: ["PUT"],
+    pattern: '/vivariums/:id/tracked-measures/:trackedMeasureId',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"tracked-measures"],[1,"trackedMeasureId"]],
+    types: placeholder as Registry['tracked_measures.update']['types'],
+  },
   'tracked_measures.destroy': {
     methods: ["DELETE"],
     pattern: '/vivariums/:id/tracked-measures/:trackedMeasureId',

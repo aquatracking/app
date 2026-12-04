@@ -5,6 +5,12 @@ import db from '@adonisjs/lucid/services/db'
 import MeasureType from '#models/measure_type'
 import { MeasureTypeCatalog } from '#catalog/measure_types'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
+import {
+  TARGET_BOUNDS,
+  targetStatus,
+  type TargetRange,
+  type TargetStatus,
+} from '#models/tracked_measure'
 
 /**
  * Ranges of a chart (docs/CONTEXT.md), as in its URL ("?range=").
@@ -82,10 +88,20 @@ export interface MeasureSeries {
   bins: SeriesBin[]
   stats: SeriesStats | null
   /**
-   * Bounds of the value axis, from the raw measures of the range; null
-   * without any.
+   * Bounds of the value axis, from the raw measures of the range and the
+   * target range; null without any measure.
    */
   valueAxis: ValueAxis | null
+  /**
+   * Target range of the tracked measure (docs/features/10-target-ranges.md),
+   * null for a type no longer tracked.
+   */
+  targetRange: TargetRange | null
+  /**
+   * Status of the last value of the type against the target range,
+   * whatever the range of the chart; null without any bound or value.
+   */
+  status: TargetStatus | null
 }
 
 /**
@@ -95,12 +111,15 @@ export type ValueAxis = [number, number]
 
 /**
  * A tile of the dashboard (docs/CONTEXT.md): the last value of a tracked
- * measure, its variation from the previous measure and the measures of
- * the last 30 days ("sparkline": the bounds of the 30d range, its time
- * axis, and its points, empty below 2 measures).
+ * measure, its variation from the previous measure, its target range and
+ * the status of its last value (docs/features/10-target-ranges.md), and
+ * the measures of the last 30 days ("sparkline": the bounds of the 30d
+ * range, its time axis, and its points, empty below 2 measures).
  */
 export interface Tile {
   measureType: MeasureType
+  targetRange: TargetRange
+  status: TargetStatus | null
   last: SeriesPoint | null
   variation: number | null
   sparkline: {
@@ -124,6 +143,11 @@ interface Options {
    * (docs/features/08-mcp.md).
    */
   maxPoints?: number
+  /**
+   * Target range of the tracked measure of a chart: its value axis covers
+   * the target range.
+   */
+  targetRange?: TargetRange | null
   /**
    * Intervals at most of an aggregated series: "maxPoints" by default.
    */
@@ -196,13 +220,15 @@ export class MeasureSeriesService {
       .where('measured_at', '<=', sparklineEnd.toISO()!)
       .orderBy('measured_at', 'asc')
 
-    return tracked.map(({ measureType }) => {
+    return tracked.map(({ measureType, targetRange }) => {
       const ofType = (row: MeasureRow) => row.measure_type_id === measureType.id
       const [last, previous] = recentRows.filter(ofType)
       const sparkline = sparklineRows.filter(ofType).map(toPoint)
       const values = sparkline.map(({ value }) => value)
       return {
         measureType,
+        targetRange,
+        status: targetStatus(targetRange, last ? Number(last.value) : null),
         last: last ? toPoint(last) : null,
         variation:
           last && previous
@@ -222,16 +248,17 @@ export class MeasureSeriesService {
   }
 
   /**
-   * The type of a chart and the tracked types to navigate to, in their
-   * order. Null when the code is unknown, or when the type is neither
-   * tracked nor measured on the vivarium.
+   * The type of a chart, its tracked measure (null when no longer
+   * tracked) and the tracked types to navigate to, in their order. Null
+   * when the code is unknown, or when the type is neither tracked nor
+   * measured on the vivarium.
    */
   async chartTypes(vivarium: Vivarium, code: string) {
     const trackedMeasures = await this.trackedMeasureService.list(vivarium)
     const tracked = trackedMeasures.map(({ measureType }) => measureType)
-    const trackedType = tracked.find((type) => type.code === code)
-    if (trackedType) {
-      return { measureType: trackedType, tracked }
+    const trackedMeasure = trackedMeasures.find(({ measureType }) => measureType.code === code)
+    if (trackedMeasure) {
+      return { measureType: trackedMeasure.measureType, trackedMeasure, tracked }
     }
     const measureType = await MeasureType.query()
       .where('code', code)
@@ -242,7 +269,7 @@ export class MeasureSeriesService {
           .whereColumn('measure_type_id', 'measure_types.id')
       )
       .first()
-    return measureType ? { measureType, tracked } : null
+    return measureType ? { measureType, trackedMeasure: null, tracked } : null
   }
 
   /**
@@ -257,9 +284,13 @@ export class MeasureSeriesService {
       now = DateTime.now(),
       maxPoints = MAX_CHART_POINTS,
       maxIntervals = maxPoints,
+      targetRange = null,
     }: Options
   ): Promise<MeasureSeries> {
     const start = await this.seriesStart(vivarium, measureType, range, timezone, now)
+    const status = targetRange
+      ? targetStatus(targetRange, await this.lastValue(vivarium, measureType, targetRange))
+      : null
     const empty = {
       range,
       start,
@@ -269,6 +300,8 @@ export class MeasureSeriesService {
       bins: [],
       stats: null,
       valueAxis: null,
+      targetRange,
+      status,
     }
     if (!start) {
       return { ...empty, start: now }
@@ -286,7 +319,18 @@ export class MeasureSeriesService {
     if (!stats) {
       return { ...empty, start }
     }
-    const valueAxis = this.valueAxis(measureType, stats.min, stats.max)
+    /**
+     * The axis covers the bounds of the target range
+     * (docs/features/10-target-ranges.md), not the alert limits.
+     */
+    const covered = [targetRange?.targetMin, targetRange?.targetMax].filter(
+      (bound): bound is number => bound !== null && bound !== undefined
+    )
+    const valueAxis = this.valueAxis(
+      measureType,
+      Math.min(stats.min, ...covered),
+      Math.max(stats.max, ...covered)
+    )
 
     if (stats.count <= maxPoints) {
       const rows: MeasureRow[] = await inRange()
@@ -373,6 +417,24 @@ export class MeasureSeriesService {
    * up to today included ("7d" is today and the 6 days before). "all"
    * starts on the local day of the first measure, null without any.
    */
+  /**
+   * The last value of a type on the vivarium, read only when the target
+   * range has a bound: without any, there is no status.
+   */
+  private async lastValue(vivarium: Vivarium, measureType: MeasureType, range: TargetRange) {
+    if (TARGET_BOUNDS.every((bound) => range[bound] === null)) {
+      return null
+    }
+    const row = await db
+      .from('measures')
+      .where('vivarium_id', vivarium.id)
+      .where('measure_type_id', measureType.id)
+      .orderBy('measured_at', 'desc')
+      .select('value')
+      .first()
+    return row ? Number(row.value) : null
+  }
+
   private async seriesStart(
     vivarium: Vivarium,
     measureType: MeasureType,

@@ -8,6 +8,7 @@ import type { InferData, InferVariants } from '@adonisjs/core/types/transformers
 import type { InferSharedProps, InferFlashData } from '@adonisjs/inertia/types'
 import type AssistantReadingTransformer from '#transformers/assistant_reading_transformer'
 import type AssistantSeriesTransformer from '#transformers/assistant_series_transformer'
+import type AssistantTargetRangeTransformer from '#transformers/assistant_target_range_transformer'
 import type AssistantTileTransformer from '#transformers/assistant_tile_transformer'
 import type AssistantVivariumTransformer from '#transformers/assistant_vivarium_transformer'
 import type ConnectedAppTransformer from '#transformers/connected_app_transformer'
@@ -32,6 +33,10 @@ export namespace Data {
   export type AssistantSeries = InferData<AssistantSeriesTransformer>
   export namespace AssistantSeries {
     export type Variants = InferVariants<AssistantSeriesTransformer>
+  }
+  export type AssistantTargetRange = InferData<AssistantTargetRangeTransformer>
+  export namespace AssistantTargetRange {
+    export type Variants = InferVariants<AssistantTargetRangeTransformer>
   }
   export type AssistantTile = InferData<AssistantTileTransformer>
   export namespace AssistantTile {

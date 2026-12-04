@@ -130,8 +130,12 @@ export class PasswordResetTokenSchema extends BaseModel {
 }
 
 export class TrackedMeasureSchema extends BaseModel {
-  static $columns = ['createdAt', 'id', 'measureTypeId', 'position', 'updatedAt', 'vivariumId'] as const
+  static $columns = ['alertMax', 'alertMin', 'createdAt', 'id', 'measureTypeId', 'position', 'targetMax', 'targetMin', 'updatedAt', 'vivariumId'] as const
   $columns = TrackedMeasureSchema.$columns
+  @column({ consume: (value)=>value === null ? null : Number(value) })
+  declare alertMax: number | null
+  @column({ consume: (value)=>value === null ? null : Number(value) })
+  declare alertMin: number | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column({ isPrimary: true })
@@ -140,6 +144,10 @@ export class TrackedMeasureSchema extends BaseModel {
   declare measureTypeId: string
   @column()
   declare position: number
+  @column({ consume: (value)=>value === null ? null : Number(value) })
+  declare targetMax: number | null
+  @column({ consume: (value)=>value === null ? null : Number(value) })
+  declare targetMin: number | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
   @column()

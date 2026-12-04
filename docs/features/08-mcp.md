@@ -128,11 +128,12 @@ Chaque outil passe par les mêmes validators, la même policy (`VivariumPolicy`)
 | Outil | Droit | Entrée | Résultat |
 |---|---|---|---|
 | `list_vivariums` | `read` | — | Fuseau de l'utilisateur et heure locale actuelle ; vivariums en service puis archivés (marqués comme tels) : identifiant, nom, type, type d'eau, climat, mise en service, date du dernier relevé |
-| `get_vivarium` | `read` | `vivariumId` | Le vivarium et ses mesures suivies dans l'ordre des tuiles : type, unité, décimales, bornes de plausibilité, dernière valeur et son instant, variation (comme les tuiles, [07](07-charts.md)) |
+| `get_vivarium` | `read` | `vivariumId` | Le vivarium et ses mesures suivies dans l'ordre des tuiles : type, unité, décimales, bornes de plausibilité, dernière valeur et son instant, variation (comme les tuiles, [07](07-charts.md)), plage cible, limites d'alerte et état ([10](10-target-ranges.md)) |
 | `list_readings` | `read` | `vivariumId`, `type` (facultatif), `from` et `to` (facultatifs, dates locales `YYYY-MM-DD` incluses), `page` (facultatif, défaut 1) | Les relevés, du plus récent au plus ancien, 20 par page, comme l'historique ([06](06-measures.md)), limités aux jours locaux de `from` à `to` ; nombre de pages |
-| `get_series` | `read` | `vivariumId`, `type`, `range` (`7d`, `30d`, `3m`, `6m`, `1y`, `all`) | La série calculée comme celle du graphe ([07](07-charts.md)), même plage et mêmes statistiques, mais avec ses valeurs brutes jusqu'à **200** mesures seulement, au-delà agrégée en **100** intervalles au plus (contre 500 pour un graphe affiché), le dernier intervalle s'arrêtant à la fin de la plage : valeurs brutes, ou intervalles agrégés (moyenne, min, max, nombre) |
+| `get_series` | `read` | `vivariumId`, `type`, `range` (`7d`, `30d`, `3m`, `6m`, `1y`, `all`) | La série calculée comme celle du graphe ([07](07-charts.md)), même plage et mêmes statistiques, mais avec ses valeurs brutes jusqu'à **200** mesures seulement, au-delà agrégée en **100** intervalles au plus (contre 500 pour un graphe affiché), le dernier intervalle s'arrêtant à la fin de la plage : valeurs brutes, ou intervalles agrégés (moyenne, min, max, nombre) ; plage cible et limites d'alerte de la mesure suivie ([10](10-target-ranges.md)) |
 | `create_reading` | `write` | `vivariumId`, `measuredAt` (facultatif), `values` (code du type → nombre) | Le relevé créé |
 | `update_reading` | `write` | `vivariumId`, `measuredAt` (instant UTC du relevé, tel que renvoyé par `list_readings`), `newMeasuredAt` (facultatif), `values` (code du type → nombre) | Le relevé modifié |
+| `set_target_range` | `write` | `vivariumId`, `type`, au moins un de `targetMin`, `targetMax`, `alertMin`, `alertMax` (nombre, ou `null` pour effacer) | La mesure suivie avec ses bornes et son état. Ajouté par [10](10-target-ranges.md), qui en donne les règles |
 
 **Filtre par dates de `list_readings`** : `from` et `to` sont des jours locaux de l'utilisateur, inclus ; un jour local va de minuit à minuit dans son fuseau (23 à 25 heures aux changements d'heure). Une date mal formée, ou un `to` antérieur à `from`, est refusé avec un message dans sa langue.
 
@@ -184,7 +185,8 @@ Rien n'est conservé en base : un relevé saisi par un assistant ne garde pas so
 - `oauth_authorization_codes` ;
 - `auth_access_tokens` (access tokens d'Adonis, rattachés à l'application connectée) ;
 - `rate_limits` via le limiter ;
-- en lecture : `vivariums`, `tracked_measures`, `measure_types` ;
+- en lecture : `vivariums`, `measure_types` ;
+- `tracked_measures` (lecture, et plages modifiées par `set_target_range`, [10](10-target-ranges.md)) ;
 - `measures` (création et modification, jamais suppression).
 
 Voir le [modèle de données](../data-model.md).
@@ -228,7 +230,7 @@ Voir le [modèle de données](../data-model.md).
 - **MCP-13** Une application connectée inutilisée depuis plus de 90 jours n'apparaît plus dans le profil, et ses jetons (accès et rafraîchissement) sont refusés.
 
 ### Outils
-- **MCP-14** Avec le droit `read` seul, la liste des outils ne contient ni `create_reading` ni `update_reading`, et les appeler est refusé sans rien créer. Avec `read write`, les six outils sont listés.
+- **MCP-14** Avec le droit `read` seul, la liste des outils ne contient ni `create_reading` ni `update_reading`, et les appeler est refusé sans rien créer. Avec `read write`, tous les outils sont listés (`set_target_range` : [TGT-18](10-target-ranges.md)).
 - **MCP-15** `list_vivariums` renvoie les vivariums de l'utilisateur, archivés marqués, avec son fuseau et son heure locale, et aucun vivarium d'un autre utilisateur. Le résultat est le même pour un administrateur.
 - **MCP-16** `get_vivarium`, `list_readings`, `get_series`, `create_reading` et `update_reading` sur le vivarium d'un autre utilisateur, ou sur un identifiant inexistant, renvoient la même erreur « bac introuvable » et ne modifient rien.
 - **MCP-17** `get_vivarium` et `list_readings` renvoient les mêmes dernières valeurs, variations et relevés paginés que le tableau de bord et l'historique pour les mêmes données. `get_series` renvoie les mêmes statistiques que le graphe, les valeurs brutes jusqu'à 200 mesures et au-delà au plus 100 intervalles, le dernier s'arrêtant à la fin de la plage. Tous les instants des outils sont donnés en UTC et en heure locale de l'utilisateur.

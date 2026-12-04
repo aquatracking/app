@@ -9,6 +9,7 @@ import { registerListReadings } from '#mcp/tools/list_readings'
 import { registerCreateReading } from '#mcp/tools/create_reading'
 import { registerUpdateReading } from '#mcp/tools/update_reading'
 import { registerListVivariums } from '#mcp/tools/list_vivariums'
+import { registerSetTargetRange } from '#mcp/tools/set_target_range'
 
 /**
  * The MCP server of a call, for its connected app
@@ -37,6 +38,7 @@ export function createMcpServer(connectedApp: ConnectedApp) {
   if (connectedApp.canWrite) {
     registerCreateReading(server, context)
     registerUpdateReading(server, context)
+    registerSetTargetRange(server, context)
   }
   return server
 }

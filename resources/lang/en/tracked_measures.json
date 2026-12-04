@@ -16,5 +16,6 @@
   "move_down": "Move {name} down",
   "remove": "Remove {name}",
   "added": "{name} is now tracked.",
-  "removed": "{name} is no longer tracked. Its measures are kept."
+  "removed": "{name} is no longer tracked. Its measures are kept.",
+  "target_range_saved": "Ranges of {name} saved."
 }
