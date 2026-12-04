@@ -114,11 +114,20 @@ export class TrackedMeasureService {
   /**
    * Replaces the four bounds of the target range of a tracked measure,
    * validated by the caller (targetRangeValidator). The database also
-   * refuses bounds out of order.
+   * refuses bounds out of order. A tracked measure removed meanwhile is
+   * not found (E_ROW_NOT_FOUND): saving it would update nothing.
    */
   async setTargetRange(vivarium: Vivarium, trackedMeasure: TrackedMeasure, range: TargetRange) {
     await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
+      /**
+       * The row lock keeps a concurrent removal from committing before
+       * the update.
+       */
+      await TrackedMeasure.query({ client: trx })
+        .where('id', trackedMeasure.id)
+        .forUpdate()
+        .firstOrFail()
       await trackedMeasure.useTransaction(trx).merge(range).save()
     })
   }

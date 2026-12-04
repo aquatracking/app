@@ -15,7 +15,9 @@ import { STATUS_COLORS, STATUS_ICONS, useTargetRanges } from '~/composables/use_
  * a tracked measure, its age, its variation and the curve of the last 30
  * days. With a target range, a badge with an icon and a label give the
  * status of the last value (docs/features/10-target-ranges.md); the
- * colour is never the only information. Opens the chart of the type.
+ * colour is never the only information. The line of the badge keeps its
+ * height without a status, so that the values of a row line up. Opens
+ * the chart of the type.
  */
 const props = defineProps<{ vivariumId: string; tile: Data.Tile }>()
 
@@ -60,10 +62,6 @@ const sparkline = computed(() => {
       class="flex h-full flex-col gap-2 p-4"
     >
       <h2 class="text-sm text-muted-foreground">{{ typeLabel(props.tile.measureType) }}</h2>
-      <!--
-        The line of the badge keeps its height without a status, so that
-        the values of the tiles of a row line up.
-      -->
       <div class="h-5">
         <Badge v-if="props.tile.status" :class="STATUS_COLORS[props.tile.status].badge">
           <component :is="STATUS_ICONS[props.tile.status]" aria-hidden="true" />

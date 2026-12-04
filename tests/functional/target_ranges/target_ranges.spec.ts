@@ -457,6 +457,19 @@ test.group('Target ranges', (group) => {
     assert.include(text, 'target ≥ 25 °C')
   })
 
+  test('saving the range of a tracked measure removed meanwhile is refused', async ({ assert }) => {
+    const { vivarium } = await vivariumTracking(['no3'])
+    const stale = await trackedMeasureOf(vivarium, 'no3')
+    const removed = await trackedMeasureOf(vivarium, 'no3')
+    await removed.delete()
+
+    const service = await app.container.make(TrackedMeasureService)
+    await assert.rejects(
+      () => service.setTargetRange(vivarium, stale, { ...NO_TARGET_RANGE, targetMax: 25 }),
+      /E_ROW_NOT_FOUND|Row not found/
+    )
+  })
+
   test('TGT-12 removing a tracked measure loses its ranges, after a confirmation when it has some', async ({
     client,
     assert,

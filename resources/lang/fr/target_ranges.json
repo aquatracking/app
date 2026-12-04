@@ -4,6 +4,7 @@
     "watch": "À surveiller",
     "alert": "Hors limites"
   },
+  "status_prefix": "{status} :",
   "counts": {
     "alert": "{count, plural, one {# paramètre hors limites} other {# paramètres hors limites}}",
     "watch": "{count, plural, one {# paramètre à surveiller} other {# paramètres à surveiller}}"

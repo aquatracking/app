@@ -47,6 +47,20 @@ onMounted(() => {
 })
 
 /**
+ * Opens or closes the ranges dialog of a type. Closing it removes
+ * "?edit=" from the URL, keeping the state of Inertia, so that a reload
+ * does not open it again.
+ */
+function setEditing(code: string, open: boolean) {
+  editing.value = open ? code : null
+  const url = new URL(window.location.href)
+  if (!open && url.searchParams.has('edit')) {
+    url.searchParams.delete('edit')
+    window.history.replaceState(window.history.state, '', url)
+  }
+}
+
+/**
  * Local copy reordered at once, then reset by the props the server
  * sends back, including after a refused order.
  */
@@ -171,7 +185,7 @@ function move(index: number, offset: number) {
           :vivarium-id="props.vivarium.id"
           :tracked-measure="item"
           :open="editing === item.measureType.code"
-          @update:open="(open) => (editing = open ? item.measureType.code : null)"
+          @update:open="(open) => setEditing(item.measureType.code, open)"
         />
         <RemoveTrackedMeasureDialog :vivarium-id="props.vivarium.id" :tracked-measure="item" />
       </li>

@@ -168,9 +168,9 @@ function closeEdit(open: boolean) {
                 class="size-4 shrink-0"
                 aria-hidden="true"
               />
-              <span v-if="flagged(measure.status)" class="sr-only"
-                >{{ statusLabel(flagged(measure.status)!) }}&nbsp;:</span
-              >
+              <span v-if="flagged(measure.status)" class="sr-only">{{
+                t('target_ranges.status_prefix', { status: statusLabel(flagged(measure.status)!) })
+              }}</span>
               <Link
                 v-if="props.type && !props.vivarium.isArchived"
                 route="measures.edit_reading"

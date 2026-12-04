@@ -135,9 +135,15 @@ const alertLines = computed(() => {
   if (!range || !axis) {
     return []
   }
-  return [range.alertMin, range.alertMax].filter(
-    (bound): bound is number => bound !== null && bound >= axis[0] && bound <= axis[1]
-  )
+  /**
+   * Keyed by their name: the two limits may be equal.
+   */
+  return (['alertMin', 'alertMax'] as const)
+    .map((name) => ({ name, value: range[name] }))
+    .filter(
+      (line): line is { name: 'alertMin' | 'alertMax'; value: number } =>
+        line.value !== null && line.value >= axis[0] && line.value <= axis[1]
+    )
 })
 
 /**
@@ -322,9 +328,9 @@ function changeType(event: Event) {
               color="color-mix(in oklch, var(--status-on-target) 15%, transparent)"
             />
             <VisPlotline
-              v-for="bound in alertLines"
-              :key="bound"
-              :value="bound"
+              v-for="line in alertLines"
+              :key="line.name"
+              :value="line.value"
               color="var(--status-alert)"
               :line-width="1"
               :line-style="PlotlineLineStylePresets.Dash"

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import app from '@adonisjs/core/services/app'
+import { errors as lucidErrors } from '@adonisjs/lucid'
 import type { McpServer } from '@modelcontextprotocol/server'
 import TrackedMeasure, { TARGET_BOUNDS } from '#models/tracked_measure'
 import { MeasureTypeCatalog } from '#catalog/measure_types'
@@ -73,7 +74,20 @@ export function registerSetTargetRange(server: McpServer, context: AssistantCont
           }
         )
         const service = await app.container.make(TrackedMeasureService)
-        await service.setTargetRange(vivarium, trackedMeasure, range)
+        try {
+          await service.setTargetRange(vivarium, trackedMeasure, range)
+        } catch (error) {
+          /**
+           * Removed meanwhile: no longer tracked.
+           */
+          if (error instanceof lucidErrors.E_ROW_NOT_FOUND) {
+            throw new ToolRefusal(
+              'E_MEASURE_TYPE_NOT_TRACKED',
+              context.i18n.t('assistant.errors.measure_type_not_tracked')
+            )
+          }
+          throw error
+        }
 
         const last = await vivarium
           .related('measures')

@@ -4,6 +4,7 @@
     "watch": "Watch",
     "alert": "Out of limits"
   },
+  "status_prefix": "{status}:",
   "counts": {
     "alert": "{count, plural, one {# parameter out of limits} other {# parameters out of limits}}",
     "watch": "{count, plural, one {# parameter to watch} other {# parameters to watch}}"
