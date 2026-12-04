@@ -111,10 +111,11 @@ export default class VivariumsController {
   async edit({ params, auth, bouncer, inertia }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('update', vivarium)
+    const user = auth.getUserOrFail()
 
     return inertia.render('vivariums/edit', {
-      vivarium: VivariumTransformer.transform(vivarium),
-      today: DateTime.now().setZone(auth.getUserOrFail().timezone).toISODate()!,
+      vivarium: VivariumTransformer.transform(vivarium, user),
+      today: DateTime.now().setZone(user.timezone).toISODate()!,
       kinds: VivariumKindTransformer.transform([...VIVARIUM_KINDS]),
       waterTypes: [...WATER_TYPES],
       climates: [...CLIMATES],

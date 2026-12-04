@@ -45,7 +45,7 @@ defineOptions({ layout: AppLayout })
  * type no longer tracked, without any range.
  */
 const props = defineProps<{
-  vivarium: Data.Vivarium
+  vivarium: Data.Vivarium.Variants['forViewer']
   measureType: Data.MeasureType.Variants['withDecimals']
   trackedTypes: Data.MeasureType[]
   ranges: string[]
@@ -275,7 +275,11 @@ function changeType(event: Event) {
             </NativeSelectOption>
           </NativeSelect>
         </label>
-        <Button v-if="isTracked && !props.vivarium.isArchived" variant="outline" as-child>
+        <Button
+          v-if="isTracked && props.vivarium.isOwner && !props.vivarium.isArchived"
+          variant="outline"
+          as-child
+        >
           <Link
             route="tracked_measures.index"
             :params="{ id: props.vivarium.id }"

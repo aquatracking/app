@@ -26,14 +26,14 @@ export default class VivariumMembersController {
       .withScopes((scopes) => scopes.withSharing())
       .firstOrFail()
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
-    const user = auth.getUserOrFail()
     const members = await this.vivariumMemberService.list(vivarium)
-    const isOwner = vivarium.userId === user.id
 
     return inertia.render('vivarium_members/index', {
-      vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forDashboard'),
+      vivarium: VivariumTransformer.transform(vivarium, auth.getUserOrFail()).useVariant(
+        'forDashboard'
+      ),
       ownerName: vivarium.owner.displayName,
-      members: isOwner
+      members: (await bouncer.with(VivariumPolicy).allows('removeMember', vivarium))
         ? VivariumMemberTransformer.transform(members).useVariant('forOwner')
         : VivariumMemberTransformer.transform(members),
     })

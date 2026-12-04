@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon'
 import { inject } from '@adonisjs/core'
 import Vivarium from '#models/vivarium'
+import type User from '#models/user'
 import { errors as lucidErrors } from '@adonisjs/lucid'
 import { readingValidator } from '#validators/reading'
 import type { HttpContext } from '@adonisjs/core/http'
@@ -49,7 +50,7 @@ export default class MeasuresController {
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
 
     return inertia.render('measures/index', {
-      ...(await this.historyProps(vivarium, request.qs(), auth.getUserOrFail().timezone)),
+      ...(await this.historyProps(vivarium, request.qs(), auth.getUserOrFail())),
       editedReading: null,
       fields: [],
     })
@@ -65,7 +66,7 @@ export default class MeasuresController {
     const fields = await this.readingService.fieldTypes(vivarium, reading)
 
     return inertia.render('measures/index', {
-      ...(await this.historyProps(vivarium, request.qs(), auth.getUserOrFail().timezone)),
+      ...(await this.historyProps(vivarium, request.qs(), auth.getUserOrFail())),
       editedReading: ReadingTransformer.transform(
         reading,
         auth.getUserOrFail().timezone
@@ -146,15 +147,15 @@ export default class MeasuresController {
     }
   }
 
-  private async historyProps(vivarium: Vivarium, qs: Record<string, unknown>, timezone: string) {
+  private async historyProps(vivarium: Vivarium, qs: Record<string, unknown>, user: User) {
     const { type = null, page = 1 } = this.historyQs(qs)
     const { readings, meta } = await this.readingService.history(vivarium, { page, code: type })
     const measuredTypes = await this.readingService.measuredTypes(vivarium)
     const targetRanges = await this.trackedMeasureService.targetRanges(vivarium)
 
     return {
-      vivarium: VivariumTransformer.transform(vivarium),
-      readings: ReadingTransformer.paginate(readings, meta, timezone, targetRanges),
+      vivarium: VivariumTransformer.transform(vivarium, user),
+      readings: ReadingTransformer.paginate(readings, meta, user.timezone, targetRanges),
       measuredTypes: MeasureTypeTransformer.transform(measuredTypes),
       type,
     }

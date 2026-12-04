@@ -23,7 +23,7 @@ import {
  * alone changes them (docs/features/11-sharing.md).
  */
 const props = defineProps<{
-  vivarium: Pick<Data.Vivarium, 'id'> & { isOwner?: boolean }
+  vivarium: Pick<Data.Vivarium.Variants['forViewer'], 'id' | 'isOwner'>
   fields: Data.MeasureTypeDefinition[]
 }>()
 
@@ -57,12 +57,12 @@ const open = ref(false)
         <DialogHeader>
           <DialogTitle>{{ t('measures.reading.new') }}</DialogTitle>
           <DialogDescription>{{
-            props.vivarium.isOwner === false
+            !props.vivarium.isOwner
               ? t('measures.reading.no_tracked_measures_member')
               : t('measures.reading.no_tracked_measures')
           }}</DialogDescription>
         </DialogHeader>
-        <Button v-if="props.vivarium.isOwner !== false" as-child>
+        <Button v-if="props.vivarium.isOwner" as-child>
           <Link route="tracked_measures.index" :params="{ id: props.vivarium.id }">{{
             t('measures.reading.add_tracked_measures')
           }}</Link>

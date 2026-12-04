@@ -26,7 +26,7 @@ export default class TrackedMeasuresController {
     protected catalog: MeasureTypeCatalog
   ) {}
 
-  async index({ params, bouncer, inertia }: HttpContext) {
+  async index({ params, auth, bouncer, inertia }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('manage', vivarium)
 
@@ -36,7 +36,7 @@ export default class TrackedMeasuresController {
       : await this.trackedMeasureService.addableTypes(vivarium)
 
     return inertia.render('tracked_measures/index', {
-      vivarium: VivariumTransformer.transform(vivarium),
+      vivarium: VivariumTransformer.transform(vivarium, auth.getUserOrFail()),
       trackedMeasures: TrackedMeasureTransformer.transform(trackedMeasures, (code: string) =>
         this.catalog.recommendedFor(code, vivarium.waterType)
       ),

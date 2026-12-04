@@ -11,7 +11,7 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
    */
   constructor(
     resource: Vivarium,
-    protected viewer?: User
+    protected viewer: User
   ) {
     super(resource)
   }
@@ -68,12 +68,22 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
    * members. The query loads them (scope "withSharing").
    */
   forDashboard() {
-    const isOwner = this.viewer!.id === this.resource.userId
+    const forViewer = this.forViewer()
+    return {
+      ...forViewer,
+      ownerName: forViewer.isOwner ? null : this.resource.owner.displayName,
+      membersCount: Number(this.resource.$extras.membersCount),
+    }
+  }
+
+  /**
+   * A vivarium with whether the viewer owns it, for the pages that hide
+   * the actions of the owner from a member (docs/features/11-sharing.md).
+   */
+  forViewer() {
     return {
       ...this.toObject(),
-      isOwner,
-      ownerName: isOwner ? null : this.resource.owner.displayName,
-      membersCount: Number(this.resource.$extras.membersCount),
+      isOwner: this.viewer.id === this.resource.userId,
     }
   }
 }

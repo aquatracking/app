@@ -231,7 +231,7 @@ test.group('Sharing', (group) => {
     client,
     assert,
   }) => {
-    const { member, vivarium } = await sharedVivarium()
+    const { owner, member, vivarium } = await sharedVivarium()
     const other = await UserFactory.create()
     const otherMembership = await VivariumMember.create({
       vivariumId: vivarium.id,
@@ -285,6 +285,15 @@ test.group('Sharing', (group) => {
     for (const label of ['Edit', 'Archive', 'Tracked parameters']) {
       assert.notInclude(text, label)
     }
+
+    /**
+     * Nor does the chart page show the link to the target ranges, which
+     * its owner sees.
+     */
+    const chart = `${base}/charts/ph`
+    const trackedMeasuresPage = `${base}/tracked-measures`
+    assert.include(renderedPage(await client.get(chart).loginAs(owner)), trackedMeasuresPage)
+    assert.notInclude(renderedPage(await client.get(chart).loginAs(member)), trackedMeasuresPage)
   })
 
   test('SHR-7 the members page lists the owner and the members, with emails for the owner only', async ({
