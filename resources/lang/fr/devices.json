@@ -65,8 +65,22 @@
   },
   "guide": {
     "title": "Guide Home Assistant",
-    "intro": "Rien à installer : collez ce bloc dans configuration.yaml. Remplacez l'entité par celle de votre capteur, et gardez de préférence le jeton dans secrets.yaml.",
-    "existing": "L'automatisation a sa propre clé, automation aquatracking:, qui s'ajoute à vos automatisations. Si votre configuration a déjà une clé rest_command:, ajoutez-y seulement la commande : une clé en double écraserait l'autre.",
+    "intro": "Rien à installer dans Home Assistant : trois blocs à copier, dans l'ordre. Le jeton reste dans secrets.yaml, jamais dans une automatisation.",
+    "example_name": "Thermomètre",
+    "steps": {
+      "secrets": {
+        "title": "1. Le jeton, dans secrets.yaml",
+        "description": "Ajoutez cette ligne à secrets.yaml, à côté de configuration.yaml. « Bearer » en fait partie : !secret remplace la valeur entière."
+      },
+      "configuration": {
+        "title": "2. La commande, dans configuration.yaml",
+        "description": "Une commande par capteur, qui envoie les mesures qu'on lui passe. Si configuration.yaml a déjà une clé rest_command:, ajoutez seulement la commande en dessous. Rechargez ensuite les commandes REST (Outils de développement › YAML), sans redémarrer."
+      },
+      "automation": {
+        "title": "3. L'automatisation, dans l'interface",
+        "description": "Paramètres › Automatisations › Créer une automatisation › ⋮ › Modifier en YAML, puis collez ce bloc. Remplacez l'entité par celle de votre sonde ; pour envoyer plusieurs paramètres, ajoutez une ligne sous measures."
+      }
+    },
     "triggers": "Deux déclencheurs : un changement d'état envoie aussitôt, l'envoi toutes les 5 minutes garde la tuile à jour quand la valeur ne bouge pas. Plus d'un envoi par minute ne sert à rien : seul le dernier de la minute est gardé.",
     "parameters": "Paramètres suivis de ce bac, avec leur code et leur unité. L'entité Home Assistant doit être dans la même unité.",
     "no_parameters": "Ce bac ne suit aucun paramètre : ajoutez des paramètres suivis, sinon les envois seront refusés.",

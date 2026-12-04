@@ -65,8 +65,22 @@
   },
   "guide": {
     "title": "Home Assistant guide",
-    "intro": "Nothing to install: paste this block in configuration.yaml. Replace the entity with the one of your sensor, and preferably keep the token in secrets.yaml.",
-    "existing": "The automation has a key of its own, automation aquatracking:, which adds to your automations. If your configuration already has a rest_command: key, add only the command under it: a duplicate key would override the other.",
+    "intro": "Nothing to install in Home Assistant: three blocks to copy, in order. The token stays in secrets.yaml, never in an automation.",
+    "example_name": "Thermometer",
+    "steps": {
+      "secrets": {
+        "title": "1. The token, in secrets.yaml",
+        "description": "Add this line to secrets.yaml, next to configuration.yaml. \"Bearer\" is part of it: !secret replaces the whole value."
+      },
+      "configuration": {
+        "title": "2. The command, in configuration.yaml",
+        "description": "One command per sensor, which sends the measures it is given. If configuration.yaml already has a rest_command: key, add only the command under it. Then reload the REST commands (Developer tools › YAML), without restarting."
+      },
+      "automation": {
+        "title": "3. The automation, in the interface",
+        "description": "Settings › Automations › Create automation › ⋮ › Edit in YAML, then paste this block. Replace the entity with the one of your probe; to send several parameters, add a line under measures."
+      }
+    },
     "triggers": "Two triggers: a change of state sends at once, the send every 5 minutes keeps the tile up to date when the value does not move. More than one send per minute is useless: only the last one of the minute is kept.",
     "parameters": "Tracked parameters of this tank, with their code and their unit. The Home Assistant entity must be in the same unit.",
     "no_parameters": "This tank tracks no parameter: add tracked parameters, otherwise the sends will be refused.",

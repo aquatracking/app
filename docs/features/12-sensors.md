@@ -121,34 +121,44 @@ Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, so
 - **Jeton affiché une fois** : après la création, la réactivation ou la régénération, la page affiche le jeton dans une fenêtre, avec un bouton pour le copier et le guide Home Assistant rempli avec ce jeton. Il passe par un flash à usage unique, comme un lien d'invitation généré ([architecture](../architecture.md#rendu-et-formulaires)) : recharger la page ne le montre plus.
 
 ### Guide Home Assistant
-- Section de la page des capteurs, pour le propriétaire seulement. Il n'y a rien à installer dans Home Assistant : un `rest_command` et une automatisation suffisent.
-- Le guide donne le YAML à copier, avec l'URL de l'instance (`APP_URL`) et, dans la fenêtre du jeton, le jeton déjà remplis, ainsi que la liste des paramètres suivis du bac avec leur code et leur **unité** (l'entité Home Assistant doit être dans la même unité, par exemple °C) :
-  ```yaml
-  rest_command:
-    aquatracking_bac_salon:
-      url: "https://aquatracking.example.com/api/device/measures"
-      method: post
-      headers:
-        authorization: "Bearer <jeton>"
-      content_type: "application/json"
-      payload: '{"measures": [{"type": "temperature", "value": {{ states("sensor.bac_salon_temperature") }}}]}'
-
-  automation aquatracking:
-    - alias: "AquaTracking – bac salon"
-      triggers:
-        - trigger: state
-          entity_id: sensor.bac_salon_temperature
-        - trigger: time_pattern
-          minutes: "/5"
-      conditions:
-        - condition: template
-          value_template: "{{ states('sensor.bac_salon_temperature') | is_number }}"
-      actions:
-        - action: rest_command.aquatracking_bac_salon
-  ```
-- Le bloc se colle dans `configuration.yaml` sans toucher à l'existant : l'automatisation est sous sa propre clé `automation aquatracking:`, que Home Assistant fusionne avec `automation: !include automations.yaml` de la configuration par défaut. Si `configuration.yaml` a déjà une clé `rest_command:`, le guide dit d'y ajouter seulement la commande, une clé en double écrasant l'autre.
+- Section de la page des capteurs, pour le propriétaire seulement. Il n'y a rien à installer dans Home Assistant : une ligne de `secrets.yaml`, un `rest_command` et une automatisation suffisent.
+- Le guide donne trois blocs à copier, dans l'ordre, remplis avec l'URL de l'instance (`APP_URL`) et, dans la fenêtre du jeton, avec le jeton et le nom du capteur ; il liste aussi les paramètres suivis du bac avec leur code et leur **unité** (l'entité Home Assistant doit être dans la même unité, par exemple °C).
+  1. **Le jeton dans `secrets.yaml`**. `!secret` ne peut remplacer qu'une valeur entière : le secret contient donc `Bearer ` suivi du jeton. Le jeton n'apparaît jamais dans `configuration.yaml` ni dans une automatisation.
+     ```yaml
+     aquatracking_thermometre: "Bearer <jeton>"
+     ```
+  2. **La commande dans `configuration.yaml`** : une par capteur, donc par jeton, **paramétrée** par la liste de mesures qu'on lui passe. Elle ne connaît ni l'entité ni le type. Si `configuration.yaml` a déjà une clé `rest_command:`, on y ajoute seulement la commande : une clé en double écraserait l'autre. On recharge ensuite les commandes REST (Outils de développement › YAML), sans redémarrer.
+     ```yaml
+     rest_command:
+       aquatracking_thermometre:
+         url: "https://aquatracking.example.com/api/device/measures"
+         method: post
+         headers:
+           authorization: !secret aquatracking_thermometre
+         content_type: "application/json"
+         payload: "{{ {'measures': measures} | to_json }}"
+     ```
+  3. **L'automatisation dans l'interface** (Paramètres › Automatisations › Créer › ⋮ › Modifier en YAML) : elle choisit l'entité et le type, et reste modifiable dans l'interface. Les templates de `data:` sont rendus en types natifs : `value` part comme un nombre JSON. Pour envoyer plusieurs paramètres (hygromètre qui mesure aussi la température), on ajoute une ligne sous `measures`.
+     ```yaml
+     alias: "AquaTracking – Thermomètre"
+     triggers:
+       - trigger: state
+         entity_id: sensor.thermometre_temperature
+       - trigger: time_pattern
+         minutes: "/5"
+     conditions:
+       - condition: template
+         value_template: "{{ states('sensor.thermometre_temperature') | is_number }}"
+     actions:
+       - action: rest_command.aquatracking_thermometre
+         data:
+           measures:
+             - type: temperature
+               value: "{{ states('sensor.thermometre_temperature') | float }}"
+     ```
+- Une commande par capteur plutôt qu'une seule avec le jeton en variable : `!secret` ne s'utilise pas dans un template, le jeton serait en clair dans chaque automatisation.
 - Il explique pourquoi les deux déclencheurs : un changement d'état envoie aussitôt, l'envoi toutes les 5 minutes garde la tuile à jour quand la valeur ne bouge pas. Plus d'un envoi par minute ne sert à rien : seul le dernier de la minute est gardé.
-- Il conseille de garder le jeton dans `secrets.yaml` et indique où lire le résultat d'un envoi : le dernier envoi sur cette page.
+- Il indique où lire le résultat d'un envoi : le dernier envoi sur cette page.
 
 ### Limitation de débit
 Comme pour `/mcp` ([08](08-mcp.md#limitation-de-débit)), par `@adonisjs/limiter` (store existant), 429 avec `Retry-After` :

@@ -8,12 +8,15 @@ export interface GuideParameter {
 
 /**
  * The Home Assistant configuration of a sensor
- * (docs/features/12-sensors.md#guide-home-assistant): a "rest_command"
- * that sends the state of an entity, and an automation that runs it on
- * each change of state and every 5 minutes. The temperature, the most
- * common sensor, when the vivarium tracks it. The automation has a key of
- * its own, merged by Home Assistant with "automation: !include …" of the
- * default configuration.
+ * (docs/features/12-sensors.md#guide-home-assistant), in three blocks:
+ * - "secrets": the line of secrets.yaml with the token, which "!secret"
+ *   can only replace as a whole value, "Bearer " included;
+ * - "configuration": the "rest_command" of configuration.yaml, one per
+ *   sensor (per token), which sends the measures it is given;
+ * - "automation": an automation to paste in the YAML editor of the
+ *   interface, which sends the state of an entity on each change and
+ *   every 5 minutes. The temperature, the most common sensor, when the
+ *   vivarium tracks it.
  */
 export function homeAssistantYaml(options: {
   url: string
@@ -34,26 +37,37 @@ export function homeAssistantYaml(options: {
   const command = `aquatracking_${slug}`
   const entity = `sensor.${slug}_${code}`
 
-  return `rest_command:
+  /**
+   * A JSON string is a valid double-quoted YAML scalar.
+   */
+  const quoted = (value: string) => JSON.stringify(value)
+
+  return {
+    secrets: `${command}: ${quoted(`Bearer ${options.token}`)}\n`,
+    configuration: `rest_command:
   ${command}:
-    url: "${options.url}"
+    url: ${quoted(options.url)}
     method: post
     headers:
-      authorization: "Bearer ${options.token}"
+      authorization: !secret ${command}
     content_type: "application/json"
-    payload: '{"measures": [{"type": "${code}", "value": {{ states("${entity}") }}}]}'
-
-automation aquatracking:
-  - alias: "AquaTracking – ${options.name.replace(/[\\"]/g, "'")}"
-    triggers:
-      - trigger: state
-        entity_id: ${entity}
-      - trigger: time_pattern
-        minutes: "/5"
-    conditions:
-      - condition: template
-        value_template: "{{ states('${entity}') | is_number }}"
-    actions:
-      - action: rest_command.${command}
-`
+    payload: "{{ {'measures': measures} | to_json }}"
+`,
+    automation: `alias: ${quoted(`AquaTracking – ${options.name}`)}
+triggers:
+  - trigger: state
+    entity_id: ${entity}
+  - trigger: time_pattern
+    minutes: "/5"
+conditions:
+  - condition: template
+    value_template: "{{ states('${entity}') | is_number }}"
+actions:
+  - action: rest_command.${command}
+    data:
+      measures:
+        - type: ${code}
+          value: "{{ states('${entity}') | float }}"
+`,
+  }
 }

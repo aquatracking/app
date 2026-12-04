@@ -7,9 +7,11 @@ import { homeAssistantYaml, type GuideParameter } from '~/components/devices/hom
 
 /**
  * The Home Assistant guide (docs/features/12-sensors.md#guide-home-assistant),
- * for the owner: the YAML to copy, with the URL of the instance and,
- * once shown, the token of the sensor, and the tracked parameters with
- * their code and unit.
+ * for the owner, in three steps to copy: the token in secrets.yaml, the
+ * "rest_command" in configuration.yaml, then an automation in the
+ * interface. Filled with the URL of the instance and, once shown, the
+ * token and name of the sensor; then the tracked parameters with their
+ * code and unit.
  */
 const props = defineProps<{
   url: string
@@ -25,17 +27,33 @@ const yaml = computed(() =>
   homeAssistantYaml({
     url: props.url,
     token: props.token ?? t('devices.guide.token_placeholder'),
-    name: props.name ?? t('devices.link'),
+    name: props.name ?? t('devices.guide.example_name'),
     parameters: props.parameters,
   })
 )
+
+const steps = computed(() => [
+  { key: 'secrets', yaml: yaml.value.secrets, rows: 2 },
+  { key: 'configuration', yaml: yaml.value.configuration, rows: 9 },
+  { key: 'automation', yaml: yaml.value.automation, rows: 16 },
+])
 </script>
 
 <template>
   <div class="flex flex-col gap-3 text-sm">
     <p class="text-muted-foreground">{{ t('devices.guide.intro') }}</p>
-    <CopyField :value="yaml" :label="t('devices.guide.title')" multiline />
-    <p class="text-muted-foreground">{{ t('devices.guide.existing') }}</p>
+    <ol class="flex flex-col gap-4">
+      <li v-for="step in steps" :key="step.key" class="flex flex-col gap-2">
+        <h3 class="font-medium">{{ t(`devices.guide.steps.${step.key}.title`) }}</h3>
+        <p class="text-muted-foreground">{{ t(`devices.guide.steps.${step.key}.description`) }}</p>
+        <CopyField
+          :value="step.yaml"
+          :label="t(`devices.guide.steps.${step.key}.title`)"
+          :rows="step.rows"
+          multiline
+        />
+      </li>
+    </ol>
     <p class="text-muted-foreground">{{ t('devices.guide.triggers') }}</p>
     <template v-if="props.parameters.length > 0">
       <p class="text-muted-foreground">{{ t('devices.guide.parameters') }}</p>

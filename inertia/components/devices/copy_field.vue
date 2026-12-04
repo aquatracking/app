@@ -8,7 +8,7 @@ import { useI18n } from '~/composables/use_i18n'
  * clipboard needs a secure context (HTTPS, localhost): otherwise the
  * text is selected, ready to copy by hand.
  */
-const props = defineProps<{ value: string; label: string; multiline?: boolean }>()
+const props = defineProps<{ value: string; label: string; multiline?: boolean; rows?: number }>()
 
 const { t } = useI18n()
 const field = ref<HTMLInputElement | HTMLTextAreaElement | null>(null)
@@ -34,7 +34,7 @@ async function copy() {
       :aria-label="props.label"
       readonly
       spellcheck="false"
-      rows="12"
+      :rows="props.rows ?? 12"
       class="min-w-0 resize-y rounded-md border bg-muted/40 p-3 font-mono text-xs"
       @focus="($event.target as HTMLTextAreaElement).select()"
     />
