@@ -94,7 +94,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Variation** — Écart entre la dernière valeur et la mesure précédente du même type. Pour une dernière valeur de capteur, écart avec la valeur prise entre 48 h et 24 h plus tôt (« sur 24 h »), la précédente datant d'une minute ; sans valeur dans cette fenêtre, pas de variation.
 
-**Plage** (`range`, de graphe) — Fenêtre de temps affichée : `7d`, `30d`, `3m`, `6m`, `1y`, `all` (7 jours, 30 jours, 3 mois, 6 mois, 1 an, tout).
+**Plage** (`range`, de graphe) — Fenêtre de temps affichée : `24h`, `7d`, `30d`, `3m`, `6m`, `1y`, `all` (24 heures glissantes, 7 jours, 30 jours, 3 mois, 6 mois, 1 an, tout).
 
 **Agrégation** — Regroupement des mesures d'une plage en intervalles de temps (moyenne, min, max par intervalle) quand elles sont trop nombreuses pour être affichées une à une (`MAX_CHART_POINTS`).
 

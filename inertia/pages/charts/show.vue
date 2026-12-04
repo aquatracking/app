@@ -185,20 +185,33 @@ function value(number: number) {
   return `${formatValue(number, props.measureType.decimals)}${unit}`
 }
 
+const DAY_MS = 24 * 3600 * 1000
+
+/**
+ * Up to this span, the time axis shows hours rather than days.
+ */
+const MAX_HOURS_SPAN = 2 * DAY_MS
+
 /**
  * Up to this span, the time axis shows days rather than months.
  */
-const MAX_DAYS_SPAN = 62 * 24 * 3600 * 1000
+const MAX_DAYS_SPAN = 62 * DAY_MS
 
 /**
- * Labels of the time axis, in the time zone of the user: days on short
- * spans, months beyond.
+ * Labels of the time axis, in the time zone of the user: hours on the
+ * shortest spans, days on short spans, months beyond.
  */
 function formatTick(tick: number | Date) {
-  const short = xDomain.value[1] - xDomain.value[0] <= MAX_DAYS_SPAN
+  const span = xDomain.value[1] - xDomain.value[0]
+  const parts: Intl.DateTimeFormatOptions =
+    span <= MAX_HOURS_SPAN
+      ? { hour: '2-digit', minute: '2-digit' }
+      : span <= MAX_DAYS_SPAN
+        ? { day: 'numeric', month: 'short' }
+        : { month: 'short', year: 'numeric' }
   return new Intl.DateTimeFormat(page.props.locale, {
     timeZone: page.props.timezone,
-    ...(short ? { day: 'numeric', month: 'short' } : { month: 'short', year: 'numeric' }),
+    ...parts,
   }).format(tick)
 }
 

@@ -89,12 +89,13 @@ test.group('Measure series', (group) => {
     const options = { timezone: 'Europe/Paris', now }
 
     const starts: Record<string, string> = {}
-    for (const range of ['7d', '30d', '3m', '6m', '1y', 'all'] as const) {
+    for (const range of ['24h', '7d', '30d', '3m', '6m', '1y', 'all'] as const) {
       const result = await series(vivarium, 'ph', range, options)
       starts[range] = result.start.toISO()!
     }
 
     assert.deepEqual(starts, {
+      '24h': '2026-03-09T12:00:00.000Z',
       '7d': '2026-03-03T23:00:00.000Z',
       '30d': '2026-02-08T23:00:00.000Z',
       '3m': '2025-12-10T23:00:00.000Z',
@@ -479,5 +480,34 @@ test.group('Measure series', (group) => {
     assert.equal(variation.to.measuredAt.toISO(), '2026-03-07T08:00:00.000Z')
     assert.equal(singleStats!.count, 1)
     assert.isNull(singleStats!.largestVariation)
+  })
+
+  test('CHT-19 the 24h range is the last 24 hours to the minute, aggregated in 5-minute intervals', async ({
+    assert,
+  }) => {
+    const { vivarium } = await vivariumTracking(['temperature', 'ph'])
+    await storeMeasures(vivarium, '2026-03-09T11:59:00Z', { ph: 6.5 })
+    await storeMeasures(vivarium, '2026-03-09T12:00:00Z', { ph: 6.6 })
+    await storeMeasures(vivarium, '2026-03-10T08:00:00Z', { ph: 6.7 })
+    const start = utc('2026-03-10T01:00:00Z')
+    await storeSeries(
+      vivarium,
+      'temperature',
+      Array.from({ length: 600 }, (_, index) => ({
+        measuredAt: start.plus({ minutes: index }),
+        value: 25,
+      }))
+    )
+    const options = { timezone: 'Europe/Paris', now: utc('2026-03-10T12:00:30Z') }
+
+    const raw = await series(vivarium, 'ph', '24h', options)
+    assert.equal(raw.start.toISO(), '2026-03-09T12:00:00.000Z')
+    assert.deepEqual(points(raw), ['2026-03-09T12:00:00.000Z 6.6', '2026-03-10T08:00:00.000Z 6.7'])
+
+    const aggregated = await series(vivarium, 'temperature', '24h', options)
+    assert.deepEqual(aggregated.interval, { unit: 'minute', size: 5 })
+    assert.equal(aggregated.bins.length, 120)
+    assert.equal(aggregated.bins[0].start.toISO(), '2026-03-10T01:00:00.000Z')
+    assert.equal(aggregated.stats!.count, 600)
   })
 })

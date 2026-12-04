@@ -3,6 +3,7 @@
   "no_longer_tracked": "Ce paramètre n'est plus suivi sur ce bac : son graphe reste consultable.",
   "ranges": {
     "label": "Période",
+    "24h": "24 heures",
     "7d": "7 jours",
     "30d": "30 jours",
     "3m": "3 mois",

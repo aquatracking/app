@@ -3,6 +3,7 @@
   "no_longer_tracked": "This parameter is no longer tracked on this tank: its chart remains available.",
   "ranges": {
     "label": "Period",
+    "24h": "24 hours",
     "7d": "7 days",
     "30d": "30 days",
     "3m": "3 months",

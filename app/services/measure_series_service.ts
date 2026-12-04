@@ -15,7 +15,7 @@ import {
 /**
  * Ranges of a chart (docs/CONTEXT.md), as in its URL ("?range=").
  */
-export const CHART_RANGES = ['7d', '30d', '3m', '6m', '1y', 'all'] as const
+export const CHART_RANGES = ['24h', '7d', '30d', '3m', '6m', '1y', 'all'] as const
 export type ChartRange = (typeof CHART_RANGES)[number]
 export const DEFAULT_CHART_RANGE: ChartRange = '30d'
 
@@ -25,7 +25,7 @@ export const DEFAULT_CHART_RANGE: ChartRange = '30d'
  */
 export const MAX_CHART_POINTS = 500
 
-const RANGE_DURATIONS: Record<Exclude<ChartRange, 'all'>, DurationLike> = {
+const RANGE_DURATIONS: Record<Exclude<ChartRange, 'all' | '24h'>, DurationLike> = {
   '7d': { days: 7 },
   '30d': { days: 30 },
   '3m': { months: 3 },
@@ -521,11 +521,6 @@ export class MeasureSeriesService {
   }
 
   /**
-   * Start of a range: the local midnight that makes it last its duration
-   * up to today included ("7d" is today and the 6 days before). "all"
-   * starts on the local day of the first measure, null without any.
-   */
-  /**
    * The last value of a type on the vivarium, read only when the target
    * range has a bound: without any, there is no status.
    */
@@ -543,6 +538,12 @@ export class MeasureSeriesService {
     return row ? Number(row.value) : null
   }
 
+  /**
+   * Start of a range: the local midnight that makes it last its duration
+   * up to today included ("7d" is today and the 6 days before). "24h"
+   * is the last 24 hours, to the minute. "all" starts on the local day of
+   * the first measure, null without any.
+   */
   private async seriesStart(
     vivarium: Vivarium,
     measureType: MeasureType,
@@ -565,6 +566,9 @@ export class MeasureSeriesService {
   }
 
   private rangeStart(range: Exclude<ChartRange, 'all'>, timezone: string, now: DateTime) {
+    if (range === '24h') {
+      return now.toUTC().minus({ hours: 24 }).startOf('minute')
+    }
     return now
       .setZone(timezone)
       .startOf('day')

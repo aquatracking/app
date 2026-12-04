@@ -29,7 +29,7 @@ export function registerGetSeries(server: McpServer, context: AssistantContext) 
       inputSchema: z.object({
         vivariumId: z.string().describe('Id from list_vivariums'),
         type: z.string().describe('Parameter code, e.g. "ph"'),
-        range: z.enum(CHART_RANGES).describe('7d, 30d, 3m, 6m, 1y or all'),
+        range: z.enum(CHART_RANGES).describe('24h, 7d, 30d, 3m, 6m, 1y or all'),
       }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
