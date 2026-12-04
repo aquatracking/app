@@ -9,7 +9,7 @@ La [vision](../vision.md) prévoit plusieurs pages de plus par vivarium (journal
 
 ## Décision
 - Les pages connectées sont rendues dans une **barre latérale** (`Sidebar` de shadcn-vue) qui remplace le header global. Sur mobile, elle s'ouvre dans un panneau (`Sheet`) depuis une barre supérieure.
-- En haut, un **sélecteur de bac** : le vivarium en cours (photo ou illustration du type, nom) et, dans son menu, les vivariums en service de l'utilisateur, puis « Tous les bacs » et « Archivés ».
+- En haut, un **sélecteur de bac** : le vivarium en cours (photo ou illustration du type, nom) et, dans son menu, les vivariums en service de l'utilisateur, puis « Tous les bacs », « Archivés » et « Nouveau bac ».
 - Au milieu, les **sections du contexte** : celles du vivarium ouvert (une par page du vivarium) ou celles de l'administration. Une nouvelle page d'un vivarium devient une section, pas un bouton.
 - En bas, l'entrée Administration (administrateurs) et le menu de l'utilisateur (profil, déconnexion).
 - Sur desktop, la barre se replie en icônes. Son état est un cookie lu par le serveur pour que le rendu SSR soit déjà dans le bon état.
@@ -22,6 +22,6 @@ La [vision](../vision.md) prévoit plusieurs pages de plus par vivarium (journal
 - **Chargement de la liste des vivariums à l'ouverture du sélecteur** : un délai à chaque ouverture pour économiser une requête indexée par page.
 
 ## Conséquences
-- Le middleware Inertia partage la liste des vivariums accessibles (nom, type, image, archivage) à toutes les pages connectées : une requête de plus par page, sans requête par vivarium.
+- Le middleware Inertia partage la liste des vivariums en service accessibles (identifiant, nom, type, image) à toutes les pages connectées : une requête de plus par page, sans requête par vivarium.
 - Les pages d'un vivarium n'ont plus de boutons de navigation entre elles ; une feature qui ajoute une page à un vivarium ajoute une entrée à la barre latérale.
 - Le tableau de bord n'est plus le point de passage vers les autres pages d'un vivarium.

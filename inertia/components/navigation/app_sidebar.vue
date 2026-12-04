@@ -195,7 +195,6 @@ onUnmounted(() => removeListener?.())
             <DropdownMenuTrigger as-child>
               <SidebarMenuButton
                 size="lg"
-                :aria-label="t('navigation.user_menu')"
                 class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
               >
                 <span

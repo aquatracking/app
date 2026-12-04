@@ -29,7 +29,7 @@ Permettre à chaque utilisateur de décrire ses bacs (aquariums, terrariums, pal
 - À la création, les mesures suivies par défaut du profil sont ajoutées, dans la même transaction que le vivarium (ajouté par [05](05-tracked-measures.md), qui crée le catalogue et `tracked_measures`), puis l'utilisateur arrive sur le tableau de bord du vivarium.
 
 ### Navigation ([ADR 0009](../adr/0009-navigation-sidebar.md))
-- Les pages connectées ont une barre latérale ([ui.md](../ui.md)). Son **sélecteur de bac** liste les vivariums **en service** de l'utilisateur (propriétaire ou membre, [11](11-sharing.md)), triés par nom, avec leur image ou l'illustration de leur type, puis « Tous les bacs » (l'accueil) et « Archivés ». Il montre le vivarium ouvert, y compris archivé (avec un badge).
+- Les pages connectées ont une barre latérale ([ui.md](../ui.md)). Son **sélecteur de bac** liste les vivariums **en service** de l'utilisateur (propriétaire ou membre, [11](11-sharing.md)), triés par nom, avec leur image ou l'illustration de leur type, puis « Tous les bacs » (l'accueil), « Archivés » et « Nouveau bac ». Il montre le vivarium ouvert, y compris archivé (avec un badge).
 - Dans un vivarium, la barre latérale a une section par page : Tableau de bord, Historique ([06](06-measures.md)), Paramètres suivis ([05](05-tracked-measures.md)), Partage ([11](11-sharing.md)) et Réglages. Paramètres suivis et Réglages sont réservés au propriétaire et masqués sur un vivarium archivé.
 - Sur desktop, la barre latérale se replie en icônes ; son état est gardé dans un cookie que le serveur lit pour rendre la page dans le même état.
 

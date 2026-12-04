@@ -47,7 +47,7 @@ test.group('Vivariums in the administration', (group) => {
     assert.isTrue(await disk.exists(kept.imagePath!))
   })
 
-  test('VIV-13 the list of users shows the number of vivariums of each, in one query', async ({
+  test('VIV-13 the list of users shows the number of vivariums of each, without a query per user', async ({
     client,
     assert,
   }) => {

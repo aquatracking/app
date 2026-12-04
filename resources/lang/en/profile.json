@@ -32,7 +32,8 @@
     "revoke_description": "The assistant will no longer have access to your tanks. To connect it again, you will have to allow it again.",
     "revoke_submit": "Revoke access",
     "cancel": "Cancel",
-    "revoked": "The access of {name} has been revoked."
+    "revoked": "The access of {name} has been revoked.",
+    "revoke_label": "Revoke {name}"
   },
   "information_title": "Information"
 }

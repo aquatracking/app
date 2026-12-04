@@ -7,7 +7,6 @@ import { Button } from '~/components/ui/button'
 import { VueDraggable } from 'vue-draggable-plus'
 import { useI18n } from '~/composables/use_i18n'
 import { useMeasures } from '~/composables/use_measures'
-import { Alert, AlertDescription } from '~/components/ui/alert'
 import { Form, useRouter } from '@adonisjs/inertia/vue'
 import { GripVertical, ListChecks, Plus } from '@lucide/vue'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
@@ -96,9 +95,6 @@ function move(index: number, offset: number) {
 <template>
   <Head :title="t('tracked_measures.title')" />
   <PageHeader :title="t('tracked_measures.title')" />
-  <Alert v-if="props.vivarium.isArchived">
-    <AlertDescription>{{ t('tracked_measures.archived') }}</AlertDescription>
-  </Alert>
   <div>
     <SettingsSection
       :title="t('tracked_measures.list_title')"

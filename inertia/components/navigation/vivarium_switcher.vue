@@ -57,7 +57,7 @@ const vivariums = computed(() => page.props.navigationVivariums ?? [])
             </span>
             <span class="grid flex-1 text-left text-sm leading-tight">
               <span class="truncate font-medium">{{
-                props.current ? props.current.name : t('app.name')
+                props.current ? props.current.name : t('navigation.all_vivariums')
               }}</span>
               <span class="truncate text-xs text-muted-foreground">
                 <template v-if="props.current?.isArchived">{{ t('navigation.archived') }}</template>

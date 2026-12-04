@@ -32,7 +32,8 @@
     "revoke_description": "L'assistant n'aura plus accès à vos bacs. Pour le reconnecter, il faudra l'autoriser de nouveau.",
     "revoke_submit": "Révoquer l'accès",
     "cancel": "Annuler",
-    "revoked": "L'accès de {name} a été révoqué."
+    "revoked": "L'accès de {name} a été révoqué.",
+    "revoke_label": "Révoquer {name}"
   },
   "information_title": "Informations"
 }

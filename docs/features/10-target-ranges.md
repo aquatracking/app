@@ -49,7 +49,7 @@ Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire q
 - Enregistrer remplace les quatre bornes de la mesure suivie. Les erreurs de validation (ordre, plausibilité, décimales) sont affichées sous le champ concerné.
 - Le menu `⋯` de l'en-tête du graphe d'un type suivi a un lien « Plages » vers la page des mesures suivies (`?edit=<code>`), qui ouvre ce dialogue (sauf sur un vivarium archivé).
 - Sur un vivarium **archivé**, les plages sont affichées mais pas modifiables, et leur modification est refusée par la route. Comme les autres modifications des mesures suivies ([05](05-tracked-measures.md)), la transaction relit le vivarium sous verrou partagé et revérifie qu'il n'est pas archivé.
-- **Retirer** une mesure suivie qui a au moins une borne demande une confirmation qui précise que ses plages seront perdues ; la réajouter lui redonne les valeurs recommandées, ou aucune. Sans borne, le retrait reste immédiat.
+- **Retirer** une mesure suivie qui a au moins une borne demande une confirmation qui précise que ses plages seront perdues ; la réajouter lui redonne les valeurs recommandées, ou aucune. Sans borne, le retrait reste immédiat. Ce choix est fait dans le menu `⋯` de la mesure suivie, rendu seulement dans le navigateur : il n'est pas vérifiable sur la page rendue par le serveur et n'a pas de test fonctionnel.
 
 ### Tableau de bord ([07](07-charts.md))
 - Une tuile dont la mesure suivie a un état affiche, sur sa propre ligne sous le nom du type, une **pastille de la couleur de l'état** (vert, orange, rouge) avec une icône et le libellé de l'état (« à surveiller »). La carte elle-même reste neutre, sans bordure colorée. La couleur n'est jamais la seule information. Lisible en thème clair et sombre.

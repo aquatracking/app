@@ -29,7 +29,6 @@
   "age_today": "Mis en service aujourd'hui",
   "form": {
     "create_title": "Nouveau bac",
-    "edit_title": "Modifier {name}",
     "kind": "Type",
     "kind_hint": "Il ne pourra plus être modifié.",
     "name": "Nom",

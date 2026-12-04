@@ -101,7 +101,11 @@ async function copyUrl() {
           @update:open="(open: boolean) => (revoking = open ? app.id : null)"
         >
           <AlertDialogTrigger as-child>
-            <Button variant="destructive" size="sm">
+            <Button
+              variant="destructive"
+              size="sm"
+              :aria-label="t('profile.connected_apps.revoke_label', { name: app.clientName })"
+            >
               {{ t('profile.connected_apps.revoke') }}
             </Button>
           </AlertDialogTrigger>

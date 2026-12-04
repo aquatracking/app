@@ -6,7 +6,6 @@ import type { Data } from '@generated/data'
 import { Badge } from '~/components/ui/badge'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
-import { Alert, AlertDescription } from '~/components/ui/alert'
 import { Separator } from '~/components/ui/separator'
 import PageHeader from '~/components/page_header.vue'
 import SettingsSection from '~/components/settings_section.vue'
@@ -40,10 +39,6 @@ const { formatDate } = useDates()
       <ShareVivariumDialog :vivarium="props.vivarium" />
     </template>
   </PageHeader>
-
-  <Alert v-if="props.vivarium.isOwner && props.vivarium.isArchived">
-    <AlertDescription>{{ t('vivarium_members.archived') }}</AlertDescription>
-  </Alert>
 
   <ul class="divide-y rounded-xl border">
     <li class="flex items-center gap-3 px-4 py-3">

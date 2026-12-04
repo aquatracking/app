@@ -29,7 +29,6 @@
   "age_today": "Set up today",
   "form": {
     "create_title": "New tank",
-    "edit_title": "Edit {name}",
     "kind": "Type",
     "kind_hint": "It cannot be changed afterwards.",
     "name": "Name",

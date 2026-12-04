@@ -32,7 +32,11 @@ const open = ref(false)
 <template>
   <AlertDialog v-model:open="open">
     <AlertDialogTrigger as-child>
-      <Button variant="ghost" size="sm">
+      <Button
+        variant="ghost"
+        size="sm"
+        :aria-label="t('vivarium_members.remove_label', { name: props.member.displayName })"
+      >
         <X />
         {{ t('vivarium_members.remove') }}
       </Button>
