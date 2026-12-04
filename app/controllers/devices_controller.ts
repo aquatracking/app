@@ -1,5 +1,6 @@
 import { inject } from '@adonisjs/core'
 import env from '#start/env'
+import type { DeviceToken } from '#middleware/inertia_middleware'
 import Device from '#models/device'
 import Vivarium from '#models/vivarium'
 import type { HttpContext } from '@adonisjs/core/http'
@@ -12,16 +13,6 @@ import { TrackedMeasureService } from '#services/tracked_measure_service'
 import { DeviceMeasureService } from '#services/device_measure_service'
 import { ReadingService } from '#services/reading_service'
 import { deviceNameValidator, devicePeriodValidator } from '#validators/device'
-
-/**
- * Token of a sensor shown once after its creation, its re-enabling or a
- * new token (docs/features/12-sensors.md), flashed to the sensors page.
- */
-interface ShownToken {
-  deviceId: string
-  deviceName: string
-  token: string
-}
 
 /**
  * Sensors of a vivarium (docs/features/12-sensors.md): the page, seen by
@@ -39,11 +30,12 @@ export default class DevicesController {
 
   /**
    * The sensors page. The owner also gets the Home Assistant guide and
-   * the token shown once. With "?period[…]" (partial reload), the number
+   * the token shown once, flashed (InertiaMiddleware.flash). With
+   * "?deviceId=…&from=…&to=…" (partial reload), the number
    * of measures of a sensor over a period, announced before deleting
    * them.
    */
-  async index({ params, auth, bouncer, request, session, inertia }: HttpContext) {
+  async index({ params, auth, bouncer, request, inertia }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
     const user = auth.getUserOrFail()
@@ -51,9 +43,6 @@ export default class DevicesController {
     const devices = await this.deviceService.list(vivarium)
     const tracked = owner ? await this.trackedMeasureService.list(vivarium) : []
     const deviceTypes = await this.readingService.measuredTypes(vivarium, 'device')
-    const shownToken: ShownToken | undefined = owner
-      ? session.flashMessages.get('deviceToken')
-      : undefined
 
     return inertia.render('devices/index', {
       vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forViewer'),
@@ -69,7 +58,6 @@ export default class DevicesController {
             })),
           }
         : null,
-      shownToken: shownToken ?? null,
       periodCount: inertia.optional(async () => {
         const deviceId = request.input('deviceId')
         const device = devices.find(({ id }) => id === deviceId)
@@ -115,7 +103,7 @@ export default class DevicesController {
       meta: { vivariumId: vivarium.id, deviceId: device.id },
     })
 
-    await this.deviceService.rename(device, name)
+    await this.deviceService.rename(vivarium, device, name)
 
     session.notify('success', i18n.t('devices.renamed', { name }))
     return response.redirect().toRoute('devices.index', { id: vivarium.id })
@@ -128,7 +116,7 @@ export default class DevicesController {
     const { vivarium, device } = await this.find(params)
     await bouncer.with(VivariumPolicy).authorize('configureDevices', vivarium)
 
-    const token = await this.deviceService.renewToken(vivarium, device)
+    const token = await this.deviceService.regenerateToken(vivarium, device)
 
     this.showToken(session, device, token)
     session.notify('success', i18n.t('devices.token_regenerated', { name: device.name }))
@@ -152,7 +140,7 @@ export default class DevicesController {
     const { vivarium, device } = await this.find(params)
     await bouncer.with(VivariumPolicy).authorize('configureDevices', vivarium)
 
-    const token = await this.deviceService.renewToken(vivarium, device)
+    const token = await this.deviceService.enable(vivarium, device)
 
     this.showToken(session, device, token)
     session.notify('success', i18n.t('devices.enabled', { name: device.name }))
@@ -186,7 +174,7 @@ export default class DevicesController {
   }
 
   private showToken(session: HttpContext['session'], device: Device, token: string) {
-    const shown: ShownToken = { deviceId: device.id, deviceName: device.name, token }
+    const shown: DeviceToken = { deviceId: device.id, deviceName: device.name, token }
     session.flash('deviceToken', shown)
   }
 }

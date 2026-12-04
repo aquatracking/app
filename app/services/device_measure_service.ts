@@ -45,6 +45,10 @@ export class DeviceMeasureService {
    * The whole send is refused on an archived vivarium, or before its
    * set-up date in the time zone of its owner. Records the result as the
    * last send of the sensor.
+   *
+   * Returns null, without recording anything, when the sensor was
+   * disabled or deleted meanwhile: the transaction locks it, as it locks
+   * the vivarium, and reads it again.
    */
   async receive(device: Device, data: DeviceSendData, now = DateTime.now()) {
     const measuredAt = now.toUTC().startOf('minute')
@@ -53,7 +57,12 @@ export class DeviceMeasureService {
       .preload('owner')
       .firstOrFail()
 
-    const results = await db.transaction(async (trx): Promise<DeviceMeasureResult[]> => {
+    const results = await db.transaction(async (trx): Promise<DeviceMeasureResult[] | null> => {
+      const current = await Device.query({ client: trx }).where('id', device.id).forShare().first()
+      if (!current || current.isDisabled) {
+        return null
+      }
+
       const refuseAll = (reason: DeviceRejectionReason) =>
         data.measures.map(({ type }) => ({ type, status: 'rejected' as const, reason }))
 
@@ -114,6 +123,9 @@ export class DeviceMeasureService {
       return data.measures.map(({ type }) => outcomes.find((outcome) => outcome.type === type)!)
     })
 
+    if (!results) {
+      return null
+    }
     const rejections: DeviceRejection[] = results
       .filter((result) => result.status === 'rejected')
       .map(({ type, reason }) => ({ type, reason }) as DeviceRejection)

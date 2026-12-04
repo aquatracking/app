@@ -22,7 +22,8 @@ defineOptions({ layout: AppLayout })
  * Sensors of a vivarium (docs/features/12-sensors.md): active then
  * disabled, by name, each with its last send and the reasons of its
  * refusals, in the language of the viewer. The owner creates and manages
- * them, gets the Home Assistant guide and, once, the token of a sensor;
+ * them, gets the Home Assistant guide and, once, the token of a sensor
+ * (flash);
  * the owner and the members delete measures of a sensor over a period.
  */
 const props = defineProps<{
@@ -31,7 +32,6 @@ const props = defineProps<{
   isOwner: boolean
   deviceTypes: { code: string }[]
   guide: { url: string; parameters: { code: string; unit: string }[] } | null
-  shownToken: { deviceId: string; deviceName: string; token: string } | null
   /**
    * Number of measures of a sensor over a period, loaded alone by the
    * period window.
@@ -125,6 +125,6 @@ function reason(rejection: Data.Device['lastRejections'][number]) {
     <SettingsSection :title="t('devices.guide.title')">
       <HomeAssistantGuide :url="props.guide.url" :parameters="props.guide.parameters" />
     </SettingsSection>
-    <DeviceTokenDialog :shown="props.shownToken" :guide="props.guide" />
+    <DeviceTokenDialog :guide="props.guide" />
   </template>
 </template>

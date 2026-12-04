@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { usePage } from '@inertiajs/vue3'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
 import CopyField from '~/components/devices/copy_field.vue'
@@ -17,21 +18,23 @@ import {
 /**
  * The token of a sensor, shown once after its creation, its re-enabling
  * or a new token (docs/features/12-sensors.md), with the Home Assistant
- * guide filled with it. It comes from a one-time flash: the server keeps
- * only its hash.
+ * guide filled with it. It comes from the flash `deviceToken`, which the
+ * client strips from the history: going back never shows it again. The
+ * server keeps only its hash.
  */
-const props = defineProps<{
-  shown: { deviceId: string; deviceName: string; token: string } | null
-  guide: { url: string; parameters: GuideParameter[] }
-}>()
+const props = defineProps<{ guide: { url: string; parameters: GuideParameter[] } }>()
 
 const { t } = useI18n()
+const page = usePage()
 const open = ref(false)
+const shown = ref(page.flash.deviceToken)
 
 watch(
-  () => props.shown?.token,
-  (token) => {
-    if (token) open.value = true
+  () => page.flash.deviceToken,
+  (deviceToken) => {
+    if (!deviceToken) return
+    shown.value = deviceToken
+    open.value = true
   },
   { immediate: true }
 )
@@ -39,20 +42,20 @@ watch(
 
 <template>
   <Dialog v-model:open="open">
-    <DialogContent v-if="props.shown" class="flex max-h-[90dvh] flex-col sm:max-w-2xl">
+    <DialogContent v-if="shown" class="flex max-h-[90dvh] flex-col sm:max-w-2xl">
       <DialogHeader>
         <DialogTitle class="wrap-anywhere">{{
-          t('devices.token.title', { name: props.shown.deviceName })
+          t('devices.token.title', { name: shown.deviceName })
         }}</DialogTitle>
         <DialogDescription>{{ t('devices.token.description') }}</DialogDescription>
       </DialogHeader>
       <div class="flex min-h-0 flex-col gap-4 overflow-y-auto">
-        <CopyField :value="props.shown.token" :label="t('devices.token.label')" />
+        <CopyField :value="shown.token" :label="t('devices.token.label')" />
         <HomeAssistantGuide
           :url="props.guide.url"
           :parameters="props.guide.parameters"
-          :name="props.shown.deviceName"
-          :token="props.shown.token"
+          :name="shown.deviceName"
+          :token="shown.token"
         />
       </div>
       <DialogFooter>

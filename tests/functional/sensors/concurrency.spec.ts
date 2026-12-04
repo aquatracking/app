@@ -6,8 +6,10 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import { waitForLockWaiters } from '#tests/helpers/locks'
 import { sendDuringArchiving } from '#tests/helpers/vivariums'
 import { postReading, vivariumTracking } from '#tests/helpers/measures'
+import { fieldErrors } from '#tests/helpers/responses'
 import {
   asUser,
+  attributeOf,
   createDevice,
   freezeNow,
   rowCount,
@@ -81,6 +83,59 @@ test.group('Sensors on several connections', (group) => {
       )
     )
     assert.sameMembers(statuses, [200, 401])
+  })
+
+  test('SNS-2 two simultaneous creations of the same name create one sensor, the other gets the error on the name', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumTracking([])
+    const create = () =>
+      asUser(
+        client.post(`/vivariums/${vivarium.id}/devices`).json({ name: 'Probe' }),
+        user,
+        vivarium
+      )
+
+    const responses = await overlapping(
+      'select id from vivariums where id = ? for update',
+      [vivarium.id],
+      [create, create]
+    )
+
+    assert.equal(await rowCount('devices', 'vivarium_id', vivarium.id), 1)
+    assert.sameDeepMembers(
+      responses.map((response) => fieldErrors(response, 'name')),
+      [[], ['This name is already used']]
+    )
+  })
+
+  test('SNS-9 a send that waits for the disabling of its sensor is refused without recording it', async ({
+    client,
+    assert,
+  }) => {
+    const { vivarium } = await vivariumTracking(['temperature'])
+    const { device, token } = await createDevice(vivarium)
+
+    const blocker = await db.transaction()
+    let response: ApiResponse
+    try {
+      await blocker.rawQuery('update devices set disabled_at = now() where id = ?', [device.id])
+      const send = Promise.resolve(
+        sendMeasures(client, token, { measures: [{ type: 'temperature', value: 25 }] })
+      )
+      await waitForLockWaiters(1)
+      await blocker.commit()
+      response = await send
+    } finally {
+      if (!blocker.isCompleted) {
+        await blocker.rollback()
+      }
+    }
+
+    response.assertStatus(401)
+    assert.deepEqual(await sourcedMeasuresOf(vivarium), [])
+    assert.isNull(await attributeOf(device, 'lastSentAt'))
   })
 
   test('SNS-12 a send that waits for an archiving in progress is refused', async ({

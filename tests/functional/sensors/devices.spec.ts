@@ -87,9 +87,9 @@ test.group('Sensors', (group) => {
     assert.notInclude(JSON.stringify(rows), shown.token.split('.').at(-1)!)
 
     const page = await client.get(devicesUrl(vivarium)).withInertia().loginAs(user)
-    const props = page.inertiaProps as { devices: DeviceProps[]; shownToken: unknown }
+    const props = page.inertiaProps as { devices: DeviceProps[] }
     const html = await client.get(devicesUrl(vivarium)).loginAs(user)
-    assert.isNull(props.shownToken)
+    assert.isUndefined(page.body().flash?.deviceToken)
     assert.deepInclude(props.devices[0], {
       name: 'Thermometer',
       disabled: false,
@@ -179,6 +179,27 @@ test.group('Sensors', (group) => {
     expectStatus(await sendMeasures(client, tokenOf(regenerated), TEMPERATURE), 200)
   })
 
+  test('SNS-4 regenerating the token of a disabled sensor is refused, its token unchanged', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumTracking(['temperature'])
+    const { device } = await createDevice(vivarium)
+    await device.merge({ disabledAt: DateTime.now() }).save()
+    const [before] = await db.from('device_access_tokens').where('tokenable_id', device.id)
+
+    const refused = await routesOf(client, user, vivarium, device).regenerate()
+
+    expectNotification(refused, {
+      type: 'error',
+      message: 'This sensor is disabled: re-enable it to get a new token.',
+    })
+    assert.isUndefined(refused.flashMessages().deviceToken)
+    const after = await db.from('device_access_tokens').where('tokenable_id', device.id)
+    assert.deepEqual(after, [before])
+    assert.isTrue(await attributeOf(device, 'isDisabled'))
+  })
+
   test('SNS-5 a sensor without measures is deleted, one with measures is not', async ({
     client,
     assert,
@@ -218,7 +239,7 @@ test.group('Sensors', (group) => {
     const props = page.inertiaProps as Record<string, unknown>
     assert.equal((props.devices as DeviceProps[])[0].name, 'Thermometer')
     assert.isNull(props.guide)
-    assert.isNull(props.shownToken)
+    assert.isUndefined(page.body().flash?.deviceToken)
     assert.isFalse(props.isOwner)
 
     const routes = routesOf(client, member, vivarium, device)
@@ -351,6 +372,11 @@ test.group('Sensors', (group) => {
       .withInertia()
       .withFlashMessages({ deviceToken: created.flashMessages().deviceToken })
       .loginAs(user)
-    assert.equal((shown.inertiaProps as { shownToken: ShownToken }).shownToken.token, token)
+    /**
+     * In the flash field of the page, which the client strips from the
+     * history: going back never shows the token again.
+     */
+    assert.equal((shown.body().flash.deviceToken as ShownToken).token, token)
+    assert.notInclude(JSON.stringify(shown.inertiaProps), token)
   })
 })

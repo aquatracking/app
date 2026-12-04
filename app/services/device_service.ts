@@ -4,7 +4,14 @@ import type Vivarium from '#models/vivarium'
 import db from '@adonisjs/lucid/services/db'
 import { AccessToken } from '@adonisjs/auth/access_tokens'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
+import DeviceDisabledException from '#exceptions/device_disabled_exception'
+import DeviceNameTakenException from '#exceptions/device_name_taken_exception'
 import DeviceHasMeasuresException from '#exceptions/device_has_measures_exception'
+
+/**
+ * Unique index of the names of the sensors of a vivarium, case ignored.
+ */
+const NAME_INDEX = 'devices_vivarium_id_name_unique'
 
 /**
  * Sensors of a vivarium and their tokens, callable outside HTTP
@@ -40,18 +47,31 @@ export class DeviceService {
    * shown once.
    *
    * @throws ArchivedVivariumException when it was archived meanwhile
+   * @throws DeviceNameTakenException when a concurrent request took the name
    */
   async create(vivarium: Vivarium, name: string) {
-    return db.transaction(async (trx) => {
-      await vivarium.lockUnarchived(trx)
-      const device = await Device.create({ vivariumId: vivarium.id, name }, { client: trx })
-      return { device, token: await this.replaceToken(trx, device) }
-    })
+    return this.withUniqueName(() =>
+      db.transaction(async (trx) => {
+        await vivarium.lockUnarchived(trx)
+        const device = await Device.create({ vivariumId: vivarium.id, name }, { client: trx })
+        return { device, token: await this.replaceToken(trx, device) }
+      })
+    )
   }
 
-  async rename(device: Device, name: string) {
-    device.name = name
-    await device.save()
+  /**
+   * @throws ArchivedVivariumException when it was archived meanwhile
+   * @throws DeviceNameTakenException when a concurrent request took the name
+   */
+  async rename(vivarium: Vivarium, device: Device, name: string) {
+    await this.withUniqueName(() =>
+      db.transaction(async (trx) => {
+        await vivarium.lockUnarchived(trx)
+        const locked = await this.lock(trx, device)
+        locked.name = name
+        await locked.useTransaction(trx).save()
+      })
+    )
   }
 
   /**
@@ -66,17 +86,36 @@ export class DeviceService {
   }
 
   /**
-   * Re-enables a disabled sensor, or gives an active one a new token: the
-   * previous token stops working. Returns the new token, shown once.
+   * Re-enables a sensor with a new token, shown once; the previous token
+   * stays refused. An active sensor just gets a new token.
    *
    * @throws ArchivedVivariumException when it was archived meanwhile
    */
-  async renewToken(vivarium: Vivarium, device: Device) {
+  async enable(vivarium: Vivarium, device: Device) {
     return db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
       const locked = await this.lock(trx, device)
       locked.disabledAt = null
       await locked.useTransaction(trx).save()
+      return this.replaceToken(trx, locked)
+    })
+  }
+
+  /**
+   * Gives an active sensor a new token, shown once: the previous one
+   * stops working at once.
+   *
+   * @throws ArchivedVivariumException when it was archived meanwhile
+   * @throws DeviceDisabledException when it is disabled: re-enabling it
+   * gives a new token
+   */
+  async regenerateToken(vivarium: Vivarium, device: Device) {
+    return db.transaction(async (trx) => {
+      await vivarium.lockUnarchived(trx)
+      const locked = await this.lock(trx, device)
+      if (locked.isDisabled) {
+        throw new DeviceDisabledException()
+      }
       return this.replaceToken(trx, locked)
     })
   }
@@ -96,6 +135,22 @@ export class DeviceService {
       }
       await locked.useTransaction(trx).delete()
     })
+  }
+
+  /**
+   * Turns a violation of the unique name, by a concurrent creation or
+   * renaming after the validation of the name, into an error on the name.
+   */
+  private async withUniqueName<Result>(write: () => Promise<Result>) {
+    try {
+      return await write()
+    } catch (error) {
+      const { code, constraint } = (error ?? {}) as { code?: string; constraint?: string }
+      if (code === '23505' && constraint === NAME_INDEX) {
+        throw new DeviceNameTakenException()
+      }
+      throw error
+    }
   }
 
   /**

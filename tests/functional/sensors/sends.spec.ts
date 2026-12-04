@@ -272,6 +272,7 @@ test.group('Sends of the sensors', (group) => {
 
   test('SNS-13 beyond 30 failed authentications per minute, the IP is refused even with a valid token', async ({
     client,
+    assert,
   }) => {
     const { vivarium } = await vivariumTracking(['temperature'])
     const { token } = await createDevice(vivarium)
@@ -282,7 +283,7 @@ test.group('Sends of the sensors', (group) => {
 
     const limited = await sendMeasures(client, token, body)
     limited.assertStatus(429)
-    limited.assertHeader('retry-after', limited.header('retry-after'))
+    assert.isAbove(Number(limited.header('retry-after')), 0)
   })
 
   test('SNS-13 the sends of a disabled sensor do not count as failed authentications', async ({

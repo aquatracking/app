@@ -139,7 +139,7 @@ Capteurs d'un vivarium ([12](features/12-sensors.md)).
 | `id` | uuid | PK |
 | `vivarium_id` | uuid | FK `vivariums` cascade |
 | `name` | text | requis, ≤ 100 caractères |
-| `disabled_at` | timestamptz | nullable. Renseigné : capteur désactivé, sans jeton |
+| `disabled_at` | timestamptz | nullable. Renseigné : capteur désactivé, son jeton gardé mais refusé |
 | `last_sent_at` | timestamptz | nullable. Dernier envoi authentifié et traité, refusé compris |
 | `last_status` | text | nullable, `CHECK in ('accepted','partial','rejected')`, renseigné avec `last_sent_at` |
 | `last_rejections` | jsonb | nullable. Motifs de refus du dernier envoi : liste de `{ type, reason }` (`reason` parmi les codes de la spec 12 ; `type` absent pour un motif qui vaut pour tout l'envoi). Codes et non messages : ils sont traduits dans la langue de celui qui regarde |

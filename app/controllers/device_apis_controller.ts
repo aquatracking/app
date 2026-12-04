@@ -37,7 +37,17 @@ export default class DeviceApisController {
       throw error
     }
 
-    const { measuredAt, results, owner } = await this.deviceMeasureService.receive(device!, data)
+    const received = await this.deviceMeasureService.receive(device!, data)
+    /**
+     * Disabled or deleted meanwhile: refused as by DeviceAuthMiddleware.
+     */
+    if (!received) {
+      return response
+        .status(401)
+        .header('WWW-Authenticate', 'Bearer')
+        .json({ error: 'invalid_token' })
+    }
+    const { measuredAt, results, owner } = received
     const i18n = i18nManager.locale(owner.locale)
     const measures = results.map((result) =>
       result.status === 'stored'

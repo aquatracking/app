@@ -20,7 +20,8 @@ Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, so
 - Il est **actif** ou **désactivé** :
   - **désactiver** rend son jeton inutilisable : les envois suivants sont refusés (401). Le jeton est **gardé** en base, pour que ces refus ne comptent pas comme des échecs d'authentification : une sonde désactivée mais encore branchée dans Home Assistant ne fait pas bloquer l'adresse IP des autres capteurs ([limitation de débit](#limitation-de-débit)). Le capteur reste dans la liste avec ses mesures, qui continuent de le désigner ;
   - **réactiver** remplace son jeton par un **nouveau**, affiché une fois ; l'ancien reste refusé. Il garde son nom et toutes ses mesures, y compris celles d'avant la pause.
-- **Régénérer le jeton** d'un capteur actif (jeton perdu) remplace l'ancien, qui cesse de fonctionner aussitôt.
+- **Régénérer le jeton** d'un capteur actif (jeton perdu) remplace l'ancien, qui cesse de fonctionner aussitôt. Sur un capteur désactivé, la régénération est refusée avec une notification : c'est la réactivation qui donne un nouveau jeton.
+- Créer ou renommer un capteur se fait dans une transaction qui verrouille le bac en lecture et revérifie qu'il n'est pas archivé. Si une demande simultanée prend le même nom entre la validation et l'écriture, l'index unique la refuse et le nom reçoit le même message que la validation, jamais une erreur serveur.
 - Un capteur ne peut être **supprimé** que s'il n'a **aucune mesure** (capteur créé par erreur, essai). Sinon, seule la désactivation est proposée : ses mesures garderaient sinon une source sans capteur. Pas de suppression en cascade des mesures, pas de corbeille.
 - Le capteur garde son **dernier envoi** : date, résultat (`accepted`, `partial`, `rejected`) et, s'il y en a, les motifs de refus de chaque mesure. Ils sont mis à jour à chaque envoi authentifié d'un capteur actif, refusé compris, mais pas pour un envoi au jeton invalide, d'un capteur désactivé, au JSON mal formé ni limité (429).
 
@@ -60,6 +61,7 @@ Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, so
   - **ignorée** (`manual_exists`) si une mesure **manuelle** du même type existe déjà à cette minute : une saisie humaine n'est jamais écrasée ;
   - sinon **enregistrée** (`source = device`, rattachée au capteur). Si une mesure de capteur du même type existe déjà à cette minute, de ce capteur ou d'un autre, elle est **remplacée** (valeur et capteur) : le dernier envoi de la minute gagne.
 - Refusées pour toutes les mesures, sans examen de chacune : vivarium archivé (`vivarium_archived`), minute antérieure à la mise en service du vivarium, en date locale du propriétaire (`before_start`).
+- La transaction de l'envoi verrouille aussi le capteur en lecture (`FOR SHARE`) et le relit : un envoi qui attend la désactivation ou la suppression du capteur est refusé (401), sans mise à jour du dernier envoi.
 - Les mesures valides sont enregistrées dans une transaction ; deux envois simultanés sur la même minute ne produisent ni doublon ni erreur serveur (la contrainte unique tranche, le dernier écrit gagne).
 - **Réponse** :
   - **200** si au moins une mesure est enregistrée ou ignorée, avec le détail de chaque mesure ;
@@ -189,16 +191,16 @@ Chaque envoi est journalisé dans les logs JSON : capteur, vivarium, nombre de m
 
 ### Capteurs
 - **SNS-1** Le propriétaire crée un capteur nommé : il apparaît actif dans la liste, « Jamais » en dernier envoi, et le jeton est affiché une seule fois (absent de la page rechargée et de la base, qui n'en garde que le hash).
-- **SNS-2** Un nom vide, de plus de 100 caractères, ou déjà pris sur ce vivarium (casse ignorée, capteur désactivé compris) est refusé avec un message sur le champ ; le même nom est accepté sur un autre vivarium.
+- **SNS-2** Un nom vide, de plus de 100 caractères, ou déjà pris sur ce vivarium (casse ignorée, capteur désactivé compris) est refusé avec un message sur le champ ; le même nom est accepté sur un autre vivarium. Deux créations simultanées du même nom n'en créent qu'une ; l'autre reçoit le message sur le champ.
 - **SNS-3** Désactiver un capteur fait répondre 401 à son jeton ; ses mesures restent et le désignent. Le réactiver donne un nouveau jeton, qui fonctionne, et l'ancien reste refusé. Deux réactivations ou régénérations simultanées laissent un seul jeton en base.
-- **SNS-4** Régénérer le jeton d'un capteur actif fait refuser l'ancien (401) et accepter le nouveau.
+- **SNS-4** Régénérer le jeton d'un capteur actif fait refuser l'ancien (401) et accepter le nouveau. Régénérer le jeton d'un capteur désactivé est refusé avec une notification, et son jeton est inchangé.
 - **SNS-5** Un capteur sans mesure peut être supprimé ; la suppression d'un capteur qui a des mesures est refusée, et rien n'est supprimé.
 - **SNS-6** Un membre voit la liste des capteurs (nom, état, dernier envoi) sans jeton ni guide ; ses tentatives de création, renommage, régénération, désactivation, réactivation ou suppression sont refusées avec « Réservé au propriétaire du bac » et ne modifient rien. Un utilisateur ni propriétaire ni membre reçoit 404 sur toutes les routes des capteurs, et un `:deviceId` d'un autre vivarium répond 404.
 
 ### Envoi
 - **SNS-7** Un envoi valide de température enregistre une mesure `source = device`, rattachée au capteur, à la minute de réception (secondes à zéro), avec la valeur arrondie à une décimale (`25.3456` → `25.3`) ; la réponse 200 la donne `stored`, et la tuile montre cette valeur.
 - **SNS-8** Deux envois du même type dans la même minute ne laissent qu'une mesure, avec la valeur du second ; un envoi d'un second capteur sur la même minute la remplace aussi et la rattache à lui.
-- **SNS-9** Sans jeton, avec un jeton inconnu ou celui d'un capteur désactivé : 401, rien n'est enregistré, aucun dernier envoi n'est modifié.
+- **SNS-9** Sans jeton, avec un jeton inconnu ou celui d'un capteur désactivé : 401, rien n'est enregistré, aucun dernier envoi n'est modifié. Un envoi qui attend la désactivation de son capteur reçoit 401 de même.
 - **SNS-10** Un envoi température + humidité sur un bac qui ne suit pas l'humidité enregistre la température, refuse l'humidité (`not_tracked`, message dans la langue du propriétaire), répond 200, et le dernier envoi du capteur est `partial` avec ce motif, affiché sur la page des capteurs. Si toutes les mesures sont refusées (hors bornes, non suivies) : 422, rien n'est enregistré, dernier envoi `rejected`.
 - **SNS-11** Un JSON valide au format invalide (`measures` vide, plus de 20 entrées, type en double, code inconnu, valeur en chaîne) répond 422, n'enregistre rien et note `invalid_body` comme dernier envoi. Un JSON mal formé répond 400, n'enregistre rien et ne modifie pas le dernier envoi.
 - **SNS-12** Un envoi sur un vivarium archivé répond 422 (`vivarium_archived`) sans rien enregistrer ; après désarchivage, le même jeton fonctionne. Un envoi qui attend la fin d'un archivage en cours est refusé de même.

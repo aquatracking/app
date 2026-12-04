@@ -27,5 +27,7 @@
   "E_VIVARIUM_OWNER_ONLY": "Réservé au propriétaire du bac.",
   "E_VIVARIUM_OWNER_CANNOT_LEAVE": "Vous êtes le propriétaire de ce bac : vous ne pouvez pas le quitter. Archivez-le s'il n'est plus en service.",
   "E_VIVARIUM_MEMBER_ALREADY_EXISTS": "Cette personne est déjà membre de ce bac.",
-  "E_DEVICE_HAS_MEASURES": "Ce capteur a des mesures : désactivez-le plutôt, pour qu'elles continuent de le désigner."
+  "E_DEVICE_HAS_MEASURES": "Ce capteur a des mesures : désactivez-le plutôt, pour qu'elles continuent de le désigner.",
+  "E_DEVICE_NAME_TAKEN": "Ce nom est déjà utilisé",
+  "E_DEVICE_DISABLED": "Ce capteur est désactivé : réactivez-le pour obtenir un nouveau jeton."
 }
