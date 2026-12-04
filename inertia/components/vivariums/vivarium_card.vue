@@ -2,16 +2,24 @@
 import { Link } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Card } from '~/components/ui/card'
+import { Badge } from '~/components/ui/badge'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { useVivarium } from '~/composables/use_vivarium'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
+import { STATUS_COLORS, STATUS_ICONS } from '~/composables/use_target_ranges'
 
 const props = defineProps<{ vivarium: Data.Vivarium.Variants['forCard'] }>()
 
 const { t } = useI18n()
 const { formatDate } = useDates()
 const { profileLabel, ageLabel, volumeLabel } = useVivarium()
+
+/**
+ * Badges of the tracked measures out of limits and to watch
+ * (docs/features/10-target-ranges.md), none when all is well.
+ */
+const STATUSES = ['alert', 'watch'] as const
 </script>
 
 <template>
@@ -19,7 +27,24 @@ const { profileLabel, ageLabel, volumeLabel } = useVivarium()
     <Link route="vivariums.show" :params="{ id: props.vivarium.id }" class="flex flex-col">
       <VivariumPicture :vivarium="props.vivarium" />
       <div class="flex flex-col gap-1 p-4">
-        <h2 class="font-semibold">{{ props.vivarium.name }}</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-semibold">{{ props.vivarium.name }}</h2>
+          <ul v-if="props.vivarium.statusCounts" class="flex gap-1">
+            <template v-for="status in STATUSES" :key="status">
+              <li v-if="props.vivarium.statusCounts[status] > 0" :data-status="status">
+                <Badge :class="STATUS_COLORS[status].badge">
+                  <component :is="STATUS_ICONS[status]" aria-hidden="true" />
+                  <span aria-hidden="true">{{ props.vivarium.statusCounts[status] }}</span>
+                  <span class="sr-only">{{
+                    t(`target_ranges.counts.${status}`, {
+                      count: props.vivarium.statusCounts[status],
+                    })
+                  }}</span>
+                </Badge>
+              </li>
+            </template>
+          </ul>
+        </div>
         <p class="text-sm text-muted-foreground">{{ profileLabel(props.vivarium) }}</p>
         <p class="text-sm text-muted-foreground">
           <template v-if="props.vivarium.volumeLiters !== null">

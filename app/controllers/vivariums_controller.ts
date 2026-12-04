@@ -5,6 +5,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import VivariumPolicy from '#policies/vivarium_policy'
 import { VivariumService } from '#services/vivarium_service'
 import { ReadingService } from '#services/reading_service'
+import { TrackedMeasureService } from '#services/tracked_measure_service'
 import TileTransformer from '#transformers/tile_transformer'
 import { MeasureSeriesService } from '#services/measure_series_service'
 import VivariumTransformer from '#transformers/vivarium_transformer'
@@ -22,11 +23,14 @@ import { createVivariumValidator, updateVivariumValidator } from '#validators/vi
 export default class VivariumsController {
   constructor(
     protected readingService: ReadingService,
-    protected vivariumService: VivariumService
+    protected vivariumService: VivariumService,
+    protected trackedMeasureService: TrackedMeasureService
   ) {}
 
   /**
-   * Home page: the vivariums in service, by name.
+   * Home page: the vivariums in service, by name, each with the number of
+   * its tracked measures out of limits and to watch
+   * (docs/features/10-target-ranges.md).
    */
   async index({ auth, inertia }: HttpContext) {
     const user = auth.getUserOrFail()
@@ -36,6 +40,10 @@ export default class VivariumsController {
         .query()
         .withScopes((scopes) => scopes.active())
     )
+    const statusCounts = await this.trackedMeasureService.statusCounts(vivariums)
+    for (const vivarium of vivariums) {
+      vivarium.$extras.statusCounts = statusCounts.get(vivarium.id)
+    }
     const archived = await user
       .related('vivariums')
       .query()

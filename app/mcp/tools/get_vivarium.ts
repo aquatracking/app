@@ -18,7 +18,7 @@ export function registerGetVivarium(server: McpServer, context: AssistantContext
     {
       title: 'Get a tank',
       description:
-        'Returns a tank and its tracked parameters in display order: unit, allowed decimals, bounds of plausibility, last value with its date, and variation from the previous measure. A reading accepts only these parameters.',
+        'Returns a tank and its tracked parameters in display order: unit, allowed decimals, bounds of plausibility, last value with its date, variation from the previous measure, target range and alert limits (null bounds are missing), and status of the last value (on_target, watch, alert, or null without any bound or value). A reading accepts only these parameters.',
       inputSchema: z.object({ vivariumId: z.string().describe('Id from list_vivariums') }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },

@@ -123,6 +123,12 @@ router
         router.get('/tracked-measures', [controllers.TrackedMeasures, 'index'])
         router.post('/tracked-measures', [controllers.TrackedMeasures, 'store'])
         router.put('/tracked-measures/order', [controllers.TrackedMeasures, 'reorder'])
+        /**
+         * Target range and alert limits (docs/features/10-target-ranges.md).
+         */
+        router
+          .put('/tracked-measures/:trackedMeasureId', [controllers.TrackedMeasures, 'update'])
+          .where('trackedMeasureId', router.matchers.uuid())
         router
           .delete('/tracked-measures/:trackedMeasureId', [controllers.TrackedMeasures, 'destroy'])
           .where('trackedMeasureId', router.matchers.uuid())

@@ -223,8 +223,8 @@ test.group('Tracked measures', (group) => {
     assert.deepEqual(
       props.trackedMeasures.map((trackedMeasure) => trackedMeasure.measureType),
       [
-        { code: 'no3', unit: 'mg/L' },
-        { code: 'temperature', unit: '°C' },
+        { code: 'no3', unit: 'mg/L', decimals: 1 },
+        { code: 'temperature', unit: '°C', decimals: 1 },
       ]
     )
     assert.deepEqual(

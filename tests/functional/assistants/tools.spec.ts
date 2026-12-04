@@ -16,6 +16,7 @@ const ALL_TOOLS = [
   'get_vivarium',
   'list_readings',
   'list_vivariums',
+  'set_target_range',
   'update_reading',
 ]
 

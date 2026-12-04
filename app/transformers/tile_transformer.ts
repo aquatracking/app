@@ -6,13 +6,15 @@ import type { Tile } from '#services/measure_series_service'
 /**
  * A tile of the dashboard. Instants in UTC, values as numbers: shown
  * without forced trailing zeros. The sparkline carries the bounds of the
- * 30d range, its time axis, and those of its value axis.
+ * 30d range, its time axis, and those of its value axis. The status of
+ * the last value colours the tile (docs/features/10-target-ranges.md).
  */
 export default class TileTransformer extends BaseTransformer<Tile> {
   toObject() {
-    const { measureType, last, variation, sparkline } = this.resource
+    const { measureType, status, last, variation, sparkline } = this.resource
     return {
       measureType: MeasureTypeTransformer.transform(measureType).useVariant('withDecimals'),
+      status,
       last: last && point(last),
       variation,
       sparkline: {

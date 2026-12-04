@@ -34,13 +34,19 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
   /**
    * A vivarium on the cards of the home page and of the archived ones,
    * with the instant of its last reading, null without any. The query
-   * computes it ("withAggregate", as "lastMeasuredAt").
+   * computes it ("withAggregate", as "lastMeasuredAt"). On the home page,
+   * the number of its tracked measures out of limits and to watch
+   * ("statusCounts", TrackedMeasureService.statusCounts); null on the
+   * archived ones (docs/features/10-target-ranges.md).
    */
   forCard() {
     const lastMeasuredAt: Date | null = this.resource.$extras.lastMeasuredAt ?? null
+    const statusCounts: { alert: number; watch: number } | null =
+      this.resource.$extras.statusCounts ?? null
     return {
       ...this.toObject(),
       lastMeasuredAt: lastMeasuredAt ? lastMeasuredAt.toISOString() : null,
+      statusCounts,
     }
   }
 }

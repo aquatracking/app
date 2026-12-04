@@ -11,6 +11,7 @@ import { renderedPage, textOf } from '#tests/helpers/responses'
 
 type Tile = {
   measureType: { code: string; unit: string; decimals: number }
+  status: 'on_target' | 'watch' | 'alert' | null
   last: { measuredAt: string; value: number } | null
   variation: number | null
   sparkline: {
@@ -101,6 +102,7 @@ test.group('Dashboard tiles', (group) => {
       { ...ph, sparkline },
       {
         measureType: { code: 'ph', unit: '', decimals: 2 },
+        status: null,
         last: null,
         variation: null,
         sparkline: { points: [], valueAxis: null },

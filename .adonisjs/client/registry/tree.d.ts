@@ -75,6 +75,7 @@ export interface ApiDefinition {
     index: typeof routes['tracked_measures.index']
     store: typeof routes['tracked_measures.store']
     reorder: typeof routes['tracked_measures.reorder']
+    update: typeof routes['tracked_measures.update']
     destroy: typeof routes['tracked_measures.destroy']
   }
   measures: {

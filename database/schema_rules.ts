@@ -31,6 +31,28 @@ export default {
       },
     },
     /**
+     * Target range and alert limits (docs/features/10-target-ranges.md):
+     * same precision as "measures.value", nullable.
+     */
+    tracked_measures: {
+      columns: Object.fromEntries(
+        ['target_min', 'target_max', 'alert_min', 'alert_max'].map((column) => [
+          column,
+          {
+            tsType: 'number',
+            decorators: [
+              {
+                name: '@column',
+                args: {
+                  consume: (value: string | null) => (value === null ? null : Number(value)),
+                },
+              },
+            ],
+          },
+        ])
+      ),
+    },
+    /**
      * Rights of an assistant (docs/features/08-mcp.md): PostgreSQL returns
      * a "text[]" as an array of strings.
      */

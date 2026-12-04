@@ -5,6 +5,7 @@ import {
   type VivariumProfile,
   type WaterType,
 } from '#models/vivarium'
+import { NO_TARGET_RANGE, type TargetRange } from '#models/tracked_measure'
 
 /**
  * An entry of the catalog of measure types (ADR 0005,
@@ -42,6 +43,13 @@ export interface MeasureTypeDefinition {
    * these water types (aquariums, aquatic part of paludariums).
    */
   defaultFor: { kinds?: readonly VivariumKind[]; waterTypes?: readonly WaterType[] }
+  /**
+   * Target range and alert limits recommended for a water type, copied
+   * into a tracked measure when it is created
+   * (docs/features/10-target-ranges.md). Only where they do not depend on
+   * the species; a missing bound does not limit its side.
+   */
+  recommended?: Partial<Record<WaterType, Partial<TargetRange>>>
   /**
    * A type that is no longer offered. An entry is never removed: a
    * retired one keeps its rules for the vivariums and measures that use it.
@@ -96,6 +104,10 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
     min: 0,
     max: 50,
     minSpan: 0.5,
+    recommended: {
+      fresh: { targetMax: 0, alertMax: 0.1 },
+      brackish: { targetMax: 0, alertMax: 0.1 },
+    },
     defaultFor: { waterTypes: ['fresh', 'brackish'] },
   },
   {
@@ -105,9 +117,25 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
     min: 0,
     max: 500,
     minSpan: 10,
+    recommended: {
+      fresh: { targetMax: 25, alertMax: 50 },
+      brackish: { targetMax: 25, alertMax: 50 },
+    },
     defaultFor: { waterTypes: WATER_TYPES },
   },
-  { code: 'nh3', unit: 'mg/L', decimals: 2, min: 0, max: 50, minSpan: 0.5, defaultFor: {} },
+  {
+    code: 'nh3',
+    unit: 'mg/L',
+    decimals: 2,
+    min: 0,
+    max: 50,
+    minSpan: 0.5,
+    recommended: {
+      fresh: { targetMax: 0, alertMax: 0.25 },
+      brackish: { targetMax: 0, alertMax: 0.25 },
+    },
+    defaultFor: {},
+  },
   {
     code: 'po4',
     unit: 'mg/L',
@@ -124,6 +152,7 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
     min: 0,
     max: 50,
     minSpan: 2,
+    recommended: { salt: { alertMin: 32, targetMin: 34, targetMax: 35, alertMax: 37 } },
     defaultFor: { waterTypes: ['brackish', 'salt'] },
   },
   {
@@ -133,6 +162,9 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
     min: 1,
     max: 1.04,
     minSpan: 0.004,
+    recommended: {
+      salt: { alertMin: 1.022, targetMin: 1.025, targetMax: 1.026, alertMax: 1.028 },
+    },
     defaultFor: {},
   },
   {
@@ -200,6 +232,15 @@ export class MeasureTypeCatalog {
    */
   offered() {
     return this.entries.filter((entry) => !entry.retired)
+  }
+
+  /**
+   * The target range recommended for a type in a water type, all bounds
+   * missing when there is none (a terrarium has no water type).
+   */
+  recommendedFor(code: string, waterType: WaterType | null): TargetRange {
+    const recommended = waterType ? this.find(code)?.recommended?.[waterType] : undefined
+    return { ...NO_TARGET_RANGE, ...recommended }
   }
 
   /**

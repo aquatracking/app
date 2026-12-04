@@ -47,20 +47,20 @@ Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire q
 - Le dialogue a quatre champs (cible min, cible max, alerte min, alerte max), avec l'unité du type. Un champ vide = pas de borne. La virgule décimale est acceptée, comme dans le relevé ([06](06-measures.md)).
 - Si le type a des valeurs recommandées pour le type d'eau du vivarium, un bouton « Valeurs recommandées » remplit les quatre champs, sans enregistrer. Le serveur envoie ces valeurs avec la page : le formulaire n'a pas de copie du catalogue.
 - Enregistrer remplace les quatre bornes de la mesure suivie. Les erreurs de validation (ordre, plausibilité, décimales) sont affichées sous le champ concerné.
-- Le graphe d'un type suivi a un lien « Plages » vers la page des mesures suivies, qui ouvre ce dialogue (sauf sur un vivarium archivé).
+- Le graphe d'un type suivi a un lien « Plages » vers la page des mesures suivies (`?edit=<code>`), qui ouvre ce dialogue (sauf sur un vivarium archivé).
 - Sur un vivarium **archivé**, les plages sont affichées mais pas modifiables, et leur modification est refusée par la route. Comme les autres modifications des mesures suivies ([05](05-tracked-measures.md)), la transaction relit le vivarium sous verrou partagé et revérifie qu'il n'est pas archivé.
 - **Retirer** une mesure suivie qui a au moins une borne demande une confirmation qui précise que ses plages seront perdues ; la réajouter lui redonne les valeurs recommandées, ou aucune. Sans borne, le retrait reste immédiat.
 
 ### Tableau de bord ([07](07-charts.md))
-- Une tuile dont la mesure suivie a un état porte une **bordure de la couleur de l'état** (vert, orange, rouge), une icône et le libellé de l'état (« à surveiller »). La couleur n'est jamais la seule information. Lisible en thème clair et sombre.
-- Sans état, la tuile reste neutre, comme avant cette feature.
+- Une tuile dont la mesure suivie a un état affiche, sur sa propre ligne sous le nom du type, une **pastille de la couleur de l'état** (vert, orange, rouge) avec une icône et le libellé de l'état (« à surveiller »). La carte elle-même reste neutre, sans bordure colorée. La couleur n'est jamais la seule information. Lisible en thème clair et sombre.
+- Sans état, la tuile reste neutre, mais la ligne de la pastille garde sa hauteur : les valeurs des tuiles d'une même rangée restent alignées.
 - La mini-courbe n'affiche pas de bande.
 - Le nombre de requêtes reste constant (CHT-3) : l'état se calcule depuis la dernière valeur déjà lue.
 
 ### Graphe d'un type ([07](07-charts.md))
 - La **plage cible** est une bande colorée derrière la courbe. Une plage ouverte d'un côté (NO₂ ≤ 0) s'étend jusqu'au bord du graphe de ce côté.
 - Les **limites d'alerte** sont des lignes pointillées, affichées seulement si elles tombent dans l'axe des valeurs. Une valeur hors limites dépassant forcément sa ligne, celle-ci apparaît alors d'elle-même.
-- L'axe des valeurs couvre toujours, en plus des valeurs, les bornes renseignées de la plage cible : une variation de 0,1 °C dans une cible de 24–26 °C reste petite à l'écran.
+- L'axe des valeurs couvre toujours, en plus des valeurs, les bornes renseignées de la plage cible, puis la règle d'échelle minimale du type s'applique ([07](07-charts.md)) : une variation de 0,1 °C dans une cible de 24–26 °C reste petite à l'écran. Les limites d'alerte n'élargissent pas l'axe.
 - Sous le graphe, une phrase rappelle les plages (« Plage cible : 25–26 °C · limites d'alerte : 24 et 28 °C »).
 - Pour un type qui n'est plus suivi, il n'y a pas de plage : ni bande, ni ligne, ni lien « Plages ».
 - Agrégé, le graphe garde la bande et les lignes ; l'état n'apparaît pas sur le graphe.
@@ -71,8 +71,10 @@ Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire q
 - Le nombre de requêtes de l'accueil est constant, quel que soit le nombre de vivariums et de mesures suivies : une seule requête lit la dernière valeur de chaque mesure suivie des vivariums affichés.
 - Les vivariums archivés n'ont pas de pastille.
 
-### Historique ([06](06-measures.md)) — à trancher pendant l'implémentation
-Colorer les valeurs de l'historique selon la plage actuelle sera essayé en prototype. Si le rendu est retenu, la règle et son critère d'acceptation sont ajoutés à cette spec dans la même PR ; sinon, il est noté hors périmètre. Dans les deux cas, il s'agit de la plage **actuelle** appliquée à des mesures passées, comme la bande du graphe.
+### Historique ([06](06-measures.md))
+- Une valeur **à surveiller** ou **hors limites** prend la couleur de son état, avec son icône et un texte pour les lecteurs d'écran (« à surveiller : 7,2 »). Une valeur dans la cible ou sans état reste neutre : l'historique ne se colore que là où il faut regarder.
+- L'état est calculé avec la plage **actuelle** de la mesure suivie, appliquée à des mesures passées, comme la bande du graphe : modifier la plage change la couleur des anciennes valeurs. Une valeur d'un type qui n'est plus suivi n'a pas d'état.
+- Le nombre de requêtes de l'historique ne dépend pas du nombre de valeurs affichées : les plages du vivarium sont lues une fois.
 
 ### Assistants ([08](08-mcp.md))
 - `get_vivarium` renvoie, pour chaque mesure suivie, ses quatre bornes (`null` si absente) et son état (`on_target`, `watch`, `alert` ou `null`).
@@ -123,6 +125,7 @@ Pages modifiées : `tracked_measures/index` (résumé, dialogue, confirmation du
 - **TGT-13** Le tableau de bord, rendu par le serveur (SSR), donne à chaque tuile l'état de sa mesure suivie, et aucun à une tuile sans borne ; le nombre de requêtes reste le même avec 2 et 15 mesures suivies.
 - **TGT-14** Le graphe d'un type suivi reçoit les quatre bornes de la mesure suivie ; celui d'un type qui n'est plus suivi n'en reçoit aucune.
 - **TGT-15** L'accueil, rendu par le serveur (SSR), donne à chaque vivarium le nombre de mesures suivies « hors limites » et « à surveiller » ; un vivarium dont tout est dans la cible ou sans état a zéro pour les deux. Le nombre de requêtes de l'accueil est le même avec 1 et 10 vivariums.
+- **TGT-19** L'historique, rendu par le serveur (SSR), donne à chaque valeur son état selon la plage actuelle (`alert`, `watch`, `on_target`), et aucun à une valeur d'un type sans borne ou qui n'est plus suivi ; après modification de la plage, l'état des anciennes valeurs suit la nouvelle plage.
 
 ### Assistants
 - **TGT-16** `get_vivarium` renvoie les bornes et l'état de chaque mesure suivie ; `get_series` les bornes de la mesure suivie.

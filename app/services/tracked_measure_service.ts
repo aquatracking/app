@@ -3,7 +3,7 @@ import db from '@adonisjs/lucid/services/db'
 import { isUniqueViolation } from '#database/errors'
 import type Vivarium from '#models/vivarium'
 import MeasureType from '#models/measure_type'
-import TrackedMeasure from '#models/tracked_measure'
+import TrackedMeasure, { targetStatus, type TargetRange } from '#models/tracked_measure'
 import { MeasureTypeCatalog } from '#catalog/measure_types'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import TrackedMeasureAlreadyExistsException from '#exceptions/tracked_measure_already_exists_exception'
@@ -49,7 +49,8 @@ export class TrackedMeasureService {
 
   /**
    * Tracks the default types of the profile of a new vivarium, in catalog
-   * order, within its creation transaction.
+   * order, within its creation transaction, with their recommended target
+   * ranges (docs/features/10-target-ranges.md).
    */
   async createDefaults(vivarium: Vivarium, trx: TransactionClientContract) {
     const codes = this.catalog.defaultsFor(vivarium.profile).map((entry) => entry.code)
@@ -64,13 +65,15 @@ export class TrackedMeasureService {
         vivariumId: vivarium.id,
         measureTypeId: type.id,
         position,
+        ...this.catalog.recommendedFor(type.code, vivarium.waterType),
       })),
       { client: trx }
     )
   }
 
   /**
-   * Tracks one more type, in last position. A type already tracked is
+   * Tracks one more type, in last position, with its recommended target
+   * range. A type already tracked is
    * refused, including by two concurrent requests (unique constraint).
    */
   async add(vivarium: Vivarium, code: string) {
@@ -91,7 +94,12 @@ export class TrackedMeasureService {
       const position = last ? last.position + 1 : 0
       try {
         return await TrackedMeasure.create(
-          { vivariumId: vivarium.id, measureTypeId: type.id, position },
+          {
+            vivariumId: vivarium.id,
+            measureTypeId: type.id,
+            position,
+            ...this.catalog.recommendedFor(type.code, vivarium.waterType),
+          },
           { client: trx }
         )
       } catch (error) {
@@ -101,6 +109,89 @@ export class TrackedMeasureService {
         throw error
       }
     })
+  }
+
+  /**
+   * Replaces the four bounds of the target range of a tracked measure,
+   * validated by the caller (targetRangeValidator). The database also
+   * refuses bounds out of order.
+   */
+  async setTargetRange(vivarium: Vivarium, trackedMeasure: TrackedMeasure, range: TargetRange) {
+    await db.transaction(async (trx) => {
+      await vivarium.lockUnarchived(trx)
+      await trackedMeasure.useTransaction(trx).merge(range).save()
+    })
+  }
+
+  /**
+   * Current target range of each tracked type of the vivarium, by measure
+   * type id: applied to past values in the history
+   * (docs/features/10-target-ranges.md).
+   */
+  async targetRanges(vivarium: Vivarium): Promise<Map<string, TargetRange>> {
+    const trackedMeasures = await TrackedMeasure.query().where('vivariumId', vivarium.id)
+    return new Map(trackedMeasures.map((tracked) => [tracked.measureTypeId, tracked.targetRange]))
+  }
+
+  /**
+   * Number of tracked measures of each vivarium whose last value is out
+   * of limits or to watch (docs/features/10-target-ranges.md), in one
+   * query whatever the number of vivariums and of tracked measures. A
+   * vivarium without any has none of them.
+   */
+  async statusCounts(vivariums: Vivarium[]) {
+    const counts = new Map(vivariums.map(({ id }) => [id, { alert: 0, watch: 0 }]))
+    if (vivariums.length === 0) {
+      return counts
+    }
+    const rows: (Record<keyof TargetRange, string | null> & {
+      vivarium_id: string
+      value: string
+    })[] = await db
+      .from('tracked_measures as t')
+      .joinRaw(
+        `cross join lateral (
+          select m.value from measures m
+          where m.vivarium_id = t.vivarium_id and m.measure_type_id = t.measure_type_id
+          order by m.measured_at desc
+          limit 1
+        ) as last`
+      )
+      .select(
+        't.vivarium_id',
+        'last.value',
+        't.alert_min as alertMin',
+        't.target_min as targetMin',
+        't.target_max as targetMax',
+        't.alert_max as alertMax'
+      )
+      .whereIn(
+        't.vivarium_id',
+        vivariums.map(({ id }) => id)
+      )
+      .where((query) =>
+        query
+          .whereNotNull('t.alert_min')
+          .orWhereNotNull('t.target_min')
+          .orWhereNotNull('t.target_max')
+          .orWhereNotNull('t.alert_max')
+      )
+    const toNumber = (value: string | null) => (value === null ? null : Number(value))
+    for (const row of rows) {
+      const status = targetStatus(
+        {
+          alertMin: toNumber(row.alertMin),
+          targetMin: toNumber(row.targetMin),
+          targetMax: toNumber(row.targetMax),
+          alertMax: toNumber(row.alertMax),
+        },
+        Number(row.value)
+      )
+      if (status === 'alert' || status === 'watch') {
+        counts.get(row.vivarium_id)![status]++
+      }
+    }
+    return counts
   }
 
   async remove(vivarium: Vivarium, trackedMeasure: TrackedMeasure) {

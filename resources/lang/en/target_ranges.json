@@ -1,0 +1,44 @@
+{
+  "status": {
+    "on_target": "On target",
+    "watch": "Watch",
+    "alert": "Out of limits"
+  },
+  "counts": {
+    "alert": "{count, plural, one {# parameter out of limits} other {# parameters out of limits}}",
+    "watch": "{count, plural, one {# parameter to watch} other {# parameters to watch}}"
+  },
+  "range": {
+    "between": "{min}–{max}",
+    "at_most": "≤ {max}",
+    "at_least": "≥ {min}"
+  },
+  "summary": {
+    "target": "target {range}",
+    "alert": "alert {range}",
+    "none": "No range"
+  },
+  "caption": {
+    "target": "Target range: {range}",
+    "alert": "alert limits: {range}"
+  },
+  "edit": "Ranges",
+  "edit_label": "Ranges of {name}",
+  "dialog": {
+    "title": "Ranges of {name}",
+    "description": "The target range is the zone you aim at; beyond the alert limits, there is a problem. Leave a field empty not to limit that side.",
+    "target": "Target range",
+    "alert": "Alert limits",
+    "min": "Min",
+    "max": "Max",
+    "recommended": "Recommended values",
+    "cancel": "Cancel",
+    "submit": "Save"
+  },
+  "remove_confirm": {
+    "title": "Remove {name}?",
+    "description": "Its measures are kept, but its target range and alert limits will be lost.",
+    "cancel": "Cancel",
+    "submit": "Remove"
+  }
+}

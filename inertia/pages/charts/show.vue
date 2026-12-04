@@ -12,8 +12,18 @@ import { Alert, AlertDescription } from '~/components/ui/alert'
 import VariationLabel from '~/components/charts/variation_label.vue'
 import NewReadingDialog from '~/components/measures/new_reading_dialog.vue'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
-import { CurveType } from '@unovis/ts'
-import { VisArea, VisAxis, VisLine, VisScatter, VisXYContainer } from '@unovis/vue'
+import { SlidersHorizontal } from '@lucide/vue'
+import { CurveType, PlotlineLineStylePresets } from '@unovis/ts'
+import { useTargetRanges } from '~/composables/use_target_ranges'
+import {
+  VisArea,
+  VisAxis,
+  VisLine,
+  VisPlotband,
+  VisPlotline,
+  VisScatter,
+  VisXYContainer,
+} from '@unovis/vue'
 import {
   ChartContainer,
   ChartCrosshair,
@@ -28,8 +38,10 @@ defineOptions({ layout: AppLayout })
  * its values over a range on a real time axis, in the time zone of the
  * user, the min–max band of the intervals when the series is aggregated,
  * and the statistics of the range. The value axis, computed by the server,
- * spans at least the minimum span of the type. Also for a type no longer
- * tracked.
+ * spans at least the minimum span of the type and covers the target
+ * range, drawn as a band, with the alert limits as dashed lines when they
+ * fall within the axis (docs/features/10-target-ranges.md). Also for a
+ * type no longer tracked, without any range.
  */
 const props = defineProps<{
   vivarium: Data.Vivarium
@@ -45,6 +57,7 @@ const page = usePage()
 const router = useRouter()
 const { formatDateTime } = useDates()
 const { typeLabel, formatValue } = useMeasures()
+const { boundsLabel } = useTargetRanges()
 
 /**
  * Points shown with a marker below this number.
@@ -98,6 +111,54 @@ const chartConfig = computed<ChartConfig>(() => ({
  */
 const mounted = ref(false)
 onMounted(() => (mounted.value = true))
+
+/**
+ * The target range band, open on a side without bound: it then reaches
+ * the edge of the axis.
+ */
+const targetBand = computed(() => {
+  const range = props.series.targetRange
+  const axis = props.series.valueAxis
+  if (!range || !axis || (range.targetMin === null && range.targetMax === null)) {
+    return null
+  }
+  return { from: range.targetMin ?? axis[0], to: range.targetMax ?? axis[1] }
+})
+
+/**
+ * The alert limits within the value axis: beyond it, no measure reaches
+ * them.
+ */
+const alertLines = computed(() => {
+  const range = props.series.targetRange
+  const axis = props.series.valueAxis
+  if (!range || !axis) {
+    return []
+  }
+  return [range.alertMin, range.alertMax].filter(
+    (bound): bound is number => bound !== null && bound >= axis[0] && bound <= axis[1]
+  )
+})
+
+/**
+ * "Plage cible : 25–26 °C · limites d'alerte : 24 et 28 °C", null without
+ * any bound.
+ */
+const rangeCaption = computed(() => {
+  const range = props.series.targetRange
+  if (!range) {
+    return null
+  }
+  const { decimals, unit } = props.measureType
+  const withUnit = (label: string) => (unit ? `${label} ${unit}` : label)
+  const target = boundsLabel(range.targetMin, range.targetMax, decimals)
+  const alert = boundsLabel(range.alertMin, range.alertMax, decimals)
+  const parts = [
+    target && t('target_ranges.caption.target', { range: withUnit(target) }),
+    alert && t('target_ranges.caption.alert', { range: withUnit(alert) }),
+  ].filter(Boolean)
+  return parts.length > 0 ? parts.join(' · ') : null
+})
 
 const x = (row: Row) => row.x
 const y = (row: Row) => row.value
@@ -195,6 +256,15 @@ function changeType(event: Event) {
             </NativeSelectOption>
           </NativeSelect>
         </label>
+        <Button v-if="isTracked && !props.vivarium.isArchived" variant="outline" as-child>
+          <Link
+            route="tracked_measures.index"
+            :params="{ id: props.vivarium.id }"
+            :qs="{ edit: props.measureType.code }"
+          >
+            <SlidersHorizontal />{{ t('target_ranges.edit') }}
+          </Link>
+        </Button>
         <NewReadingDialog
           v-if="!props.vivarium.isArchived"
           :vivarium="props.vivarium"
@@ -245,6 +315,20 @@ function changeType(event: Event) {
             :y-domain="props.series.valueAxis ?? undefined"
             :margin="{ top: 8, right: 8, bottom: 0, left: 0 }"
           >
+            <VisPlotband
+              v-if="targetBand"
+              :from="targetBand.from"
+              :to="targetBand.to"
+              color="color-mix(in oklch, var(--status-on-target) 15%, transparent)"
+            />
+            <VisPlotline
+              v-for="bound in alertLines"
+              :key="bound"
+              :value="bound"
+              color="var(--status-alert)"
+              :line-width="1"
+              :line-style="PlotlineLineStylePresets.Dash"
+            />
             <VisArea
               v-if="aggregated"
               :x="x"
@@ -272,6 +356,7 @@ function changeType(event: Event) {
             <ChartCrosshair :template="tooltip" color="var(--color-value)" />
           </VisXYContainer>
         </ChartContainer>
+        <p v-if="rangeCaption" class="text-sm text-muted-foreground">{{ rangeCaption }}</p>
         <p v-if="aggregated && props.series.interval" class="text-sm text-muted-foreground">
           {{
             t('charts.aggregated', {
