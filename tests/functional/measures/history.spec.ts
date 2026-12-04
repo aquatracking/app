@@ -217,22 +217,23 @@ test.group('History', (group) => {
     await storeMeasures(vivarium, '2026-01-16T17:00:00Z', { temperature: 25.5, ph: 7.1 })
 
     /**
-     * The buttons of the page as rendered by the server (SSR), without
-     * the props sent along.
+     * The actions of the readings as rendered by the server (SSR), without
+     * the props sent along: "Edit" alone is a button; with "Delete the
+     * reading", both are in the menu of the reading (docs/ui.md).
      */
-    const buttons = async (url: string) => {
+    const actions = async (url: string) => {
       const response = await client.get(url).loginAs(user)
       response.assertStatus(200)
       const page = renderedPage(response)
       return {
         edit: page.split('>Edit</a>').length - 1,
-        delete: page.split('Delete the reading').length - 1,
+        menus: page.split('aria-label="Actions for the reading of').length - 1,
       }
     }
 
     const history = `/vivariums/${vivarium.id}/measures`
-    assert.deepEqual(await buttons(history), { edit: 2, delete: 2 })
-    assert.deepEqual(await buttons(`${history}?type=ph`), { edit: 2, delete: 0 })
+    assert.deepEqual(await actions(history), { edit: 0, menus: 2 })
+    assert.deepEqual(await actions(`${history}?type=ph`), { edit: 2, menus: 0 })
   })
 
   test('MEA-32 the history rendered by the server has the type of the URL selected in the filter', async ({

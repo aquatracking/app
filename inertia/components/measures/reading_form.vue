@@ -6,14 +6,14 @@ import { Input } from '~/components/ui/input'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
 import { useMeasures } from '~/composables/use_measures'
-import { DialogFooter, DialogHeader, DialogTitle } from '~/components/ui/dialog'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '~/components/ui/field'
 
 /**
  * The reading form (docs/features/06-measures.md), new or edited: a date
  * and time in the time zone of the user, then one field per type. Empty
  * fields are ignored; on edit, emptying a field deletes its measure.
- * Bounds and decimals are checked again by the server.
+ * Bounds and decimals are checked again by the server. Its title is
+ * that of the window or panel that holds it.
  */
 const props = defineProps<{
   vivarium: Pick<Data.Vivarium, 'id'>
@@ -65,12 +65,6 @@ function hint(field: Data.MeasureTypeDefinition) {
     class="flex min-h-0 flex-1 flex-col gap-4"
     @success="emit('success')"
   >
-    <DialogHeader>
-      <DialogTitle>{{
-        props.reading ? t('measures.reading.edit_title') : t('measures.reading.new')
-      }}</DialogTitle>
-    </DialogHeader>
-
     <FieldGroup class="min-h-0 flex-1 overflow-y-auto px-1">
       <Field :data-invalid="!!errors.measuredAt">
         <FieldLabel for="reading-measured-at">{{ t('measures.reading.measured_at') }}</FieldLabel>
@@ -113,11 +107,11 @@ function hint(field: Data.MeasureTypeDefinition) {
       </p>
     </FieldGroup>
 
-    <DialogFooter>
+    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
       <Button type="button" variant="outline" @click="emit('cancel')">
         {{ t('measures.reading.cancel') }}
       </Button>
       <Button type="submit" :disabled="processing">{{ t('measures.reading.submit') }}</Button>
-    </DialogFooter>
+    </div>
   </Form>
 </template>

@@ -470,22 +470,10 @@ test.group('Target ranges', (group) => {
     )
   })
 
-  test('TGT-12 removing a tracked measure loses its ranges, after a confirmation when it has some', async ({
-    client,
-    assert,
-  }) => {
+  test('TGT-12 removing a tracked measure loses its ranges', async ({ client, assert }) => {
     const { user, vivarium } = await vivariumTracking(['no3', 'temperature'])
     await setRange(vivarium, 'no3', { targetMax: 10, alertMax: 20 })
     const no3 = await trackedMeasureOf(vivarium, 'no3')
-    const temperature = await trackedMeasureOf(vivarium, 'temperature')
-
-    /**
-     * As rendered by the server (SSR): the type without any bound is
-     * removed by its own form, the one with bounds opens a confirmation.
-     */
-    const page = renderedPage(await client.get(rangesPage(vivarium)).loginAs(user))
-    assert.include(page, `action="${rangesPage(vivarium)}/${temperature.id}`)
-    assert.notInclude(page, `action="${rangesPage(vivarium)}/${no3.id}`)
 
     await client
       .delete(`${rangesPage(vivarium)}/${no3.id}`)

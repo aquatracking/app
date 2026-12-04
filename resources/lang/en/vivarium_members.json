@@ -1,7 +1,5 @@
 {
   "link": "Sharing",
-  "title": "Sharing of {name}",
-  "back": "Back to {name}",
   "description": "Members see this tank and enter and correct its readings. Only the owner changes it, manages its tracked parameters and its sharing.",
   "owner": "Owner",
   "member_since": "Member since {date}",
@@ -26,5 +24,6 @@
     "description": "This tank will no longer appear in “My tanks”. The readings you entered stay. To come back, ask {owner} to share it with you again.",
     "submit": "Leave"
   },
-  "left": "You left {name}."
+  "left": "You left {name}.",
+  "leave_description": "You will no longer have access to this tank. The readings you entered remain."
 }

@@ -8,19 +8,22 @@ import { VueDraggable } from 'vue-draggable-plus'
 import { useI18n } from '~/composables/use_i18n'
 import { useMeasures } from '~/composables/use_measures'
 import { Alert, AlertDescription } from '~/components/ui/alert'
-import { Form, Link, useRouter } from '@adonisjs/inertia/vue'
-import { ArrowDown, ArrowUp, GripVertical, Plus } from '@lucide/vue'
+import { Form, useRouter } from '@adonisjs/inertia/vue'
+import { GripVertical, ListChecks, Plus } from '@lucide/vue'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { Field, FieldError, FieldLabel } from '~/components/ui/field'
-import { useTargetRanges } from '~/composables/use_target_ranges'
-import TargetRangeDialog from '~/components/tracked_measures/target_range_dialog.vue'
-import RemoveTrackedMeasureDialog from '~/components/tracked_measures/remove_tracked_measure_dialog.vue'
+import PageHeader from '~/components/page_header.vue'
+import SettingsSection from '~/components/settings_section.vue'
+import { Separator } from '~/components/ui/separator'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '~/components/ui/empty'
+import TrackedMeasureLabel from '~/components/tracked_measures/tracked_measure_label.vue'
+import TrackedMeasureActions from '~/components/tracked_measures/tracked_measure_actions.vue'
 
 defineOptions({ layout: AppLayout })
 
 /**
  * Tracked measures of a vivarium: add, remove, reorder by drag and drop
- * (touch included) or with the arrows. Each move is saved at once.
+ * (touch included) or from the menu of each one. Each move is saved at once.
  * Each one shows its target range and alert limits, set in a dialog
  * (docs/features/10-target-ranges.md); "?edit=<code>" opens that of a
  * type, from its chart. Read-only on an archived vivarium
@@ -34,7 +37,6 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const { typeLabel } = useMeasures()
-const { summary } = useTargetRanges()
 const router = useRouter()
 
 /**
@@ -93,145 +95,113 @@ function move(index: number, offset: number) {
 
 <template>
   <Head :title="t('tracked_measures.title')" />
-  <div class="flex max-w-2xl flex-col gap-6">
-    <Link
-      route="vivariums.show"
-      :params="{ id: props.vivarium.id }"
-      class="text-sm text-muted-foreground hover:underline"
+  <PageHeader :title="t('tracked_measures.title')" />
+  <Alert v-if="props.vivarium.isArchived">
+    <AlertDescription>{{ t('tracked_measures.archived') }}</AlertDescription>
+  </Alert>
+  <div>
+    <SettingsSection
+      :title="t('tracked_measures.list_title')"
+      :description="t('tracked_measures.description')"
     >
-      {{ t('tracked_measures.back', { name: props.vivarium.name }) }}
-    </Link>
+      <Empty v-if="items.length === 0" class="border border-dashed">
+        <EmptyHeader>
+          <EmptyMedia variant="icon"><ListChecks /></EmptyMedia>
+          <EmptyDescription>{{ t('tracked_measures.empty') }}</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
 
-    <div class="flex flex-col gap-2">
-      <h1 class="text-2xl font-semibold">{{ t('tracked_measures.title') }}</h1>
-      <p class="text-muted-foreground">{{ t('tracked_measures.description') }}</p>
-    </div>
+      <ul v-else-if="props.vivarium.isArchived" class="divide-y rounded-lg border">
+        <li v-for="item in items" :key="item.id" class="flex items-center gap-3 px-4 py-3">
+          <TrackedMeasureLabel :tracked-measure="item" />
+        </li>
+      </ul>
 
-    <Alert v-if="props.vivarium.isArchived">
-      <AlertDescription>{{ t('tracked_measures.archived') }}</AlertDescription>
-    </Alert>
-
-    <p v-if="items.length === 0" class="rounded-lg border border-dashed p-6 text-center">
-      {{ t('tracked_measures.empty') }}
-    </p>
-
-    <ul v-else-if="props.vivarium.isArchived" class="divide-y rounded-lg border">
-      <li v-for="item in items" :key="item.id" class="flex items-center gap-3 px-4 py-3">
-        <span class="flex min-w-0 flex-1 flex-col">
-          <span>{{ typeLabel(item.measureType) }}</span>
-          <span class="text-sm text-muted-foreground">{{
-            t(`measure_types.${item.measureType.code}.description`)
-          }}</span>
-          <span class="text-sm">{{
-            summary(item.targetRange, item.measureType) ?? t('target_ranges.summary.none')
-          }}</span>
-        </span>
-        <span class="text-sm text-muted-foreground">{{ item.measureType.unit }}</span>
-      </li>
-    </ul>
-
-    <VueDraggable
-      v-else
-      v-model="items"
-      tag="ul"
-      handle="[data-drag-handle]"
-      :animation="150"
-      class="divide-y rounded-lg border"
-      @end="saveOrder"
-    >
-      <li
-        v-for="(item, index) in items"
-        :key="item.id"
-        class="flex items-center gap-2 bg-background px-2 py-2"
+      <VueDraggable
+        v-else
+        v-model="items"
+        tag="ul"
+        handle="[data-drag-handle]"
+        :animation="150"
+        class="divide-y rounded-lg border"
+        @end="saveOrder"
       >
-        <!-- Pointer only: screen readers and keyboards use "Move up" and "Move down" -->
-        <span
-          data-drag-handle
-          class="cursor-grab touch-none p-2 text-muted-foreground"
-          aria-hidden="true"
-          :title="t('tracked_measures.drag', { name: typeLabel(item.measureType) })"
+        <li
+          v-for="(item, index) in items"
+          :key="item.id"
+          class="flex items-center gap-2 bg-background py-2 pr-3 pl-1 first:rounded-t-lg last:rounded-b-lg"
         >
-          <GripVertical class="size-4" />
-        </span>
-        <span class="flex min-w-0 flex-1 flex-col">
-          <span>{{ typeLabel(item.measureType) }}</span>
-          <span class="text-sm text-muted-foreground">{{
-            t(`measure_types.${item.measureType.code}.description`)
-          }}</span>
-          <span class="text-sm">{{
-            summary(item.targetRange, item.measureType) ?? t('target_ranges.summary.none')
-          }}</span>
-        </span>
-        <span class="text-sm text-muted-foreground">{{ item.measureType.unit }}</span>
-        <Button
-          variant="ghost"
-          size="icon"
-          :disabled="index === 0"
-          :aria-label="t('tracked_measures.move_up', { name: typeLabel(item.measureType) })"
-          @click="move(index, -1)"
-        >
-          <ArrowUp />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          :disabled="index === items.length - 1"
-          :aria-label="t('tracked_measures.move_down', { name: typeLabel(item.measureType) })"
-          @click="move(index, 1)"
-        >
-          <ArrowDown />
-        </Button>
-        <TargetRangeDialog
-          :vivarium-id="props.vivarium.id"
-          :tracked-measure="item"
-          :open="editing === item.measureType.code"
-          @update:open="(open) => setEditing(item.measureType.code, open)"
-        />
-        <RemoveTrackedMeasureDialog :vivarium-id="props.vivarium.id" :tracked-measure="item" />
-      </li>
-    </VueDraggable>
+          <!-- Pointer only: screen readers and keyboards use the menu -->
+          <span
+            data-drag-handle
+            class="cursor-grab touch-none p-2 text-muted-foreground"
+            aria-hidden="true"
+            :title="t('tracked_measures.drag', { name: typeLabel(item.measureType) })"
+          >
+            <GripVertical class="size-4" />
+          </span>
+          <TrackedMeasureLabel :tracked-measure="item" />
+          <TrackedMeasureActions
+            :vivarium-id="props.vivarium.id"
+            :tracked-measure="item"
+            :first="index === 0"
+            :last="index === items.length - 1"
+            :editing="editing === item.measureType.code"
+            @update:editing="(open) => setEditing(item.measureType.code, open)"
+            @move="(offset) => move(index, offset)"
+          />
+        </li>
+      </VueDraggable>
+    </SettingsSection>
 
     <template v-if="!props.vivarium.isArchived">
-      <p v-if="props.addableTypes.length === 0" class="text-sm text-muted-foreground">
-        {{ t('tracked_measures.add.none') }}
-      </p>
-      <Form
-        v-else
-        v-slot="{ errors, processing }"
-        route="tracked_measures.store"
-        :params="{ id: props.vivarium.id }"
-        :options="{ preserveScroll: true }"
-        reset-on-success
-        class="flex flex-col gap-2"
+      <Separator />
+      <SettingsSection
+        :title="t('tracked_measures.add.label')"
+        :description="t('tracked_measures.add_description')"
       >
-        <Field :data-invalid="!!errors.code">
-          <FieldLabel for="code">{{ t('tracked_measures.add.label') }}</FieldLabel>
-          <div class="flex gap-2">
-            <NativeSelect
-              id="code"
-              name="code"
-              class="w-full"
-              required
-              :aria-invalid="!!errors.code"
-            >
-              <NativeSelectOption value="">{{
-                t('tracked_measures.add.choose')
-              }}</NativeSelectOption>
-              <NativeSelectOption
-                v-for="measureType in props.addableTypes"
-                :key="measureType.code"
-                :value="measureType.code"
+        <p v-if="props.addableTypes.length === 0" class="text-sm text-muted-foreground">
+          {{ t('tracked_measures.add.none') }}
+        </p>
+        <Form
+          v-else
+          v-slot="{ errors, processing }"
+          route="tracked_measures.store"
+          :params="{ id: props.vivarium.id }"
+          :options="{ preserveScroll: true }"
+          reset-on-success
+        >
+          <Field :data-invalid="!!errors.code">
+            <FieldLabel for="code" class="sr-only">{{
+              t('tracked_measures.add.label')
+            }}</FieldLabel>
+            <div class="flex gap-2">
+              <NativeSelect
+                id="code"
+                name="code"
+                class="w-full"
+                required
+                :aria-invalid="!!errors.code"
               >
-                {{ typeLabel(measureType) }}{{ measureType.unit ? ` (${measureType.unit})` : '' }}
-              </NativeSelectOption>
-            </NativeSelect>
-            <Button type="submit" :disabled="processing"
-              ><Plus />{{ t('tracked_measures.add.submit') }}</Button
-            >
-          </div>
-          <FieldError :errors="[errors.code]" />
-        </Field>
-      </Form>
+                <NativeSelectOption value="">{{
+                  t('tracked_measures.add.choose')
+                }}</NativeSelectOption>
+                <NativeSelectOption
+                  v-for="measureType in props.addableTypes"
+                  :key="measureType.code"
+                  :value="measureType.code"
+                >
+                  {{ typeLabel(measureType) }}{{ measureType.unit ? ` (${measureType.unit})` : '' }}
+                </NativeSelectOption>
+              </NativeSelect>
+              <Button type="submit" :disabled="processing"
+                ><Plus />{{ t('tracked_measures.add.submit') }}</Button
+              >
+            </div>
+            <FieldError :errors="[errors.code]" />
+          </Field>
+        </Form>
+      </SettingsSection>
     </template>
   </div>
 </template>

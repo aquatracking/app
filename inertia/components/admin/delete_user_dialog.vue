@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import type { Data } from '@generated/data'
 import { Form } from '@adonisjs/inertia/vue'
 import { Input } from '~/components/ui/input'
@@ -13,13 +13,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '~/components/ui/dialog'
 
 /**
  * Deletion of an account, confirmed by typing its email. Warns when
  * vivariums of the account are shared: they are deleted for their
- * members too (docs/features/11-sharing.md).
+ * members too (docs/features/11-sharing.md). Opened from the menu of the
+ * account.
  */
 const props = defineProps<{
   user: Pick<
@@ -28,16 +28,15 @@ const props = defineProps<{
   >
 }>()
 
+const open = defineModel<boolean>('open', { default: false })
+
 const { t } = useI18n()
-const open = ref(false)
 const typed = ref('')
+watch(open, () => (typed.value = ''))
 </script>
 
 <template>
   <Dialog v-model:open="open">
-    <DialogTrigger as-child>
-      <Button variant="destructive" size="sm">{{ t('admin.users.delete') }}</Button>
-    </DialogTrigger>
     <DialogContent class="sm:max-w-lg">
       <Form
         v-slot="{ errors, processing }"

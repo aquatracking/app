@@ -1,5 +1,4 @@
 {
-  "back": "Retour à {name}",
   "parameter": "Paramètre",
   "no_longer_tracked": "Ce paramètre n'est plus suivi sur ce bac : son graphe reste consultable.",
   "ranges": {

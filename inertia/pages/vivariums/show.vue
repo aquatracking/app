@@ -1,26 +1,31 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3'
-import { History, ListChecks, Pencil, Users } from '@lucide/vue'
+import { ListChecks } from '@lucide/vue'
 import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
 import { Link } from '@adonisjs/inertia/vue'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
 import { useVivarium } from '~/composables/use_vivarium'
+import PageHeader from '~/components/page_header.vue'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
 import VivariumSharing from '~/components/vivariums/vivarium_sharing.vue'
 import MeasureTile from '~/components/charts/measure_tile.vue'
 import NewReadingDialog from '~/components/measures/new_reading_dialog.vue'
-import ArchiveVivariumDialog from '~/components/vivariums/archive_vivarium_dialog.vue'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+} from '~/components/ui/empty'
 
 defineOptions({ layout: AppLayout })
 
 /**
- * Dashboard of a vivarium: its header, with the links to the tracked
- * measures (feature 05) and the history, and "New reading" (feature 06),
- * then one tile per tracked measure (feature 07). On an archived
- * vivarium, only "Unarchive" and the history remain. A member sees
- * neither the actions of the owner nor "Unarchive" (feature 10).
+ * Dashboard of a vivarium: its photo and header, with "New reading"
+ * (feature 06), then one tile per tracked measure (feature 07). The other
+ * pages of the vivarium are sections of the sidebar (docs/ui.md).
  */
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forDashboard']
@@ -35,56 +40,29 @@ const { profileLabel, ageLabel, volumeLabel } = useVivarium()
 <template>
   <Head :title="props.vivarium.name" />
   <!-- On mobile, room for the floating "New reading" button at the end of the page -->
-  <div class="flex flex-col gap-6" :class="{ 'pb-16 sm:pb-0': !props.vivarium.isArchived }">
-    <header class="grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div class="overflow-hidden rounded-lg border">
+  <div class="flex flex-col gap-8" :class="{ 'pb-16 md:pb-0': !props.vivarium.isArchived }">
+    <div class="grid items-start gap-6 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+      <div class="overflow-hidden rounded-xl border">
         <VivariumPicture :vivarium="props.vivarium" />
       </div>
-      <div class="flex flex-col gap-2">
-        <h1 class="text-2xl font-semibold">{{ props.vivarium.name }}</h1>
-        <p class="text-muted-foreground">{{ profileLabel(props.vivarium) }}</p>
-        <p class="text-muted-foreground">
-          <template v-if="props.vivarium.volumeLiters !== null">
-            {{ volumeLabel(props.vivarium.volumeLiters) }} ·
-          </template>
-          {{ ageLabel(props.vivarium.startedOn) }}
-        </p>
-        <VivariumSharing :vivarium="props.vivarium" class="text-muted-foreground" />
-        <p v-if="props.vivarium.description" class="whitespace-pre-line">
+      <PageHeader :title="props.vivarium.name" :description="profileLabel(props.vivarium)">
+        <div class="flex flex-col gap-1 text-sm text-muted-foreground">
+          <p>
+            <template v-if="props.vivarium.volumeLiters !== null">
+              {{ volumeLabel(props.vivarium.volumeLiters) }} ·
+            </template>
+            {{ ageLabel(props.vivarium.startedOn) }}
+          </p>
+          <VivariumSharing :vivarium="props.vivarium" />
+        </div>
+        <p v-if="props.vivarium.description" class="mt-2 whitespace-pre-line">
           {{ props.vivarium.description }}
         </p>
-        <div class="mt-2 flex flex-wrap gap-2">
-          <NewReadingDialog
-            v-if="!props.vivarium.isArchived"
-            :vivarium="props.vivarium"
-            :fields="props.readingFields"
-          />
-          <Button variant="outline" size="sm" as-child>
-            <Link route="measures.index" :params="{ id: props.vivarium.id }"
-              ><History />{{ t('vivariums.history') }}</Link
-            >
-          </Button>
-          <Button variant="outline" size="sm" as-child>
-            <Link route="vivarium_members.index" :params="{ id: props.vivarium.id }"
-              ><Users />{{ t('vivarium_members.link') }}</Link
-            >
-          </Button>
-          <template v-if="props.vivarium.isOwner && !props.vivarium.isArchived">
-            <Button variant="outline" size="sm" as-child>
-              <Link route="vivariums.edit" :params="{ id: props.vivarium.id }"
-                ><Pencil />{{ t('vivariums.edit') }}</Link
-              >
-            </Button>
-            <Button variant="outline" size="sm" as-child>
-              <Link route="tracked_measures.index" :params="{ id: props.vivarium.id }"
-                ><ListChecks />{{ t('tracked_measures.link') }}</Link
-              >
-            </Button>
-            <ArchiveVivariumDialog :vivarium="props.vivarium" />
-          </template>
-        </div>
-      </div>
-    </header>
+        <template v-if="!props.vivarium.isArchived" #actions>
+          <NewReadingDialog :vivarium="props.vivarium" :fields="props.readingFields" />
+        </template>
+      </PageHeader>
+    </div>
 
     <section
       v-if="props.tiles.length > 0"
@@ -97,21 +75,18 @@ const { profileLabel, ageLabel, volumeLabel } = useVivarium()
         :tile="tile"
       />
     </section>
-    <div
-      v-else
-      class="flex flex-col items-center gap-3 rounded-lg border border-dashed p-6 text-center"
-    >
-      <p>{{ t('charts.tiles.no_tracked') }}</p>
-      <Button
-        v-if="props.vivarium.isOwner && !props.vivarium.isArchived"
-        variant="outline"
-        size="sm"
-        as-child
-      >
-        <Link route="tracked_measures.index" :params="{ id: props.vivarium.id }"
-          ><ListChecks />{{ t('charts.tiles.add_tracked') }}</Link
-        >
-      </Button>
-    </div>
+    <Empty v-else class="border border-dashed">
+      <EmptyHeader>
+        <EmptyMedia variant="icon"><ListChecks /></EmptyMedia>
+        <EmptyDescription>{{ t('charts.tiles.no_tracked') }}</EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent v-if="props.vivarium.isOwner && !props.vivarium.isArchived">
+        <Button variant="outline" size="sm" as-child>
+          <Link route="tracked_measures.index" :params="{ id: props.vivarium.id }">{{
+            t('charts.tiles.add_tracked')
+          }}</Link>
+        </Button>
+      </EmptyContent>
+    </Empty>
   </div>
 </template>

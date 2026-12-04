@@ -13,6 +13,7 @@ Permettre aux administrateurs d'inviter des personnes et de gérer les comptes d
 ### Accès
 - Section accessible aux seuls administrateurs (middleware `admin` + policies). Un non-admin reçoit 403.
 - Entrée « Administration » en bas de la barre latérale ([ui.md](../ui.md)), visible seulement des administrateurs. Dans l'administration, la barre latérale a deux sections : Utilisateurs et Invitations.
+- « Inviter » est l'action principale de l'en-tête des invitations et ouvre le champ email dans une fenêtre. Les actions d'une invitation ou d'un compte sont dans son menu `⋯`.
 - Un administrateur ne voit **aucune** donnée de vivarium des autres utilisateurs, seulement leur nombre de vivariums.
 
 ### Invitations
@@ -20,7 +21,7 @@ Permettre aux administrateurs d'inviter des personnes et de gérer les comptes d
 - Après création ou renouvellement, l'interface **affiche le lien** avec un bouton « copier ». C'est le seul moment où le lien est visible : le token n'est stocké que haché.
 - Si SMTP est configuré, un email d'invitation est aussi envoyé (dans la langue de l'administrateur).
 - Renouveler : nouveau token, expiration repoussée à +7 jours, l'ancien lien ne fonctionne plus. L'administrateur qui renouvelle devient l'invitant (`invited_by_id`) : c'est lui qui a envoyé le lien valable.
-- Révoquer : supprime l'invitation.
+- Révoquer : supprime l'invitation, après confirmation.
 - Liste : email, invité par, date d'expiration, statut (en attente / expirée).
 
 ### Utilisateurs

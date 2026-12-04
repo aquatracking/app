@@ -24,7 +24,7 @@ Les pages isolées (connexion, inscription, mot de passe oublié, réinitialisat
 2. **Page de réglages** (profil, réglages d'un vivarium, paramètres suivis, création d'un vivarium) : une suite de **sections** séparées par un `Separator`, pas une pile de `Card`. Sur desktop, chaque section a deux colonnes : titre et description à gauche (1/3), contenu à droite (2/3) ; sur mobile, une seule. Une section a son propre bouton d'enregistrement. Les actions irréversibles ou qui retirent quelque chose (archiver, quitter) sont dans une dernière section « Zone sensible ».
 3. **Page isolée** : une carte étroite centrée. C'est le seul gabarit en colonne étroite.
 
-Chaque page commence par un **en-tête** (`PageHeader`) : titre, description facultative et actions.
+Chaque page commence par un **en-tête** (`PageHeader`) : titre, description facultative et actions. Les sections d'une page de réglages sont des `SettingsSection` (`danger` pour la zone sensible).
 
 ## Actions
 
@@ -54,7 +54,7 @@ Composants de shadcn-vue (`inertia/components/ui/`, ajoutés avec `pnpm shadcn-v
 | Fil d'Ariane | `Breadcrumb` |
 | Actions secondaires | `DropdownMenu` |
 | Confirmation d'une action destructive | `AlertDialog` |
-| Formulaire court sur desktop / mobile | `Dialog` / `Drawer` |
+| Formulaire court sur desktop / mobile | `ResponsiveDialog` (`Dialog` / `Drawer`) |
 | Liste sans contenu | `Empty` |
 | Info-bulle d'une icône seule | `Tooltip` |
 | Section de formulaire | `Field`, `FieldSet`, `Separator` |

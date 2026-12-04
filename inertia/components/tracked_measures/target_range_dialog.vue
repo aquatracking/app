@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { SlidersHorizontal } from '@lucide/vue'
 import type { Data } from '@generated/data'
 import { Form } from '@adonisjs/inertia/vue'
 import { Input } from '~/components/ui/input'
@@ -16,13 +15,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '~/components/ui/dialog'
 
 /**
  * Target range and alert limits of a tracked measure
  * (docs/features/10-target-ranges.md): four optional bounds, filled with
- * the values the catalog recommends on demand, saved together.
+ * the values the catalog recommends on demand, saved together. Opened
+ * from the menu of the tracked measure, or from its chart ("?edit=").
  */
 const props = defineProps<{ vivariumId: string; trackedMeasure: Data.TrackedMeasure }>()
 const open = defineModel<boolean>('open', { default: false })
@@ -63,18 +62,6 @@ const groups: { legend: string; bounds: [Bound, Bound] }[] = [
 
 <template>
   <Dialog v-model:open="open">
-    <DialogTrigger as-child>
-      <Button
-        variant="ghost"
-        size="sm"
-        :aria-label="
-          t('target_ranges.edit_label', { name: typeLabel(props.trackedMeasure.measureType) })
-        "
-      >
-        <SlidersHorizontal />
-        <span class="hidden sm:inline">{{ t('target_ranges.edit') }}</span>
-      </Button>
-    </DialogTrigger>
     <DialogContent class="sm:max-w-lg">
       <Form
         v-slot="{ errors, processing }"

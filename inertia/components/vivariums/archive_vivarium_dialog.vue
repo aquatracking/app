@@ -6,15 +6,19 @@ import { Form } from '@adonisjs/inertia/vue'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '~/components/ui/dialog'
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '~/components/ui/alert-dialog'
 
+/**
+ * "Archive" of the danger zone of the settings of a vivarium, confirmed.
+ */
 const props = defineProps<{ vivarium: Pick<Data.Vivarium, 'id' | 'name'> }>()
 
 const { t } = useI18n()
@@ -22,35 +26,36 @@ const open = ref(false)
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogTrigger as-child>
-      <Button variant="outline" size="sm">
+  <AlertDialog v-model:open="open">
+    <AlertDialogTrigger as-child>
+      <Button variant="outline" class="shrink-0">
         <Archive />
         {{ t('vivariums.archive') }}
       </Button>
-    </DialogTrigger>
-    <DialogContent class="sm:max-w-lg">
+    </AlertDialogTrigger>
+    <AlertDialogContent>
       <Form
         v-slot="{ processing }"
         route="vivariums.archive"
         :params="{ id: props.vivarium.id }"
+        class="contents"
         @success="open = false"
       >
-        <DialogHeader>
-          <DialogTitle>{{
+        <AlertDialogHeader>
+          <AlertDialogTitle>{{
             t('vivariums.archive_confirm.title', { name: props.vivarium.name })
-          }}</DialogTitle>
-          <DialogDescription>{{ t('vivariums.archive_confirm.description') }}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter class="mt-4">
-          <Button type="button" variant="outline" @click="open = false">
-            {{ t('vivariums.form.cancel') }}
-          </Button>
-          <Button type="submit" :disabled="processing">
+          }}</AlertDialogTitle>
+          <AlertDialogDescription>{{
+            t('vivariums.archive_confirm.description')
+          }}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel type="button">{{ t('vivariums.form.cancel') }}</AlertDialogCancel>
+          <Button type="submit" variant="destructive" :disabled="processing">
             {{ t('vivariums.archive_confirm.submit') }}
           </Button>
-        </DialogFooter>
+        </AlertDialogFooter>
       </Form>
-    </DialogContent>
-  </Dialog>
+    </AlertDialogContent>
+  </AlertDialog>
 </template>

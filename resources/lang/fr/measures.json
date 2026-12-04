@@ -1,7 +1,6 @@
 {
   "chart": "Voir le graphe",
   "title": "Historique",
-  "back": "Retour à {name}",
   "filter": {
     "label": "Paramètre",
     "all": "Tous les paramètres"
@@ -30,6 +29,7 @@
     "delete": "Supprimer le relevé",
     "delete_title": "Supprimer le relevé du {date} ?",
     "delete_description": "{count, plural, one {Sa mesure sera supprimée} other {Ses # mesures seront supprimées}} définitivement.",
-    "delete_submit": "Supprimer"
+    "delete_submit": "Supprimer",
+    "actions": "Actions du relevé du {date}"
   }
 }

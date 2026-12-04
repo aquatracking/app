@@ -1,7 +1,5 @@
 {
   "link": "Partage",
-  "title": "Partage de {name}",
-  "back": "Retour à {name}",
   "description": "Les membres consultent ce bac, saisissent et corrigent ses relevés. Seul le propriétaire le modifie, gère ses paramètres suivis et le partage.",
   "owner": "Propriétaire",
   "member_since": "Membre depuis le {date}",
@@ -26,5 +24,6 @@
     "description": "Ce bac n'apparaîtra plus dans « Mes bacs ». Les relevés que vous avez saisis restent. Pour y revenir, demandez à {owner} de le partager à nouveau avec vous.",
     "submit": "Quitter"
   },
-  "left": "Vous avez quitté {name}."
+  "left": "Vous avez quitté {name}.",
+  "leave_description": "Vous n'aurez plus accès à ce bac. Les relevés que vous avez saisis restent."
 }

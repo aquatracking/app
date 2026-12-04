@@ -19,7 +19,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
   - « Aucune mesure » si le type n'a jamais été mesuré.
 - Si le vivarium ne suit aucun type, à la place des tuiles : un message qui invite à en ajouter, avec un lien vers les mesures suivies ([05](05-tracked-measures.md)), sauf si archivé.
 - Cliquer sur une tuile ouvre le graphe du type.
-- Bouton « Nouveau relevé » ([06](06-measures.md)), sauf si archivé.
+- « Nouveau relevé » en action principale de l'en-tête ([06](06-measures.md)), sauf si archivé.
 - La couleur d'une tuile dépend seulement de l'état de sa mesure suivie, ajouté par les plages cibles ([10](10-target-ranges.md)) ; sans plage, la tuile reste neutre.
 
 ### Graphe d'un type (`/vivariums/:id/charts/:code`)

@@ -33,5 +33,6 @@
     "revoke_submit": "Revoke access",
     "cancel": "Cancel",
     "revoked": "The access of {name} has been revoked."
-  }
+  },
+  "information_title": "Information"
 }

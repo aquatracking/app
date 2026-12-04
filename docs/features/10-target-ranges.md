@@ -43,11 +43,11 @@ Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire q
 - La migration ne remplit pas les plages des vivariums existants : leurs tuiles ne changent pas de couleur sans un choix de l'utilisateur. Le bouton « Valeurs recommandées » du dialogue (voir plus bas) leur permet d'en profiter.
 
 ### Saisie des plages
-- Sur la page des mesures suivies ([05](05-tracked-measures.md)), chaque ligne affiche ses plages en résumé (« cible 25–26 · alerte 24–28 °C », « cible ≤ 0 · alerte ≤ 0,1 mg/L ») et un bouton « Plages » qui ouvre un dialogue.
+- Sur la page des mesures suivies ([05](05-tracked-measures.md)), chaque ligne affiche ses plages en résumé (« cible 25–26 · alerte 24–28 °C », « cible ≤ 0 · alerte ≤ 0,1 mg/L ») et, dans son menu `⋯`, « Plages », qui ouvre un dialogue.
 - Le dialogue a quatre champs (cible min, cible max, alerte min, alerte max), avec l'unité du type. Un champ vide = pas de borne. La virgule décimale est acceptée, comme dans le relevé ([06](06-measures.md)).
 - Si le type a des valeurs recommandées pour le type d'eau du vivarium, un bouton « Valeurs recommandées » remplit les quatre champs, sans enregistrer. Le serveur envoie ces valeurs avec la page : le formulaire n'a pas de copie du catalogue.
 - Enregistrer remplace les quatre bornes de la mesure suivie. Les erreurs de validation (ordre, plausibilité, décimales) sont affichées sous le champ concerné.
-- Le graphe d'un type suivi a un lien « Plages » vers la page des mesures suivies (`?edit=<code>`), qui ouvre ce dialogue (sauf sur un vivarium archivé).
+- Le menu `⋯` de l'en-tête du graphe d'un type suivi a un lien « Plages » vers la page des mesures suivies (`?edit=<code>`), qui ouvre ce dialogue (sauf sur un vivarium archivé).
 - Sur un vivarium **archivé**, les plages sont affichées mais pas modifiables, et leur modification est refusée par la route. Comme les autres modifications des mesures suivies ([05](05-tracked-measures.md)), la transaction relit le vivarium sous verrou partagé et revérifie qu'il n'est pas archivé.
 - **Retirer** une mesure suivie qui a au moins une borne demande une confirmation qui précise que ses plages seront perdues ; la réajouter lui redonne les valeurs recommandées, ou aucune. Sans borne, le retrait reste immédiat.
 
@@ -120,7 +120,7 @@ Pages modifiées : `tracked_measures/index` (résumé, dialogue, confirmation du
 - **TGT-11** La page des mesures suivies, rendue par le serveur (SSR), envoie les valeurs recommandées des types qui en ont pour le type d'eau du vivarium, et aucune pour les autres.
 
 ### Mesures suivies
-- **TGT-12** Retirer une mesure suivie qui a des plages puis la réajouter lui redonne ses valeurs recommandées (ou aucune plage), pas les anciennes. La page demande une confirmation avant de retirer une mesure suivie qui a au moins une borne.
+- **TGT-12** Retirer une mesure suivie qui a des plages puis la réajouter lui redonne ses valeurs recommandées (ou aucune plage), pas les anciennes.
 
 ### Affichage
 - **TGT-13** Le tableau de bord, rendu par le serveur (SSR), donne à chaque tuile l'état de sa mesure suivie, et aucun à une tuile sans borne ; le nombre de requêtes reste le même avec 2 et 15 mesures suivies.

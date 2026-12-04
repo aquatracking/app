@@ -55,7 +55,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 - Accessible au propriétaire et aux membres, par la section « Partage » de la barre latérale ([04](04-vivariums.md#navigation-adr-0009)).
 - Liste le propriétaire, marqué comme tel, puis les membres du plus ancien au plus récent, chacun avec son nom affiché (prénom et nom) et la date à laquelle il est devenu membre (« membre depuis le … », dans le fuseau de l'utilisateur qui regarde).
 - L'email de chaque membre n'est envoyé à la page **que pour le propriétaire**. Un membre voit les noms, pas les emails.
-- Pour le propriétaire : champ email et bouton « Partager » (masqués sur un vivarium archivé), bouton « Retirer » sur chaque membre. Pour un membre : bouton « Quitter ce bac ».
+- Pour le propriétaire : « Partager », action principale de l'en-tête, qui ouvre le champ email dans une fenêtre (masqué sur un vivarium archivé), et un bouton « Retirer » sur chaque membre. Pour un membre : « Quitter ce bac » dans la zone sensible en bas de page. Retirer et quitter sont confirmés.
 - Sans membre, le propriétaire voit une explication : les membres saisissent et corrigent les relevés, et seul lui modifie le bac.
 
 ### Accueil et en-tête

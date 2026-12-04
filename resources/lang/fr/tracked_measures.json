@@ -1,7 +1,6 @@
 {
   "title": "Paramètres suivis",
   "link": "Paramètres suivis",
-  "back": "Retour à {name}",
   "description": "Les paramètres suivis forment les tuiles du tableau de bord et les champs du relevé, dans cet ordre. Retirer un paramètre ne supprime aucune mesure.",
   "archived": "Ce bac est archivé : ses paramètres suivis ne peuvent pas être modifiés.",
   "empty": "Ce bac ne suit aucun paramètre. Ajoutez-en un pour commencer vos relevés.",
@@ -12,10 +11,15 @@
     "none": "Tous les paramètres du catalogue sont déjà suivis."
   },
   "drag": "Glisser pour déplacer {name}",
-  "move_up": "Monter {name}",
-  "move_down": "Descendre {name}",
-  "remove": "Retirer {name}",
   "added": "{name} est maintenant suivi.",
   "removed": "{name} n'est plus suivi. Ses mesures sont conservées.",
-  "target_range_saved": "Plages de {name} enregistrées."
+  "target_range_saved": "Plages de {name} enregistrées.",
+  "actions": "Actions de {name}",
+  "menu": {
+    "move_up": "Monter",
+    "move_down": "Descendre",
+    "remove": "Ne plus suivre"
+  },
+  "list_title": "Ordre et plages",
+  "add_description": "Choisissez un paramètre du catalogue : il est ajouté en dernière position, avec les plages recommandées."
 }

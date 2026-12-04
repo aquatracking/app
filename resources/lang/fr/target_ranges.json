@@ -24,7 +24,6 @@
     "alert": "limites d'alerte : {range}"
   },
   "edit": "Plages",
-  "edit_label": "Plages de {name}",
   "dialog": {
     "title": "Plages de {name}",
     "description": "La plage cible est la zone visée ; au-delà des limites d'alerte, il y a un problème. Laissez un champ vide pour ne pas limiter ce côté.",

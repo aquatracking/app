@@ -39,7 +39,10 @@
     "renew": "Renew",
     "revoke": "Revoke",
     "revoked": "The invitation of {email} has been revoked.",
-    "empty": "No pending invitation."
+    "empty": "No pending invitation.",
+    "revoke_title": "Revoke the invitation of {email}?",
+    "revoke_description": "The link will no longer allow creating an account. You can invite this person again.",
+    "revoke_submit": "Revoke"
   },
   "generated_link": {
     "url": "Link",
@@ -56,5 +59,6 @@
       "title": "Password reset link",
       "description": "Send this link to {email}: it lets them choose a new password, within 1 hour. Previous links no longer work."
     }
-  }
+  },
+  "row_actions": "Actions for {name}"
 }

@@ -3,7 +3,6 @@
   "archived_title": "Bacs archivés",
   "archived_link": "Bacs archivés",
   "archived_empty": "Aucun bac archivé.",
-  "back_to_list": "Retour à mes bacs",
   "create": "Nouveau bac",
   "empty": {
     "title": "Aucun bac pour l'instant",
@@ -80,5 +79,21 @@
   "no_reading": "Aucun relevé",
   "history": "Historique",
   "shared_by": "Partagé par {name}",
-  "shared_with": "{count, plural, one {Partagé avec # personne} other {Partagé avec # personnes}}"
+  "shared_with": "{count, plural, one {Partagé avec # personne} other {Partagé avec # personnes}}",
+  "settings": {
+    "description": "Informations, photo et archivage du bac.",
+    "information": {
+      "title": "Informations",
+      "description": "Nom, eau ou climat, dimensions et date de mise en service. Le type ne peut pas être modifié."
+    },
+    "image": {
+      "description": "Affichée sur la carte du bac, dans le menu des bacs et en tête du tableau de bord."
+    },
+    "danger": {
+      "title": "Zone sensible",
+      "archive_title": "Archiver le bac",
+      "archive_description": "Il passe en lecture seule et quitte « Mes bacs ». Ses données sont conservées et vous pourrez le désarchiver."
+    },
+    "create_description": "Décrivez votre bac. Vous pourrez ajouter une photo et choisir les paramètres suivis ensuite."
+  }
 }
