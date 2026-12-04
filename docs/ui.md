@@ -38,7 +38,7 @@ Chaque page commence par un **en-tête** (`PageHeader`) : titre, description fac
 
 ## Identité visuelle
 
-- **Accent unique** (`--primary`, teal) pour toute l'application, dans les deux thèmes. Les couleurs des graphes (`--chart-*`) s'accordent avec lui.
+- **Accent unique** (`--primary`, indigo) pour toute l'application, dans les deux thèmes. Les couleurs des graphes (`--chart-*`) s'accordent avec lui.
 - **Couleurs d'état** réservées aux plages cibles ([10](features/10-target-ranges.md)) : vert dans la plage, orange à surveiller, rouge hors limites. Rien d'autre ne les emploie.
 - **Couleur du type de vivarium** (aquarium bleu ciel, terrarium ambre, paludarium émeraude) réservée à ce qui représente le vivarium : illustration par défaut, avatar du sélecteur. Elle ne colore ni les boutons ni les états.
 - Le thème clair ou sombre suit le réglage du système (`prefers-color-scheme`).
