@@ -39,7 +39,7 @@ Permettre à chaque utilisateur de décrire ses bacs (aquariums, terrariums, pal
 - Les tuiles, les graphes et le relevé sont ajoutés par [05](05-tracked-measures.md), [06](06-measures.md) et [07](07-charts.md).
 
 ### Réglages
-- La page `vivariums/edit` (section Réglages) regroupe, en sections : les informations du vivarium (formulaire de modification), son image, et une **zone sensible** avec « Archiver », confirmé par une fenêtre.
+- La page `vivariums/edit` (section Réglages) regroupe, en sections : les informations du vivarium (formulaire de modification), son image, et une **zone sensible** avec « Archiver », confirmé par une fenêtre. Chaque section s'enregistre seule ; enregistrer les informations, changer ou retirer l'image ramène sur les Réglages, avec un message.
 
 ### Image
 - Formats acceptés : JPEG, PNG, WebP, reconnus d'après le contenu du fichier et non son nom ; 15 Mo maximum. Le format est reconnu à la signature binaire du début du fichier : tout autre contenu (SVG, GIF, TIFF…) est refusé avec le même message qu'un fichier non reconnu, même nommé `.png`. `sharp` ne décode que ces trois formats : ses autres chargeurs (SVG avec librsvg, GIF, TIFF, HEIF…) sont bloqués au démarrage. Un fichier qui a le bon type mais ne se décode pas est refusé. (HEIC exclu : non décodé par les binaires standards de `sharp` ; les navigateurs mobiles convertissent généralement en JPEG à l'envoi.)

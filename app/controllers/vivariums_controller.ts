@@ -145,7 +145,7 @@ export default class VivariumsController {
     await this.vivariumService.update(vivarium, data)
 
     session.notify('success', i18n.t('vivariums.saved', { name: vivarium.name }))
-    return response.redirect().toRoute('vivariums.show', { id: vivarium.id })
+    return response.redirect().toRoute('vivariums.edit', { id: vivarium.id })
   }
 
   async archive({ params, bouncer, response, session, i18n }: HttpContext) {

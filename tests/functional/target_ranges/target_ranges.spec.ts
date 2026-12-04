@@ -406,7 +406,7 @@ test.group('Target ranges', (group) => {
         .withCsrfToken()
         .loginAs(user)
         .redirects(0)
-      response.assertHeader('location', `/vivariums/${vivarium.id}`)
+      response.assertHeader('location', `/vivariums/${vivarium.id}/edit`)
     } finally {
       app.container.restore(MeasureTypeCatalog)
     }

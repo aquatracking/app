@@ -55,15 +55,14 @@ const STATUSES = ['alert', 'watch'] as const
           </template>
           {{ ageLabel(props.vivarium.startedOn) }}
         </p>
-        <div
-          class="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-3 text-xs text-muted-foreground"
-        >
+        <!-- The last reading always last, whether the vivarium is shared or not -->
+        <div class="mt-auto flex flex-col gap-1 pt-3 text-xs text-muted-foreground">
+          <VivariumSharing :vivarium="props.vivarium" />
           <span>{{
             props.vivarium.lastMeasuredAt
               ? t('vivariums.last_reading', { date: formatDate(props.vivarium.lastMeasuredAt) })
               : t('vivariums.no_reading')
           }}</span>
-          <VivariumSharing :vivarium="props.vivarium" />
         </div>
       </div>
     </Link>

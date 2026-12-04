@@ -53,7 +53,7 @@ test.group('Vivariums and their readings', (group) => {
     assert.equal(vivarium.startedOn.toISODate(), '2025-01-01')
 
     const accepted = await update('2026-01-15')
-    accepted.assertHeader('location', `/vivariums/${vivarium.id}`)
+    accepted.assertHeader('location', `/vivariums/${vivarium.id}/edit`)
     await vivarium.refresh()
     assert.equal(vivarium.startedOn.toISODate(), '2026-01-15')
   })
@@ -93,7 +93,7 @@ test.group('Vivariums and their readings', (group) => {
         .redirects(0)
 
     const renamed = await update({ name: 'Renamed', startedOn: '2026-01-16' })
-    renamed.assertHeader('location', `/vivariums/${vivarium.id}`)
+    renamed.assertHeader('location', `/vivariums/${vivarium.id}/edit`)
     await vivarium.refresh()
     assert.equal(vivarium.name, 'Renamed')
 

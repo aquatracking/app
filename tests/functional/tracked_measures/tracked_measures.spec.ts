@@ -199,7 +199,7 @@ test.group('Tracked measures', (group) => {
         .loginAs(user)
         .redirects(0)
 
-      response.assertHeader('location', `/vivariums/${vivarium.id}`)
+      response.assertHeader('location', `/vivariums/${vivarium.id}/edit`)
       await vivarium.refresh()
       assert.equal(vivarium.waterType, profile.waterType)
       assert.equal(vivarium.climate, profile.climate)
