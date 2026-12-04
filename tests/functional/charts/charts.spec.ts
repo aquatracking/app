@@ -190,6 +190,7 @@ test.group('Charts', (group) => {
       .loginAs(user)
     const props = response.inertiaProps as ChartProps & { ranges: string[] }
     assert.equal(props.series.range, '24h')
+    assert.equal(props.ranges[0], '24h')
     assert.deepEqual(
       props.series.points.map(({ value }) => value),
       [7.2]

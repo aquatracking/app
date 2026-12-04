@@ -198,17 +198,51 @@ const MAX_HOURS_SPAN = 2 * DAY_MS
 const MAX_DAYS_SPAN = 62 * DAY_MS
 
 /**
- * Whether an instant is a local midnight of the user.
+ * Local hour and minute of an instant in the time zone of the user.
  */
-function isMidnight(tick: number | Date) {
-  const time = new Intl.DateTimeFormat('en', {
+function localTime(instant: number) {
+  const parts = new Intl.DateTimeFormat('en', {
     timeZone: page.props.timezone,
     hourCycle: 'h23',
     hour: '2-digit',
     minute: '2-digit',
-  }).format(tick)
-  return time === '00:00'
+  }).formatToParts(instant)
+  const part = (type: string) => Number(parts.find((item) => item.type === type)!.value)
+  return { hour: part('hour'), minute: part('minute') }
 }
+
+function isMidnight(tick: number | Date) {
+  const { hour, minute } = localTime(Number(tick))
+  return hour === 0 && minute === 0
+}
+
+const QUARTER_MS = 15 * 60 * 1000
+
+/**
+ * On spans of hours, ticks on round local hours (every 4 hours up to a
+ * day and a few hours, every 12 hours beyond), so that a midnight shows
+ * its day. Looked for every quarter of an hour, for the time zones
+ * shifted by half an hour. Beyond, the ticks of the chart.
+ */
+const tickValues = computed(() => {
+  const [from, to] = xDomain.value
+  if (to - from > MAX_HOURS_SPAN) {
+    return undefined
+  }
+  const step = to - from <= 26 * 3600 * 1000 ? 4 : 12
+  const ticks: number[] = []
+  for (
+    let instant = Math.ceil(from / QUARTER_MS) * QUARTER_MS;
+    instant <= to;
+    instant += QUARTER_MS
+  ) {
+    const { hour, minute } = localTime(instant)
+    if (minute === 0 && hour % step === 0) {
+      ticks.push(instant)
+    }
+  }
+  return ticks
+})
 
 /**
  * Labels of the time axis, in the time zone of the user: hours on the
@@ -383,7 +417,13 @@ function changeType(event: Event) {
               :size="6"
               color="var(--color-value)"
             />
-            <VisAxis type="x" :tick-format="formatTick" :num-ticks="5" :grid-line="false" />
+            <VisAxis
+              type="x"
+              :tick-format="formatTick"
+              :tick-values="tickValues"
+              :num-ticks="5"
+              :grid-line="false"
+            />
             <VisAxis
               type="y"
               :tick-format="(tick: number) => formatValue(tick, props.measureType.decimals)"

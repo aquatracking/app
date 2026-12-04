@@ -6,7 +6,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '~/components/ui/tooltip
 /**
  * Marks a value sent by a sensor, named in a tooltip and for screen
  * readers (docs/features/12-sensors.md). Nothing for a reading.
- * "focusable" opens the tooltip from the keyboard, outside of a link.
+ * "focusable", outside of a link, makes it a button that opens the
+ * tooltip from the keyboard.
  */
 const props = defineProps<{
   source: { source: 'manual' } | { source: 'device'; deviceName: string } | null
@@ -19,11 +20,18 @@ const { t } = useI18n()
 <template>
   <Tooltip v-if="props.source?.source === 'device'">
     <TooltipTrigger as-child>
+      <button
+        v-if="props.focusable"
+        type="button"
+        class="inline-flex align-middle"
+        :aria-label="t('charts.from_device', { name: props.source.deviceName })"
+      >
+        <Radio class="size-3.5" aria-hidden="true" />
+      </button>
       <span
+        v-else
         role="img"
         class="inline-flex align-middle"
-        data-source="device"
-        :tabindex="props.focusable ? 0 : undefined"
         :aria-label="t('charts.from_device', { name: props.source.deviceName })"
       >
         <Radio class="size-3.5" aria-hidden="true" />
