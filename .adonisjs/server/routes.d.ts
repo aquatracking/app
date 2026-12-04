@@ -46,6 +46,7 @@ export type ScannedRoutes = {
     'tracked_measures.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tracked_measures.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tracked_measures.reorder': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'tracked_measures.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'trackedMeasureId': ParamValue} }
     'tracked_measures.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'trackedMeasureId': ParamValue} }
     'measures.store_reading': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -161,6 +162,7 @@ export type ScannedRoutes = {
     'vivariums.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vivarium_images.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tracked_measures.reorder': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'tracked_measures.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'trackedMeasureId': ParamValue} }
     'measures.update_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'admin.users.toggle_admin': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }

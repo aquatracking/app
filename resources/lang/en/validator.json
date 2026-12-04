@@ -40,7 +40,10 @@
       "notAfterFirstReading": "The set-up date cannot be after the first reading, on {date}",
       "memberEmail.unknown": "No account with this email",
       "memberEmail.owner": "This is the email of the owner of the tank",
-      "memberEmail.member": "This person is already a member of this tank"
+      "memberEmail.member": "This person is already a member of this tank",
+      "boundOrder.alertMin": "Enter a value at least equal to the lower alert limit ({value})",
+      "boundOrder.targetMin": "Enter a value at least equal to the bottom of the target range ({value})",
+      "boundOrder.targetMax": "Enter a value at least equal to the top of the target range ({value})"
     }
   }
 }

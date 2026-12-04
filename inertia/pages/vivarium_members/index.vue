@@ -17,7 +17,7 @@ import LeaveVivariumDialog from '~/components/vivarium_members/leave_vivarium_di
 defineOptions({ layout: AppLayout })
 
 /**
- * Sharing of a vivarium (docs/features/10-sharing.md): the owner, then the
+ * Sharing of a vivarium (docs/features/11-sharing.md): the owner, then the
  * members from the oldest. The owner adds a member by email (not on an
  * archived vivarium) and removes members, whose emails only they see; a
  * member leaves the vivarium.

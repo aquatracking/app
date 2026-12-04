@@ -20,7 +20,7 @@ export default class AssistantSeriesTransformer extends BaseTransformer<MeasureS
   }
 
   toObject() {
-    const { range, start, end, interval, points, bins, stats } = this.resource
+    const { range, start, end, interval, points, bins, stats, targetRange } = this.resource
     const instant = (value: Parameters<typeof assistantInstant>[0]) =>
       assistantInstant(value, this.timezone)
     const point = ({ measuredAt, value }: SeriesPoint) => ({
@@ -58,6 +58,10 @@ export default class AssistantSeriesTransformer extends BaseTransformer<MeasureS
           delta: stats.largestVariation.delta,
         },
       },
+      /**
+       * Null for a type no longer tracked (docs/features/10-target-ranges.md).
+       */
+      targetRange,
     }
   }
 }

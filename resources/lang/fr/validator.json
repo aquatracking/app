@@ -40,7 +40,10 @@
       "notAfterFirstReading": "La mise en service ne peut pas être après le premier relevé, le {date}",
       "memberEmail.unknown": "Aucun compte avec cet email",
       "memberEmail.owner": "C'est l'email du propriétaire du bac",
-      "memberEmail.member": "Cette personne est déjà membre de ce bac"
+      "memberEmail.member": "Cette personne est déjà membre de ce bac",
+      "boundOrder.alertMin": "Saisissez une valeur au moins égale à la limite d'alerte basse ({value})",
+      "boundOrder.targetMin": "Saisissez une valeur au moins égale au bas de la plage cible ({value})",
+      "boundOrder.targetMax": "Saisissez une valeur au moins égale au haut de la plage cible ({value})"
     }
   }
 }

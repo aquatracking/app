@@ -17,7 +17,7 @@ import {
 
 /**
  * The owner removes a member, after confirmation
- * (docs/features/10-sharing.md).
+ * (docs/features/11-sharing.md).
  */
 const props = defineProps<{
   vivarium: Pick<Data.Vivarium, 'id' | 'name'>

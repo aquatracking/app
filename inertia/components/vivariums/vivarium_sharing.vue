@@ -5,7 +5,7 @@ import { useI18n } from '~/composables/use_i18n'
 
 /**
  * Sharing of a vivarium on its card and its header
- * (docs/features/10-sharing.md): "Shared by" its owner for a member,
+ * (docs/features/11-sharing.md): "Shared by" its owner for a member,
  * "Shared with N people" for the owner, nothing when it is not shared.
  */
 const props = defineProps<{

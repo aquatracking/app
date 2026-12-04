@@ -9,6 +9,7 @@ import ReadingTransformer from '#transformers/reading_transformer'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import MeasureTypeTransformer from '#transformers/measure_type_transformer'
 import { ReadingService, type Reading } from '#services/reading_service'
+import { TrackedMeasureService } from '#services/tracked_measure_service'
 import MeasureTypeDefinitionTransformer from '#transformers/measure_type_definition_transformer'
 
 /**
@@ -19,7 +20,10 @@ import MeasureTypeDefinitionTransformer from '#transformers/measure_type_definit
  */
 @inject()
 export default class MeasuresController {
-  constructor(protected readingService: ReadingService) {}
+  constructor(
+    protected readingService: ReadingService,
+    protected trackedMeasureService: TrackedMeasureService
+  ) {}
 
   /**
    * Saves the reading form of the dashboard, then goes back to it.
@@ -40,12 +44,12 @@ export default class MeasuresController {
   /**
    * History: a page of readings, optionally filtered by type ("?type=").
    */
-  async index({ params, bouncer, request, inertia }: HttpContext) {
+  async index({ params, auth, bouncer, request, inertia }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
 
     return inertia.render('measures/index', {
-      ...(await this.historyProps(vivarium, request.qs())),
+      ...(await this.historyProps(vivarium, request.qs(), auth.getUserOrFail().timezone)),
       editedReading: null,
       fields: [],
     })
@@ -61,7 +65,7 @@ export default class MeasuresController {
     const fields = await this.readingService.fieldTypes(vivarium, reading)
 
     return inertia.render('measures/index', {
-      ...(await this.historyProps(vivarium, request.qs())),
+      ...(await this.historyProps(vivarium, request.qs(), auth.getUserOrFail().timezone)),
       editedReading: ReadingTransformer.transform(
         reading,
         auth.getUserOrFail().timezone
@@ -142,14 +146,15 @@ export default class MeasuresController {
     }
   }
 
-  private async historyProps(vivarium: Vivarium, qs: Record<string, unknown>) {
+  private async historyProps(vivarium: Vivarium, qs: Record<string, unknown>, timezone: string) {
     const { type = null, page = 1 } = this.historyQs(qs)
     const { readings, meta } = await this.readingService.history(vivarium, { page, code: type })
     const measuredTypes = await this.readingService.measuredTypes(vivarium)
+    const targetRanges = await this.trackedMeasureService.targetRanges(vivarium)
 
     return {
       vivarium: VivariumTransformer.transform(vivarium),
-      readings: ReadingTransformer.paginate(readings, meta),
+      readings: ReadingTransformer.paginate(readings, meta, timezone, targetRanges),
       measuredTypes: MeasureTypeTransformer.transform(measuredTypes),
       type,
     }

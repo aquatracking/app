@@ -20,7 +20,7 @@ import {
  * the bottom of the screen on mobile, that opens the reading form, full
  * screen on mobile. Without tracked measures, the window invites to add
  * some instead (docs/features/06-measures.md), or to ask the owner, who
- * alone changes them (docs/features/10-sharing.md).
+ * alone changes them (docs/features/11-sharing.md).
  */
 const props = defineProps<{
   vivarium: Pick<Data.Vivarium, 'id'> & { isOwner?: boolean }

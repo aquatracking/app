@@ -2,7 +2,7 @@ import { BaseTransformer } from '@adonisjs/core/transformers'
 import type VivariumMember from '#models/vivarium_member'
 
 /**
- * A member on the members page of a vivarium (docs/features/10-sharing.md).
+ * A member on the members page of a vivarium (docs/features/11-sharing.md).
  * "user" must be preloaded.
  */
 export default class VivariumMemberTransformer extends BaseTransformer<VivariumMember> {

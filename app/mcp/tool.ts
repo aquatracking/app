@@ -49,7 +49,7 @@ const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
 export async function findVivarium(
   context: AssistantContext,
   id: string,
-  action: 'view' | 'record'
+  action: 'view' | 'record' | 'update'
 ) {
   /**
    * An identifier that is not a UUID cannot be a vivarium.

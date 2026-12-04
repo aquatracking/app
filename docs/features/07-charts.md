@@ -20,7 +20,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 - Si le vivarium ne suit aucun type, à la place des tuiles : un message qui invite à en ajouter, avec un lien vers les mesures suivies ([05](05-tracked-measures.md)), sauf si archivé.
 - Cliquer sur une tuile ouvre le graphe du type.
 - Bouton « Nouveau relevé » ([06](06-measures.md)), sauf si archivé.
-- Pas de couleur liée à une valeur « bonne » ou « mauvaise » : ce sera le rôle des plages cibles ([feuille de route](../vision.md#feuille-de-route)).
+- La couleur d'une tuile dépend seulement de l'état de sa mesure suivie, ajouté par les plages cibles ([10](10-target-ranges.md)) ; sans plage, la tuile reste neutre.
 
 ### Graphe d'un type (`/vivariums/:id/charts/:code`)
 - Plages : 7 jours, 30 jours (défaut), 3 mois, 6 mois, 1 an, tout. La plage choisie est dans l'URL : `?range=` parmi `7d`, `30d`, `3m`, `6m`, `1y`, `all`.
@@ -45,6 +45,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 - Plage sans mesure : message qui renvoie au bouton « Nouveau relevé » de la page ([06](06-measures.md), sauf si archivé ; après enregistrement, retour au tableau de bord).
 - Navigation vers les autres types suivis sans revenir au tableau de bord : liste déroulante des types suivis, dans leur ordre, plus le type affiché s'il n'est plus suivi. Le type affiché y est choisi dès la page rendue par le serveur.
 - Fonctionne aussi pour un type qui n'est plus suivi mais qui a des mesures : un bandeau le signale. Accès depuis l'historique filtré sur ce type (« Voir le graphe »).
+- Bande de la plage cible et lignes des limites d'alerte : ajoutées par [10](10-target-ranges.md).
 - Lecture seule : consultable aussi sur un vivarium archivé.
 
 ### Performance

@@ -1,0 +1,45 @@
+{
+  "status": {
+    "on_target": "Dans la cible",
+    "watch": "À surveiller",
+    "alert": "Hors limites"
+  },
+  "status_prefix": "{status} :",
+  "counts": {
+    "alert": "{count, plural, one {# paramètre hors limites} other {# paramètres hors limites}}",
+    "watch": "{count, plural, one {# paramètre à surveiller} other {# paramètres à surveiller}}"
+  },
+  "range": {
+    "between": "{min}–{max}",
+    "at_most": "≤ {max}",
+    "at_least": "≥ {min}"
+  },
+  "summary": {
+    "target": "cible {range}",
+    "alert": "alerte {range}",
+    "none": "Aucune plage"
+  },
+  "caption": {
+    "target": "Plage cible : {range}",
+    "alert": "limites d'alerte : {range}"
+  },
+  "edit": "Plages",
+  "edit_label": "Plages de {name}",
+  "dialog": {
+    "title": "Plages de {name}",
+    "description": "La plage cible est la zone visée ; au-delà des limites d'alerte, il y a un problème. Laissez un champ vide pour ne pas limiter ce côté.",
+    "target": "Plage cible",
+    "alert": "Limites d'alerte",
+    "min": "Min",
+    "max": "Max",
+    "recommended": "Valeurs recommandées",
+    "cancel": "Annuler",
+    "submit": "Enregistrer"
+  },
+  "remove_confirm": {
+    "title": "Retirer {name} ?",
+    "description": "Ses mesures sont conservées, mais sa plage cible et ses limites d'alerte seront perdues.",
+    "cancel": "Annuler",
+    "submit": "Retirer"
+  }
+}

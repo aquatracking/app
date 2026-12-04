@@ -16,5 +16,6 @@
   "move_down": "Descendre {name}",
   "remove": "Retirer {name}",
   "added": "{name} est maintenant suivi.",
-  "removed": "{name} n'est plus suivi. Ses mesures sont conservées."
+  "removed": "{name} n'est plus suivi. Ses mesures sont conservées.",
+  "target_range_saved": "Plages de {name} enregistrées."
 }

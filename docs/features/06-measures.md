@@ -34,6 +34,7 @@ Saisir en quelques secondes les valeurs d'un test, retrouver tous les relevés p
 - Filtré sur un type qui a des mesures, l'historique propose un bouton « Voir le graphe » qui ouvre le graphe de ce type ([07](07-charts.md)), y compris pour un type qui n'est plus suivi.
 - Pagination **par relevés** : 20 relevés par page. Un relevé n'est jamais coupé entre deux pages.
 - Valeurs affichées telles que saisies, sans zéros forcés, et formatées selon la langue (`7,25` / `7.25`).
+- Une valeur à surveiller ou hors limites selon la plage cible actuelle est colorée ([10](10-target-ranges.md#historique-06)).
 - Après la modification ou la suppression d'un relevé, l'historique revient avec le même filtre et la même page.
 
 ### Modifier un relevé

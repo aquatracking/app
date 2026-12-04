@@ -11,11 +11,12 @@ import TrackedMeasureTransformer from '#transformers/tracked_measure_transformer
 import {
   addTrackedMeasureValidator,
   reorderTrackedMeasuresValidator,
+  targetRangeValidator,
 } from '#validators/tracked_measure'
 
 /**
  * The tracked measures of a vivarium (docs/features/05-tracked-measures.md).
- * Reserved to the owner (docs/features/10-sharing.md), read-only on an
+ * Reserved to the owner (docs/features/11-sharing.md), read-only on an
  * archived vivarium.
  */
 @inject()
@@ -36,7 +37,9 @@ export default class TrackedMeasuresController {
 
     return inertia.render('tracked_measures/index', {
       vivarium: VivariumTransformer.transform(vivarium),
-      trackedMeasures: TrackedMeasureTransformer.transform(trackedMeasures),
+      trackedMeasures: TrackedMeasureTransformer.transform(trackedMeasures, (code: string) =>
+        this.catalog.recommendedFor(code, vivarium.waterType)
+      ),
       addableTypes: MeasureTypeTransformer.transform(addableTypes),
     })
   }
@@ -68,16 +71,36 @@ export default class TrackedMeasuresController {
   }
 
   /**
-   * Stops tracking a type. Its measures are kept.
+   * Sets the target range and alert limits of a tracked measure
+   * (docs/features/10-target-ranges.md).
+   */
+  async update({ params, bouncer, request, response, session, i18n }: HttpContext) {
+    const vivarium = await Vivarium.findOrFail(params.id)
+    await bouncer.with(VivariumPolicy).authorize('update', vivarium)
+    const trackedMeasure = await this.find(vivarium, params.trackedMeasureId)
+    const range = await request.validateUsing(targetRangeValidator, {
+      meta: { measureType: this.catalog.find(trackedMeasure.measureType.code)! },
+    })
+
+    await this.trackedMeasureService.setTargetRange(vivarium, trackedMeasure, range)
+
+    session.notify(
+      'success',
+      i18n.t('tracked_measures.target_range_saved', {
+        name: i18n.t(`measure_types.${trackedMeasure.measureType.code}.label`),
+      })
+    )
+    return response.redirect().toRoute('tracked_measures.index', { id: vivarium.id })
+  }
+
+  /**
+   * Stops tracking a type. Its measures are kept, its target range is
+   * lost.
    */
   async destroy({ params, bouncer, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('update', vivarium)
-    const trackedMeasure = await TrackedMeasure.query()
-      .where('vivarium_id', vivarium.id)
-      .where('id', params.trackedMeasureId)
-      .preload('measureType')
-      .firstOrFail()
+    const trackedMeasure = await this.find(vivarium, params.trackedMeasureId)
 
     await this.trackedMeasureService.remove(vivarium, trackedMeasure)
 
@@ -88,5 +111,17 @@ export default class TrackedMeasuresController {
       })
     )
     return response.redirect().toRoute('tracked_measures.index', { id: vivarium.id })
+  }
+
+  /**
+   * A tracked measure of the vivarium of the URL, with its type: 404 for
+   * one of another vivarium.
+   */
+  private find(vivarium: Vivarium, id: string) {
+    return TrackedMeasure.query()
+      .where('vivarium_id', vivarium.id)
+      .where('id', id)
+      .preload('measureType')
+      .firstOrFail()
   }
 }

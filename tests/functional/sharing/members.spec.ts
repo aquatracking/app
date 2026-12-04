@@ -25,7 +25,7 @@ import {
 } from '#tests/helpers/measures'
 
 /**
- * Sharing of a vivarium (docs/features/10-sharing.md).
+ * Sharing of a vivarium (docs/features/11-sharing.md).
  */
 
 const OWNER_ONLY = { type: 'error', message: 'Reserved to the owner of the tank.' }
@@ -251,6 +251,12 @@ test.group('Sharing', (group) => {
       track: () => send(client.post(`${base}/tracked-measures`).json({ code: 'kh' })),
       reorder: () => send(client.put(`${base}/tracked-measures/order`).json({ ids: [tracked.id] })),
       untrack: () => send(client.delete(`${base}/tracked-measures/${tracked.id}`)),
+      targetRange: () =>
+        send(
+          client
+            .put(`${base}/tracked-measures/${tracked.id}`)
+            .form({ alertMin: '6', targetMin: '', targetMax: '', alertMax: '' })
+        ),
       archive: () => send(client.post(`${base}/archive`)),
       unarchive: () => send(client.post(`${base}/unarchive`)),
       addMember: () => send(client.post(`${base}/members`).json({ email: 'nobody@example.com' })),
@@ -266,6 +272,8 @@ test.group('Sharing', (group) => {
     assert.equal(vivarium.name, 'Salon')
     assert.isFalse(vivarium.isArchived)
     assert.lengthOf(await TrackedMeasure.query().where('vivarium_id', vivarium.id), 1)
+    await tracked.refresh()
+    assert.isNull(tracked.alertMin)
     assert.deepEqual(await memberIdsOf(vivarium), [member.id, other.id].sort())
 
     /**
@@ -578,6 +586,15 @@ test.group('Sharing', (group) => {
       values: { ph: 7.4 },
     })
     assert.isFalse(updated.isError, updated.text)
+    const targetRange = await callTool(client, token, 'set_target_range', {
+      vivariumId: vivarium.id,
+      type: 'ph',
+      alertMin: 6,
+    })
+    assert.isTrue(targetRange.isError)
+    assert.equal(targetRange.text, 'Reserved to the owner of the tank.')
+    const untouched = await TrackedMeasure.findByOrFail('vivarium_id', vivarium.id)
+    assert.isNull(untouched.alertMin)
     assert.deepEqual(await measuresOf(vivarium), [
       '2026-01-14T17:00:00Z ph=7',
       '2026-01-15T17:00:00Z ph=7.4',

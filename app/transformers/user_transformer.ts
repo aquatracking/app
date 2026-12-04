@@ -10,7 +10,7 @@ export default class UserTransformer extends BaseTransformer<User> {
    * A row of the administration's list of users. Nothing about the
    * vivariums of the user but their number and the number of those shared
    * with other users (docs/features/03-admin.md,
-   * docs/features/10-sharing.md). "invitedBy" must be preloaded and the
+   * docs/features/11-sharing.md). "invitedBy" must be preloaded and the
    * vivariums counted ("withCount('vivariums')", and those with members
    * as "sharedVivariumsCount").
    */

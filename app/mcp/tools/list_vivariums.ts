@@ -9,7 +9,7 @@ import AssistantVivariumTransformer from '#transformers/assistant_vivarium_trans
 /**
  * The vivariums the user owns or is a member of, in service then
  * archived, with their time zone and local time (docs/features/08-mcp.md,
- * docs/features/10-sharing.md).
+ * docs/features/11-sharing.md).
  */
 export function registerListVivariums(server: McpServer, context: AssistantContext) {
   server.registerTool(

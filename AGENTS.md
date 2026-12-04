@@ -78,7 +78,7 @@ Consignes pour toute relecture de PR, humaine ou IA. Le but est de trouver ce qu
 - La CI (`lint`, `typecheck`, `test`) est verte, constaté et non supposé.
 
 ### Points propres au projet
-- Toute route qui touche un vivarium passe par `VivariumPolicy` et répond 404 (jamais 403) à un utilisateur qui n'en est ni propriétaire ni membre ; un membre qui tente une action réservée au propriétaire est refusé (403 de la policy) avec une notification, comme sur un bac archivé ([partage](docs/features/10-sharing.md)).
+- Toute route qui touche un vivarium passe par `VivariumPolicy` et répond 404 (jamais 403) à un utilisateur qui n'en est ni propriétaire ni membre ; un membre qui tente une action réservée au propriétaire est refusé (403 de la policy) avec une notification, comme sur un bac archivé ([partage](docs/features/11-sharing.md)).
 - Un vivarium archivé est en lecture seule, côté routes et pas seulement dans l'interface.
 - La logique métier est dans les services ([architecture](docs/architecture.md)), pas dans les contrôleurs.
 - Les données vont aux pages par des transformers ; les URLs passent par `urlFor`.

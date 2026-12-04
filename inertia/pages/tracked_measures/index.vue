@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
@@ -9,16 +9,22 @@ import { useI18n } from '~/composables/use_i18n'
 import { useMeasures } from '~/composables/use_measures'
 import { Alert, AlertDescription } from '~/components/ui/alert'
 import { Form, Link, useRouter } from '@adonisjs/inertia/vue'
-import { ArrowDown, ArrowUp, GripVertical, Plus, X } from '@lucide/vue'
+import { ArrowDown, ArrowUp, GripVertical, Plus } from '@lucide/vue'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { Field, FieldError, FieldLabel } from '~/components/ui/field'
+import { useTargetRanges } from '~/composables/use_target_ranges'
+import TargetRangeDialog from '~/components/tracked_measures/target_range_dialog.vue'
+import RemoveTrackedMeasureDialog from '~/components/tracked_measures/remove_tracked_measure_dialog.vue'
 
 defineOptions({ layout: AppLayout })
 
 /**
  * Tracked measures of a vivarium: add, remove, reorder by drag and drop
  * (touch included) or with the arrows. Each move is saved at once.
- * Read-only on an archived vivarium (docs/features/05-tracked-measures.md).
+ * Each one shows its target range and alert limits, set in a dialog
+ * (docs/features/10-target-ranges.md); "?edit=<code>" opens that of a
+ * type, from its chart. Read-only on an archived vivarium
+ * (docs/features/05-tracked-measures.md).
  */
 const props = defineProps<{
   vivarium: Data.Vivarium
@@ -28,7 +34,31 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const { typeLabel } = useMeasures()
+const { summary } = useTargetRanges()
 const router = useRouter()
+
+/**
+ * Code of the type whose ranges dialog is open. Read from the URL once
+ * mounted, so that SSR and hydration match.
+ */
+const editing = ref<string | null>(null)
+onMounted(() => {
+  editing.value = new URLSearchParams(window.location.search).get('edit')
+})
+
+/**
+ * Opens or closes the ranges dialog of a type. Closing it removes
+ * "?edit=" from the URL, keeping the state of Inertia, so that a reload
+ * does not open it again.
+ */
+function setEditing(code: string, open: boolean) {
+  editing.value = open ? code : null
+  const url = new URL(window.location.href)
+  if (!open && url.searchParams.has('edit')) {
+    url.searchParams.delete('edit')
+    window.history.replaceState(window.history.state, '', url)
+  }
+}
 
 /**
  * Local copy reordered at once, then reset by the props the server
@@ -92,6 +122,9 @@ function move(index: number, offset: number) {
           <span class="text-sm text-muted-foreground">{{
             t(`measure_types.${item.measureType.code}.description`)
           }}</span>
+          <span class="text-sm">{{
+            summary(item.targetRange, item.measureType) ?? t('target_ranges.summary.none')
+          }}</span>
         </span>
         <span class="text-sm text-muted-foreground">{{ item.measureType.unit }}</span>
       </li>
@@ -125,6 +158,9 @@ function move(index: number, offset: number) {
           <span class="text-sm text-muted-foreground">{{
             t(`measure_types.${item.measureType.code}.description`)
           }}</span>
+          <span class="text-sm">{{
+            summary(item.targetRange, item.measureType) ?? t('target_ranges.summary.none')
+          }}</span>
         </span>
         <span class="text-sm text-muted-foreground">{{ item.measureType.unit }}</span>
         <Button
@@ -145,20 +181,13 @@ function move(index: number, offset: number) {
         >
           <ArrowDown />
         </Button>
-        <Form
-          route="tracked_measures.destroy"
-          :params="{ id: props.vivarium.id, trackedMeasureId: item.id }"
-          :options="{ preserveScroll: true }"
-        >
-          <Button
-            type="submit"
-            variant="ghost"
-            size="icon"
-            :aria-label="t('tracked_measures.remove', { name: typeLabel(item.measureType) })"
-          >
-            <X />
-          </Button>
-        </Form>
+        <TargetRangeDialog
+          :vivarium-id="props.vivarium.id"
+          :tracked-measure="item"
+          :open="editing === item.measureType.code"
+          @update:open="(open) => setEditing(item.measureType.code, open)"
+        />
+        <RemoveTrackedMeasureDialog :vivarium-id="props.vivarium.id" :tracked-measure="item" />
       </li>
     </VueDraggable>
 

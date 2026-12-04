@@ -5,7 +5,7 @@ import { AuthorizationResponse, BasePolicy } from '@adonisjs/bouncer'
 
 /**
  * Access to a vivarium: its owner and its members see it and record its
- * readings; only its owner changes the rest of it (docs/features/10-sharing.md).
+ * readings; only its owner changes the rest of it (docs/features/11-sharing.md).
  * Anyone else gets a 404, as if it did not exist: its existence is not
  * revealed (docs/features/04-vivariums.md). A member trying an action of
  * the owner is refused with a notification. An archived vivarium is

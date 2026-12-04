@@ -554,6 +554,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tracked_measures_controller').default['reorder']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'tracked_measures.update': {
+    methods: ["PUT"]
+    pattern: '/vivariums/:id/tracked-measures/:trackedMeasureId'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/tracked_measure').targetRangeValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; trackedMeasureId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/tracked_measure').targetRangeValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tracked_measures_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tracked_measures_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tracked_measures_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'tracked_measures.destroy': {
     methods: ["DELETE"]
     pattern: '/vivariums/:id/tracked-measures/:trackedMeasureId'

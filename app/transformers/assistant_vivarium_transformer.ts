@@ -7,7 +7,7 @@ import { assistantInstant } from '#mcp/context'
  * A vivarium as sent to an assistant (docs/features/08-mcp.md), with the
  * instant of its last reading when the query computed it
  * ("lastMeasuredAt"), and whether the user owns it, else the name of its
- * owner (docs/features/10-sharing.md): "owner" must be preloaded.
+ * owner (docs/features/11-sharing.md): "owner" must be preloaded.
  */
 export default class AssistantVivariumTransformer extends BaseTransformer<Vivarium> {
   constructor(

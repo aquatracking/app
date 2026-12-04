@@ -3,12 +3,15 @@ import { BaseTransformer } from '@adonisjs/core/transformers'
 import type { MeasureSeries } from '#services/measure_series_service'
 
 /**
- * The series, statistics and value axis of a chart. Instants in UTC: the
- * page shows them in the time zone of the user.
+ * The series, statistics, value axis and target range of a chart. Instants in UTC: the
+ * page shows them in the time zone of the user. The status is that of
+ * the last value of the type, whatever the range
+ * (docs/features/10-target-ranges.md).
  */
 export default class MeasureSeriesTransformer extends BaseTransformer<MeasureSeries> {
   toObject() {
-    const { range, start, end, interval, points, bins, stats, valueAxis } = this.resource
+    const { range, start, end, interval, points, bins, stats, valueAxis, targetRange, status } =
+      this.resource
     return {
       range,
       start: iso(start),
@@ -29,6 +32,8 @@ export default class MeasureSeriesTransformer extends BaseTransformer<MeasureSer
         },
       },
       valueAxis,
+      targetRange,
+      status,
     }
   }
 }

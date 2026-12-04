@@ -5,6 +5,7 @@ import { UserFactory } from '#database/factories/user_factory'
 import { selectedOptions } from '#tests/helpers/responses'
 import { storeMeasures, vivariumTracking } from '#tests/helpers/measures'
 import { daysAgo } from '#tests/helpers/dates'
+import TrackedMeasure, { NO_TARGET_RANGE } from '#models/tracked_measure'
 
 type ChartProps = {
   measureType: { code: string; unit: string; decimals: number }
@@ -52,6 +53,11 @@ test.group('Charts', (group) => {
     assert,
   }) => {
     const { user, vivarium } = await vivariumTracking(['temperature', 'no3'])
+    /**
+     * Without the recommended target range of the nitrates, which the
+     * axis would also cover (TGT-14).
+     */
+    await TrackedMeasure.query().where('vivarium_id', vivarium.id).update(NO_TARGET_RANGE)
     await storeMeasures(vivarium, daysAgo(3), { temperature: 24.2, no3: 1 })
     await storeMeasures(vivarium, daysAgo(2), { temperature: 24.1, no3: 2 })
 

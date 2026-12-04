@@ -9,7 +9,7 @@ import { VivariumMemberService } from '#services/vivarium_member_service'
 import VivariumMemberTransformer from '#transformers/vivarium_member_transformer'
 
 /**
- * Sharing of a vivarium (docs/features/10-sharing.md): its owner adds and
+ * Sharing of a vivarium (docs/features/11-sharing.md): its owner adds and
  * removes members, a member leaves it.
  */
 @inject()

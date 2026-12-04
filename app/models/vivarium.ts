@@ -59,7 +59,7 @@ export default class Vivarium extends compose(VivariumSchema, withUuidV7) {
 
   /**
    * The users it is shared with, the owner excepted
-   * (docs/features/10-sharing.md).
+   * (docs/features/11-sharing.md).
    */
   @hasMany(() => VivariumMember)
   declare members: HasMany<typeof VivariumMember>
@@ -72,7 +72,7 @@ export default class Vivarium extends compose(VivariumSchema, withUuidV7) {
 
   /**
    * Vivariums the user owns or is a member of
-   * (docs/features/10-sharing.md).
+   * (docs/features/11-sharing.md).
    */
   static accessibleBy = scope<
     typeof Vivarium,

@@ -6,7 +6,9 @@ import type { MeasureTypeCatalog } from '#catalog/measure_types'
 
 /**
  * A tracked measure as sent to an assistant (docs/features/08-mcp.md):
- * the content of its tile and the rules of a value of its type.
+ * the content of its tile, its target range and the status of its last
+ * value (docs/features/10-target-ranges.md), and the rules of a value of
+ * its type.
  */
 export default class AssistantTileTransformer extends BaseTransformer<Tile> {
   constructor(
@@ -19,7 +21,7 @@ export default class AssistantTileTransformer extends BaseTransformer<Tile> {
   }
 
   toObject() {
-    const { measureType, last, variation } = this.resource
+    const { measureType, last, variation, targetRange, status } = this.resource
     const definition = this.catalog.find(measureType.code)!
     return {
       code: measureType.code,
@@ -33,6 +35,8 @@ export default class AssistantTileTransformer extends BaseTransformer<Tile> {
         measuredAt: assistantInstant(last.measuredAt, this.timezone),
       },
       variation,
+      ...targetRange,
+      status,
     }
   }
 }

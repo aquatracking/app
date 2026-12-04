@@ -1,7 +1,7 @@
 import { BaseSchema } from '@adonisjs/lucid/schema'
 
 /**
- * Members of a shared vivarium (docs/features/10-sharing.md). The owner
+ * Members of a shared vivarium (docs/features/11-sharing.md). The owner
  * stays "vivariums.user_id" and has no row here.
  */
 export default class extends BaseSchema {

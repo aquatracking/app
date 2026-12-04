@@ -17,7 +17,7 @@ import {
 
 /**
  * A member leaves the vivarium, after confirmation, and goes back to the
- * home page (docs/features/10-sharing.md).
+ * home page (docs/features/11-sharing.md).
  */
 const props = defineProps<{
   vivarium: Pick<Data.Vivarium.Variants['forDashboard'], 'id' | 'name' | 'ownerName'>

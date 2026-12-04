@@ -1,4 +1,5 @@
 import vine from '@vinejs/vine'
+import type { Validator } from '@vinejs/vine/types'
 import type { MeasureTypeDefinition } from '#catalog/measure_types'
 
 /**
@@ -30,21 +31,14 @@ type Options = {
   measureTypes: (meta: any) => readonly MeasureTypeDefinition[]
 }
 
+type FieldContext = Parameters<Validator<unknown>>[2]
+
 /**
- * A value of a reading, keyed by the code of its measure type: a type
- * accepted by the reading, a number within its bounds of plausibility,
- * with at most its decimals (docs/features/05-tracked-measures.md). An
- * empty value is an empty field, ignored.
+ * Reports a value outside the rules of its type: a number within its
+ * bounds of plausibility, with at most its decimals
+ * (docs/features/05-tracked-measures.md).
  */
-export const measureValue = vine.createRule((value, options: Options, field) => {
-  if (typeof value !== 'string' || value === '') {
-    return
-  }
-  const type = options.measureTypes(field.meta).find((entry) => entry.code === String(field.name))
-  if (!type) {
-    field.report('The {{ field }} measure type is not part of this reading', 'measureType', field)
-    return
-  }
+function checkValue(value: string, type: MeasureTypeDefinition, field: FieldContext) {
   if (!DECIMAL.test(value)) {
     field.report('The {{ field }} field must be a number', 'number', field)
     return
@@ -62,4 +56,35 @@ export const measureValue = vine.createRule((value, options: Options, field) => 
       decimals: type.decimals,
     })
   }
+}
+
+/**
+ * A value of a reading, keyed by the code of its measure type: a type
+ * accepted by the reading, and a value that follows its rules. An empty
+ * value is an empty field, ignored.
+ */
+export const measureValue = vine.createRule((value, options: Options, field) => {
+  if (typeof value !== 'string' || value === '') {
+    return
+  }
+  const type = options.measureTypes(field.meta).find((entry) => entry.code === String(field.name))
+  if (!type) {
+    field.report('The {{ field }} measure type is not part of this reading', 'measureType', field)
+    return
+  }
+  checkValue(value, type, field)
 })
+
+/**
+ * A bound of a target range (docs/features/10-target-ranges.md): it
+ * follows the rules of a value of its type. An empty value is a missing
+ * bound.
+ */
+export const measureBound = vine.createRule(
+  (value, options: { measureType: (meta: any) => MeasureTypeDefinition }, field) => {
+    if (typeof value !== 'string' || value === '') {
+      return
+    }
+    checkValue(value, options.measureType(field.meta), field)
+  }
+)

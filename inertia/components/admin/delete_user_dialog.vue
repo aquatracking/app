@@ -19,7 +19,7 @@ import {
 /**
  * Deletion of an account, confirmed by typing its email. Warns when
  * vivariums of the account are shared: they are deleted for their
- * members too (docs/features/10-sharing.md).
+ * members too (docs/features/11-sharing.md).
  */
 const props = defineProps<{
   user: Pick<

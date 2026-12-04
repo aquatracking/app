@@ -7,7 +7,7 @@ import VivariumMemberAlreadyExistsException from '#exceptions/vivarium_member_al
 
 /**
  * Members of a shared vivarium, callable outside HTTP
- * (docs/features/10-sharing.md). The caller authorizes with
+ * (docs/features/11-sharing.md). The caller authorizes with
  * VivariumPolicy and validates the email (addMemberValidator).
  */
 export class VivariumMemberService {

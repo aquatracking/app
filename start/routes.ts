@@ -123,6 +123,12 @@ router
         router.get('/tracked-measures', [controllers.TrackedMeasures, 'index'])
         router.post('/tracked-measures', [controllers.TrackedMeasures, 'store'])
         router.put('/tracked-measures/order', [controllers.TrackedMeasures, 'reorder'])
+        /**
+         * Target range and alert limits (docs/features/10-target-ranges.md).
+         */
+        router
+          .put('/tracked-measures/:trackedMeasureId', [controllers.TrackedMeasures, 'update'])
+          .where('trackedMeasureId', router.matchers.uuid())
         router
           .delete('/tracked-measures/:trackedMeasureId', [controllers.TrackedMeasures, 'destroy'])
           .where('trackedMeasureId', router.matchers.uuid())
@@ -155,7 +161,7 @@ router
         router.get('/charts/:code', [controllers.Charts, 'show'])
 
         /**
-         * Sharing (docs/features/10-sharing.md): the members page, adding
+         * Sharing (docs/features/11-sharing.md): the members page, adding
          * and removing a member (owner), leaving (member).
          */
         router.get('/members', [controllers.VivariumMembers, 'index'])

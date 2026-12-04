@@ -12,10 +12,10 @@ Permettre à chaque utilisateur de décrire ses bacs (aquariums, terrariums, pal
 ## Règles métier
 
 ### Propriété
-- Un vivarium appartient à un seul utilisateur. Toute action passe par `VivariumPolicy` : seul le propriétaire peut voir, modifier, archiver ou voir l'image. Sinon : 404 (on ne révèle pas l'existence du vivarium). Le partage ([10](10-sharing.md)) ouvre la consultation et les relevés aux membres du vivarium ; un membre est refusé avec une notification sur les actions réservées au propriétaire.
+- Un vivarium appartient à un seul utilisateur. Toute action passe par `VivariumPolicy` : seul le propriétaire peut voir, modifier, archiver ou voir l'image. Sinon : 404 (on ne révèle pas l'existence du vivarium). Le partage ([11](11-sharing.md)) ouvre la consultation et les relevés aux membres du vivarium ; un membre est refusé avec une notification sur les actions réservées au propriétaire.
 
 ### Accueil
-- Liste des vivariums **en service**, triés par nom (avec ceux dont l'utilisateur est membre, ajoutés par [10](10-sharing.md)), sous forme de cartes : image (ou illustration par défaut selon le type), nom, type et profil (« Aquarium · eau de mer »), volume, âge (« depuis 2 ans »), date du dernier relevé (ajoutée par [06](06-measures.md), qui crée la table `measures`).
+- Liste des vivariums **en service**, triés par nom (avec ceux dont l'utilisateur est membre, ajoutés par [11](11-sharing.md)), sous forme de cartes : image (ou illustration par défaut selon le type), nom, type et profil (« Aquarium · eau de mer »), volume, âge (« depuis 2 ans »), date du dernier relevé (ajoutée par [06](06-measures.md), qui crée la table `measures`), pastilles des mesures suivies « hors limites » et « à surveiller » (ajoutées par [10](10-target-ranges.md)).
 - Lien vers les vivariums archivés s'il y en a.
 - État vide : explication et bouton « Créer mon premier bac ».
 

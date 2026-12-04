@@ -25,7 +25,7 @@ export function registerGetSeries(server: McpServer, context: AssistantContext) 
     {
       title: 'Get a series',
       description:
-        "Returns the evolution of a parameter of a tank over a range: raw points when the range has at most 200 measures, otherwise at most 100 intervals with average, min, max and count. Instants are given in UTC and in the user's local time. Also returns statistics of the range (min, max, average, last value, largest variation).",
+        "Returns the evolution of a parameter of a tank over a range: raw points when the range has at most 200 measures, otherwise at most 100 intervals with average, min, max and count. Instants are given in UTC and in the user's local time. Also returns statistics of the range (min, max, average, last value, largest variation) and the target range and alert limits of the tracked parameter (null when no longer tracked).",
       inputSchema: z.object({
         vivariumId: z.string().describe('Id from list_vivariums'),
         type: z.string().describe('Parameter code, e.g. "ph"'),
@@ -48,6 +48,7 @@ export function registerGetSeries(server: McpServer, context: AssistantContext) 
           timezone: context.timezone,
           maxPoints: ASSISTANT_SERIES_POINTS,
           maxIntervals: ASSISTANT_SERIES_INTERVALS,
+          targetRange: types.trackedMeasure?.targetRange ?? null,
         })
         return AssistantSeriesTransformer.transform(
           series,

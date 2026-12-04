@@ -5,6 +5,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import VivariumPolicy from '#policies/vivarium_policy'
 import { VivariumService } from '#services/vivarium_service'
 import { ReadingService } from '#services/reading_service'
+import { TrackedMeasureService } from '#services/tracked_measure_service'
 import TileTransformer from '#transformers/tile_transformer'
 import { MeasureSeriesService } from '#services/measure_series_service'
 import VivariumTransformer from '#transformers/vivarium_transformer'
@@ -15,7 +16,7 @@ import { createVivariumValidator, updateVivariumValidator } from '#validators/vi
 
 /**
  * The vivariums of the signed-in user, own and shared with them
- * (docs/features/04-vivariums.md, docs/features/10-sharing.md).
+ * (docs/features/04-vivariums.md, docs/features/11-sharing.md).
  * There is no deletion: archiving is the only way to remove a vivarium
  * from the home page.
  */
@@ -23,16 +24,23 @@ import { createVivariumValidator, updateVivariumValidator } from '#validators/vi
 export default class VivariumsController {
   constructor(
     protected readingService: ReadingService,
-    protected vivariumService: VivariumService
+    protected vivariumService: VivariumService,
+    protected trackedMeasureService: TrackedMeasureService
   ) {}
 
   /**
    * Home page: the vivariums in service the user owns or is a member of,
-   * by name (docs/features/10-sharing.md).
+   * by name, each with the number of its tracked measures out of limits
+   * and to watch (docs/features/10-target-ranges.md,
+   * docs/features/11-sharing.md).
    */
   async index({ auth, inertia }: HttpContext) {
     const user = auth.getUserOrFail()
     const vivariums = await this.forCards(user).withScopes((scopes) => scopes.active())
+    const statusCounts = await this.trackedMeasureService.statusCounts(vivariums)
+    for (const vivarium of vivariums) {
+      vivarium.$extras.statusCounts = statusCounts.get(vivarium.id)
+    }
     const archived = await Vivarium.query()
       .withScopes((scopes) => scopes.accessibleBy(user))
       .withScopes((scopes) => scopes.archived())

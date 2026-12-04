@@ -4,7 +4,7 @@ import { memberEmail, type MemberEmailMeta } from '#validators/rules/member_emai
 
 /**
  * Sharing a vivarium with the account of an email
- * (docs/features/10-sharing.md).
+ * (docs/features/11-sharing.md).
  */
 export const addMemberValidator = vine.withMetaData<MemberEmailMeta>().create({
   email: email().use(memberEmail()),

@@ -10,7 +10,7 @@ export type MemberEmailMeta = { vivariumId: string; ownerId: string }
 /**
  * Accepts the email of an account of the instance (stored in lowercase)
  * that is neither the owner nor already a member of the vivarium
- * (docs/features/10-sharing.md).
+ * (docs/features/11-sharing.md).
  */
 export const memberEmail = vine.createRule(
   async (value, _, field) => {
