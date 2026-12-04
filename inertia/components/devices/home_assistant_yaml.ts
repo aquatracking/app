@@ -37,7 +37,13 @@ export function homeAssistantYaml(options: {
       .replace(/[^a-z0-9]+/g, '_')
       .replace(/^_+|_+$/g, '') || 'sensor'
   const command = `aquatracking_${slug}`
-  const entity = `sensor.${slug}_${code}`
+  const objectId = `${slug}_${code}`
+  const entity = `sensor.${objectId}`
+  /**
+   * The state object by subscript: the dotted form fails on an object id
+   * that starts with a digit, as many Zigbee entities do.
+   */
+  const stateObject = `states.sensor['${objectId}']`
 
   /**
    * A JSON string is a valid double-quoted YAML scalar.
@@ -65,7 +71,7 @@ conditions:
   - condition: template
     value_template: >
       {{ states('${entity}') | is_number
-         and now() - states.${entity}.last_reported < timedelta(minutes=10) }}
+         and now() - ${stateObject}.last_reported < timedelta(minutes=10) }}
 actions:
   - action: rest_command.${command}
     data:
