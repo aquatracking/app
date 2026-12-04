@@ -55,6 +55,7 @@ const steps = computed(() => [
       </li>
     </ol>
     <p class="text-muted-foreground">{{ t('devices.guide.triggers') }}</p>
+    <p class="text-muted-foreground">{{ t('devices.guide.reporting') }}</p>
     <template v-if="props.parameters.length > 0">
       <p class="text-muted-foreground">{{ t('devices.guide.parameters') }}</p>
       <ul class="flex flex-wrap gap-2">

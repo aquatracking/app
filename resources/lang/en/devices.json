@@ -81,7 +81,8 @@
         "description": "Settings › Automations › Create automation › ⋮ › Edit in YAML, then paste this block. Replace the entity with the one of your probe; to send several parameters, add a line under measures."
       }
     },
-    "triggers": "Two triggers: a change of state sends at once, the send every 5 minutes keeps the tile and the curve up to date when the value does not move. It only sends if the probe reported a value in the last 10 minutes: AquaTracking dates a measure at its reception, a silent probe must not send its last value again as a fresh measure. More than one send per minute is useless: only the last one of the minute is kept.",
+    "triggers": "Two triggers: a change of state sends at once, the send every 5 minutes keeps the tile and the curve up to date when the value does not move. It only sends if the probe reported a value in the last 30 minutes: AquaTracking dates a measure at its reception, a silent probe must not send its last value again as a fresh measure. More than one send per minute is useless: only the last one of the minute is kept.",
+    "reporting": "Also set up the probe itself: many Zigbee probes only report a change of 1 °C, or once an hour, by default, which freezes the curve of a tank for days without any warning. For a tank, aim for a minimum change of 0.1 °C and at most 5 minutes between two reports (Zigbee2MQTT: Reporting tab of the device, to apply while the probe is awake, right after it reported or got its battery back).",
     "parameters": "Tracked parameters of this tank, with their code and their unit. The Home Assistant entity must be in the same unit.",
     "no_parameters": "This tank tracks no parameter: add tracked parameters, otherwise the sends will be refused.",
     "result": "The result of each send shows here, as the last send of the sensor.",

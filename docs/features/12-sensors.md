@@ -150,7 +150,7 @@ Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, so
        - condition: template
          value_template: >
            {{ states('sensor.thermometre_temperature') | is_number
-              and now() - states.sensor['thermometre_temperature'].last_reported < timedelta(minutes=10) }}
+              and now() - states.sensor['thermometre_temperature'].last_reported < timedelta(minutes=30) }}
      actions:
        - action: rest_command.aquatracking_thermometre
          data:
@@ -160,7 +160,8 @@ Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, so
      ```
 - Une commande par capteur plutôt qu'une seule avec le jeton en variable : `!secret` ne s'utilise pas dans un template, le jeton serait en clair dans chaque automatisation.
 - Il explique pourquoi les deux déclencheurs : un changement d'état envoie aussitôt, l'envoi toutes les 5 minutes garde la tuile et la courbe à jour quand la valeur ne bouge pas. Plus d'un envoi par minute ne sert à rien : seul le dernier de la minute est gardé.
-- Il explique la condition : l'envoi périodique n'a lieu que si la sonde a transmis une valeur dans les 10 dernières minutes (`last_reported`, mis à jour par Home Assistant à chaque valeur reçue, même identique), lu par `states.sensor['…']` : la forme pointée échoue sur un identifiant qui commence par un chiffre, comme beaucoup d'entités Zigbee. AquaTracking date une mesure à sa réception ([ADR 0010](../adr/0010-mesures-capteur-minute.md)) : sans cette condition, une sonde muette depuis des jours ferait renvoyer sa dernière valeur comme une mesure fraîche. Une intégration qui ne transmet une valeur qu'à son changement n'envoie alors qu'aux changements.
+- Il explique la condition : l'envoi périodique n'a lieu que si la sonde a transmis une valeur dans les 30 dernières minutes (`last_reported`, mis à jour par Home Assistant à chaque valeur reçue, même identique), lu par `states.sensor['…']` : la forme pointée échoue sur un identifiant qui commence par un chiffre, comme beaucoup d'entités Zigbee. AquaTracking date une mesure à sa réception ([ADR 0010](../adr/0010-mesures-capteur-minute.md)) : sans cette condition, une sonde muette depuis des jours ferait renvoyer sa dernière valeur comme une mesure fraîche. Trente minutes laissent passer un rapport manqué d'une sonde qui rapporte toutes les 5 à 10 minutes, et coupent vite une sonde muette. Une intégration qui ne transmet une valeur qu'à son changement n'envoie alors qu'aux changements.
+- Il prévient que le **réglage de rapport de la sonde** décide de la finesse des mesures, sans que rien ne le signale : une sonde Zigbee réglée par défaut à 1 °C de changement minimal et un rapport par heure (par exemple une SONOFF SNZB-02LD dans Zigbee2MQTT) fige la courbe d'un bac pendant des jours. Il conseille 0,1 °C et 5 minutes au plus entre deux rapports (Zigbee2MQTT : onglet Rapports de l'appareil, à valider pendant que la sonde est éveillée, juste après qu'elle a transmis ou remis sa pile).
 - Il indique où lire le résultat d'un envoi : le dernier envoi sur cette page.
 
 ### Limitation de débit
