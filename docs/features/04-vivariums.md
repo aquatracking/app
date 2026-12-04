@@ -28,9 +28,18 @@ Permettre à chaque utilisateur de décrire ses bacs (aquariums, terrariums, pal
 - Le **type n'est plus modifiable** après création : le formulaire de modification ne l'envoie pas et le serveur ignore un type soumis. Le type d'eau et le climat le sont ; les changer ne modifie pas les mesures suivies ([05](05-tracked-measures.md), TRK-15). Le formulaire de modification montre le type d'eau et le climat enregistrés dès la page rendue par le serveur.
 - À la création, les mesures suivies par défaut du profil sont ajoutées, dans la même transaction que le vivarium (ajouté par [05](05-tracked-measures.md), qui crée le catalogue et `tracked_measures`), puis l'utilisateur arrive sur le tableau de bord du vivarium.
 
+### Navigation ([ADR 0009](../adr/0009-navigation-sidebar.md))
+- Les pages connectées ont une barre latérale ([ui.md](../ui.md)). Son **sélecteur de bac** liste les vivariums **en service** de l'utilisateur (propriétaire ou membre, [11](11-sharing.md)), triés par nom, avec leur image ou l'illustration de leur type, puis « Tous les bacs » (l'accueil) et « Archivés ». Il montre le vivarium ouvert, y compris archivé (avec un badge).
+- Dans un vivarium, la barre latérale a une section par page : Tableau de bord, Historique ([06](06-measures.md)), Paramètres suivis ([05](05-tracked-measures.md)), Partage ([11](11-sharing.md)) et Réglages. Paramètres suivis et Réglages sont réservés au propriétaire et masqués sur un vivarium archivé.
+- Sur desktop, la barre latérale se replie en icônes ; son état est gardé dans un cookie que le serveur lit pour rendre la page dans le même état.
+
 ### Tableau de bord
-- La 04 crée la page `vivariums/show` avec son **en-tête** : image (ou illustration par défaut), nom, type et profil, description, volume, âge, actions « Modifier » et « Archiver ». Sur un vivarium archivé : bandeau « archivé » avec « Désarchiver », sans les autres actions.
-- Les tuiles, les graphes et les liens vers les mesures suivies et l'historique sont ajoutés par [05](05-tracked-measures.md), [06](06-measures.md) et [07](07-charts.md).
+- La 04 crée la page `vivariums/show` avec son **en-tête** : image (ou illustration par défaut), nom, type et profil, description, volume, âge.
+- Sur un vivarium archivé, chaque page du vivarium affiche un bandeau « archivé », avec « Désarchiver » pour le propriétaire.
+- Les tuiles, les graphes et le relevé sont ajoutés par [05](05-tracked-measures.md), [06](06-measures.md) et [07](07-charts.md).
+
+### Réglages
+- La page `vivariums/edit` (section Réglages) regroupe, en sections : les informations du vivarium (formulaire de modification), son image, et une **zone sensible** avec « Archiver », confirmé par une fenêtre.
 
 ### Image
 - Formats acceptés : JPEG, PNG, WebP, reconnus d'après le contenu du fichier et non son nom ; 15 Mo maximum. Le format est reconnu à la signature binaire du début du fichier : tout autre contenu (SVG, GIF, TIFF…) est refusé avec le même message qu'un fichier non reconnu, même nommé `.png`. `sharp` ne décode que ces trois formats : ses autres chargeurs (SVG avec librsvg, GIF, TIFF, HEIF…) sont bloqués au démarrage. Un fichier qui a le bon type mais ne se décode pas est refusé. (HEIC exclu : non décodé par les binaires standards de `sharp` ; les navigateurs mobiles convertissent généralement en JPEG à l'envoi.)
@@ -63,7 +72,7 @@ Permettre à chaque utilisateur de décrire ses bacs (aquariums, terrariums, pal
 | GET | `/vivariums/archived` | `vivariums.archived` | `vivariums/archived` |
 | GET/POST | `/vivariums/create`, `/vivariums` | `vivariums.create` / `store` | `vivariums/create` |
 | GET | `/vivariums/:id` | `vivariums.show` (en-tête ; tuiles en [07](07-charts.md)) | `vivariums/show` |
-| GET/PUT | `/vivariums/:id/edit`, `/vivariums/:id` | `vivariums.edit` / `update` | `vivariums/edit` |
+| GET/PUT | `/vivariums/:id/edit`, `/vivariums/:id` | `vivariums.edit` / `update` (Réglages) | `vivariums/edit` |
 | POST | `/vivariums/:id/archive` | `vivariums.archive` | — |
 | POST | `/vivariums/:id/unarchive` | `vivariums.unarchive` | — |
 | PUT | `/vivariums/:id/image` | `vivarium_images.update` | — |
@@ -94,3 +103,5 @@ Le paramètre `:id` est contraint au format UUID (`router.matchers.uuid()`) sur 
 - **VIV-19** Un remplacement ou un retrait de l'image envoyé pendant l'archivage du bac, qui attend la fin de l'archivage, est refusé avec la notification « bac archivé » : l'image enregistrée ne change pas et le nouveau fichier est supprimé du disque.
 - **VIV-20** Le formulaire de modification rendu par le serveur (SSR) a comme choix le type d'eau et le climat enregistrés.
 - **VIV-21** Les formulaires de création et de modification rendus par le serveur affichent, dans la langue de l'utilisateur, l'aide qui explique le volume net.
+- **VIV-22** Les pages d'un utilisateur connecté reçoivent, pour le sélecteur de bac, ses vivariums en service, dont il est propriétaire ou membre, triés par nom : ni ceux d'un autre utilisateur, ni les archivés. Les pages sans session ne les reçoivent pas.
+- **VIV-23** L'état de la barre latérale lu dans le cookie `sidebar_state` est transmis aux pages : repliée si le cookie vaut `false`, ouverte sinon (cookie absent ou autre valeur).

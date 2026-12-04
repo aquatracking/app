@@ -52,7 +52,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 - Le propriétaire ne peut pas quitter son vivarium : il est refusé avec une notification qui l'invite à l'archiver.
 
 ### Page « Partage » (`/vivariums/:id/members`)
-- Accessible au propriétaire et aux membres, depuis l'en-tête du tableau de bord.
+- Accessible au propriétaire et aux membres, par la section « Partage » de la barre latérale ([04](04-vivariums.md#navigation-adr-0009)).
 - Liste le propriétaire, marqué comme tel, puis les membres du plus ancien au plus récent, chacun avec son nom affiché (prénom et nom) et la date à laquelle il est devenu membre (« membre depuis le … », dans le fuseau de l'utilisateur qui regarde).
 - L'email de chaque membre n'est envoyé à la page **que pour le propriétaire**. Un membre voit les noms, pas les emails.
 - Pour le propriétaire : champ email et bouton « Partager » (masqués sur un vivarium archivé), bouton « Retirer » sur chaque membre. Pour un membre : bouton « Quitter ce bac ».
@@ -61,7 +61,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 ### Accueil et en-tête
 - L'accueil liste les vivariums en service dont l'utilisateur est propriétaire **ou membre**, mêlés et triés par nom ([04](04-vivariums.md)). « Archivés » fait de même pour les vivariums archivés.
 - Une carte d'un vivarium partagé avec l'utilisateur porte « Partagé par » et le nom du propriétaire. Une carte d'un vivarium que l'utilisateur partage porte « Partagé avec N personnes ». Les deux se calculent dans la requête de la liste, sans requête par vivarium.
-- L'en-tête du tableau de bord porte les mêmes mentions et un lien « Partage ». Pour un membre, « Modifier », « Archiver », « Désarchiver » et le lien vers les mesures suivies sont masqués. Sur la page graphe, « Plages » est masqué de même ([10](10-target-ranges.md)).
+- L'en-tête du tableau de bord porte les mêmes mentions. Pour un membre, les sections « Paramètres suivis » et « Réglages » de la barre latérale et « Désarchiver » sont masqués. Sur la page graphe, « Plages » est masqué de même ([10](10-target-ranges.md)).
 
 ### Dates et fuseaux
 - Chacun voit les dates et heures dans son propre fuseau ([CONTEXT](../CONTEXT.md#instance-et-utilisateurs)) : un relevé saisi par un membre apparaît à la même heure absolue pour tous.

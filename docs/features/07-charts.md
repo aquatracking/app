@@ -11,7 +11,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 ## Règles métier
 
 ### Tableau de bord (`/vivariums/:id`)
-- En-tête : créé par [04](04-vivariums.md) (image, nom, type et profil, volume, âge, actions modifier et archiver, bandeau archivé avec « Désarchiver »). Les liens « Paramètres suivis » ([05](05-tracked-measures.md), page des mesures suivies) et « Historique » ([06](06-measures.md)) y sont ajoutés par leurs features ; sur un vivarium archivé, seuls « Désarchiver » et « Historique » restent.
+- En-tête : créé par [04](04-vivariums.md) (image, nom, type et profil, volume, âge, bandeau archivé avec « Désarchiver »). Les autres pages du vivarium (historique, paramètres suivis, partage, réglages) sont des sections de la barre latérale ([04](04-vivariums.md#navigation-adr-0009)), pas des liens de l'en-tête.
 - Une **tuile par mesure suivie**, dans l'ordre des mesures suivies :
   - libellé, dernière valeur avec unité, ancienneté (« il y a 3 jours ») ;
   - variation par rapport à la mesure précédente du même type (flèche et écart, ex. « ▲ 0,3 ») ;

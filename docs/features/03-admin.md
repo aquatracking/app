@@ -12,7 +12,7 @@ Permettre aux administrateurs d'inviter des personnes et de gérer les comptes d
 
 ### Accès
 - Section accessible aux seuls administrateurs (middleware `admin` + policies). Un non-admin reçoit 403.
-- Lien « Administration » dans la navigation, visible seulement des administrateurs.
+- Entrée « Administration » en bas de la barre latérale ([ui.md](../ui.md)), visible seulement des administrateurs. Dans l'administration, la barre latérale a deux sections : Utilisateurs et Invitations.
 - Un administrateur ne voit **aucune** donnée de vivarium des autres utilisateurs, seulement leur nombre de vivariums.
 
 ### Invitations
