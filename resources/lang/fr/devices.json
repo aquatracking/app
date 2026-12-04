@@ -81,7 +81,7 @@
         "description": "Paramètres › Automatisations › Créer une automatisation › ⋮ › Modifier en YAML, puis collez ce bloc. Remplacez l'entité par celle de votre sonde ; pour envoyer plusieurs paramètres, ajoutez une ligne sous measures."
       }
     },
-    "triggers": "Deux déclencheurs : un changement d'état envoie aussitôt, l'envoi toutes les 5 minutes garde la tuile à jour quand la valeur ne bouge pas. Plus d'un envoi par minute ne sert à rien : seul le dernier de la minute est gardé.",
+    "triggers": "Deux déclencheurs : un changement d'état envoie aussitôt, l'envoi toutes les 5 minutes garde la tuile et la courbe à jour quand la valeur ne bouge pas. L'envoi n'a lieu que si la sonde a transmis une valeur dans les 10 dernières minutes : AquaTracking date une mesure à sa réception, une sonde muette ne doit pas renvoyer sa dernière valeur comme une mesure fraîche. Plus d'un envoi par minute ne sert à rien : seul le dernier de la minute est gardé.",
     "parameters": "Paramètres suivis de ce bac, avec leur code et leur unité. L'entité Home Assistant doit être dans la même unité.",
     "no_parameters": "Ce bac ne suit aucun paramètre : ajoutez des paramètres suivis, sinon les envois seront refusés.",
     "result": "Le résultat de chaque envoi s'affiche ici, comme dernier envoi du capteur.",

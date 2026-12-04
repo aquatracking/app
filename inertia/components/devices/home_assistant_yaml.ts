@@ -15,8 +15,10 @@ export interface GuideParameter {
  *   sensor (per token), which sends the measures it is given;
  * - "automation": an automation to paste in the YAML editor of the
  *   interface, which sends the state of an entity on each change and
- *   every 5 minutes. The temperature, the most common sensor, when the
- *   vivarium tracks it.
+ *   every 5 minutes, only while the probe reported a value in the last
+ *   10 minutes: AquaTracking dates a measure at its reception, a stale
+ *   value sent again would look fresh (ADR 0010). The temperature, the
+ *   most common sensor, when the vivarium tracks it.
  */
 export function homeAssistantYaml(options: {
   url: string
@@ -61,7 +63,9 @@ triggers:
     minutes: "/5"
 conditions:
   - condition: template
-    value_template: "{{ states('${entity}') | is_number }}"
+    value_template: >
+      {{ states('${entity}') | is_number
+         and now() - states.${entity}.last_reported < timedelta(minutes=10) }}
 actions:
   - action: rest_command.${command}
     data:
