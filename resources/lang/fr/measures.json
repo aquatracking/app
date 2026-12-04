@@ -21,6 +21,7 @@
     "submit": "Enregistrer",
     "cancel": "Annuler",
     "no_tracked_measures": "Ce bac ne suit aucun paramètre : ajoutez des paramètres suivis pour saisir un relevé.",
+    "no_tracked_measures_member": "Ce bac ne suit aucun paramètre : demandez à son propriétaire d'en ajouter pour saisir un relevé.",
     "add_tracked_measures": "Ajouter des paramètres suivis",
     "edit_hint": "Videz un champ pour supprimer sa mesure. Pour supprimer tout le relevé, utilisez « Supprimer le relevé ».",
     "created": "Relevé enregistré ({count, plural, one {# mesure} other {# mesures}}).",

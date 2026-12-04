@@ -10,12 +10,13 @@ import TileTransformer from '#transformers/tile_transformer'
 import { MeasureSeriesService } from '#services/measure_series_service'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import VivariumKindTransformer from '#transformers/vivarium_kind_transformer'
-import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
+import type User from '#models/user'
 import MeasureTypeDefinitionTransformer from '#transformers/measure_type_definition_transformer'
 import { createVivariumValidator, updateVivariumValidator } from '#validators/vivarium'
 
 /**
- * The vivariums of the signed-in user (docs/features/04-vivariums.md).
+ * The vivariums of the signed-in user, own and shared with them
+ * (docs/features/04-vivariums.md, docs/features/11-sharing.md).
  * There is no deletion: archiving is the only way to remove a vivarium
  * from the home page.
  */
@@ -28,45 +29,35 @@ export default class VivariumsController {
   ) {}
 
   /**
-   * Home page: the vivariums in service, by name, each with the number of
-   * its tracked measures out of limits and to watch
-   * (docs/features/10-target-ranges.md).
+   * Home page: the vivariums in service the user owns or is a member of,
+   * by name, each with the number of its tracked measures out of limits
+   * and to watch (docs/features/10-target-ranges.md,
+   * docs/features/11-sharing.md).
    */
   async index({ auth, inertia }: HttpContext) {
     const user = auth.getUserOrFail()
-    const vivariums = await this.withLastReading(
-      user
-        .related('vivariums')
-        .query()
-        .withScopes((scopes) => scopes.active())
-    )
+    const vivariums = await this.forCards(user).withScopes((scopes) => scopes.active())
     const statusCounts = await this.trackedMeasureService.statusCounts(vivariums)
     for (const vivarium of vivariums) {
       vivarium.$extras.statusCounts = statusCounts.get(vivarium.id)
     }
-    const archived = await user
-      .related('vivariums')
-      .query()
+    const archived = await Vivarium.query()
+      .withScopes((scopes) => scopes.accessibleBy(user))
       .withScopes((scopes) => scopes.archived())
       .first()
 
     return inertia.render('vivariums/index', {
-      vivariums: VivariumTransformer.transform(vivariums).useVariant('forCard'),
+      vivariums: VivariumTransformer.transform(vivariums, user).useVariant('forCard'),
       hasArchived: archived !== null,
     })
   }
 
   async archived({ auth, inertia }: HttpContext) {
-    const vivariums = await this.withLastReading(
-      auth
-        .getUserOrFail()
-        .related('vivariums')
-        .query()
-        .withScopes((scopes) => scopes.archived())
-    )
+    const user = auth.getUserOrFail()
+    const vivariums = await this.forCards(user).withScopes((scopes) => scopes.archived())
 
     return inertia.render('vivariums/archived', {
-      vivariums: VivariumTransformer.transform(vivariums).useVariant('forCard'),
+      vivariums: VivariumTransformer.transform(vivariums, user).useVariant('forCard'),
     })
   }
 
@@ -101,15 +92,17 @@ export default class VivariumsController {
     { params, auth, bouncer, inertia }: HttpContext,
     measureSeriesService: MeasureSeriesService
   ) {
-    const vivarium = await Vivarium.findOrFail(params.id)
+    const vivarium = await Vivarium.query()
+      .where('id', params.id)
+      .withScopes((scopes) => scopes.withSharing())
+      .firstOrFail()
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
-    const tiles = await measureSeriesService.tiles(vivarium, {
-      timezone: auth.getUserOrFail().timezone,
-    })
+    const user = auth.getUserOrFail()
+    const tiles = await measureSeriesService.tiles(vivarium, { timezone: user.timezone })
     const fields = vivarium.isArchived ? [] : await this.readingService.fieldTypes(vivarium)
 
     return inertia.render('vivariums/show', {
-      vivarium: VivariumTransformer.transform(vivarium),
+      vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forDashboard'),
       tiles: TileTransformer.transform(tiles),
       readingFields: MeasureTypeDefinitionTransformer.transform(fields),
     })
@@ -118,10 +111,11 @@ export default class VivariumsController {
   async edit({ params, auth, bouncer, inertia }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('update', vivarium)
+    const user = auth.getUserOrFail()
 
     return inertia.render('vivariums/edit', {
-      vivarium: VivariumTransformer.transform(vivarium),
-      today: DateTime.now().setZone(auth.getUserOrFail().timezone).toISODate()!,
+      vivarium: VivariumTransformer.transform(vivarium, user),
+      today: DateTime.now().setZone(user.timezone).toISODate()!,
       kinds: VivariumKindTransformer.transform([...VIVARIUM_KINDS]),
       waterTypes: [...WATER_TYPES],
       climates: [...CLIMATES],
@@ -175,10 +169,15 @@ export default class VivariumsController {
   }
 
   /**
-   * Instant of the last reading of each vivarium, in the same query
-   * ("lastMeasuredAt"), by name.
+   * The vivariums the user owns or is a member of, by name, with their
+   * sharing and the instant of their last reading ("lastMeasuredAt"), in
+   * the same query.
    */
-  private withLastReading(query: ModelQueryBuilderContract<typeof Vivarium>) {
-    return query.withScopes((scopes) => scopes.withLastReading()).orderBy('name', 'asc')
+  private forCards(user: User) {
+    return Vivarium.query()
+      .withScopes((scopes) => scopes.accessibleBy(user))
+      .withScopes((scopes) => scopes.withSharing())
+      .withScopes((scopes) => scopes.withLastReading())
+      .orderBy('name', 'asc')
   }
 }

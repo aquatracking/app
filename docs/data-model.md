@@ -10,7 +10,7 @@ PostgreSQL. Noms de tables et colonnes en `snake_case`, modèles Lucid en `camel
 - **Tokens** : seul le hash SHA-256 est stocké ; le token en clair n'existe que dans le lien.
 - **Dates et heures** : instants stockés en `timestamptz` (absolus, indépendants du fuseau). Seules les dates « calendaires » sans heure (`started_on`) sont en `date`. Conversion vers et depuis le fuseau de l'utilisateur (`users.timezone`) uniquement à l'affichage et à la saisie.
 - **Suppression** : physique, avec `on delete cascade` sur les données qui appartiennent à leur parent. **Pas de soft delete** (`deleted_at`) : il obligerait chaque requête à filtrer les lignes supprimées, compliquerait les contraintes d'unicité (un email supprimé bloque-t-il une invitation ?) et les cascades. Les besoins sont couverts autrement :
-  - un vivarium ne se supprime pas, il s'**archive** ; il n'est supprimé qu'avec le compte de son propriétaire ;
+  - un vivarium ne se supprime pas, il s'**archive** ; il n'est supprimé qu'avec le compte de son propriétaire, pour ses membres aussi ;
   - les suppressions restantes (compte, relevé, mesure) demandent une confirmation ;
   - le filet de sécurité d'une instance auto-hébergée, ce sont ses **sauvegardes** ([architecture](architecture.md)).
 
@@ -18,8 +18,10 @@ PostgreSQL. Noms de tables et colonnes en `snake_case`, modèles Lucid en `camel
 
 ```
 users 1───* vivariums 1───* tracked_measures *───1 measure_types
-  │              │                                   │
-  │              └────────* measures *───────────────┘
+  │              │  │                                │
+  │              │  └─────* measures *───────────────┘
+  │              └────────* vivarium_members
+  ├───* vivarium_members (user_id)
   ├───* invitations (invited_by_id)
   ├───* password_reset_tokens
   ├───* remember_me_tokens
@@ -125,6 +127,17 @@ Contrainte `CHECK` de cohérence du profil :
 - `aquarium` : `water_type` non nul, `climate` nul ;
 - `terrarium` : `water_type` nul, `climate` non nul ;
 - `paludarium` : les deux non nuls.
+
+### `vivarium_members`
+Membres d'un vivarium partagé ([11](features/11-sharing.md)). Le propriétaire reste `vivariums.user_id` : il n'a pas de ligne ici.
+
+| Colonne | Type | Règles |
+|---|---|---|
+| `id` | uuid | PK |
+| `vivarium_id` | uuid | FK `vivariums` cascade |
+| `user_id` | uuid | FK `users` cascade, indexé |
+
+Unique (`vivarium_id`, `user_id`) : un utilisateur est membre une seule fois d'un vivarium ; l'index sert aussi à lister les membres d'un vivarium et à vérifier l'appartenance. Index (`user_id`) : les vivariums partagés avec un utilisateur (accueil, `list_vivariums`). `created_at` est la date à laquelle l'utilisateur est devenu membre. Règle d'intégrité applicative : `user_id` n'est jamais le propriétaire du vivarium. Supprimée quand le propriétaire retire le membre, quand le membre quitte le vivarium, et avec le compte du membre ou le vivarium.
 
 ### `measure_types`
 Données de référence, **écrites uniquement par le seeder du catalogue**. Pas de `timestamps`.

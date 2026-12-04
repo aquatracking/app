@@ -24,19 +24,20 @@ export default class ChartsController {
   async show({ params, auth, bouncer, request, inertia }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
+    const user = auth.getUserOrFail()
     const types = await this.measureSeriesService.chartTypes(vivarium, params.code)
     if (!types) {
       throw new lucidErrors.E_ROW_NOT_FOUND()
     }
     const range = MeasureSeriesService.parseRange(request.qs().range)
     const series = await this.measureSeriesService.series(vivarium, types.measureType, range, {
-      timezone: auth.getUserOrFail().timezone,
+      timezone: user.timezone,
       targetRange: types.trackedMeasure?.targetRange ?? null,
     })
     const fields = vivarium.isArchived ? [] : await this.readingService.fieldTypes(vivarium)
 
     return inertia.render('charts/show', {
-      vivarium: VivariumTransformer.transform(vivarium),
+      vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forViewer'),
       measureType: MeasureTypeTransformer.transform(types.measureType).useVariant('withDecimals'),
       trackedTypes: MeasureTypeTransformer.transform(types.tracked),
       ranges: [...CHART_RANGES],

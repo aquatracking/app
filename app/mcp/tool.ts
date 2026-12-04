@@ -42,14 +42,14 @@ function serialize<Value>(value: Value) {
 const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
 
 /**
- * The vivarium of the user, authorized for the action, or a refusal: an
- * unknown vivarium and the vivarium of another user give the same "not
+ * A vivarium the user owns or is a member of, authorized for the action,
+ * or a refusal: an unknown vivarium and one the user has no access to give the same "not
  * found", an archived one is refused for a change.
  */
 export async function findVivarium(
   context: AssistantContext,
   id: string,
-  action: 'view' | 'update'
+  action: 'view' | 'record' | 'update'
 ) {
   /**
    * An identifier that is not a UUID cannot be a vivarium.

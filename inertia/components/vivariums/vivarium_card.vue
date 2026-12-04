@@ -7,6 +7,7 @@ import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { useVivarium } from '~/composables/use_vivarium'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
+import VivariumSharing from '~/components/vivariums/vivarium_sharing.vue'
 import { STATUS_COLORS, STATUS_ICONS } from '~/composables/use_target_ranges'
 
 const props = defineProps<{ vivarium: Data.Vivarium.Variants['forCard'] }>()
@@ -52,6 +53,7 @@ const STATUSES = ['alert', 'watch'] as const
           </template>
           {{ ageLabel(props.vivarium.startedOn) }}
         </p>
+        <VivariumSharing :vivarium="props.vivarium" class="text-sm text-muted-foreground" />
         <p class="text-sm text-muted-foreground">
           {{
             props.vivarium.lastMeasuredAt

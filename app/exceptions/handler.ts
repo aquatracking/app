@@ -75,8 +75,8 @@ export default class HttpExceptionHandler extends ExceptionHandler {
      * to non-administrators (docs/features/03-admin.md). A policy that
      * hides the existence of a resource (VivariumPolicy) denies with 404
      * instead, rendered as any missing page. A refusal that explains
-     * itself to the owner (archived vivarium) is a notification on the
-     * previous page.
+     * itself (archived vivarium, action reserved to the owner of a shared
+     * vivarium) is a notification on the previous page.
      */
     if (error instanceof bouncerErrors.E_AUTHORIZATION_FAILURE) {
       if (error.response.status === 404) {

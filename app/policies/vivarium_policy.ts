@@ -1,41 +1,128 @@
 import type User from '#models/user'
 import type Vivarium from '#models/vivarium'
+import VivariumMember from '#models/vivarium_member'
 import { AuthorizationResponse, BasePolicy } from '@adonisjs/bouncer'
 
 /**
- * Only the owner of a vivarium sees it or acts on it. Anyone else gets a
- * 404, as if it did not exist: its existence is not revealed
- * (docs/features/04-vivariums.md). An archived vivarium is read-only:
- * its owner may only unarchive it, other changes are refused with a
- * notification.
+ * Access to a vivarium: its owner and its members see it and record its
+ * readings; only its owner changes the rest of it (docs/features/11-sharing.md).
+ * Anyone else gets a 404, as if it did not exist: its existence is not
+ * revealed (docs/features/04-vivariums.md). A member trying an action of
+ * the owner is refused with a notification. An archived vivarium is
+ * read-only: its owner may only unarchive it and change its members
+ * (removal only), other changes are refused with a notification.
  */
 export default class VivariumPolicy extends BasePolicy {
-  view(user: User, vivarium: Vivarium) {
+  /**
+   * Dashboard, history, charts, image and the members page.
+   */
+  async view(user: User, vivarium: Vivarium) {
+    return this.access(user, vivarium)
+  }
+
+  /**
+   * Creating, correcting or deleting a reading, for the owner and the
+   * members.
+   */
+  async record(user: User, vivarium: Vivarium) {
+    const access = await this.access(user, vivarium)
+    if (!access.authorized) {
+      return access
+    }
+    return this.unarchived(vivarium)
+  }
+
+  /**
+   * Changing the vivarium (form, image, tracked measures) or archiving it.
+   */
+  async update(user: User, vivarium: Vivarium) {
+    const owner = await this.owner(user, vivarium)
+    if (!owner.authorized) {
+      return owner
+    }
+    return this.unarchived(vivarium)
+  }
+
+  /**
+   * Pages of the owner that stay readable on an archived vivarium: the
+   * tracked measures.
+   */
+  async manage(user: User, vivarium: Vivarium) {
+    return this.owner(user, vivarium)
+  }
+
+  async unarchive(user: User, vivarium: Vivarium) {
     return this.owner(user, vivarium)
   }
 
   /**
-   * Changing the vivarium (form, image, tracked measures, readings) or
-   * archiving it.
+   * Sharing the vivarium with one more user: not an archived one.
    */
-  update(user: User, vivarium: Vivarium) {
-    const owner = this.owner(user, vivarium)
-    if (!owner.authorized) {
-      return owner
+  async addMember(user: User, vivarium: Vivarium) {
+    return this.update(user, vivarium)
+  }
+
+  /**
+   * Removing a member, archived vivarium included: it does not change the
+   * vivarium.
+   */
+  async removeMember(user: User, vivarium: Vivarium) {
+    return this.owner(user, vivarium)
+  }
+
+  /**
+   * A member leaves the vivarium, archived or not. The owner cannot: they
+   * archive it.
+   */
+  async leave(user: User, vivarium: Vivarium) {
+    const access = await this.access(user, vivarium)
+    if (!access.authorized) {
+      return access
     }
+    if (user.id === vivarium.userId) {
+      return AuthorizationResponse.deny('The owner cannot leave the vivarium').t(
+        'errors.E_VIVARIUM_OWNER_CANNOT_LEAVE'
+      )
+    }
+    return AuthorizationResponse.allow()
+  }
+
+  /**
+   * The owner or a member, else a 404. The owner needs no query.
+   */
+  private async access(user: User, vivarium: Vivarium) {
+    if (user.id === vivarium.userId) {
+      return AuthorizationResponse.allow()
+    }
+    const membership = await VivariumMember.query()
+      .where('vivarium_id', vivarium.id)
+      .where('user_id', user.id)
+      .first()
+    return membership ? AuthorizationResponse.allow() : this.notFound()
+  }
+
+  /**
+   * The owner; a member is refused with a notification, anyone else gets
+   * a 404.
+   */
+  private async owner(user: User, vivarium: Vivarium) {
+    const access = await this.access(user, vivarium)
+    if (!access.authorized || user.id === vivarium.userId) {
+      return access
+    }
+    return AuthorizationResponse.deny('Reserved to the owner of the vivarium').t(
+      'errors.E_VIVARIUM_OWNER_ONLY'
+    )
+  }
+
+  private unarchived(vivarium: Vivarium) {
     if (vivarium.isArchived) {
       return AuthorizationResponse.deny('This vivarium is archived').t('errors.E_VIVARIUM_ARCHIVED')
     }
     return AuthorizationResponse.allow()
   }
 
-  unarchive(user: User, vivarium: Vivarium) {
-    return this.owner(user, vivarium)
-  }
-
-  private owner(user: User, vivarium: Vivarium) {
-    return user.id === vivarium.userId
-      ? AuthorizationResponse.allow()
-      : AuthorizationResponse.deny('Not found', 404)
+  private notFound() {
+    return AuthorizationResponse.deny('Not found', 404)
   }
 }

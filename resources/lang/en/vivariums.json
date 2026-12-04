@@ -78,5 +78,7 @@
   },
   "last_reading": "Last reading on {date}",
   "no_reading": "No reading yet",
-  "history": "History"
+  "history": "History",
+  "shared_by": "Shared by {name}",
+  "shared_with": "{count, plural, one {Shared with # person} other {Shared with # people}}"
 }

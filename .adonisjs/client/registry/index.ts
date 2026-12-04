@@ -308,6 +308,30 @@ const routes = {
     tokens: [[0,"vivariums"],[1,"id"],[0,"charts"],[1,"code"]],
     types: placeholder as Registry['charts.show']['types'],
   },
+  'vivarium_members.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/vivariums/:id/members',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"members"]],
+    types: placeholder as Registry['vivarium_members.index']['types'],
+  },
+  'vivarium_members.store': {
+    methods: ["POST"],
+    pattern: '/vivariums/:id/members',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"members"]],
+    types: placeholder as Registry['vivarium_members.store']['types'],
+  },
+  'vivarium_members.destroy': {
+    methods: ["DELETE"],
+    pattern: '/vivariums/:id/members/:memberId',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"members"],[1,"memberId"]],
+    types: placeholder as Registry['vivarium_members.destroy']['types'],
+  },
+  'vivarium_members.leave': {
+    methods: ["DELETE"],
+    pattern: '/vivariums/:id/membership',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"membership"]],
+    types: placeholder as Registry['vivarium_members.leave']['types'],
+  },
   'admin.users.index': {
     methods: ["GET","HEAD"],
     pattern: '/admin/users',

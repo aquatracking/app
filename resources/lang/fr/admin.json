@@ -19,6 +19,7 @@
     "delete": "Supprimer",
     "delete_title": "Supprimer le compte de {name} ?",
     "delete_description": "Ses bacs, mesures et images sont aussi supprimés. C'est irréversible.",
+    "delete_shared": "{count, plural, one {# bac de ce compte est partagé avec d'autres utilisateurs et sera supprimé pour eux aussi.} other {# bacs de ce compte sont partagés avec d'autres utilisateurs et seront supprimés pour eux aussi.}}",
     "delete_confirm": "Saisissez {email} pour confirmer",
     "delete_submit": "Supprimer le compte",
     "deleted": "Le compte {email} a été supprimé.",

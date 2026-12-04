@@ -11,7 +11,10 @@ import DeleteUserDialog from '~/components/admin/delete_user_dialog.vue'
  * administrator rights and deletion. Shared by the table and the cards.
  */
 const props = defineProps<{
-  user: Pick<Data.User.Variants['forAdmin'], 'id' | 'email' | 'displayName' | 'isAdmin'>
+  user: Pick<
+    Data.User.Variants['forAdmin'],
+    'id' | 'email' | 'displayName' | 'isAdmin' | 'sharedVivariumsCount'
+  >
 }>()
 
 const { t } = useI18n()

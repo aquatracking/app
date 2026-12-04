@@ -16,7 +16,8 @@ import {
 
 /**
  * The tracked measures of a vivarium (docs/features/05-tracked-measures.md).
- * Read-only on an archived vivarium.
+ * Reserved to the owner (docs/features/11-sharing.md), read-only on an
+ * archived vivarium.
  */
 @inject()
 export default class TrackedMeasuresController {
@@ -25,9 +26,9 @@ export default class TrackedMeasuresController {
     protected catalog: MeasureTypeCatalog
   ) {}
 
-  async index({ params, bouncer, inertia }: HttpContext) {
+  async index({ params, auth, bouncer, inertia }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
-    await bouncer.with(VivariumPolicy).authorize('view', vivarium)
+    await bouncer.with(VivariumPolicy).authorize('manage', vivarium)
 
     const trackedMeasures = await this.trackedMeasureService.list(vivarium)
     const addableTypes = vivarium.isArchived
@@ -35,7 +36,7 @@ export default class TrackedMeasuresController {
       : await this.trackedMeasureService.addableTypes(vivarium)
 
     return inertia.render('tracked_measures/index', {
-      vivarium: VivariumTransformer.transform(vivarium),
+      vivarium: VivariumTransformer.transform(vivarium, auth.getUserOrFail()),
       trackedMeasures: TrackedMeasureTransformer.transform(trackedMeasures, (code: string) =>
         this.catalog.recommendedFor(code, vivarium.waterType)
       ),

@@ -1,0 +1,30 @@
+{
+  "link": "Sharing",
+  "title": "Sharing of {name}",
+  "back": "Back to {name}",
+  "description": "Members see this tank and enter and correct its readings. Only the owner changes it, manages its tracked parameters and its sharing.",
+  "owner": "Owner",
+  "member_since": "Member since {date}",
+  "empty": "This tank is not shared with anyone. Add the account of someone on this instance so they can enter readings.",
+  "archived": "This tank is archived: you can no longer add members, but you can remove them.",
+  "add": {
+    "label": "Share with",
+    "hint": "Email of an account on this instance. They get access to the tank at once.",
+    "submit": "Share"
+  },
+  "added": "The tank is now shared with {email}.",
+  "remove": "Remove",
+  "remove_confirm": {
+    "title": "Remove {name} from “{vivarium}”?",
+    "description": "They will no longer have access to the tank. The readings they entered stay. You can add them again at any time.",
+    "submit": "Remove"
+  },
+  "removed": "{name} no longer has access to the tank.",
+  "leave": "Leave this tank",
+  "leave_confirm": {
+    "title": "Leave “{name}”?",
+    "description": "This tank will no longer appear in “My tanks”. The readings you entered stay. To come back, ask {owner} to share it with you again.",
+    "submit": "Leave"
+  },
+  "left": "You left {name}."
+}

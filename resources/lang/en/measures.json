@@ -21,6 +21,7 @@
     "submit": "Save",
     "cancel": "Cancel",
     "no_tracked_measures": "This tank tracks no parameter: add tracked parameters to enter a reading.",
+    "no_tracked_measures_member": "This tank tracks no parameter: ask its owner to add some to enter a reading.",
     "add_tracked_measures": "Add tracked parameters",
     "edit_hint": "Empty a field to delete its measure. To delete the whole reading, use “Delete the reading”.",
     "created": "Reading saved ({count, plural, one {# measure} other {# measures}}).",

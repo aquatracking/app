@@ -43,7 +43,7 @@ export function registerUpdateReading(server: McpServer, context: AssistantConte
     },
     ({ vivariumId, measuredAt, newMeasuredAt, values = {} }) =>
       runTool(context, 'update_reading', async () => {
-        const vivarium = await findVivarium(context, vivariumId, 'update')
+        const vivarium = await findVivarium(context, vivariumId, 'record')
         if (Object.keys(values).length === 0 && newMeasuredAt === undefined) {
           throw new ToolRefusal(
             'E_NOTHING_TO_UPDATE',
