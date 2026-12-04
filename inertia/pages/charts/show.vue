@@ -14,7 +14,8 @@ import NewReadingDialog from '~/components/measures/new_reading_dialog.vue'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { SlidersHorizontal } from '@lucide/vue'
 import { CurveType, PlotlineLineStylePresets } from '@unovis/ts'
-import { useTargetRanges } from '~/composables/use_target_ranges'
+import { Badge } from '~/components/ui/badge'
+import { STATUS_COLORS, STATUS_ICONS, useTargetRanges } from '~/composables/use_target_ranges'
 import {
   VisArea,
   VisAxis,
@@ -57,7 +58,12 @@ const page = usePage()
 const router = useRouter()
 const { formatDateTime } = useDates()
 const { typeLabel, formatValue } = useMeasures()
-const { boundsLabel } = useTargetRanges()
+const { boundsLabel, statusLabel } = useTargetRanges()
+
+/**
+ * Status of the last value, beside the title (docs/features/10-target-ranges.md).
+ */
+const lastStatus = computed(() => props.series.stats?.last.status ?? null)
 
 /**
  * Points shown with a marker below this number.
@@ -244,7 +250,13 @@ function changeType(event: Event) {
     </Link>
 
     <div class="flex flex-wrap items-end justify-between gap-4">
-      <h1 class="text-2xl font-semibold">{{ typeLabel(props.measureType) }}</h1>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h1 class="text-2xl font-semibold">{{ typeLabel(props.measureType) }}</h1>
+        <Badge v-if="lastStatus" :class="STATUS_COLORS[lastStatus].badge" :data-status="lastStatus">
+          <component :is="STATUS_ICONS[lastStatus]" aria-hidden="true" />
+          {{ statusLabel(lastStatus) }}
+        </Badge>
+      </div>
       <div class="flex flex-wrap items-end gap-2">
         <label v-if="navigation.length > 1" class="flex flex-col gap-1 text-sm">
           <span class="text-muted-foreground">{{ t('charts.parameter') }}</span>

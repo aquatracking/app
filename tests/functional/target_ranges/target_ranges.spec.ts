@@ -578,6 +578,31 @@ test.group('Target ranges', (group) => {
     assert.isNull(ph.targetRange)
   })
 
+  test('TGT-20 the chart page shows the status of the last value beside the title, none without ranges', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumTracking(['temperature', 'ph', 'kh'])
+    await setRange(vivarium, 'temperature', { targetMin: 24, targetMax: 26, alertMax: 28 })
+    await setRange(vivarium, 'kh', { targetMin: 4, targetMax: 8 })
+    await storeMeasures(vivarium, daysAgo(2), { temperature: 25, ph: 7, kh: 6 })
+    await storeMeasures(vivarium, daysAgo(1), { temperature: 29, ph: 7.1, kh: 7 })
+    const trackedKh = await trackedMeasureOf(vivarium, 'kh')
+    await trackedKh.delete()
+
+    const page = async (code: string) =>
+      renderedPage(await client.get(`/vivariums/${vivarium.id}/charts/${code}`).loginAs(user))
+
+    const temperature = await page('temperature')
+    assert.include(temperature, 'data-status="alert"')
+    assert.include(textOf(temperature), 'Out of limits')
+    /**
+     * Without bounds, and no longer tracked (whatever it had).
+     */
+    assert.notInclude(await page('ph'), 'data-status=')
+    assert.notInclude(await page('kh'), 'data-status=')
+  })
+
   test('TGT-15 the home page counts the tracked measures out of limits and to watch, with a constant number of queries', async ({
     client,
     assert,
