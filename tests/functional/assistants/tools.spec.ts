@@ -246,12 +246,19 @@ test.group('Assistants: tools', (group) => {
     assert.match(series.bins[0].start.local, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
     assert.isAtMost(Date.parse(series.bins.at(-1).end.utc), Date.parse(series.end.utc))
     const { last: lastPoint, largestVariation, ...stats } = series.stats
+    /**
+     * The source of the last value is only on the chart
+     * (docs/features/12-sensors.md).
+     */
     const {
       last: chartLast,
+      lastSource: chartSource,
       largestVariation: chartVariation,
       ...chartStats
-    } = chartSeries.stats as typeof series.stats
+    } = chartSeries.stats as typeof series.stats & { lastSource: unknown }
     assert.deepEqual(stats, chartStats)
+    assert.deepEqual(chartSource, { source: 'manual' })
+    assert.notProperty(series.stats, 'lastSource')
     assert.equal(lastPoint.measuredAt.utc, chartLast.measuredAt)
     assert.equal(largestVariation.delta, chartVariation.delta)
   })

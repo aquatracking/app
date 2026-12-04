@@ -35,7 +35,7 @@
     "unchanged": "Unchanged",
     "no_tracked": "This tank tracks no parameter.",
     "add_tracked": "Choose the tracked parameters",
-    "over_day": "over 24 h",
-    "from_device": "sent by {name}"
-  }
+    "over_day": "over 24 h"
+  },
+  "from_device": "Sent by the sensor {name}"
 }

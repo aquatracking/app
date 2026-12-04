@@ -182,6 +182,7 @@ test.group('Measure series', (group) => {
         // 4214 / 601
         average: 7.01,
         last: undefined,
+        lastSource: { source: 'manual' },
         largestVariation: undefined,
       }
     )
@@ -232,6 +233,7 @@ test.group('Measure series', (group) => {
       max: 7.4,
       average: 7.08,
       last: undefined,
+      lastSource: { source: 'manual' },
       largestVariation: undefined,
     })
     assert.equal(stats!.last.value, 7.1)

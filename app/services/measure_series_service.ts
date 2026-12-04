@@ -60,12 +60,19 @@ export interface SeriesBin {
   count: number
 }
 
+/**
+ * Where a measure comes from: a reading, or a sensor, named
+ * (docs/features/12-sensors.md).
+ */
+export type MeasureSource = { source: 'manual' } | { source: 'device'; deviceName: string }
+
 export interface SeriesStats {
   count: number
   min: number
   max: number
   average: number
   last: SeriesPoint
+  lastSource: MeasureSource
   /**
    * Largest difference between two consecutive measures of the range,
    * the most recent one on a tie; null with a single measure.
@@ -121,11 +128,7 @@ export interface Tile {
   targetRange: TargetRange
   status: TargetStatus | null
   last: SeriesPoint | null
-  /**
-   * Where the last value comes from: a reading, or a sensor, named
-   * (docs/features/12-sensors.md).
-   */
-  lastSource: { source: 'manual' } | { source: 'device'; deviceName: string } | null
+  lastSource: MeasureSource | null
   /**
    * From the previous measure, or over 24 hours for a last value of a
    * sensor ("variationPeriod").
@@ -224,7 +227,7 @@ export class MeasureSeriesService {
      * unique index: the cost depends on the number of tracked measures,
      * not on the number of measures of the vivarium. Most recent first.
      */
-    const recentRows: (MeasureRow & { source: string; device_name: string | null })[] = await db
+    const recentRows: (MeasureRow & SourceRow)[] = await db
       .from('tracked_measures as t')
       .joinRaw(
         `cross join lateral (
@@ -289,11 +292,7 @@ export class MeasureSeriesService {
         targetRange,
         status: targetStatus(targetRange, last ? Number(last.value) : null),
         last: last ? toPoint(last) : null,
-        lastSource: !last
-          ? null
-          : fromDevice
-            ? { source: 'device' as const, deviceName: last.device_name ?? '' }
-            : { source: 'manual' as const },
+        lastSource: last ? sourceOf(last) : null,
         variation:
           last && reference
             ? round(Number(last.value) - Number(reference.value), measureType.decimals)
@@ -612,8 +611,18 @@ export class MeasureSeriesService {
       return null
     }
 
-    const last: MeasureRow = await inRange()
-      .select('measure_type_id', 'value', 'measured_at')
+    /**
+     * The name of its sensor read by a subquery: a join would make the
+     * columns of the range ambiguous.
+     */
+    const last: MeasureRow & SourceRow = await inRange()
+      .select(
+        'measure_type_id',
+        'value',
+        'measured_at',
+        'source',
+        db.raw('(select d.name from devices d where d.id = measures.device_id) as device_name')
+      )
       .orderBy('measured_at', 'desc')
       .first()
 
@@ -638,6 +647,7 @@ export class MeasureSeriesService {
       max: Number(totals.max),
       average: Number(totals.average),
       last: toPoint(last),
+      lastSource: sourceOf(last),
       largestVariation: variation
         ? {
             from: {
@@ -650,6 +660,17 @@ export class MeasureSeriesService {
         : null,
     }
   }
+}
+
+interface SourceRow {
+  source: string
+  device_name: string | null
+}
+
+function sourceOf({ source, device_name: deviceName }: SourceRow): MeasureSource {
+  return source === 'device'
+    ? { source: 'device', deviceName: deviceName ?? '' }
+    : { source: 'manual' }
 }
 
 function toPoint(row: { value: string; measured_at: Date }): SeriesPoint {

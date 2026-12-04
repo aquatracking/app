@@ -10,6 +10,7 @@ import { Link, useRouter } from '@adonisjs/inertia/vue'
 import { useMeasures } from '~/composables/use_measures'
 import { Alert, AlertDescription } from '~/components/ui/alert'
 import VariationLabel from '~/components/charts/variation_label.vue'
+import MeasureSourceIcon from '~/components/charts/measure_source_icon.vue'
 import NewReadingDialog from '~/components/measures/new_reading_dialog.vue'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { ChartLine, SlidersHorizontal } from '@lucide/vue'
@@ -384,6 +385,7 @@ function changeType(event: Event) {
             <dt class="text-sm text-muted-foreground">{{ t('charts.stats.last') }}</dt>
             <dd class="tabular-nums">
               {{ value(props.series.stats.last.value) }}
+              <MeasureSourceIcon :source="props.series.stats.lastSource" />
               <span class="block text-sm text-muted-foreground">{{
                 formatDateTime(props.series.stats.last.measuredAt)
               }}</span>

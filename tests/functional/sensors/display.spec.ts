@@ -178,4 +178,44 @@ test.group('Display of the measures of the sensors', (group) => {
     const [card] = home.inertiaProps.vivariums as { statusCounts: { alert: number } }[]
     assert.equal(card.statusCounts.alert, 1)
   })
+
+  test('SNS-28 a last value of a sensor names it on its tile and in the statistics of its chart', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumTracking(['temperature', 'ph'])
+    const { device } = await createDevice(vivarium)
+    await storeMeasures(vivarium, hoursAgo(5), { temperature: 24, ph: 7 })
+    await storeDeviceMeasures(device, hoursAgo(1), { temperature: 25.5 })
+
+    const sensorLabel = 'Sent by the sensor Thermometer'
+    const dashboard = await client.get(`/vivariums/${vivarium.id}`).withInertia().loginAs(user)
+    const [temperature, ph] = dashboard.inertiaProps.tiles as {
+      lastSource: { source: string; deviceName?: string }
+    }[]
+    assert.deepEqual(temperature.lastSource, { source: 'device', deviceName: 'Thermometer' })
+    assert.deepEqual(ph.lastSource, { source: 'manual' })
+    const dashboardPage = await client.get(`/vivariums/${vivarium.id}`).loginAs(user)
+    assert.equal(dashboardPage.text().split(sensorLabel).length - 1, 1)
+
+    type Stats = { stats: { lastSource: { source: string; deviceName?: string } } }
+    const chart = await client
+      .get(`/vivariums/${vivarium.id}/charts/temperature?range=7d`)
+      .withInertia()
+      .loginAs(user)
+    assert.deepEqual((chart.inertiaProps.series as Stats).stats.lastSource, {
+      source: 'device',
+      deviceName: 'Thermometer',
+    })
+    const chartPage = await client.get(`/vivariums/${vivarium.id}/charts/temperature`).loginAs(user)
+    assert.include(chartPage.text(), sensorLabel)
+
+    const manual = await client
+      .get(`/vivariums/${vivarium.id}/charts/ph`)
+      .withInertia()
+      .loginAs(user)
+    assert.deepEqual((manual.inertiaProps.series as Stats).stats.lastSource, { source: 'manual' })
+    const manualPage = await client.get(`/vivariums/${vivarium.id}/charts/ph`).loginAs(user)
+    assert.notInclude(manualPage.text(), 'Sent by the sensor')
+  })
 })
