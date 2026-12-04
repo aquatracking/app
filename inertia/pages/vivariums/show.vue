@@ -3,11 +3,10 @@ import { Head } from '@inertiajs/vue3'
 import { History, ListChecks, Pencil, Users } from '@lucide/vue'
 import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
-import { Form, Link } from '@adonisjs/inertia/vue'
+import { Link } from '@adonisjs/inertia/vue'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
 import { useVivarium } from '~/composables/use_vivarium'
-import { Alert, AlertDescription } from '~/components/ui/alert'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
 import VivariumSharing from '~/components/vivariums/vivarium_sharing.vue'
 import MeasureTile from '~/components/charts/measure_tile.vue'
@@ -37,26 +36,6 @@ const { profileLabel, ageLabel, volumeLabel } = useVivarium()
   <Head :title="props.vivarium.name" />
   <!-- On mobile, room for the floating "New reading" button at the end of the page -->
   <div class="flex flex-col gap-6" :class="{ 'pb-16 sm:pb-0': !props.vivarium.isArchived }">
-    <Link
-      :route="props.vivarium.isArchived ? 'vivariums.archived' : 'vivariums.index'"
-      class="text-sm text-muted-foreground hover:underline"
-    >
-      {{ props.vivarium.isArchived ? t('vivariums.archived_title') : t('vivariums.back_to_list') }}
-    </Link>
-
-    <Alert v-if="props.vivarium.isArchived">
-      <AlertDescription class="flex flex-wrap items-center justify-between gap-3">
-        <span>{{ t('vivariums.archived_banner') }}</span>
-        <Form
-          v-if="props.vivarium.isOwner"
-          route="vivariums.unarchive"
-          :params="{ id: props.vivarium.id }"
-        >
-          <Button type="submit" size="sm">{{ t('vivariums.unarchive') }}</Button>
-        </Form>
-      </AlertDescription>
-    </Alert>
-
     <header class="grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div class="overflow-hidden rounded-lg border">
         <VivariumPicture :vivarium="props.vivarium" />

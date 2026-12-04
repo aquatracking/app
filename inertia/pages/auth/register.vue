@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import AppLayout from '~/layouts/app.vue'
+import IsolatedLayout from '~/layouts/isolated.vue'
 import { Head } from '@inertiajs/vue3'
 import { Form, Link } from '@adonisjs/inertia/vue'
 import { Input } from '~/components/ui/input'
@@ -14,7 +14,7 @@ import PreferenceFields from '~/components/users/preference_fields.vue'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '~/components/ui/field'
 
-defineOptions({ layout: AppLayout })
+defineOptions({ layout: IsolatedLayout })
 
 const props = defineProps<{
   token: string

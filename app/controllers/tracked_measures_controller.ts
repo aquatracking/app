@@ -36,7 +36,9 @@ export default class TrackedMeasuresController {
       : await this.trackedMeasureService.addableTypes(vivarium)
 
     return inertia.render('tracked_measures/index', {
-      vivarium: VivariumTransformer.transform(vivarium, auth.getUserOrFail()),
+      vivarium: VivariumTransformer.transform(vivarium, auth.getUserOrFail()).useVariant(
+        'forViewer'
+      ),
       trackedMeasures: TrackedMeasureTransformer.transform(trackedMeasures, (code: string) =>
         this.catalog.recommendedFor(code, vivarium.waterType)
       ),

@@ -10,7 +10,6 @@ import { useDates } from '~/composables/use_dates'
 import { Link, useRouter } from '@adonisjs/inertia/vue'
 import { useMeasures } from '~/composables/use_measures'
 import { STATUS_COLORS, STATUS_ICONS, useTargetRanges } from '~/composables/use_target_ranges'
-import { Alert, AlertDescription } from '~/components/ui/alert'
 import ReadingForm from '~/components/measures/reading_form.vue'
 import { Dialog, DialogContent } from '~/components/ui/dialog'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
@@ -112,10 +111,6 @@ function closeEdit(open: boolean) {
         </label>
       </div>
     </div>
-
-    <Alert v-if="props.vivarium.isArchived">
-      <AlertDescription>{{ t('vivariums.archived_banner') }}</AlertDescription>
-    </Alert>
 
     <p
       v-if="props.readings.data.length === 0"

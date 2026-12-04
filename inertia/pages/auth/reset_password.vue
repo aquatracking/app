@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3'
-import AppLayout from '~/layouts/app.vue'
+import IsolatedLayout from '~/layouts/isolated.vue'
 import { Form, Link } from '@adonisjs/inertia/vue'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
@@ -8,7 +8,7 @@ import PasswordFields from '~/components/users/password_fields.vue'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { FieldGroup } from '~/components/ui/field'
 
-defineOptions({ layout: AppLayout })
+defineOptions({ layout: IsolatedLayout })
 
 const props = defineProps<{ token: string; valid: boolean }>()
 

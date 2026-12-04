@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AppLayout from '~/layouts/app.vue'
+import IsolatedLayout from '~/layouts/isolated.vue'
 import { Head, usePage } from '@inertiajs/vue3'
 import { Form, Link } from '@adonisjs/inertia/vue'
 import { Input } from '~/components/ui/input'
@@ -8,7 +8,7 @@ import { useI18n } from '~/composables/use_i18n'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Field, FieldError, FieldGroup, FieldLabel } from '~/components/ui/field'
 
-defineOptions({ layout: AppLayout })
+defineOptions({ layout: IsolatedLayout })
 
 const { t } = useI18n()
 const page = usePage()

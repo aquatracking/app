@@ -114,7 +114,7 @@ export default class VivariumsController {
     const user = auth.getUserOrFail()
 
     return inertia.render('vivariums/edit', {
-      vivarium: VivariumTransformer.transform(vivarium, user),
+      vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forViewer'),
       today: DateTime.now().setZone(user.timezone).toISODate()!,
       kinds: VivariumKindTransformer.transform([...VIVARIUM_KINDS]),
       waterTypes: [...WATER_TYPES],

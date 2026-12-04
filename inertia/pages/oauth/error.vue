@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3'
-import AppLayout from '~/layouts/app.vue'
+import IsolatedLayout from '~/layouts/isolated.vue'
 import { Link } from '@adonisjs/inertia/vue'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
 
-defineOptions({ layout: AppLayout })
+defineOptions({ layout: IsolatedLayout })
 
 /**
  * An invalid authorization request (docs/features/08-mcp.md): the error

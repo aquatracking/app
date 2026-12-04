@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { Form } from '@adonisjs/inertia/vue'
 import { Head } from '@inertiajs/vue3'
-import AppLayout from '~/layouts/app.vue'
+import IsolatedLayout from '~/layouts/isolated.vue'
 import { Input } from '~/components/ui/input'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
@@ -13,7 +13,7 @@ import PreferenceFields from '~/components/users/preference_fields.vue'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Field, FieldError, FieldGroup, FieldLabel } from '~/components/ui/field'
 
-defineOptions({ layout: AppLayout })
+defineOptions({ layout: IsolatedLayout })
 
 const props = defineProps<{ locales: string[]; timezones: string[] }>()
 
