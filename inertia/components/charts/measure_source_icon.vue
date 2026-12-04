@@ -6,9 +6,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '~/components/ui/tooltip
 /**
  * Marks a value sent by a sensor, named in a tooltip and for screen
  * readers (docs/features/12-sensors.md). Nothing for a reading.
+ * "focusable" opens the tooltip from the keyboard, outside of a link.
  */
 const props = defineProps<{
   source: { source: 'manual' } | { source: 'device'; deviceName: string } | null
+  focusable?: boolean
 }>()
 
 const { t } = useI18n()
@@ -21,6 +23,7 @@ const { t } = useI18n()
         role="img"
         class="inline-flex align-middle"
         data-source="device"
+        :tabindex="props.focusable ? 0 : undefined"
         :aria-label="t('charts.from_device', { name: props.source.deviceName })"
       >
         <Radio class="size-3.5" aria-hidden="true" />

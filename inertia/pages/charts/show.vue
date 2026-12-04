@@ -198,13 +198,27 @@ const MAX_HOURS_SPAN = 2 * DAY_MS
 const MAX_DAYS_SPAN = 62 * DAY_MS
 
 /**
+ * Whether an instant is a local midnight of the user.
+ */
+function isMidnight(tick: number | Date) {
+  const time = new Intl.DateTimeFormat('en', {
+    timeZone: page.props.timezone,
+    hourCycle: 'h23',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(tick)
+  return time === '00:00'
+}
+
+/**
  * Labels of the time axis, in the time zone of the user: hours on the
- * shortest spans, days on short spans, months beyond.
+ * shortest spans (the day on a midnight), days on short spans, months
+ * beyond.
  */
 function formatTick(tick: number | Date) {
   const span = xDomain.value[1] - xDomain.value[0]
   const parts: Intl.DateTimeFormatOptions =
-    span <= MAX_HOURS_SPAN
+    span <= MAX_HOURS_SPAN && !isMidnight(tick)
       ? { hour: '2-digit', minute: '2-digit' }
       : span <= MAX_DAYS_SPAN
         ? { day: 'numeric', month: 'short' }
@@ -398,7 +412,7 @@ function changeType(event: Event) {
             <dt class="text-sm text-muted-foreground">{{ t('charts.stats.last') }}</dt>
             <dd class="tabular-nums">
               {{ value(props.series.stats.last.value) }}
-              <MeasureSourceIcon :source="props.series.stats.lastSource" />
+              <MeasureSourceIcon :source="props.series.stats.lastSource" focusable />
               <span class="block text-sm text-muted-foreground">{{
                 formatDateTime(props.series.stats.last.measuredAt)
               }}</span>

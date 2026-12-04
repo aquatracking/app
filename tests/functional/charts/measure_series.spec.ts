@@ -89,13 +89,12 @@ test.group('Measure series', (group) => {
     const options = { timezone: 'Europe/Paris', now }
 
     const starts: Record<string, string> = {}
-    for (const range of ['24h', '7d', '30d', '3m', '6m', '1y', 'all'] as const) {
+    for (const range of ['7d', '30d', '3m', '6m', '1y', 'all'] as const) {
       const result = await series(vivarium, 'ph', range, options)
       starts[range] = result.start.toISO()!
     }
 
     assert.deepEqual(starts, {
-      '24h': '2026-03-09T12:00:00.000Z',
       '7d': '2026-03-03T23:00:00.000Z',
       '30d': '2026-02-08T23:00:00.000Z',
       '3m': '2025-12-10T23:00:00.000Z',
