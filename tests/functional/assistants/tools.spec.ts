@@ -262,7 +262,7 @@ test.group('Assistants: tools', (group) => {
   }) => {
     const { user, vivarium } = await vivariumTracking(['ph'])
     const ph = await MeasureType.findByOrFail('code', 'ph')
-    const start = DateTime.utc().minus({ days: 300 }).startOf('day')
+    const start = DateTime.utc().minus({ days: 310 }).startOf('day')
     await Measure.createMany(
       Array.from({ length: 150 }, (_, index) => ({
         vivariumId: vivarium.id,
