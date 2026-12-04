@@ -8,7 +8,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Utilisateur** (`User`) — Personne qui a un compte sur l'instance. Possède des vivariums. A un prénom, un nom facultatif, un email (identifiant de connexion, non modifiable en 2.0), une langue et un fuseau horaire.
 
-**Administrateur** (`User.isAdmin`) — Utilisateur qui gère l'instance : invitations, comptes. Un administrateur **ne voit pas** les vivariums des autres utilisateurs. Il y a toujours au moins un administrateur.
+**Administrateur** (`User.isAdmin`) — Utilisateur qui gère l'instance : invitations, comptes. Un administrateur **ne voit pas** les vivariums des autres utilisateurs, sauf ceux dont il est membre, comme tout utilisateur. Il y a toujours au moins un administrateur.
 
 **Installation** (`setup`) — État de l'instance tant qu'aucun utilisateur n'existe. Seul l'écran de création du premier administrateur est accessible.
 
@@ -48,6 +48,12 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Archivage** (`Vivarium.archivedAt`) — Un vivarium archivé est un bac démonté ou vendu. Il reste consultable avec tout son historique, mais il est en **lecture seule** : ni modification du vivarium (informations, image), ni relevé (création, modification, suppression), ni changement des mesures suivies. Seule action possible : le désarchiver. Un vivarium non archivé est **en service** (`Vivarium.active` dans le code) : c'est lui qu'affiche la page d'accueil. C'est le seul moyen pour un utilisateur de retirer un vivarium : il n'y a pas de suppression (voir [data-model](data-model.md)).
 
+**Propriétaire** (`Vivarium.userId`) — Utilisateur qui a créé un vivarium. Un vivarium a toujours un et un seul propriétaire ; lui seul en modifie les informations, l'image et les mesures suivies, l'archive, le désarchive et en gère le partage. Le vivarium est supprimé avec son compte, y compris pour ses membres. Libellés : « propriétaire » (fr), « owner » (en).
+
+**Membre** (`VivariumMember`) — Utilisateur, autre que le propriétaire, avec qui un vivarium est partagé. Il le consulte et en saisit, corrige et supprime les relevés, comme le propriétaire ; il ne touche pas au reste du vivarium. Le vivarium apparaît sur son accueil parmi les siens, avec le nom du propriétaire. Un membre peut quitter le vivarium à tout moment. Libellés : « membre » (fr), « member » (en).
+
+**Partage** — Fait de donner à d'autres utilisateurs l'accès à un vivarium, et l'ensemble de ses membres. Le propriétaire ajoute un membre par l'email de son compte sur l'instance ; l'accès est immédiat, sans acceptation. Libellés : « partager », « partagé avec », « partagé par » (fr) ; « share », « shared with », « shared by » (en).
+
 **Tableau de bord** (`vivariums.show`) — Page d'un vivarium : en-tête, une tuile par mesure suivie, accès au relevé, à l'historique et aux graphes.
 
 **Tuile** (`Tile`) — Carré du tableau de bord pour une mesure suivie : dernière valeur, ancienneté, variation et mini-courbe.
@@ -84,13 +90,13 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 ## Assistants
 
-**Assistant** — IA (Claude, ChatGPT…) qui consulte les vivariums d'un utilisateur et saisit des relevés en son nom, avec ses droits, au travers d'une application connectée. **Libellé d'interface et de spec** seulement : ce n'est pas une entité. Un assistant ne supprime jamais rien : ni relevé, ni mesure.
+**Assistant** — IA (Claude, ChatGPT…) qui consulte les vivariums d'un utilisateur (les siens et ceux dont il est membre) et saisit des relevés en son nom, avec ses droits, au travers d'une application connectée. **Libellé d'interface et de spec** seulement : ce n'est pas une entité. Un assistant ne supprime jamais rien : ni relevé, ni mesure.
 
 **Serveur MCP** (`/mcp`) — Point d'accès de l'instance auquel un assistant se branche. Terme technique : employé dans les specs, et dans l'interface seulement là où l'on explique comment brancher un assistant.
 
 **Application connectée** (`ConnectedApp`) — Autorisation qu'un utilisateur a donnée à un client d'assistant (claude.ai, chatgpt.com…) d'accéder à ses vivariums. Une seule par utilisateur et par client : se reconnecter la remplace. Porte des droits d'accès, une date de création et une dernière utilisation ; expire après 90 jours sans usage ; l'utilisateur peut la révoquer. Un administrateur ne voit pas celles des autres utilisateurs. Libellés : « application connectée » (fr), « connected app » (en).
 
-**Droits d'accès** (`ConnectedApp.scopes`) — `read` (lire vivariums, dernières valeurs, historique, séries) ou `read` et `write` (en plus, créer un relevé et modifier un relevé sans rien en retirer). Valent pour tous les vivariums de l'utilisateur, archivés compris en lecture. Libellés : « lecture seule », « lecture et saisie » (fr) ; « read only », « read and write » (en).
+**Droits d'accès** (`ConnectedApp.scopes`) — `read` (lire vivariums, dernières valeurs, historique, séries) ou `read` et `write` (en plus, créer un relevé et modifier un relevé sans rien en retirer). Valent pour tous les vivariums de l'utilisateur, ceux dont il est propriétaire comme ceux dont il est membre, archivés compris en lecture. Libellés : « lecture seule », « lecture et saisie » (fr) ; « read only », « read and write » (en).
 
 ## Feuille de route
 
@@ -121,8 +127,6 @@ Termes réservés aux features prévues dans la [feuille de route](vision.md#feu
 **Tâche récurrente** — Action à refaire à intervalle régulier sur un vivarium (« changer 15 L chaque semaine »), liée à une catégorie d'entrée du journal. **Échéance** — Date à laquelle une tâche récurrente est à refaire, calculée depuis la dernière entrée de sa catégorie ; ou date à laquelle une mesure arrive à péremption.
 
 **Péremption** — Durée, propre à chaque type de mesure, au-delà de laquelle la dernière valeur n'est plus représentative de l'état du bac. Produit une échéance de test.
-
-**Partage** — Accès d'autres utilisateurs à un vivarium.
 
 **Conseiller** (`Advisor`) — IA intégrée à l'instance qui analyse d'elle-même les données d'un vivarium et donne des conseils. Lecture seule. Facultatif, désactivé par défaut pour chaque utilisateur. À ne pas confondre avec un **assistant**, IA externe branchée par une application connectée. Libellés : « conseiller » (fr), « advisor » (en).
 

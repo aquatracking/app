@@ -80,7 +80,9 @@ Chaque feature livre aussi ses outils MCP ([08](features/08-mcp.md)), au même t
 - **Sécurité du compte** : double authentification (TOTP, sans brique Adonis), liste des sessions et « déconnecter tous les appareils ». Le session tagging de `@adonisjs/session` liste et détruit les sessions d'un utilisateur, mais pas avec le store `cookie` actuel : passer au store `database`, ce qui lève aussi la [limite des sessions](architecture.md#besoin--brique-adonis) (une copie du cookie reste valide sans limite de durée).
 - **Export des données** : un utilisateur récupère ses vivariums et leur historique.
 - **Hors ligne** : consulter les dernières pages vues sans réseau (cache de données propres à chaque utilisateur, à vider à la déconnexion), puis saisir des relevés hors ligne, envoyés à la reconnexion (file d'attente, conflits de minute, CSRF). L'application installable ([09](features/09-pwa.md)) ne met en cache que les assets et la page hors ligne.
-- **Partage** d'un vivarium avec d'autres utilisateurs (table de membres), par exemple deux personnes d'un foyer qui entretiennent le même bac.
+- **Partage** d'un vivarium avec d'autres utilisateurs, ses membres, par exemple deux personnes d'un foyer qui entretiennent le même bac. Spec : [10-sharing](features/10-sharing.md).
+- **Transfert de propriété** : le propriétaire d'un vivarium partagé le donne à l'un de ses membres, par exemple avant la suppression de son compte, qui supprime aujourd'hui le vivarium pour ses membres aussi. Dépend de : Partage.
+- **Auteur des relevés** : sur un vivarium partagé, savoir qui a saisi chaque mesure et l'afficher dans l'historique. À trancher dans la spec : un relevé n'est pas une entité ([ADR 0006](adr/0006-releve-sans-entite.md)) et peut mêler plusieurs auteurs (saisir la même minute le complète) ; dire si une correction change l'auteur ou s'ajoute comme « modifié par ». Les mesures existantes n'auront pas d'auteur. Dépend de : Partage.
 
 ## Hors périmètre
 
