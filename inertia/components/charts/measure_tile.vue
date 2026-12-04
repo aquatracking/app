@@ -13,7 +13,8 @@ import { STATUS_COLORS, STATUS_ICONS, useTargetRanges } from '~/composables/use_
 /**
  * A tile of the dashboard (docs/features/07-charts.md): the last value of
  * a tracked measure, its age, its variation and the curve of the last 30
- * days. With a target range, a badge with an icon and a label give the
+ * days; a last value of a sensor names it in the title of its age, and
+ * its variation is over 24 h (docs/features/12-sensors.md). With a target range, a badge with an icon and a label give the
  * status of the last value (docs/features/10-target-ranges.md); the
  * colour is never the only information. The line of the badge keeps its
  * height without a status, so that the values of a row line up. Opens
@@ -34,6 +35,18 @@ const HEIGHT = 32
  * the value axis computed by the server (minimum span of the type), as
  * SVG coordinates.
  */
+/**
+ * Full date of the last value, with its sensor if it sent it.
+ */
+const lastTitle = computed(() => {
+  const { last, lastSource } = props.tile
+  if (!last) return undefined
+  const date = formatDateTime(last.measuredAt)
+  return lastSource?.source === 'device'
+    ? `${date} · ${t('charts.tiles.from_device', { name: lastSource.deviceName })}`
+    : date
+})
+
 const sparkline = computed(() => {
   const { start, end, points, valueAxis } = props.tile.sparkline
   if (points.length < 2 || !valueAxis) {
@@ -79,16 +92,18 @@ const sparkline = computed(() => {
           >
         </p>
         <p class="flex flex-wrap justify-between gap-x-2 text-sm text-muted-foreground">
-          <time
-            :datetime="props.tile.last.measuredAt"
-            :title="formatDateTime(props.tile.last.measuredAt)"
-            >{{ formatRelative(props.tile.last.measuredAt) }}</time
-          >
-          <VariationLabel
-            v-if="props.tile.variation !== null"
-            :value="props.tile.variation"
-            :decimals="props.tile.measureType.decimals"
-          />
+          <time :datetime="props.tile.last.measuredAt" :title="lastTitle">{{
+            formatRelative(props.tile.last.measuredAt)
+          }}</time>
+          <span v-if="props.tile.variation !== null">
+            <VariationLabel
+              :value="props.tile.variation"
+              :decimals="props.tile.measureType.decimals"
+            />
+            <template v-if="props.tile.variationPeriod === 'day'">
+              {{ t('charts.tiles.over_day') }}</template
+            >
+          </span>
         </p>
         <svg
           v-if="sparkline"

@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon'
 import { inject } from '@adonisjs/core'
+import Device from '#models/device'
 import Vivarium from '#models/vivarium'
 import type User from '#models/user'
 import { errors as lucidErrors } from '@adonisjs/lucid'
@@ -9,7 +10,10 @@ import VivariumPolicy from '#policies/vivarium_policy'
 import ReadingTransformer from '#transformers/reading_transformer'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import MeasureTypeTransformer from '#transformers/measure_type_transformer'
-import { ReadingService, type Reading } from '#services/reading_service'
+import { ReadingService, type Reading, type HistorySource } from '#services/reading_service'
+import { historyQs } from '#helpers/history_qs'
+import { DeviceMeasureService } from '#services/device_measure_service'
+import DeviceMeasureTransformer from '#transformers/device_measure_transformer'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
 import MeasureTypeDefinitionTransformer from '#transformers/measure_type_definition_transformer'
 
@@ -23,7 +27,8 @@ import MeasureTypeDefinitionTransformer from '#transformers/measure_type_definit
 export default class MeasuresController {
   constructor(
     protected readingService: ReadingService,
-    protected trackedMeasureService: TrackedMeasureService
+    protected trackedMeasureService: TrackedMeasureService,
+    protected deviceMeasureService: DeviceMeasureService
   ) {}
 
   /**
@@ -36,14 +41,16 @@ export default class MeasuresController {
       meta: await this.validationMeta(auth.getUserOrFail().timezone, vivarium),
     })
 
-    const measures = await this.readingService.create(vivarium, data)
+    const count = await this.readingService.create(vivarium, data)
 
-    session.notify('success', i18n.t('measures.reading.created', { count: measures.length }))
+    session.notify('success', i18n.t('measures.reading.created', { count }))
     return response.redirect().toRoute('vivariums.show', { id: vivarium.id })
   }
 
   /**
    * History: a page of readings, optionally filtered by type ("?type=").
+   * With "?source=" ("devices" or the id of a sensor), the measures of
+   * the sensors instead, one per line (docs/features/12-sensors.md).
    */
   async index({ params, auth, bouncer, request, inertia }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
@@ -93,7 +100,7 @@ export default class MeasuresController {
     return response
       .redirect()
       .withQs(false)
-      .toRoute('measures.index', { id: vivarium.id }, { qs: this.historyQs(request.qs()) })
+      .toRoute('measures.index', { id: vivarium.id }, { qs: historyQs(request.qs()) })
   }
 
   async destroyReading({ params, bouncer, request, response, session, i18n }: HttpContext) {
@@ -107,7 +114,7 @@ export default class MeasuresController {
     return response
       .redirect()
       .withQs(false)
-      .toRoute('measures.index', { id: vivarium.id }, { qs: this.historyQs(request.qs()) })
+      .toRoute('measures.index', { id: vivarium.id }, { qs: historyQs(request.qs()) })
   }
 
   /**
@@ -132,32 +139,60 @@ export default class MeasuresController {
     }
   }
 
-  /**
-   * Filter and page of the history in the query string. A missing or
-   * invalid page is the first one. The redirections to the history carry
-   * only these, not the raw query string ("withQs(false)"), which
-   * "forwardQueryString" (config/app.ts) would forward as is.
-   */
-  private historyQs(qs: Record<string, unknown>) {
-    const page = Number.parseInt(String(qs.page ?? ''), 10)
-    const type = typeof qs.type === 'string' && qs.type !== '' ? qs.type : null
-    return {
-      ...(type ? { type } : {}),
-      ...(Number.isInteger(page) && page > 1 ? { page } : {}),
-    }
-  }
-
   private async historyProps(vivarium: Vivarium, qs: Record<string, unknown>, user: User) {
-    const { type = null, page = 1 } = this.historyQs(qs)
-    const { readings, meta } = await this.readingService.history(vivarium, { page, code: type })
-    const measuredTypes = await this.readingService.measuredTypes(vivarium)
+    const { type = null, page = 1, source = null } = historyQs(qs)
+    const devices = await Device.query()
+      .where('vivarium_id', vivarium.id)
+      .select('id', 'name')
+      .orderByRaw('lower(name)')
     const targetRanges = await this.trackedMeasureService.targetRanges(vivarium)
+
+    /**
+     * A source that is neither "devices" nor a sensor of the vivarium
+     * lists nothing.
+     */
+    const known = source === 'devices' || devices.some(({ id }) => id === source)
+    const historySource: HistorySource | null = source === null ? 'manual' : known ? source : null
+    const measuredTypes = historySource
+      ? await this.readingService.measuredTypes(
+          vivarium,
+          historySource === 'devices' ? 'device' : historySource
+        )
+      : []
+
+    const readingsPage =
+      source === null
+        ? await this.readingService.history(vivarium, { page, code: type })
+        : { readings: [], meta: undefined }
+    const deviceMeasures =
+      source !== null
+        ? await this.deviceMeasureService.history(vivarium, {
+            page,
+            code: type,
+            deviceId: known ? (source === 'devices' ? null : source) : null,
+            none: !known,
+          })
+        : null
 
     return {
       vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forViewer'),
-      readings: ReadingTransformer.paginate(readings, meta, user.timezone, targetRanges),
+      readings: ReadingTransformer.paginate(
+        readingsPage.readings,
+        readingsPage.meta ?? { total: 0, perPage: 20, currentPage: 1, lastPage: 1 },
+        user.timezone,
+        targetRanges
+      ),
+      deviceMeasures: deviceMeasures
+        ? DeviceMeasureTransformer.paginate(
+            deviceMeasures.all(),
+            deviceMeasures.getMeta(),
+            targetRanges
+          )
+        : null,
+      devices: devices.map(({ id, name }) => ({ id, name })),
       measuredTypes: MeasureTypeTransformer.transform(measuredTypes),
       type,
+      source,
     }
   }
 }

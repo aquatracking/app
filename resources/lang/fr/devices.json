@@ -1,0 +1,100 @@
+{
+  "link": "Capteurs",
+  "description": "Un capteur envoie lui-même les mesures de ce bac, par exemple depuis Home Assistant. Elles s'ajoutent aux tuiles et aux graphes.",
+  "empty": "Aucun capteur sur ce bac. Un capteur envoie lui-même ses mesures, par exemple un thermomètre suivi par Home Assistant.",
+  "empty_owner": "Créez un capteur pour obtenir son jeton et le guide Home Assistant.",
+  "new": "Nouveau capteur",
+  "name": "Nom",
+  "name_hint": "Par exemple « Thermomètre ». Il désigne ses mesures dans l'historique.",
+  "create": "Créer",
+  "cancel": "Annuler",
+  "close": "Fermer",
+  "save": "Enregistrer",
+  "active": "Actif",
+  "disabled_badge": "Désactivé",
+  "last_send": {
+    "never": "Jamais envoyé",
+    "at": "Dernier envoi {date}",
+    "accepted": "accepté",
+    "partial": "en partie refusé",
+    "rejected": "refusé"
+  },
+  "actions": "Actions du capteur {name}",
+  "menu": {
+    "delete_measures": "Supprimer des mesures",
+    "rename": "Renommer",
+    "regenerate_token": "Régénérer le jeton",
+    "disable": "Désactiver",
+    "enable": "Réactiver",
+    "delete": "Supprimer"
+  },
+  "rename_title": "Renommer {name}",
+  "regenerate_confirm": {
+    "title": "Régénérer le jeton de {name} ?",
+    "description": "L'ancien jeton cessera de fonctionner aussitôt : remplacez-le dans Home Assistant avec le nouveau.",
+    "submit": "Régénérer"
+  },
+  "disable_confirm": {
+    "title": "Désactiver {name} ?",
+    "description": "Ses envois seront refusés. Ses mesures restent. Vous pourrez le réactiver avec un nouveau jeton.",
+    "submit": "Désactiver"
+  },
+  "delete_confirm": {
+    "title": "Supprimer {name} ?",
+    "description": "Ce capteur n'a aucune mesure : il sera supprimé définitivement, avec son jeton.",
+    "submit": "Supprimer"
+  },
+  "period": {
+    "title": "Supprimer des mesures de {name}",
+    "description": "Seules les mesures de ce capteur sont supprimées, ni les relevés ni celles des autres capteurs.",
+    "from": "Début",
+    "to": "Fin (comprise)",
+    "type": "Paramètre",
+    "all_types": "Tous les paramètres",
+    "count": "{count, plural, =0 {Aucune mesure sur cette période.} one {# mesure sera supprimée.} other {# mesures seront supprimées.}}",
+    "submit": "Supprimer"
+  },
+  "token": {
+    "title": "Jeton de {name}",
+    "description": "Copiez-le maintenant : il ne sera plus affiché. Sinon, régénérez-en un.",
+    "label": "Jeton",
+    "copy": "Copier",
+    "copied": "Copié"
+  },
+  "guide": {
+    "title": "Guide Home Assistant",
+    "intro": "Rien à installer : ajoutez une commande REST et une automatisation à votre configuration. Remplacez l'entité par celle de votre capteur, et le jeton par le vôtre, de préférence gardé dans secrets.yaml.",
+    "triggers": "Deux déclencheurs : un changement d'état envoie aussitôt, l'envoi toutes les 5 minutes garde la tuile à jour quand la valeur ne bouge pas. Plus d'un envoi par minute ne sert à rien : seul le dernier de la minute est gardé.",
+    "parameters": "Paramètres suivis de ce bac, avec leur code et leur unité. L'entité Home Assistant doit être dans la même unité.",
+    "no_parameters": "Ce bac ne suit aucun paramètre : ajoutez des paramètres suivis, sinon les envois seront refusés.",
+    "result": "Le résultat de chaque envoi s'affiche ici, comme dernier envoi du capteur.",
+    "copy": "Copier le YAML",
+    "token_placeholder": "VOTRE_JETON"
+  },
+  "created": "Capteur {name} créé.",
+  "renamed": "Capteur renommé en {name}.",
+  "token_regenerated": "Nouveau jeton pour {name}.",
+  "disabled": "{name} est désactivé.",
+  "enabled": "{name} est réactivé.",
+  "deleted": "Capteur {name} supprimé.",
+  "measure_deleted": "Mesure supprimée.",
+  "period_deleted": "{count, plural, =0 {Aucune mesure de {name} supprimée.} one {# mesure de {name} supprimée.} other {# mesures de {name} supprimées.}}",
+  "reasons": {
+    "not_tracked": "Le paramètre {type} n'est pas suivi sur ce bac.",
+    "out_of_bounds": "La valeur du paramètre {type} n'est pas plausible.",
+    "vivarium_archived": "Le bac est archivé.",
+    "before_start": "Le bac n'est pas encore mis en service.",
+    "invalid_body": "Le contenu de l'envoi n'a pas le format attendu.",
+    "manual_exists": "Un relevé du paramètre {type} existe déjà à cette minute."
+  },
+  "history": {
+    "source": "Source",
+    "readings": "Relevés",
+    "all": "Tous les capteurs",
+    "empty": "Aucune mesure de capteur.",
+    "delete": "Supprimer",
+    "delete_title": "Supprimer la mesure du {date} ?",
+    "delete_description": "{type} : {value}, envoyée par {name}. Elle sera supprimée définitivement.",
+    "actions": "Supprimer la mesure de {type} du {date}"
+  }
+}

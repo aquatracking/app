@@ -6,12 +6,15 @@
 /// <reference path="./manifest.d.ts" />
 import type { InferData, InferVariants } from '@adonisjs/core/types/transformers'
 import type { InferSharedProps, InferFlashData } from '@adonisjs/inertia/types'
+import type AssistantDeviceTransformer from '#transformers/assistant_device_transformer'
 import type AssistantReadingTransformer from '#transformers/assistant_reading_transformer'
 import type AssistantSeriesTransformer from '#transformers/assistant_series_transformer'
 import type AssistantTargetRangeTransformer from '#transformers/assistant_target_range_transformer'
 import type AssistantTileTransformer from '#transformers/assistant_tile_transformer'
 import type AssistantVivariumTransformer from '#transformers/assistant_vivarium_transformer'
 import type ConnectedAppTransformer from '#transformers/connected_app_transformer'
+import type DeviceMeasureTransformer from '#transformers/device_measure_transformer'
+import type DeviceTransformer from '#transformers/device_transformer'
 import type InvitationTransformer from '#transformers/invitation_transformer'
 import type MeasureSeriesTransformer from '#transformers/measure_series_transformer'
 import type MeasureTransformer from '#transformers/measure_transformer'
@@ -27,6 +30,10 @@ import type VivariumTransformer from '#transformers/vivarium_transformer'
 import type InertiaMiddleware from '#middleware/inertia_middleware'
 
 export namespace Data {
+  export type AssistantDevice = InferData<AssistantDeviceTransformer>
+  export namespace AssistantDevice {
+    export type Variants = InferVariants<AssistantDeviceTransformer>
+  }
   export type AssistantReading = InferData<AssistantReadingTransformer>
   export namespace AssistantReading {
     export type Variants = InferVariants<AssistantReadingTransformer>
@@ -50,6 +57,14 @@ export namespace Data {
   export type ConnectedApp = InferData<ConnectedAppTransformer>
   export namespace ConnectedApp {
     export type Variants = InferVariants<ConnectedAppTransformer>
+  }
+  export type DeviceMeasure = InferData<DeviceMeasureTransformer>
+  export namespace DeviceMeasure {
+    export type Variants = InferVariants<DeviceMeasureTransformer>
+  }
+  export type Device = InferData<DeviceTransformer>
+  export namespace Device {
+    export type Variants = InferVariants<DeviceTransformer>
   }
   export type Invitation = InferData<InvitationTransformer>
   export namespace Invitation {

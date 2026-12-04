@@ -54,6 +54,15 @@ router.post('/mcp', [controllers.Mcp, 'handle']).use(middleware.mcpAuth()).as('m
 router.get('/mcp', [controllers.Mcp, 'methodNotAllowed']).as('mcp.get')
 router.delete('/mcp', [controllers.Mcp, 'methodNotAllowed']).as('mcp.delete')
 
+/**
+ * Sends of the sensors (docs/features/12-sensors.md), authenticated by
+ * the token of a sensor, without session nor CSRF token.
+ */
+router
+  .post('/api/device/measures', [controllers.DeviceApis, 'store'])
+  .use(middleware.deviceAuth())
+  .as('device_api.store')
+
 router.get('/setup', [controllers.Setup, 'show'])
 router.post('/setup', [controllers.Setup, 'store']).use(setupThrottle)
 
@@ -170,6 +179,28 @@ router
           .delete('/members/:memberId', [controllers.VivariumMembers, 'destroy'])
           .where('memberId', router.matchers.uuid())
         router.delete('/membership', [controllers.VivariumMembers, 'leave'])
+
+        /**
+         * Sensors (docs/features/12-sensors.md): the sensors page, their
+         * management (owner) and the deletion of their measures (owner
+         * and members).
+         */
+        router.get('/devices', [controllers.Devices, 'index'])
+        router.post('/devices', [controllers.Devices, 'store'])
+        router
+          .group(() => {
+            router.patch('/', [controllers.Devices, 'update'])
+            router.post('/token', [controllers.Devices, 'regenerateToken'])
+            router.post('/disable', [controllers.Devices, 'disable'])
+            router.post('/enable', [controllers.Devices, 'enable'])
+            router.delete('/', [controllers.Devices, 'destroy'])
+            router.delete('/measures', [controllers.DeviceMeasures, 'destroyPeriod'])
+          })
+          .prefix('/devices/:deviceId')
+          .where('deviceId', router.matchers.uuid())
+        router
+          .delete('/device-measures/:measureId', [controllers.DeviceMeasures, 'destroy'])
+          .where('measureId', router.matchers.uuid())
       })
       .prefix('/vivariums/:id')
       .where('id', router.matchers.uuid())

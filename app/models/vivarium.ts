@@ -1,6 +1,7 @@
 import { compose } from '@adonisjs/core/helpers'
 import { belongsTo, hasMany, scope } from '@adonisjs/lucid/orm'
 import User from '#models/user'
+import Device from '#models/device'
 import Measure from '#models/measure'
 import TrackedMeasure from '#models/tracked_measure'
 import VivariumMember from '#models/vivarium_member'
@@ -71,6 +72,12 @@ export default class Vivarium extends compose(VivariumSchema, withUuidV7) {
   declare measures: HasMany<typeof Measure>
 
   /**
+   * Its sensors, active or disabled (docs/features/12-sensors.md).
+   */
+  @hasMany(() => Device)
+  declare devices: HasMany<typeof Device>
+
+  /**
    * Vivariums the user owns or is a member of
    * (docs/features/11-sharing.md).
    */
@@ -111,10 +118,13 @@ export default class Vivarium extends compose(VivariumSchema, withUuidV7) {
   /**
    * Adds the instant of the last reading of each vivarium, as
    * "$extras.lastMeasuredAt" (null without any), in the same query
-   * (docs/features/06-measures.md).
+   * (docs/features/06-measures.md). The measures of the sensors are not
+   * readings (docs/features/12-sensors.md).
    */
   static withLastReading = scope((query: ModelQueryBuilderContract<typeof Vivarium>) => {
-    query.withAggregate('measures', (measures) => measures.max('measured_at').as('lastMeasuredAt'))
+    query.withAggregate('measures', (measures) =>
+      measures.where('source', 'manual').max('measured_at').as('lastMeasuredAt')
+    )
   })
 
   get profile(): VivariumProfile {

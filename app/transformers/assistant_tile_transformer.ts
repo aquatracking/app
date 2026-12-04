@@ -21,7 +21,8 @@ export default class AssistantTileTransformer extends BaseTransformer<Tile> {
   }
 
   toObject() {
-    const { measureType, last, variation, targetRange, status } = this.resource
+    const { measureType, last, lastSource, variation, variationPeriod, targetRange, status } =
+      this.resource
     const definition = this.catalog.find(measureType.code)!
     return {
       code: measureType.code,
@@ -33,8 +34,10 @@ export default class AssistantTileTransformer extends BaseTransformer<Tile> {
       last: last && {
         value: last.value,
         measuredAt: assistantInstant(last.measuredAt, this.timezone),
+        ...lastSource,
       },
       variation,
+      variationPeriod,
       ...targetRange,
       status,
     }

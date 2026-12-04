@@ -45,6 +45,7 @@ router.use([
  * Named middleware, applied route by route in start/routes.ts.
  */
 export const middleware = router.named({
+  deviceAuth: () => import('#middleware/device_auth_middleware'),
   admin: () => import('#middleware/admin_middleware'),
   auth: () => import('#middleware/auth_middleware'),
   guest: () => import('#middleware/guest_middleware'),

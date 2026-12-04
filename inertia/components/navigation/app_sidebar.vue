@@ -8,6 +8,7 @@ import {
   ListChecks,
   LogOut,
   Mail,
+  Radio,
   Settings,
   Shield,
   UserRound,
@@ -90,6 +91,12 @@ const sections = computed<{ label: string; items: Section[] } | null>(() => {
               },
             ]
           : []),
+        {
+          label: t('devices.link'),
+          icon: Radio,
+          href: urlFor('devices.index', params),
+          pages: ['devices/index'],
+        },
         {
           label: t('vivarium_members.link'),
           icon: Users,

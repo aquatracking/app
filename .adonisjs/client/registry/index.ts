@@ -68,6 +68,12 @@ const routes = {
     tokens: [[0,"mcp"]],
     types: placeholder as Registry['mcp.delete']['types'],
   },
+  'device_api.store': {
+    methods: ["POST"],
+    pattern: '/api/device/measures',
+    tokens: [[0,"api"],[0,"device"],[0,"measures"]],
+    types: placeholder as Registry['device_api.store']['types'],
+  },
   'setup.show': {
     methods: ["GET","HEAD"],
     pattern: '/setup',
@@ -331,6 +337,60 @@ const routes = {
     pattern: '/vivariums/:id/membership',
     tokens: [[0,"vivariums"],[1,"id"],[0,"membership"]],
     types: placeholder as Registry['vivarium_members.leave']['types'],
+  },
+  'devices.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/vivariums/:id/devices',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"devices"]],
+    types: placeholder as Registry['devices.index']['types'],
+  },
+  'devices.store': {
+    methods: ["POST"],
+    pattern: '/vivariums/:id/devices',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"devices"]],
+    types: placeholder as Registry['devices.store']['types'],
+  },
+  'devices.update': {
+    methods: ["PATCH"],
+    pattern: '/vivariums/:id/devices/:deviceId',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"devices"],[1,"deviceId"]],
+    types: placeholder as Registry['devices.update']['types'],
+  },
+  'devices.regenerate_token': {
+    methods: ["POST"],
+    pattern: '/vivariums/:id/devices/:deviceId/token',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"devices"],[1,"deviceId"],[0,"token"]],
+    types: placeholder as Registry['devices.regenerate_token']['types'],
+  },
+  'devices.disable': {
+    methods: ["POST"],
+    pattern: '/vivariums/:id/devices/:deviceId/disable',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"devices"],[1,"deviceId"],[0,"disable"]],
+    types: placeholder as Registry['devices.disable']['types'],
+  },
+  'devices.enable': {
+    methods: ["POST"],
+    pattern: '/vivariums/:id/devices/:deviceId/enable',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"devices"],[1,"deviceId"],[0,"enable"]],
+    types: placeholder as Registry['devices.enable']['types'],
+  },
+  'devices.destroy': {
+    methods: ["DELETE"],
+    pattern: '/vivariums/:id/devices/:deviceId',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"devices"],[1,"deviceId"]],
+    types: placeholder as Registry['devices.destroy']['types'],
+  },
+  'device_measures.destroy_period': {
+    methods: ["DELETE"],
+    pattern: '/vivariums/:id/devices/:deviceId/measures',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"devices"],[1,"deviceId"],[0,"measures"]],
+    types: placeholder as Registry['device_measures.destroy_period']['types'],
+  },
+  'device_measures.destroy': {
+    methods: ["DELETE"],
+    pattern: '/vivariums/:id/device-measures/:measureId',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"device-measures"],[1,"measureId"]],
+    types: placeholder as Registry['device_measures.destroy']['types'],
   },
   'admin.users.index': {
     methods: ["GET","HEAD"],

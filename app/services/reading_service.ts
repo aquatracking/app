@@ -14,8 +14,10 @@ import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import ReadingConflictException from '#exceptions/reading_conflict_exception'
 
 /**
- * A reading (docs/CONTEXT.md): the measures of a vivarium at one instant.
- * Not an entity: it exists only through its measures.
+ * A reading (docs/CONTEXT.md): the manual measures of a vivarium at one
+ * instant. Not an entity: it exists only through its measures. The
+ * measures of the sensors at the same instant are not part of it
+ * (docs/features/12-sensors.md, ADR 0010).
  */
 export interface Reading {
   measuredAt: DateTime
@@ -26,6 +28,13 @@ export interface Reading {
 }
 
 export type ReadingData = Infer<typeof readingValidator>
+
+/**
+ * Source of the measures listed by the history
+ * (docs/features/12-sensors.md): the readings, all the sensors, or the id
+ * of one sensor.
+ */
+export type HistorySource = 'manual' | 'device' | (string & {})
 
 /**
  * Readings per page of the history.
@@ -68,7 +77,7 @@ export class ReadingService {
 
   /**
    * The reading of the vivarium at an instant, null when it has no
-   * measure then.
+   * manual measure then.
    */
   async find(vivarium: Vivarium, measuredAt: DateTime): Promise<Reading | null> {
     const measures = await this.measuresQuery(vivarium).where('measured_at', measuredAt.toISO()!)
@@ -80,9 +89,10 @@ export class ReadingService {
 
   /**
    * Creates one measure per value, all at the instant of the reading
-   * truncated to the minute, in one transaction. Refused as a whole when
-   * one of the types already has a measure at this minute: the existing
-   * reading is to be edited instead.
+   * truncated to the minute, in one transaction, and returns their number.
+   * Refused as a whole when one of the types already has a manual measure
+   * at this minute: the existing reading is to be edited instead. A
+   * measure of a sensor at this minute is replaced (ADR 0010).
    */
   async create(vivarium: Vivarium, data: ReadingData) {
     const measuredAt = data.measuredAt.startOf('minute')
@@ -92,16 +102,8 @@ export class ReadingService {
     return this.inTransaction(Object.keys(values), async (trx) => {
       await vivarium.lockUnarchived(trx)
       await this.assertFree(trx, vivarium, measuredAt, types)
-      return Measure.createMany(
-        Object.entries(values).map(([code, value]) => ({
-          vivariumId: vivarium.id,
-          measureTypeId: types.get(code)!.id,
-          value,
-          measuredAt,
-          source: 'manual' as const,
-        })),
-        { client: trx }
-      )
+      await this.write(trx, vivarium, measuredAt, values, types)
+      return Object.keys(values).length
     })
   }
 
@@ -109,8 +111,10 @@ export class ReadingService {
    * Saves the edited form of a reading, in one transaction: a changed
    * value is updated, a filled empty field creates a measure, an emptied
    * field deletes its measure, and all of them move to the new instant.
-   * Moving to a minute that already has one of the types is refused; to
-   * a minute with other types only, both readings become one.
+   * Moving to a minute that already has a manual measure of one of the
+   * types is refused; to a minute with other types only, both readings
+   * become one. A measure of a sensor of one of the types at the new
+   * instant is replaced (ADR 0010).
    *
    * @throws E_ROW_NOT_FOUND when the reading no longer exists, deleted or
    * moved since it was read: it is not created again
@@ -128,49 +132,56 @@ export class ReadingService {
       if (measures.length === 0) {
         throw new lucidErrors.E_ROW_NOT_FOUND()
       }
-      if (!measuredAt.equals(reading.measuredAt)) {
+      const moved = !measuredAt.equals(reading.measuredAt)
+      if (moved) {
         await this.assertFree(trx, vivarium, measuredAt, types)
       }
 
-      const emptied = measures.filter(({ measureType }) => values[measureType.code] === undefined)
-      if (emptied.length > 0) {
+      /**
+       * Moved, every kept measure is deleted then written again at the new
+       * instant, with its id, over a measure of a sensor there; in place,
+       * the kept ones are updated. Emptied fields are deleted.
+       */
+      const removed = moved
+        ? measures
+        : measures.filter(({ measureType }) => values[measureType.code] === undefined)
+      if (removed.length > 0) {
         await Measure.query({ client: trx })
           .whereIn(
             'id',
-            emptied.map(({ id }) => id)
+            removed.map(({ id }) => id)
           )
           .delete()
       }
 
+      const written: Record<string, number> = {}
+      const kept: Record<string, Measure> = {}
       for (const [code, value] of Object.entries(values)) {
         const measure = measures.find(({ measureType }) => measureType.code === code)
-        if (measure) {
-          measure.merge({ value, measuredAt })
+        if (measure && !moved) {
+          measure.merge({ value })
           await measure.useTransaction(trx).save()
         } else {
-          await Measure.create(
-            {
-              vivariumId: vivarium.id,
-              measureTypeId: types.get(code)!.id,
-              value,
-              measuredAt,
-              source: 'manual',
-            },
-            { client: trx }
-          )
+          written[code] = value
+          if (measure) {
+            kept[code] = measure
+          }
         }
       }
+      await this.write(trx, vivarium, measuredAt, written, types, kept)
     })
   }
 
   /**
-   * Deletes all the measures of the reading. Returns their number.
+   * Deletes all the manual measures of the reading, not those of the
+   * sensors at the same instant. Returns their number.
    */
   async destroy(vivarium: Vivarium, reading: Reading) {
     return db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
       const deleted = await Measure.query({ client: trx })
         .where('vivarium_id', vivarium.id)
+        .where('source', 'manual')
         .where('measured_at', reading.measuredAt.toISO()!)
         .delete()
       return Number(deleted[0])
@@ -194,6 +205,7 @@ export class ReadingService {
     const instants = await db
       .from('measures')
       .where('vivarium_id', vivarium.id)
+      .where('source', 'manual')
       /**
        * An unknown code filters out everything.
        */
@@ -228,20 +240,31 @@ export class ReadingService {
   }
 
   /**
-   * Types with at least one measure on the vivarium, tracked or not, in
-   * catalog order: the filters of the history.
+   * Types with at least one measure of the source on the vivarium,
+   * tracked or not, in catalog order: the filters of the history. The
+   * source is the readings ("manual", by default), the sensors
+   * ("device"), or one sensor (its id).
    */
-  measuredTypes(vivarium: Vivarium) {
+  measuredTypes(vivarium: Vivarium, source: HistorySource = 'manual') {
     return MeasureType.query()
       .whereIn(
         'id',
-        db.from('measures').where('vivarium_id', vivarium.id).select('measure_type_id')
+        db
+          .from('measures')
+          .where('vivarium_id', vivarium.id)
+          .if(
+            source === 'manual' || source === 'device',
+            (query) => query.where('source', source),
+            (query) => query.where('device_id', source)
+          )
+          .select('measure_type_id')
       )
       .orderBy('position', 'asc')
   }
 
   /**
-   * Instant of the oldest reading of the vivarium, null without any.
+   * Instant of the oldest measure of the vivarium, of a reading or of a
+   * sensor, null without any: the start date may not follow it.
    */
   async firstMeasuredAt(vivarium: Vivarium) {
     const row = await db
@@ -252,8 +275,46 @@ export class ReadingService {
     return row?.first ? DateTime.fromJSDate(row.first).toUTC() : null
   }
 
+  /**
+   * The manual measures of the vivarium: those of its readings.
+   */
   private measuresQuery(vivarium: Vivarium, client?: TransactionClientContract) {
-    return Measure.query({ client }).where('vivarium_id', vivarium.id).preload('measureType')
+    return Measure.query({ client })
+      .where('vivarium_id', vivarium.id)
+      .where('source', 'manual')
+      .preload('measureType')
+  }
+
+  /**
+   * Writes manual measures at an instant, over the measures of the
+   * sensors there; "moved" are the measures of a moved reading, which
+   * keep their id. A type left unwritten got a manual measure from a
+   * concurrent reading since "assertFree": the change is refused.
+   */
+  private async write(
+    trx: TransactionClientContract,
+    vivarium: Vivarium,
+    measuredAt: DateTime,
+    values: Record<string, number>,
+    types: Map<string, MeasureType>,
+    moved: Record<string, Measure> = {}
+  ) {
+    const written = await Measure.writeOverDevice(
+      trx,
+      Object.entries(values).map(([code, value]) => ({
+        vivariumId: vivarium.id,
+        measureTypeId: types.get(code)!.id,
+        value,
+        measuredAt,
+        deviceId: null,
+        id: moved[code]?.id,
+        createdAt: moved[code]?.createdAt,
+      }))
+    )
+    const taken = Object.keys(values).filter((code) => !written.has(types.get(code)!.id))
+    if (taken.length > 0) {
+      throw new ReadingConflictException(taken)
+    }
   }
 
   private inCatalogOrder(measures: Measure[]) {
@@ -279,8 +340,8 @@ export class ReadingService {
   }
 
   /**
-   * Refuses the reading when one of its types already has a measure of
-   * the vivarium at this instant.
+   * Refuses the reading when one of its types already has a manual
+   * measure of the vivarium at this instant.
    */
   private async assertFree(
     trx: TransactionClientContract,

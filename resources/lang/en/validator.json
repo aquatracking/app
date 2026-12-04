@@ -37,13 +37,15 @@
       "localDateTime.nonexistent": "This time does not exist in your time zone (change to summer time)",
       "localDateTime.future": "The date cannot be in the future",
       "localDateTime.beforeStartedOn": "The date cannot be before the set-up date of the tank",
-      "notAfterFirstReading": "The set-up date cannot be after the first reading, on {date}",
+      "notAfterFirstReading": "The set-up date cannot be after the first measure, on {date}",
       "memberEmail.unknown": "No account with this email",
       "memberEmail.owner": "This is the email of the owner of the tank",
       "memberEmail.member": "This person is already a member of this tank",
       "boundOrder.alertMin": "Enter a value at least equal to the lower alert limit ({value})",
       "boundOrder.targetMin": "Enter a value at least equal to the bottom of the target range ({value})",
-      "boundOrder.targetMax": "Enter a value at least equal to the top of the target range ({value})"
+      "boundOrder.targetMax": "Enter a value at least equal to the top of the target range ({value})",
+      "database.unique": "This name is already used",
+      "periodOrder": "The end cannot be before the start"
     }
   }
 }

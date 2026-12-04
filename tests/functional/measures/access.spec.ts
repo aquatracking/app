@@ -102,11 +102,13 @@ test.group('Readings access', (group) => {
     assert.deepEqual(await measuresOf(other.vivarium), [`${READING} ph=7`])
   })
 
-  test('MEA-20 no route changes or deletes one measure', async ({ assert }) => {
+  test('MEA-20 no route changes or deletes one manual measure, only one of a sensor is deleted', async ({
+    assert,
+  }) => {
     const routes = router
       .toJSON()
       .root.filter((route) => route.pattern.startsWith('/vivariums/:id/'))
-      .filter((route) => /\/(measures|readings)/.test(route.pattern))
+      .filter((route) => /\/(device-)?(measures|readings)/.test(route.pattern))
       .map(
         (route) =>
           `${route.methods.filter((method) => method !== 'HEAD').join(',')} ${route.pattern}`
@@ -114,6 +116,8 @@ test.group('Readings access', (group) => {
       .sort()
 
     assert.deepEqual(routes, [
+      'DELETE /vivariums/:id/device-measures/:measureId',
+      'DELETE /vivariums/:id/devices/:deviceId/measures',
       'DELETE /vivariums/:id/readings/:measuredAt',
       'GET /vivariums/:id/measures',
       'GET /vivariums/:id/readings/:measuredAt/edit',

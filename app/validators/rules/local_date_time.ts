@@ -65,14 +65,18 @@ type Options = {
    */
   timezone: (meta: any) => string
   /**
-   * Earliest local date ("YYYY-MM-DD") accepted.
+   * Earliest local date ("YYYY-MM-DD") accepted, none by default.
    */
-  notBefore: (meta: any) => string
+  notBefore?: (meta: any) => string
   /**
    * Instant kept when the date and time are its local time
    * ("resolveLocalDateTime").
    */
-  kept: (meta: any) => DateTime | null
+  kept?: (meta: any) => DateTime | null
+  /**
+   * Whether a date in the future is accepted: not by default.
+   */
+  future?: boolean
 }
 
 /**
@@ -93,7 +97,7 @@ export const localDateTime = vine.createRule((value, options: Options, field) =>
   const instant = resolveLocalDateTime(
     value,
     options.timezone(field.meta),
-    options.kept(field.meta)
+    options.kept?.(field.meta)
   )
   if (!instant) {
     field.report(
@@ -103,11 +107,11 @@ export const localDateTime = vine.createRule((value, options: Options, field) =>
     )
     return
   }
-  if (instant > DateTime.now().plus(FUTURE_TOLERANCE)) {
+  if (!options.future && instant > DateTime.now().plus(FUTURE_TOLERANCE)) {
     field.report('The {{ field }} field cannot be in the future', 'localDateTime.future', field)
     return
   }
-  if (match[1] < options.notBefore(field.meta)) {
+  if (options.notBefore && match[1] < options.notBefore(field.meta)) {
     field.report(
       'The {{ field }} field cannot be before the set-up date',
       'localDateTime.beforeStartedOn',

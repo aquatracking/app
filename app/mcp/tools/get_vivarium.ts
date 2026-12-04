@@ -4,7 +4,9 @@ import type { McpServer } from '@modelcontextprotocol/server'
 import { MeasureTypeCatalog } from '#catalog/measure_types'
 import type { AssistantContext } from '#mcp/context'
 import { findVivarium, runTool } from '#mcp/tool'
+import { DeviceService } from '#services/device_service'
 import { MeasureSeriesService } from '#services/measure_series_service'
+import AssistantDeviceTransformer from '#transformers/assistant_device_transformer'
 import AssistantTileTransformer from '#transformers/assistant_tile_transformer'
 import AssistantVivariumTransformer from '#transformers/assistant_vivarium_transformer'
 
@@ -18,7 +20,7 @@ export function registerGetVivarium(server: McpServer, context: AssistantContext
     {
       title: 'Get a tank',
       description:
-        'Returns a tank and its tracked parameters in display order: unit, allowed decimals, bounds of plausibility, last value with its date, variation from the previous measure, target range and alert limits (null bounds are missing), and status of the last value (on_target, watch, alert, or null without any bound or value). A reading accepts only these parameters.',
+        'Returns a tank, its tracked parameters in display order and its sensors. Each parameter: unit, allowed decimals, bounds of plausibility, last value with its date and source (manual reading, or device with the name of the sensor), variation (from the previous measure, or over 24 hours when variationPeriod is "day" for a value of a sensor), target range and alert limits (null bounds are missing), and status of the last value (on_target, watch, alert, or null without any bound or value). A reading accepts only these parameters. Each sensor: name, whether it is disabled, date and result of its last send with the reasons of its refusals. Sensors are read-only for an assistant.',
       inputSchema: z.object({ vivariumId: z.string().describe('Id from list_vivariums') }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -29,6 +31,8 @@ export function registerGetVivarium(server: McpServer, context: AssistantContext
         const seriesService = await app.container.make(MeasureSeriesService)
         const tiles = await seriesService.tiles(vivarium, { timezone: context.timezone })
         const catalog = await app.container.make(MeasureTypeCatalog)
+        const deviceService = await app.container.make(DeviceService)
+        const devices = await deviceService.list(vivarium)
         return {
           vivarium: AssistantVivariumTransformer.transform(
             vivarium,
@@ -41,6 +45,7 @@ export function registerGetVivarium(server: McpServer, context: AssistantContext
             context.timezone,
             context.i18n
           ),
+          devices: AssistantDeviceTransformer.transform(devices, context.timezone, context.i18n),
         }
       })
   )

@@ -54,7 +54,7 @@ Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, so
   
   Un JSON **mal formé** est refusé par le bodyparser, qui passe avant l'authentification : **400**, sans capteur identifié, donc sans mise à jour du dernier envoi. Un JSON valide qui ne respecte pas ce format (`measures` absent ou vide, plus de 20 entrées, type en double, code inconnu du catalogue, valeur qui n'est pas un nombre) est **refusé en entier** (422) : rien n'est enregistré.
 - **Instant** : celui de la réception par le serveur, **tronqué à la minute** ([ADR 0010](../adr/0010-mesures-capteur-minute.md)). L'appareil ne fournit pas l'instant.
-- **Décimales** : la valeur est **arrondie** à la précision maximale du type (`decimals`), au demi supérieur (`25.3456` → `25.3`). Un capteur ne peut pas s'adapter aux décimales comme un humain : contrairement au relevé, on n'en refuse pas. Les bornes de plausibilité s'appliquent à la valeur **arrondie** : un pH de `14.04` devient `14.0` et est accepté, `14.05` devient `14.1` et est refusé.
+- **Décimales** : la valeur est **arrondie** à la précision maximale du type (`decimals`), au demi supérieur (`25.3456` → `25.3`). Un capteur ne peut pas s'adapter aux décimales comme un humain : contrairement au relevé, on n'en refuse pas. Les bornes de plausibilité s'appliquent à la valeur **arrondie** : un pH (deux décimales) de `14.004` devient `14` et est accepté, `14.005` devient `14.01` et est refusé.
 - Chaque mesure est ensuite traitée **seule** :
   - **refusée** si le type n'est pas suivi par le vivarium (`not_tracked`) ou si la valeur arrondie sort des bornes de plausibilité (`out_of_bounds`). Le type n'est jamais ajouté aux mesures suivies automatiquement ;
   - **ignorée** (`manual_exists`) si une mesure **manuelle** du même type existe déjà à cette minute : une saisie humaine n'est jamais écrasée ;
@@ -176,7 +176,7 @@ Chaque envoi est journalisé dans les logs JSON : capteur, vivarium, nombre de m
 | POST | `/vivariums/:id/devices/:deviceId/disable` | `devices.disable` | — |
 | POST | `/vivariums/:id/devices/:deviceId/enable` | `devices.enable` | — |
 | DELETE | `/vivariums/:id/devices/:deviceId` | `devices.destroy` | — |
-| DELETE | `/vivariums/:id/devices/:deviceId/measures` | `device_measures.destroy_range` | — |
+| DELETE | `/vivariums/:id/devices/:deviceId/measures` | `device_measures.destroy_period` | — |
 | DELETE | `/vivariums/:id/device-measures/:measureId` | `device_measures.destroy` | — |
 
 `:deviceId` et `:measureId` sont contraints au format UUID. Le nombre de mesures d'une période est envoyé par `devices.index` (rechargement partiel avec la période en paramètres). L'historique filtré par source reste `measures.index` ([06](06-measures.md)).
@@ -225,4 +225,4 @@ Chaque envoi est journalisé dans les logs JSON : capteur, vivarium, nombre de m
 - **SNS-25** Le guide Home Assistant rendu pour le propriétaire contient l'URL `APP_URL` + `/api/device/measures` et les codes et unités des paramètres suivis ; la fenêtre affichée après la création contient en plus le jeton.
 - **SNS-26** `get_vivarium` liste les capteurs du vivarium (nom, état, dernier envoi et motifs) sans aucun jeton ni hash ; aucun outil ne permet de créer, désactiver ou supprimer un capteur ou une mesure de capteur.
 ### Fuseaux et arrondi
-- **SNS-27** Pour un propriétaire en `Pacific/Auckland` dont le bac est mis en service le 5 mars, un envoi reçu le 4 mars à `11:30Z` (5 mars 00:30 locale) est accepté, et un envoi reçu à `10:30Z` (4 mars 23:30 locale) sur un bac mis en service le 5 mars est refusé en entier (`before_start`). Une valeur de pH `14.04` est enregistrée `14.0` ; `14.05` est refusée (`out_of_bounds`).
+- **SNS-27** Pour un propriétaire en `Pacific/Auckland` dont le bac est mis en service le 5 mars, un envoi reçu le 4 mars à `11:30Z` (5 mars 00:30 locale) est accepté, et un envoi reçu à `10:30Z` (4 mars 23:30 locale) sur un bac mis en service le 5 mars est refusé en entier (`before_start`). Une valeur de pH `14.004` est enregistrée `14` ; `14.005` est refusée (`out_of_bounds`).

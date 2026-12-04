@@ -104,7 +104,9 @@ test.group('Dashboard tiles', (group) => {
         measureType: { code: 'ph', unit: '', decimals: 2 },
         status: null,
         last: null,
+        lastSource: null,
         variation: null,
+        variationPeriod: 'previous',
         sparkline: { points: [], valueAxis: null },
       }
     )

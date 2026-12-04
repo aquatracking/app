@@ -57,6 +57,26 @@ export default {
      * a "text[]" as an array of strings.
      */
     connected_apps: { columns: { scopes: { tsType: 'string[]' } } },
+    /**
+     * Reasons of refusal of the last send of a sensor
+     * (docs/features/12-sensors.md): an array, which the pg driver would
+     * otherwise send as a PostgreSQL array instead of JSON.
+     */
+    devices: {
+      columns: {
+        last_rejections: {
+          tsType: 'unknown',
+          decorators: [
+            {
+              name: '@column',
+              args: {
+                prepare: (value: unknown) => (value === null ? null : JSON.stringify(value)),
+              },
+            },
+          ],
+        },
+      },
+    },
     oauth_authorization_codes: { columns: { scopes: { tsType: 'string[]' } } },
   },
 } satisfies SchemaRules

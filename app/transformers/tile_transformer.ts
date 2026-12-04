@@ -11,12 +11,15 @@ import type { Tile } from '#services/measure_series_service'
  */
 export default class TileTransformer extends BaseTransformer<Tile> {
   toObject() {
-    const { measureType, status, last, variation, sparkline } = this.resource
+    const { measureType, status, last, lastSource, variation, variationPeriod, sparkline } =
+      this.resource
     return {
       measureType: MeasureTypeTransformer.transform(measureType).useVariant('withDecimals'),
       status,
       last: last && point(last),
+      lastSource,
       variation,
+      variationPeriod,
       sparkline: {
         start: iso(sparkline.start),
         end: iso(sparkline.end),
