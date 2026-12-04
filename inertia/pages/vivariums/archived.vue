@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3'
 import AppLayout from '~/layouts/app.vue'
-import { Link } from '@adonisjs/inertia/vue'
+import { Archive } from '@lucide/vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
 import VivariumCard from '~/components/vivariums/vivarium_card.vue'
+import PageHeader from '~/components/page_header.vue'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '~/components/ui/empty'
 
 defineOptions({ layout: AppLayout })
 
@@ -15,21 +17,16 @@ const { t } = useI18n()
 
 <template>
   <Head :title="t('vivariums.archived_title')" />
-  <div class="flex flex-col gap-6">
-    <div class="flex flex-col gap-1">
-      <Link route="vivariums.index" class="text-sm text-muted-foreground hover:underline">
-        {{ t('vivariums.back_to_list') }}
-      </Link>
-      <h1 class="text-2xl font-semibold">{{ t('vivariums.archived_title') }}</h1>
-    </div>
-
-    <p v-if="props.vivariums.length === 0" class="text-muted-foreground">
-      {{ t('vivariums.archived_empty') }}
-    </p>
-    <ul v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <li v-for="vivarium in props.vivariums" :key="vivarium.id">
-        <VivariumCard :vivarium="vivarium" />
-      </li>
-    </ul>
-  </div>
+  <PageHeader :title="t('vivariums.archived_title')" />
+  <Empty v-if="props.vivariums.length === 0" class="border border-dashed">
+    <EmptyHeader>
+      <EmptyMedia variant="icon"><Archive /></EmptyMedia>
+      <EmptyDescription>{{ t('vivariums.archived_empty') }}</EmptyDescription>
+    </EmptyHeader>
+  </Empty>
+  <ul v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <li v-for="vivarium in props.vivariums" :key="vivarium.id">
+      <VivariumCard :vivarium="vivarium" />
+    </li>
+  </ul>
 </template>

@@ -154,7 +154,7 @@ export default class MeasuresController {
     const targetRanges = await this.trackedMeasureService.targetRanges(vivarium)
 
     return {
-      vivarium: VivariumTransformer.transform(vivarium, user),
+      vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forViewer'),
       readings: ReadingTransformer.paginate(readings, meta, user.timezone, targetRanges),
       measuredTypes: MeasureTypeTransformer.transform(measuredTypes),
       type,

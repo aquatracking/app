@@ -2,7 +2,10 @@ import { DateTime } from 'luxon'
 import app from '@adonisjs/core/services/app'
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
+import type User from '#models/user'
+import Vivarium from '#models/vivarium'
 import UserTransformer from '#transformers/user_transformer'
+import VivariumTransformer from '#transformers/vivarium_transformer'
 import BaseInertiaMiddleware from '@adonisjs/inertia/inertia_middleware'
 
 /**
@@ -22,8 +25,15 @@ export type GeneratedLink = {
   emailed: boolean
 }
 
+/**
+ * Cookie written by the browser when the sidebar is expanded or collapsed
+ * (inertia/components/ui/sidebar/utils.ts), read so that the server
+ * renders it in the same state.
+ */
+const SIDEBAR_COOKIE = 'sidebar_state'
+
 export default class InertiaMiddleware extends BaseInertiaMiddleware {
-  share(ctx: HttpContext) {
+  async share(ctx: HttpContext) {
     /**
      * The share method is called everytime an Inertia page is rendered.
      * Session, auth and i18n are server middleware (start/kernel.ts), so
@@ -49,7 +59,26 @@ export default class InertiaMiddleware extends BaseInertiaMiddleware {
        * (inertia/composables/use_now.ts).
        */
       now: ctx.inertia.always(DateTime.utc().toISO()),
+      /**
+       * The sidebar of the pages of a signed-in user (docs/ui.md): the
+       * vivariums in service they own or are a member of, by name, and
+       * whether it is expanded, collapsed only when the browser said so.
+       */
+      navigationVivariums: ctx.inertia.always(
+        auth?.user ? await this.navigationVivariums(auth.user) : undefined
+      ),
+      sidebarOpen: ctx.inertia.always(
+        ctx.request.plainCookie(SIDEBAR_COOKIE, { encoded: false }) !== 'false'
+      ),
     }
+  }
+
+  private async navigationVivariums(user: User) {
+    const vivariums = await Vivarium.query()
+      .withScopes((scopes) => scopes.accessibleBy(user))
+      .withScopes((scopes) => scopes.active())
+      .orderBy('name', 'asc')
+    return VivariumTransformer.transform(vivariums, user).useVariant('forNavigation')
   }
 
   flash(ctx: HttpContext) {

@@ -1,5 +1,4 @@
 {
-  "back": "Back to {name}",
   "parameter": "Parameter",
   "no_longer_tracked": "This parameter is no longer tracked on this tank: its chart remains available.",
   "ranges": {

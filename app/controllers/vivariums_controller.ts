@@ -114,7 +114,7 @@ export default class VivariumsController {
     const user = auth.getUserOrFail()
 
     return inertia.render('vivariums/edit', {
-      vivarium: VivariumTransformer.transform(vivarium, user),
+      vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forViewer'),
       today: DateTime.now().setZone(user.timezone).toISODate()!,
       kinds: VivariumKindTransformer.transform([...VIVARIUM_KINDS]),
       waterTypes: [...WATER_TYPES],
@@ -145,7 +145,7 @@ export default class VivariumsController {
     await this.vivariumService.update(vivarium, data)
 
     session.notify('success', i18n.t('vivariums.saved', { name: vivarium.name }))
-    return response.redirect().toRoute('vivariums.show', { id: vivarium.id })
+    return response.redirect().toRoute('vivariums.edit', { id: vivarium.id })
   }
 
   async archive({ params, bouncer, response, session, i18n }: HttpContext) {

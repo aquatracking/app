@@ -9,10 +9,12 @@ import { useI18n } from '~/composables/use_i18n'
 import NameFields from '~/components/users/name_fields.vue'
 import PasswordFields from '~/components/users/password_fields.vue'
 import PreferenceFields from '~/components/users/preference_fields.vue'
-import ConnectedAppsCard from '~/components/users/connected_apps_card.vue'
+import ConnectedApps from '~/components/users/connected_apps.vue'
+import PageHeader from '~/components/page_header.vue'
+import SettingsSection from '~/components/settings_section.vue'
+import { Separator } from '~/components/ui/separator'
 import type { Data } from '@generated/data'
 import { browserTimezone, listedTimezone } from '~/timezones'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '~/components/ui/field'
 
 defineOptions({ layout: AppLayout })
@@ -62,84 +64,84 @@ onMounted(() => {
 
 <template>
   <Head :title="t('profile.title')" />
-  <div class="mx-auto flex max-w-md flex-col gap-6">
-    <Card>
-      <CardHeader>
-        <CardTitle
-          ><h1>{{ t('profile.title') }}</h1></CardTitle
-        >
-        <CardDescription>{{ t('profile.description') }}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Form v-slot="{ errors, processing }" route="profile.update">
-          <FieldGroup>
-            <Field>
-              <FieldLabel for="email">{{ t('auth.email') }}</FieldLabel>
-              <!-- Not submitted: the email cannot be changed in 2.0 -->
-              <Input id="email" type="email" :model-value="user.email" disabled />
-              <FieldDescription>{{ t('profile.email_hint') }}</FieldDescription>
-            </Field>
+  <PageHeader :title="t('profile.title')" />
+  <div>
+    <SettingsSection
+      :title="t('profile.information_title')"
+      :description="t('profile.description')"
+    >
+      <Form v-slot="{ errors, processing }" route="profile.update">
+        <FieldGroup>
+          <Field>
+            <FieldLabel for="email">{{ t('auth.email') }}</FieldLabel>
+            <!-- Not submitted: the email cannot be changed in 2.0 -->
+            <Input id="email" type="email" :model-value="user.email" disabled />
+            <FieldDescription>{{ t('profile.email_hint') }}</FieldDescription>
+          </Field>
 
-            <NameFields :errors="errors" :first-name="user.firstName" :last-name="user.lastName" />
+          <NameFields :errors="errors" :first-name="user.firstName" :last-name="user.lastName" />
 
-            <PreferenceFields
-              v-model:timezone="timezone"
-              :errors="errors"
-              :locales="props.locales"
-              :timezones="props.timezones"
-            >
-              <div v-if="suggestedTimezone" class="flex flex-wrap items-center gap-2 text-sm">
-                <span>{{ t('profile.timezone_suggestion', { timezone: suggestedTimezone }) }}</span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  @click="timezone = suggestedTimezone"
-                >
-                  {{ t('profile.use_timezone', { timezone: suggestedTimezone }) }}
-                </Button>
-              </div>
-            </PreferenceFields>
+          <PreferenceFields
+            v-model:timezone="timezone"
+            :errors="errors"
+            :locales="props.locales"
+            :timezones="props.timezones"
+          >
+            <div v-if="suggestedTimezone" class="flex flex-wrap items-center gap-2 text-sm">
+              <span>{{ t('profile.timezone_suggestion', { timezone: suggestedTimezone }) }}</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                @click="timezone = suggestedTimezone"
+              >
+                {{ t('profile.use_timezone', { timezone: suggestedTimezone }) }}
+              </Button>
+            </div>
+          </PreferenceFields>
 
+          <div>
             <Button type="submit" :disabled="processing">{{ t('profile.submit') }}</Button>
-          </FieldGroup>
-        </Form>
-      </CardContent>
-    </Card>
+          </div>
+        </FieldGroup>
+      </Form>
+    </SettingsSection>
+    <Separator />
+    <SettingsSection
+      :title="t('profile.password.title')"
+      :description="t('profile.password.description')"
+    >
+      <Form v-slot="{ errors, processing }" route="profile.update_password" reset-on-success>
+        <FieldGroup>
+          <Field :data-invalid="!!errors.currentPassword">
+            <FieldLabel for="currentPassword">{{ t('profile.password.current') }}</FieldLabel>
+            <Input
+              id="currentPassword"
+              name="currentPassword"
+              type="password"
+              autocomplete="current-password"
+              required
+              :aria-invalid="!!errors.currentPassword"
+            />
+            <FieldError :errors="[errors.currentPassword]" />
+          </Field>
 
-    <Card>
-      <CardHeader>
-        <CardTitle
-          ><h2>{{ t('profile.password.title') }}</h2></CardTitle
-        >
-        <CardDescription>{{ t('profile.password.description') }}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Form v-slot="{ errors, processing }" route="profile.update_password" reset-on-success>
-          <FieldGroup>
-            <Field :data-invalid="!!errors.currentPassword">
-              <FieldLabel for="currentPassword">{{ t('profile.password.current') }}</FieldLabel>
-              <Input
-                id="currentPassword"
-                name="currentPassword"
-                type="password"
-                autocomplete="current-password"
-                required
-                :aria-invalid="!!errors.currentPassword"
-              />
-              <FieldError :errors="[errors.currentPassword]" />
-            </Field>
+          <PasswordFields :errors="errors" :label="t('profile.password.new')" />
 
-            <PasswordFields :errors="errors" :label="t('profile.password.new')" />
-
+          <div>
             <Button type="submit" :disabled="processing">
               {{ t('profile.password.submit') }}
             </Button>
-          </FieldGroup>
-        </Form>
-      </CardContent>
-    </Card>
-
-    <ConnectedAppsCard :mcp-url="props.mcpUrl" :connected-apps="props.connectedApps" />
+          </div>
+        </FieldGroup>
+      </Form>
+    </SettingsSection>
+    <Separator />
+    <SettingsSection
+      :title="t('profile.connected_apps.title')"
+      :description="t('profile.connected_apps.description')"
+    >
+      <ConnectedApps :mcp-url="props.mcpUrl" :connected-apps="props.connectedApps" />
+    </SettingsSection>
   </div>
 </template>

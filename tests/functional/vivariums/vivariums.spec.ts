@@ -404,7 +404,7 @@ test.group('Vivariums', (group) => {
       vivarium,
       vivariumForm({ name: 'Renamed', waterType: 'fresh', startedOn: startedOn.toISODate()! })
     )
-    renamed.assertHeader('location', `/vivariums/${vivarium.id}`)
+    renamed.assertHeader('location', `/vivariums/${vivarium.id}/edit`)
     await vivarium.refresh()
     assert.equal(vivarium.name, 'Renamed')
 
@@ -419,7 +419,10 @@ test.group('Vivariums', (group) => {
     assert.equal(vivarium.startedOn.toISODate(), startedOn.toISODate())
   })
 
-  test('editing a vivarium saves the form and opens its dashboard', async ({ client, assert }) => {
+  test('editing a vivarium saves the form and stays on its settings', async ({
+    client,
+    assert,
+  }) => {
     const user = await UserFactory.create()
     const vivarium = await VivariumFactory.merge({ userId: user.id }).create()
 
@@ -432,7 +435,7 @@ test.group('Vivariums', (group) => {
     )
 
     edit.assertInertiaComponent('vivariums/edit')
-    response.assertHeader('location', `/vivariums/${vivarium.id}`)
+    response.assertHeader('location', `/vivariums/${vivarium.id}/edit`)
     await vivarium.refresh()
     assert.equal(vivarium.name, 'Mangrove')
     assert.equal(vivarium.waterType, 'brackish')
@@ -463,7 +466,7 @@ test.group('Vivariums', (group) => {
       vivarium,
       vivariumForm({ kind: 'terrarium', name: 'Renamed', waterType: 'salt' })
     )
-    withoutClimate.assertHeader('location', `/vivariums/${vivarium.id}`)
+    withoutClimate.assertHeader('location', `/vivariums/${vivarium.id}/edit`)
     await vivarium.refresh()
     assert.equal(vivarium.kind, 'aquarium')
     assert.equal(vivarium.name, 'Renamed')

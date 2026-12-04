@@ -256,11 +256,8 @@ const suggestedVolume = computed(() => {
         <Button type="submit" :disabled="processing">
           {{ props.vivarium ? t('vivariums.form.submit_edit') : t('vivariums.form.submit_create') }}
         </Button>
-        <Button variant="ghost" as-child>
-          <Link v-if="props.vivarium" route="vivariums.show" :params="{ id: props.vivarium.id }">{{
-            t('vivariums.form.cancel')
-          }}</Link>
-          <Link v-else route="vivariums.index">{{ t('vivariums.form.cancel') }}</Link>
+        <Button v-if="!props.vivarium" variant="ghost" as-child>
+          <Link route="vivariums.index">{{ t('vivariums.form.cancel') }}</Link>
         </Button>
       </div>
     </FieldGroup>

@@ -24,13 +24,15 @@ const STATUSES = ['alert', 'watch'] as const
 </script>
 
 <template>
-  <Card class="gap-0 overflow-hidden py-0 transition-shadow hover:shadow-md">
-    <Link route="vivariums.show" :params="{ id: props.vivarium.id }" class="flex flex-col">
+  <Card
+    class="h-full gap-0 overflow-hidden py-0 transition-[box-shadow,border-color] hover:border-primary/40 hover:shadow-md"
+  >
+    <Link route="vivariums.show" :params="{ id: props.vivarium.id }" class="flex h-full flex-col">
       <VivariumPicture :vivarium="props.vivarium" />
-      <div class="flex flex-col gap-1 p-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-semibold">{{ props.vivarium.name }}</h2>
-          <ul v-if="props.vivarium.statusCounts" class="flex gap-1">
+      <div class="flex flex-1 flex-col gap-1 p-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="truncate font-semibold">{{ props.vivarium.name }}</h2>
+          <ul v-if="props.vivarium.statusCounts" class="flex shrink-0 gap-1">
             <template v-for="status in STATUSES" :key="status">
               <li v-if="props.vivarium.statusCounts[status] > 0" :data-status="status">
                 <Badge :class="STATUS_COLORS[status].badge">
@@ -53,14 +55,15 @@ const STATUSES = ['alert', 'watch'] as const
           </template>
           {{ ageLabel(props.vivarium.startedOn) }}
         </p>
-        <VivariumSharing :vivarium="props.vivarium" class="text-sm text-muted-foreground" />
-        <p class="text-sm text-muted-foreground">
-          {{
+        <!-- The last reading always last, whether the vivarium is shared or not -->
+        <div class="mt-auto flex flex-col gap-1 pt-3 text-xs text-muted-foreground">
+          <VivariumSharing :vivarium="props.vivarium" />
+          <span>{{
             props.vivarium.lastMeasuredAt
               ? t('vivariums.last_reading', { date: formatDate(props.vivarium.lastMeasuredAt) })
               : t('vivariums.no_reading')
-          }}
-        </p>
+          }}</span>
+        </div>
       </div>
     </Link>
   </Card>

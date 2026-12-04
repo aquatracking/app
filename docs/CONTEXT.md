@@ -54,7 +54,9 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Partage** — Fait de donner à d'autres utilisateurs l'accès à un vivarium, et l'ensemble de ses membres. Le propriétaire ajoute un membre par l'email de son compte sur l'instance ; l'accès est immédiat, sans acceptation. Libellés : « partager », « partagé avec », « partagé par » (fr) ; « share », « shared with », « shared by » (en).
 
-**Tableau de bord** (`vivariums.show`) — Page d'un vivarium : en-tête, une tuile par mesure suivie, accès au relevé, à l'historique et aux graphes.
+**Tableau de bord** (`vivariums.show`) — Page d'un vivarium : en-tête, une tuile par mesure suivie, accès au relevé et aux graphes. Première section d'un vivarium dans la barre latérale ([ui.md](ui.md)).
+
+**Réglages** (`vivariums.edit`) — Section d'un vivarium réservée au propriétaire : ses informations, son image et, en zone sensible, l'archivage. Libellés : « réglages » (fr), « settings » (en). Le code garde `edit` : ce n'est pas une entité.
 
 **Tuile** (`Tile`) — Carré du tableau de bord pour une mesure suivie : dernière valeur, ancienneté, variation, mini-courbe et, si la mesure suivie en a un, état.
 

@@ -1,14 +1,24 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { usePage } from '@inertiajs/vue3'
+import { Ellipsis, KeyRound, ShieldMinus, ShieldPlus, Trash2 } from '@lucide/vue'
 import type { Data } from '@generated/data'
-import { Form } from '@adonisjs/inertia/vue'
+import { useRouter } from '@adonisjs/inertia/vue'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
 import DeleteUserDialog from '~/components/admin/delete_user_dialog.vue'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '~/components/ui/dropdown-menu'
 
 /**
- * Actions on an account of the administration: password reset link,
- * administrator rights and deletion. Shared by the table and the cards.
+ * Menu of an account of the administration: password reset link,
+ * administrator rights and deletion, neither of these two on one's own
+ * account. Shared by the table and the cards.
  */
 const props = defineProps<{
   user: Pick<
@@ -19,24 +29,51 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const page = usePage()
+const router = useRouter()
+const deleting = ref(false)
+
+function createPasswordReset() {
+  router.post({ route: 'admin.users.create_password_reset', routeParams: { id: props.user.id } })
+}
+
+function toggleAdmin() {
+  router.put(
+    { route: 'admin.users.toggle_admin', routeParams: { id: props.user.id } },
+    { isAdmin: !props.user.isAdmin }
+  )
+}
 </script>
 
 <template>
-  <div class="flex flex-wrap gap-2">
-    <Form route="admin.users.create_password_reset" :params="{ id: props.user.id }">
-      <Button type="submit" variant="outline" size="sm">
-        {{ t('admin.users.password_reset') }}
+  <DropdownMenu>
+    <DropdownMenuTrigger as-child>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        :aria-label="t('admin.row_actions', { name: props.user.displayName })"
+      >
+        <Ellipsis />
       </Button>
-    </Form>
-    <!-- Own account: neither rights removal nor deletion -->
-    <template v-if="props.user.id !== page.props.user?.id">
-      <Form route="admin.users.toggle_admin" :params="{ id: props.user.id }">
-        <input type="hidden" name="isAdmin" :value="String(!props.user.isAdmin)" />
-        <Button type="submit" variant="outline" size="sm">
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end" class="min-w-52">
+      <DropdownMenuItem @select="createPasswordReset">
+        <KeyRound />{{ t('admin.users.password_reset') }}
+      </DropdownMenuItem>
+      <template v-if="props.user.id !== page.props.user?.id">
+        <DropdownMenuItem @select="toggleAdmin">
+          <component :is="props.user.isAdmin ? ShieldMinus : ShieldPlus" />
           {{ props.user.isAdmin ? t('admin.users.remove_admin') : t('admin.users.make_admin') }}
-        </Button>
-      </Form>
-      <DeleteUserDialog :user="props.user" />
-    </template>
-  </div>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive" @select="deleting = true">
+          <Trash2 />{{ t('admin.users.delete') }}
+        </DropdownMenuItem>
+      </template>
+    </DropdownMenuContent>
+  </DropdownMenu>
+  <DeleteUserDialog
+    v-if="props.user.id !== page.props.user?.id"
+    v-model:open="deleting"
+    :user="props.user"
+  />
 </template>

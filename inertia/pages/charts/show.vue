@@ -12,7 +12,10 @@ import { Alert, AlertDescription } from '~/components/ui/alert'
 import VariationLabel from '~/components/charts/variation_label.vue'
 import NewReadingDialog from '~/components/measures/new_reading_dialog.vue'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
-import { SlidersHorizontal } from '@lucide/vue'
+import { ChartLine, SlidersHorizontal } from '@lucide/vue'
+import PageHeader from '~/components/page_header.vue'
+import { DropdownMenuItem } from '~/components/ui/dropdown-menu'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '~/components/ui/empty'
 import { CurveType, PlotlineLineStylePresets } from '@unovis/ts'
 import { Badge } from '~/components/ui/badge'
 import { STATUS_COLORS, STATUS_ICONS, useTargetRanges } from '~/composables/use_target_ranges'
@@ -241,45 +244,19 @@ function changeType(event: Event) {
 <template>
   <Head :title="typeLabel(props.measureType)" />
   <!-- On mobile, room for the floating "New reading" button at the end of the page -->
-  <div class="flex flex-col gap-6" :class="{ 'pb-16 sm:pb-0': !props.vivarium.isArchived }">
-    <Link
-      route="vivariums.show"
-      :params="{ id: props.vivarium.id }"
-      class="text-sm text-muted-foreground hover:underline"
-    >
-      {{ t('charts.back', { name: props.vivarium.name }) }}
-    </Link>
-
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h1 class="text-2xl font-semibold">{{ typeLabel(props.measureType) }}</h1>
-        <Badge v-if="lastStatus" :class="STATUS_COLORS[lastStatus].badge" :data-status="lastStatus">
+  <div class="flex flex-col gap-6" :class="{ 'pb-16 md:pb-0': !props.vivarium.isArchived }">
+    <PageHeader :title="typeLabel(props.measureType)">
+      <template v-if="lastStatus" #badge>
+        <Badge :class="STATUS_COLORS[lastStatus].badge" :data-status="lastStatus">
           <component :is="STATUS_ICONS[lastStatus]" aria-hidden="true" />
           {{ statusLabel(lastStatus) }}
         </Badge>
-      </div>
-      <div class="flex flex-wrap items-end gap-2">
-        <label v-if="navigation.length > 1" class="flex flex-col gap-1 text-sm">
-          <span class="text-muted-foreground">{{ t('charts.parameter') }}</span>
-          <NativeSelect
-            id="measure-type"
-            :model-value="props.measureType.code"
-            @change="changeType"
-          >
-            <NativeSelectOption
-              v-for="navigationType in navigation"
-              :key="navigationType.code"
-              :value="navigationType.code"
-            >
-              {{ typeLabel(navigationType) }}
-            </NativeSelectOption>
-          </NativeSelect>
-        </label>
-        <Button
-          v-if="isTracked && props.vivarium.isOwner && !props.vivarium.isArchived"
-          variant="outline"
-          as-child
-        >
+      </template>
+      <template v-if="!props.vivarium.isArchived" #actions>
+        <NewReadingDialog :vivarium="props.vivarium" :fields="props.readingFields" />
+      </template>
+      <template v-if="isTracked && props.vivarium.isOwner && !props.vivarium.isArchived" #menu>
+        <DropdownMenuItem as-child>
           <Link
             route="tracked_measures.index"
             :params="{ id: props.vivarium.id }"
@@ -287,46 +264,55 @@ function changeType(event: Event) {
           >
             <SlidersHorizontal />{{ t('target_ranges.edit') }}
           </Link>
-        </Button>
-        <NewReadingDialog
-          v-if="!props.vivarium.isArchived"
-          :vivarium="props.vivarium"
-          :fields="props.readingFields"
-        />
-      </div>
-    </div>
+        </DropdownMenuItem>
+      </template>
+    </PageHeader>
 
     <Alert v-if="!isTracked">
       <AlertDescription>{{ t('charts.no_longer_tracked') }}</AlertDescription>
     </Alert>
 
-    <nav :aria-label="t('charts.ranges.label')" class="flex flex-wrap gap-1">
-      <Button
-        v-for="range in props.ranges"
-        :key="range"
-        :variant="range === props.series.range ? 'default' : 'outline'"
-        size="sm"
-        as-child
-      >
-        <Link
-          route="charts.show"
-          :params="{ id: props.vivarium.id, code: props.measureType.code }"
-          :qs="{ range }"
-          preserve-scroll
-          >{{ t(`charts.ranges.${range}`) }}</Link
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <nav :aria-label="t('charts.ranges.label')" class="flex flex-wrap gap-1">
+        <Button
+          v-for="range in props.ranges"
+          :key="range"
+          :variant="range === props.series.range ? 'default' : 'outline'"
+          size="sm"
+          as-child
         >
-      </Button>
-    </nav>
-
-    <div
-      v-if="props.series.stats === null"
-      class="flex flex-col items-center gap-1 rounded-lg border border-dashed p-6 text-center"
-    >
-      <p>{{ t('charts.empty') }}</p>
-      <p v-if="!props.vivarium.isArchived" class="text-sm text-muted-foreground">
-        {{ t('charts.empty_hint') }}
-      </p>
+          <Link
+            route="charts.show"
+            :params="{ id: props.vivarium.id, code: props.measureType.code }"
+            :qs="{ range }"
+            preserve-scroll
+            >{{ t(`charts.ranges.${range}`) }}</Link
+          >
+        </Button>
+      </nav>
+      <label v-if="navigation.length > 1" class="flex items-center gap-2 text-sm">
+        <span class="text-muted-foreground">{{ t('charts.parameter') }}</span>
+        <NativeSelect id="measure-type" :model-value="props.measureType.code" @change="changeType">
+          <NativeSelectOption
+            v-for="navigationType in navigation"
+            :key="navigationType.code"
+            :value="navigationType.code"
+          >
+            {{ typeLabel(navigationType) }}
+          </NativeSelectOption>
+        </NativeSelect>
+      </label>
     </div>
+
+    <Empty v-if="props.series.stats === null" class="border border-dashed">
+      <EmptyHeader>
+        <EmptyMedia variant="icon"><ChartLine /></EmptyMedia>
+        <EmptyTitle>{{ t('charts.empty') }}</EmptyTitle>
+        <EmptyDescription v-if="!props.vivarium.isArchived">{{
+          t('charts.empty_hint')
+        }}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
 
     <template v-else>
       <section class="flex flex-col gap-2">

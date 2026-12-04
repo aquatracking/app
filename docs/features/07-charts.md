@@ -11,7 +11,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 ## Règles métier
 
 ### Tableau de bord (`/vivariums/:id`)
-- En-tête : créé par [04](04-vivariums.md) (image, nom, type et profil, volume, âge, actions modifier et archiver, bandeau archivé avec « Désarchiver »). Les liens « Paramètres suivis » ([05](05-tracked-measures.md), page des mesures suivies) et « Historique » ([06](06-measures.md)) y sont ajoutés par leurs features ; sur un vivarium archivé, seuls « Désarchiver » et « Historique » restent.
+- En-tête : créé par [04](04-vivariums.md) (image, nom, type et profil, volume, âge, bandeau archivé avec « Désarchiver »). Les autres pages du vivarium (historique, paramètres suivis, partage, réglages) sont des sections de la barre latérale ([04](04-vivariums.md#navigation-adr-0009)), pas des liens de l'en-tête.
 - Une **tuile par mesure suivie**, dans l'ordre des mesures suivies :
   - libellé, dernière valeur avec unité, ancienneté (« il y a 3 jours ») ;
   - variation par rapport à la mesure précédente du même type (flèche et écart, ex. « ▲ 0,3 ») ;
@@ -19,7 +19,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
   - « Aucune mesure » si le type n'a jamais été mesuré.
 - Si le vivarium ne suit aucun type, à la place des tuiles : un message qui invite à en ajouter, avec un lien vers les mesures suivies ([05](05-tracked-measures.md)), sauf si archivé.
 - Cliquer sur une tuile ouvre le graphe du type.
-- Bouton « Nouveau relevé » ([06](06-measures.md)), sauf si archivé.
+- « Nouveau relevé » en action principale de l'en-tête ([06](06-measures.md)), sauf si archivé.
 - La couleur d'une tuile dépend seulement de l'état de sa mesure suivie, ajouté par les plages cibles ([10](10-target-ranges.md)) ; sans plage, la tuile reste neutre.
 
 ### Graphe d'un type (`/vivariums/:id/charts/:code`)

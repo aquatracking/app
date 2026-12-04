@@ -77,6 +77,15 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
   }
 
   /**
+   * A vivarium in the selector of the sidebar, shown on every page of a
+   * signed-in user (docs/ui.md).
+   */
+  forNavigation() {
+    const { id, kind, name, imageUrl } = this.toObject()
+    return { id, kind, name, imageUrl }
+  }
+
+  /**
    * A vivarium with whether the viewer owns it, for the pages that hide
    * the actions of the owner from a member (docs/features/11-sharing.md).
    */

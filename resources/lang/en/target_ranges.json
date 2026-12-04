@@ -24,7 +24,6 @@
     "alert": "alert limits: {range}"
   },
   "edit": "Ranges",
-  "edit_label": "Ranges of {name}",
   "dialog": {
     "title": "Ranges of {name}",
     "description": "The target range is the zone you aim at; beyond the alert limits, there is a problem. Leave a field empty not to limit that side.",

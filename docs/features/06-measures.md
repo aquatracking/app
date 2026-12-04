@@ -12,7 +12,7 @@ Saisir en quelques secondes les valeurs d'un test, retrouver tous les relevés p
 ## Règles métier
 
 ### Relevé ([ADR 0006](../adr/0006-releve-sans-entite.md))
-- Accessible depuis le tableau de bord du vivarium et depuis la page du graphe d'un type ([07](07-charts.md)) par un bouton « Nouveau relevé » toujours visible (bouton flottant sur mobile), sauf sur un vivarium archivé. S'ouvre dans une fenêtre (plein écran sur mobile), avec les mêmes champs sur les deux pages.
+- Accessible depuis le tableau de bord du vivarium et depuis la page du graphe d'un type ([07](07-charts.md)) par un bouton « Nouveau relevé » toujours visible (action principale de l'en-tête sur desktop, bouton flottant sur mobile), sauf sur un vivarium archivé. S'ouvre dans une fenêtre sur desktop et dans un panneau qui monte du bas de l'écran sur mobile, avec les mêmes champs sur les deux pages.
 - Champs : date et heure (défaut maintenant), saisies et affichées dans le **fuseau de l'utilisateur** ([CONTEXT](../CONTEXT.md)), puis un champ numérique par **mesure suivie**, dans l'ordre des mesures suivies, avec l'unité affichée et au plus le nombre de décimales du type ([05](05-tracked-measures.md), sens de `decimals`).
 - Les champs vides sont ignorés. Il faut au moins une valeur.
 - Un nouveau relevé ne peut contenir que des types **suivis** par le vivarium (la modification accepte en plus les types déjà présents dans le groupe, voir plus bas).
@@ -31,14 +31,14 @@ Saisir en quelques secondes les valeurs d'un test, retrouver tous les relevés p
 ### Historique
 - Page par vivarium, relevés les plus récents en premier : chaque groupe réunit les mesures de même `measured_at` (un groupe = un relevé).
 - Filtre par type de mesure (tous les types ayant au moins une mesure, suivis ou non). Un type inconnu dans l'URL (`?type=`) renvoie une liste vide. La liste du filtre montre le type de l'URL (ou « Tous les paramètres ») dès la page rendue par le serveur.
-- Filtré sur un type qui a des mesures, l'historique propose un bouton « Voir le graphe » qui ouvre le graphe de ce type ([07](07-charts.md)), y compris pour un type qui n'est plus suivi.
+- Filtré sur un type qui a des mesures, le menu `⋯` de l'en-tête de l'historique propose « Voir le graphe », qui ouvre le graphe de ce type ([07](07-charts.md)), y compris pour un type qui n'est plus suivi.
 - Pagination **par relevés** : 20 relevés par page. Un relevé n'est jamais coupé entre deux pages.
 - Valeurs affichées telles que saisies, sans zéros forcés, et formatées selon la langue (`7,25` / `7.25`).
 - Une valeur à surveiller ou hors limites selon la plage cible actuelle est colorée ([10](10-target-ranges.md#historique-06)).
 - Après la modification ou la suppression d'un relevé, l'historique revient avec le même filtre et la même page.
 
 ### Modifier un relevé
-- Chaque groupe de l'historique a un bouton « Modifier ». Depuis l'historique filtré par type, cliquer sur une mesure ouvre de même son relevé. C'est le **seul** moyen de corriger des mesures : il n'y a pas d'édition mesure par mesure.
+- Chaque groupe de l'historique a une action « Modifier », dans son menu `⋯` avec « Supprimer le relevé », ou seule en bouton dans l'historique filtré par type ([ui.md](../ui.md)). Le relevé s'ouvre dans une fenêtre sur desktop, dans un panneau qui monte du bas de l'écran sur mobile. Depuis l'historique filtré par type, cliquer sur une mesure ouvre de même son relevé. C'est le **seul** moyen de corriger des mesures : il n'y a pas d'édition mesure par mesure.
 - Il ouvre le **même formulaire que le relevé**, prérempli avec la date et l'heure du groupe et ses valeurs. Champs proposés : les mesures suivies, plus les types présents dans le groupe même s'ils ne sont plus suivis.
 - À l'enregistrement, dans une transaction :
   - valeur modifiée → mise à jour ;
@@ -105,7 +105,7 @@ La 04 a été livrée avant la table `measures`. La 06 y ajoute :
 - **MEA-25** Enregistrer la modification d'un relevé supprimé ou déplacé entre-temps répond 404 et ne crée aucune mesure.
 - **MEA-26** Après la modification ou la suppression d'un relevé, l'historique revient avec le filtre et la page d'où elle a été faite.
 - **MEA-27** Les routes d'un relevé acceptent l'instant avec les « : » encodés (`%3A`).
-- **MEA-28** L'historique filtré par type ne propose pas « Supprimer le relevé », seulement « Modifier » ; l'historique sans filtre propose les deux. Vérifié sur la page rendue par le serveur (SSR).
+- **MEA-28** L'historique filtré par type ne propose pas « Supprimer le relevé », seulement un bouton « Modifier » ; l'historique sans filtre propose les deux dans le menu de chaque relevé. Vérifié sur la page rendue par le serveur (SSR) : bouton « Modifier » seul sur chaque relevé filtré, menu sur chaque relevé non filtré. Le contenu du menu n'est rendu que dans le navigateur : la présence de « Supprimer le relevé » n'y est pas vérifiée.
 - **MEA-29** Pour un utilisateur en `Europe/Paris`, un relevé stocké à `2027-10-31T01:30Z` (seconde occurrence de 02:30, affichée « 02:30 ») et enregistré de nouveau sans changer sa date ni son heure garde son instant, au lieu de reculer à 00:30 UTC comme un nouveau relevé saisi à « 02:30 » (MEA-14).
 - **MEA-30** Un relevé (création, modification, suppression) envoyé pendant l'archivage du bac, qui attend la fin de l'archivage, est refusé avec la notification « bac archivé », et rien n'est modifié.
 - **MEA-31** Modifier un relevé applique les règles de date de la création (MEA-5, MEA-14) : une date au-delà de 5 minutes dans le futur, une date locale antérieure à la mise en service ou une heure inexistante dans le fuseau de l'utilisateur sont refusées, et le relevé reste inchangé.

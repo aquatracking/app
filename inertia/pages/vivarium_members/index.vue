@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { UserPlus } from '@lucide/vue'
+import { Crown, UserRound, Users } from '@lucide/vue'
 import { Head } from '@inertiajs/vue3'
 import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
 import { Badge } from '~/components/ui/badge'
-import { Input } from '~/components/ui/input'
-import { Button } from '~/components/ui/button'
-import { Form, Link } from '@adonisjs/inertia/vue'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
-import { Alert, AlertDescription } from '~/components/ui/alert'
-import { Field, FieldDescription, FieldError, FieldLabel } from '~/components/ui/field'
+import { Separator } from '~/components/ui/separator'
+import PageHeader from '~/components/page_header.vue'
+import SettingsSection from '~/components/settings_section.vue'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '~/components/ui/empty'
+import ShareVivariumDialog from '~/components/vivarium_members/share_vivarium_dialog.vue'
 import RemoveMemberDialog from '~/components/vivarium_members/remove_member_dialog.vue'
 import LeaveVivariumDialog from '~/components/vivarium_members/leave_vivarium_dialog.vue'
 
@@ -33,92 +33,65 @@ const { formatDate } = useDates()
 </script>
 
 <template>
-  <Head :title="t('vivarium_members.title', { name: props.vivarium.name })" />
-  <div class="flex max-w-2xl flex-col gap-6">
-    <Link
-      route="vivariums.show"
-      :params="{ id: props.vivarium.id }"
-      class="text-sm text-muted-foreground hover:underline"
-    >
-      {{ t('vivarium_members.back', { name: props.vivarium.name }) }}
-    </Link>
+  <Head :title="`${t('vivarium_members.link')} · ${props.vivarium.name}`" />
+  <PageHeader :title="t('vivarium_members.link')" :description="t('vivarium_members.description')">
+    <template v-if="props.vivarium.isOwner && !props.vivarium.isArchived" #actions>
+      <ShareVivariumDialog :vivarium="props.vivarium" />
+    </template>
+  </PageHeader>
 
-    <div class="flex flex-col gap-2">
-      <h1 class="text-2xl font-semibold">
-        {{ t('vivarium_members.title', { name: props.vivarium.name }) }}
-      </h1>
-      <p class="text-muted-foreground">{{ t('vivarium_members.description') }}</p>
-    </div>
-
-    <Alert v-if="props.vivarium.isOwner && props.vivarium.isArchived">
-      <AlertDescription>{{ t('vivarium_members.archived') }}</AlertDescription>
-    </Alert>
-
-    <ul class="divide-y rounded-lg border">
-      <li class="flex flex-wrap items-center gap-3 px-4 py-3">
-        <span class="min-w-0 flex-1">{{ props.ownerName }}</span>
-        <Badge variant="secondary">{{ t('vivarium_members.owner') }}</Badge>
-      </li>
-      <li
-        v-for="member in props.members"
-        :key="member.id"
-        class="flex flex-wrap items-center gap-3 px-4 py-3"
-      >
-        <span class="flex min-w-0 flex-1 flex-col">
-          <span>{{ member.displayName }}</span>
-          <span v-if="'email' in member" class="text-sm text-muted-foreground">{{
-            member.email
-          }}</span>
-          <span class="text-sm text-muted-foreground">{{
-            t('vivarium_members.member_since', { date: formatDate(member.memberSince) })
-          }}</span>
+  <ul class="divide-y rounded-xl border">
+    <li class="flex items-center gap-3 px-4 py-3">
+      <span
+        class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
+        aria-hidden="true"
+        ><Crown class="size-4"
+      /></span>
+      <span class="min-w-0 flex-1 font-medium">{{ props.ownerName }}</span>
+      <Badge variant="secondary">{{ t('vivarium_members.owner') }}</Badge>
+    </li>
+    <li v-for="member in props.members" :key="member.id" class="flex items-center gap-3 px-4 py-3">
+      <span
+        class="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
+        aria-hidden="true"
+        ><UserRound class="size-4"
+      /></span>
+      <span class="flex min-w-0 flex-1 flex-col">
+        <span class="font-medium">{{ member.displayName }}</span>
+        <span class="truncate text-sm text-muted-foreground">
+          <template v-if="'email' in member">{{ member.email }} · </template>
+          {{ t('vivarium_members.member_since', { date: formatDate(member.memberSince) }) }}
         </span>
-        <RemoveMemberDialog
-          v-if="props.vivarium.isOwner"
-          :vivarium="props.vivarium"
-          :member="member"
-        />
-      </li>
-    </ul>
+      </span>
+      <RemoveMemberDialog
+        v-if="props.vivarium.isOwner"
+        :vivarium="props.vivarium"
+        :member="member"
+      />
+    </li>
+  </ul>
 
-    <p
-      v-if="props.vivarium.isOwner && props.members.length === 0"
-      class="text-sm text-muted-foreground"
-    >
-      {{ t('vivarium_members.empty') }}
-    </p>
+  <Empty v-if="props.vivarium.isOwner && props.members.length === 0" class="border border-dashed">
+    <EmptyHeader>
+      <EmptyMedia variant="icon"><Users /></EmptyMedia>
+      <EmptyDescription>{{ t('vivarium_members.empty') }}</EmptyDescription>
+    </EmptyHeader>
+  </Empty>
 
-    <Form
-      v-if="props.vivarium.isOwner && !props.vivarium.isArchived"
-      v-slot="{ errors, processing }"
-      route="vivarium_members.store"
-      :params="{ id: props.vivarium.id }"
-      :options="{ preserveScroll: true }"
-      reset-on-success
-      class="flex flex-col gap-2"
-    >
-      <Field :data-invalid="!!errors.email">
-        <FieldLabel for="email">{{ t('vivarium_members.add.label') }}</FieldLabel>
-        <div class="flex gap-2">
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autocomplete="off"
-            required
-            :aria-invalid="!!errors.email"
-          />
-          <Button type="submit" :disabled="processing"
-            ><UserPlus />{{ t('vivarium_members.add.submit') }}</Button
-          >
+  <template v-if="!props.vivarium.isOwner">
+    <Separator />
+    <SettingsSection :title="t('vivariums.settings.danger.title')" danger>
+      <div
+        class="flex flex-col gap-4 rounded-lg border border-destructive/30 p-4 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div class="flex flex-col gap-1">
+          <p class="font-medium">{{ t('vivarium_members.leave') }}</p>
+          <p class="text-sm text-muted-foreground">
+            {{ t('vivarium_members.leave_description') }}
+          </p>
         </div>
-        <FieldDescription>{{ t('vivarium_members.add.hint') }}</FieldDescription>
-        <FieldError :errors="[errors.email]" />
-      </Field>
-    </Form>
-
-    <div v-if="!props.vivarium.isOwner">
-      <LeaveVivariumDialog :vivarium="props.vivarium" />
-    </div>
-  </div>
+        <LeaveVivariumDialog :vivarium="props.vivarium" />
+      </div>
+    </SettingsSection>
+  </template>
 </template>

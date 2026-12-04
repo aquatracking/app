@@ -42,7 +42,7 @@ export default class VivariumImagesController {
     await vivariumImageService.replace(vivarium, image.tmpPath!)
 
     session.notify('success', i18n.t('vivariums.image.saved'))
-    return response.redirect().toRoute('vivariums.show', { id: vivarium.id })
+    return response.redirect().toRoute('vivariums.edit', { id: vivarium.id })
   }
 
   @inject()
@@ -56,6 +56,6 @@ export default class VivariumImagesController {
     await vivariumImageService.remove(vivarium)
 
     session.notify('success', i18n.t('vivariums.image.removed'))
-    return response.redirect().toRoute('vivariums.show', { id: vivarium.id })
+    return response.redirect().toRoute('vivariums.edit', { id: vivarium.id })
   }
 }

@@ -1,0 +1,14 @@
+{
+  "toggle": "Show or hide the menu",
+  "breadcrumb": "Breadcrumb",
+  "vivariums": "Tanks",
+  "choose_vivarium": "Choose a tank",
+  "all_vivariums": "All tanks",
+  "archived": "Archived",
+  "sections": {
+    "dashboard": "Dashboard",
+    "settings": "Settings"
+  },
+  "menu": "Navigation menu",
+  "more_actions": "More actions"
+}

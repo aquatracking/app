@@ -3,7 +3,6 @@
   "archived_title": "Archived tanks",
   "archived_link": "Archived tanks",
   "archived_empty": "No archived tank.",
-  "back_to_list": "Back to my tanks",
   "create": "New tank",
   "empty": {
     "title": "No tank yet",
@@ -30,7 +29,6 @@
   "age_today": "Set up today",
   "form": {
     "create_title": "New tank",
-    "edit_title": "Edit {name}",
     "kind": "Type",
     "kind_hint": "It cannot be changed afterwards.",
     "name": "Name",
@@ -80,5 +78,21 @@
   "no_reading": "No reading yet",
   "history": "History",
   "shared_by": "Shared by {name}",
-  "shared_with": "{count, plural, one {Shared with # person} other {Shared with # people}}"
+  "shared_with": "{count, plural, one {Shared with # person} other {Shared with # people}}",
+  "settings": {
+    "description": "Information, photo and archiving of the tank.",
+    "information": {
+      "title": "Information",
+      "description": "Name, water or climate, dimensions and start date. The kind cannot be changed."
+    },
+    "image": {
+      "description": "Shown on the tank's card, in the tanks menu and at the top of the dashboard."
+    },
+    "danger": {
+      "title": "Danger zone",
+      "archive_title": "Archive the tank",
+      "archive_description": "It becomes read-only and leaves “My tanks”. Its data is kept and you can unarchive it."
+    },
+    "create_description": "Describe your tank. You can add a photo and choose the tracked parameters afterwards."
+  }
 }

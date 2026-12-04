@@ -11,6 +11,7 @@ Application auto-hébergée de suivi des paramètres d'aquariums, terrariums et 
 | Pourquoi, pour qui, périmètre | [docs/vision.md](docs/vision.md) |
 | Vocabulaire du domaine | [docs/CONTEXT.md](docs/CONTEXT.md) |
 | Stack, conventions de code, tests, CI | [docs/architecture.md](docs/architecture.md) |
+| Navigation, gabarits de page, placement des actions | [docs/ui.md](docs/ui.md) |
 | Installation en production, sauvegarde, mise à jour | [docs/deployment.md](docs/deployment.md) |
 | Tables et règles d'intégrité | [docs/data-model.md](docs/data-model.md) |
 | Décisions et leurs raisons | [docs/adr/](docs/adr/) |
@@ -82,6 +83,7 @@ Consignes pour toute relecture de PR, humaine ou IA. Le but est de trouver ce qu
 - Un vivarium archivé est en lecture seule, côté routes et pas seulement dans l'interface.
 - La logique métier est dans les services ([architecture](docs/architecture.md)), pas dans les contrôleurs.
 - Les données vont aux pages par des transformers ; les URLs passent par `urlFor`.
+- Les pages suivent les gabarits et les règles d'actions de [ui.md](docs/ui.md) : pas de bouton de navigation entre les pages d'un vivarium, une seule action principale par en-tête.
 - Les dates sont en UTC et converties seulement dans le fuseau IANA de l'utilisateur, jamais avec un décalage fixe.
 - Pas de requête dans une boucle (N+1), en particulier sur le tableau de bord et l'historique.
 - Les textes de l'interface existent en `fr` et en `en`.

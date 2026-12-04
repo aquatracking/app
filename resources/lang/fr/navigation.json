@@ -1,0 +1,14 @@
+{
+  "toggle": "Afficher ou masquer le menu",
+  "breadcrumb": "Fil d'Ariane",
+  "vivariums": "Bacs",
+  "choose_vivarium": "Choisir un bac",
+  "all_vivariums": "Tous les bacs",
+  "archived": "Archivé",
+  "sections": {
+    "dashboard": "Tableau de bord",
+    "settings": "Réglages"
+  },
+  "menu": "Menu de navigation",
+  "more_actions": "Plus d'actions"
+}

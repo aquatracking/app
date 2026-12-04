@@ -4,7 +4,8 @@ import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
 import VivariumForm from '~/components/vivariums/vivarium_form.vue'
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
+import PageHeader from '~/components/page_header.vue'
+import SettingsSection from '~/components/settings_section.vue'
 
 defineOptions({ layout: AppLayout })
 
@@ -20,19 +21,19 @@ const { t } = useI18n()
 
 <template>
   <Head :title="t('vivariums.form.create_title')" />
-  <Card class="mx-auto max-w-xl">
-    <CardHeader>
-      <CardTitle
-        ><h1>{{ t('vivariums.form.create_title') }}</h1></CardTitle
-      >
-    </CardHeader>
-    <CardContent>
-      <VivariumForm
-        :today="props.today"
-        :kinds="props.kinds"
-        :water-types="props.waterTypes"
-        :climates="props.climates"
-      />
-    </CardContent>
-  </Card>
+  <PageHeader
+    :title="t('vivariums.form.create_title')"
+    :description="t('vivariums.settings.create_description')"
+  />
+  <SettingsSection
+    :title="t('vivariums.settings.information.title')"
+    :description="t('vivariums.form.kind_hint')"
+  >
+    <VivariumForm
+      :today="props.today"
+      :kinds="props.kinds"
+      :water-types="props.waterTypes"
+      :climates="props.climates"
+    />
+  </SettingsSection>
 </template>

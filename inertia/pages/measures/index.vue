@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ChartLine, Pencil } from '@lucide/vue'
+import { ChartLine, History } from '@lucide/vue'
 import { Head } from '@inertiajs/vue3'
 import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
@@ -10,11 +10,13 @@ import { useDates } from '~/composables/use_dates'
 import { Link, useRouter } from '@adonisjs/inertia/vue'
 import { useMeasures } from '~/composables/use_measures'
 import { STATUS_COLORS, STATUS_ICONS, useTargetRanges } from '~/composables/use_target_ranges'
-import { Alert, AlertDescription } from '~/components/ui/alert'
 import ReadingForm from '~/components/measures/reading_form.vue'
-import { Dialog, DialogContent } from '~/components/ui/dialog'
+import PageHeader from '~/components/page_header.vue'
+import ResponsiveDialog from '~/components/responsive_dialog.vue'
+import { DropdownMenuItem } from '~/components/ui/dropdown-menu'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '~/components/ui/empty'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
-import DeleteReadingDialog from '~/components/measures/delete_reading_dialog.vue'
+import ReadingActions from '~/components/measures/reading_actions.vue'
 
 defineOptions({ layout: AppLayout })
 
@@ -80,49 +82,41 @@ function closeEdit(open: boolean) {
 
 <template>
   <Head :title="t('measures.title')" />
-  <div class="flex max-w-3xl flex-col gap-6">
-    <Link
-      route="vivariums.show"
-      :params="{ id: props.vivarium.id }"
-      class="text-sm text-muted-foreground hover:underline"
-    >
-      {{ t('measures.back', { name: props.vivarium.name }) }}
-    </Link>
-
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <h1 class="text-2xl font-semibold">{{ t('measures.title') }}</h1>
-      <div class="flex flex-wrap items-end gap-2">
-        <Button v-if="props.type && chartable" variant="outline" size="sm" as-child>
+  <div class="flex flex-col gap-6">
+    <PageHeader :title="t('measures.title')">
+      <template v-if="props.type && chartable" #menu>
+        <DropdownMenuItem as-child>
           <Link route="charts.show" :params="{ id: props.vivarium.id, code: props.type }"
             ><ChartLine />{{ t('measures.chart') }}</Link
           >
-        </Button>
-        <label v-if="props.measuredTypes.length > 0" class="flex flex-col gap-1 text-sm">
-          <span class="text-muted-foreground">{{ t('measures.filter.label') }}</span>
-          <NativeSelect id="measure-type" :model-value="props.type ?? ''" @change="filter">
-            <NativeSelectOption value="">{{ t('measures.filter.all') }}</NativeSelectOption>
-            <NativeSelectOption
-              v-for="measureType in props.measuredTypes"
-              :key="measureType.code"
-              :value="measureType.code"
-            >
-              {{ typeLabel(measureType) }}
-            </NativeSelectOption>
-          </NativeSelect>
-        </label>
-      </div>
+        </DropdownMenuItem>
+      </template>
+    </PageHeader>
+
+    <div v-if="props.measuredTypes.length > 0" class="flex flex-wrap items-center gap-2">
+      <label class="flex items-center gap-2 text-sm">
+        <span class="text-muted-foreground">{{ t('measures.filter.label') }}</span>
+        <NativeSelect id="measure-type" :model-value="props.type ?? ''" @change="filter">
+          <NativeSelectOption value="">{{ t('measures.filter.all') }}</NativeSelectOption>
+          <NativeSelectOption
+            v-for="measureType in props.measuredTypes"
+            :key="measureType.code"
+            :value="measureType.code"
+          >
+            {{ typeLabel(measureType) }}
+          </NativeSelectOption>
+        </NativeSelect>
+      </label>
     </div>
 
-    <Alert v-if="props.vivarium.isArchived">
-      <AlertDescription>{{ t('vivariums.archived_banner') }}</AlertDescription>
-    </Alert>
-
-    <p
-      v-if="props.readings.data.length === 0"
-      class="rounded-lg border border-dashed p-6 text-center"
-    >
-      {{ props.type ? t('measures.empty_filtered') : t('measures.empty') }}
-    </p>
+    <Empty v-if="props.readings.data.length === 0" class="border border-dashed">
+      <EmptyHeader>
+        <EmptyMedia variant="icon"><History /></EmptyMedia>
+        <EmptyDescription>{{
+          props.type ? t('measures.empty_filtered') : t('measures.empty')
+        }}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
 
     <ol v-else class="flex flex-col gap-3">
       <li
@@ -130,29 +124,19 @@ function closeEdit(open: boolean) {
         :key="reading.measuredAt"
         class="flex flex-col gap-3 rounded-lg border p-4"
       >
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
           <time :datetime="reading.measuredAt" class="font-medium">{{
             formatDateTime(reading.measuredAt)
           }}</time>
-          <div v-if="!props.vivarium.isArchived" class="flex gap-1">
-            <Button variant="ghost" size="sm" as-child>
-              <Link
-                route="measures.edit_reading"
-                :params="{ id: props.vivarium.id, measuredAt: reading.measuredAt }"
-                :qs="qs"
-                preserve-scroll
-                ><Pencil />{{ t('measures.reading.edit') }}</Link
-              >
-            </Button>
-            <DeleteReadingDialog
-              v-if="!props.type"
-              :vivarium="props.vivarium"
-              :reading="reading"
-              :qs="qs"
-            />
-          </div>
+          <ReadingActions
+            v-if="!props.vivarium.isArchived"
+            :vivarium="props.vivarium"
+            :reading="reading"
+            :qs="qs"
+            :deletable="!props.type"
+          />
         </div>
-        <dl class="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 lg:grid-cols-6">
           <div v-for="measure in reading.measures" :key="measure.id" class="flex flex-col">
             <dt class="text-sm text-muted-foreground">{{ typeLabel(measure.measureType) }}</dt>
             <dd
@@ -229,21 +213,20 @@ function closeEdit(open: boolean) {
       </span>
     </nav>
 
-    <Dialog :open="props.editedReading !== null" @update:open="closeEdit">
-      <DialogContent
-        :aria-describedby="undefined"
-        class="flex h-dvh max-h-dvh max-w-full flex-col rounded-none sm:h-auto sm:max-h-[90dvh] sm:max-w-lg sm:rounded-xl"
-      >
-        <ReadingForm
-          v-if="props.editedReading"
-          :key="props.editedReading.measuredAt"
-          :vivarium="props.vivarium"
-          :fields="props.fields"
-          :reading="props.editedReading"
-          :qs="qs"
-          @cancel="closeEdit(false)"
-        />
-      </DialogContent>
-    </Dialog>
+    <ResponsiveDialog
+      :open="props.editedReading !== null"
+      :title="t('measures.reading.edit_title')"
+      @update:open="closeEdit"
+    >
+      <ReadingForm
+        v-if="props.editedReading"
+        :key="props.editedReading.measuredAt"
+        :vivarium="props.vivarium"
+        :fields="props.fields"
+        :reading="props.editedReading"
+        :qs="qs"
+        @cancel="closeEdit(false)"
+      />
+    </ResponsiveDialog>
   </div>
 </template>

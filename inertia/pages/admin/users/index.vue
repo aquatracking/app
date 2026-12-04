@@ -6,7 +6,7 @@ import { Card } from '~/components/ui/card'
 import { Badge } from '~/components/ui/badge'
 import { useDates } from '~/composables/use_dates'
 import { useI18n } from '~/composables/use_i18n'
-import AdminTabs from '~/components/admin/admin_tabs.vue'
+import PageHeader from '~/components/page_header.vue'
 import UserActions from '~/components/admin/user_actions.vue'
 import GeneratedLinkDialog from '~/components/admin/generated_link_dialog.vue'
 import {
@@ -29,18 +29,16 @@ const { formatDate, formatDateTime, formatRelative } = useDates()
 <template>
   <Head :title="t('admin.users.title')" />
   <div class="flex flex-col gap-6">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <h1 class="text-2xl font-semibold">{{ t('admin.title') }}</h1>
-      <AdminTabs current="users" />
-    </div>
+    <PageHeader :title="t('admin.users.title')" />
 
     <!-- Below "lg", one card per account: the table would scroll horizontally -->
     <ul class="flex flex-col gap-3 lg:hidden">
       <li v-for="user in props.users" :key="user.id">
         <Card class="gap-3 p-4">
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2">
             <h2 class="font-medium">{{ user.displayName }}</h2>
             <Badge v-if="user.isAdmin">{{ t('admin.users.admin') }}</Badge>
+            <span class="ml-auto"><UserActions :user="user" /></span>
           </div>
           <p class="-mt-2 text-sm break-all text-muted-foreground">{{ user.email }}</p>
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
@@ -61,7 +59,6 @@ const { formatDate, formatDateTime, formatRelative } = useDates()
             <dt class="text-muted-foreground">{{ t('admin.users.vivariums') }}</dt>
             <dd class="tabular-nums">{{ user.vivariumsCount }}</dd>
           </dl>
-          <UserActions :user="user" />
         </Card>
       </li>
     </ul>
@@ -75,12 +72,14 @@ const { formatDate, formatDateTime, formatRelative } = useDates()
           <TableHead>{{ t('admin.users.signed_up') }}</TableHead>
           <TableHead>{{ t('admin.users.last_seen') }}</TableHead>
           <TableHead class="text-right">{{ t('admin.users.vivariums') }}</TableHead>
-          <TableHead class="text-right">{{ t('admin.actions') }}</TableHead>
+          <TableHead class="w-12"
+            ><span class="sr-only">{{ t('admin.actions') }}</span></TableHead
+          >
         </TableRow>
       </TableHeader>
       <TableBody>
         <TableRow v-for="user in props.users" :key="user.id">
-          <!-- Name and email in one column, so that the actions fit without scrolling -->
+          <!-- Name and email in one column, so that the table fits without scrolling -->
           <TableCell class="min-w-40 whitespace-normal wrap-anywhere">
             <div class="font-medium">{{ user.displayName }}</div>
             <div class="text-muted-foreground">{{ user.email }}</div>
@@ -103,7 +102,7 @@ const { formatDate, formatDateTime, formatRelative } = useDates()
           </TableCell>
           <TableCell class="text-right tabular-nums">{{ user.vivariumsCount }}</TableCell>
           <TableCell class="whitespace-normal">
-            <UserActions :user="user" class="justify-end" />
+            <div class="flex justify-end"><UserActions :user="user" /></div>
           </TableCell>
         </TableRow>
       </TableBody>

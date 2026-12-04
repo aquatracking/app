@@ -1,12 +1,9 @@
 {
   "link": "Partage",
-  "title": "Partage de {name}",
-  "back": "Retour à {name}",
   "description": "Les membres consultent ce bac, saisissent et corrigent ses relevés. Seul le propriétaire le modifie, gère ses paramètres suivis et le partage.",
   "owner": "Propriétaire",
   "member_since": "Membre depuis le {date}",
   "empty": "Ce bac n'est partagé avec personne. Ajoutez le compte d'une personne de l'instance pour qu'elle puisse y noter ses relevés.",
-  "archived": "Ce bac est archivé : vous ne pouvez plus ajouter de membre, mais vous pouvez en retirer.",
   "add": {
     "label": "Partager avec",
     "hint": "Email d'un compte de cette instance. La personne a accès au bac tout de suite.",
@@ -26,5 +23,7 @@
     "description": "Ce bac n'apparaîtra plus dans « Mes bacs ». Les relevés que vous avez saisis restent. Pour y revenir, demandez à {owner} de le partager à nouveau avec vous.",
     "submit": "Quitter"
   },
-  "left": "Vous avez quitté {name}."
+  "left": "Vous avez quitté {name}.",
+  "leave_description": "Vous n'aurez plus accès à ce bac. Les relevés que vous avez saisis restent.",
+  "remove_label": "Retirer {name}"
 }

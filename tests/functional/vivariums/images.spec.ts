@@ -95,7 +95,7 @@ test.group('Vivarium images', (group) => {
 
     const response = await uploadImage(client, user, vivarium, await photo())
 
-    response.assertHeader('location', `/vivariums/${vivarium.id}`)
+    response.assertHeader('location', `/vivariums/${vivarium.id}/edit`)
     response.assertFlashMessage('notification', {
       type: 'success',
       message: 'The photo has been saved.',
@@ -305,7 +305,7 @@ test.group('Vivarium images', (group) => {
 
     const response = await removeImage(client, user, vivarium)
 
-    response.assertHeader('location', `/vivariums/${vivarium.id}`)
+    response.assertHeader('location', `/vivariums/${vivarium.id}/edit`)
     await vivarium.refresh()
     assert.isNull(vivarium.imagePath)
     assert.isFalse(await drive.use('vivariums').exists(previousPath))
@@ -391,7 +391,7 @@ test.group('Vivarium images', (group) => {
 
     const response = await uploadImage(client, user, vivarium, await photo())
 
-    response.assertHeader('location', `/vivariums/${vivarium.id}`)
+    response.assertHeader('location', `/vivariums/${vivarium.id}/edit`)
     await vivarium.refresh()
     assert.isNotNull(vivarium.imagePath)
     assert.deepEqual(await uploadedFiles(), [])
@@ -549,7 +549,7 @@ test.group('Vivarium images on several connections', (group) => {
     }
 
     for (const response of responses) {
-      response.assertHeader('location', `/vivariums/${vivarium.id}`)
+      response.assertHeader('location', `/vivariums/${vivarium.id}/edit`)
     }
     await vivarium.refresh()
     assert.deepEqual(await imageFiles(vivarium), [vivarium.imagePath!])

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Head } from '@inertiajs/vue3'
-import AppLayout from '~/layouts/app.vue'
+import IsolatedLayout from '~/layouts/isolated.vue'
 import { Form } from '@adonisjs/inertia/vue'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { FieldGroup, FieldLegend, FieldSet } from '~/components/ui/field'
 
-defineOptions({ layout: AppLayout })
+defineOptions({ layout: IsolatedLayout })
 
 /**
  * Consent page of an assistant (docs/features/08-mcp.md): the name it

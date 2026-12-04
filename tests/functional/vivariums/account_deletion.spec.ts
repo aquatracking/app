@@ -47,7 +47,7 @@ test.group('Vivariums in the administration', (group) => {
     assert.isTrue(await disk.exists(kept.imagePath!))
   })
 
-  test('VIV-13 the list of users shows the number of vivariums of each, in one query', async ({
+  test('VIV-13 the list of users shows the number of vivariums of each, without a query per user', async ({
     client,
     assert,
   }) => {
@@ -73,7 +73,8 @@ test.group('Vivariums in the administration', (group) => {
       [users[1].id]: 1,
       [users[2].id]: 0,
     })
-    assert.equal(vivariumQueries, 1)
+    // One for the list, one for the vivariums of the sidebar (navigationVivariums)
+    assert.equal(vivariumQueries, 2)
     assert.notInclude(JSON.stringify(response.inertiaProps), 'Secret reef')
   })
 })

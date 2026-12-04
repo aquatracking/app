@@ -1,12 +1,9 @@
 {
   "link": "Sharing",
-  "title": "Sharing of {name}",
-  "back": "Back to {name}",
   "description": "Members see this tank and enter and correct its readings. Only the owner changes it, manages its tracked parameters and its sharing.",
   "owner": "Owner",
   "member_since": "Member since {date}",
   "empty": "This tank is not shared with anyone. Add the account of someone on this instance so they can enter readings.",
-  "archived": "This tank is archived: you can no longer add members, but you can remove them.",
   "add": {
     "label": "Share with",
     "hint": "Email of an account on this instance. They get access to the tank at once.",
@@ -26,5 +23,7 @@
     "description": "This tank will no longer appear in “My tanks”. The readings you entered stay. To come back, ask {owner} to share it with you again.",
     "submit": "Leave"
   },
-  "left": "You left {name}."
+  "left": "You left {name}.",
+  "leave_description": "You will no longer have access to this tank. The readings you entered remain.",
+  "remove_label": "Remove {name}"
 }

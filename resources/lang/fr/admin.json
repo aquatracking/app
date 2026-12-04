@@ -39,7 +39,10 @@
     "renew": "Renouveler",
     "revoke": "Révoquer",
     "revoked": "L'invitation de {email} a été révoquée.",
-    "empty": "Aucune invitation en attente."
+    "empty": "Aucune invitation en attente.",
+    "revoke_title": "Révoquer l'invitation de {email} ?",
+    "revoke_description": "Le lien ne permettra plus de créer un compte. Vous pourrez inviter cette personne de nouveau.",
+    "revoke_submit": "Révoquer"
   },
   "generated_link": {
     "url": "Lien",
@@ -56,5 +59,6 @@
       "title": "Lien de réinitialisation",
       "description": "Transmettez ce lien à {email} : il lui permet de choisir un nouveau mot de passe, dans l'heure. Les liens précédents ne fonctionnent plus."
     }
-  }
+  },
+  "row_actions": "Actions de {name}"
 }
