@@ -25,7 +25,7 @@ const title = t('vivariums.form.edit_title', { name: props.vivarium.name })
 
 <template>
   <Head :title="title" />
-  <div class="mx-auto flex max-w-xl flex-col gap-6">
+  <div class="mx-auto flex w-full max-w-xl flex-col gap-6">
     <Card>
       <CardHeader>
         <CardTitle

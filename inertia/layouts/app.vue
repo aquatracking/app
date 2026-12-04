@@ -99,7 +99,11 @@ const breadcrumb = computed<Crumb[]>(() => {
         class="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80"
       >
         <SidebarToggle />
-        <Separator v-if="breadcrumb.length > 0" orientation="vertical" class="mr-2 h-4!" />
+        <Separator
+          v-if="breadcrumb.length > 0"
+          orientation="vertical"
+          class="mr-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center"
+        />
         <Breadcrumb :aria-label="t('navigation.breadcrumb')" class="min-w-0">
           <BreadcrumbList class="flex-nowrap">
             <template v-for="(crumb, index) in breadcrumb" :key="index">

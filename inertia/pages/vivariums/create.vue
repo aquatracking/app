@@ -20,7 +20,7 @@ const { t } = useI18n()
 
 <template>
   <Head :title="t('vivariums.form.create_title')" />
-  <Card class="mx-auto max-w-xl">
+  <Card class="mx-auto w-full max-w-xl">
     <CardHeader>
       <CardTitle
         ><h1>{{ t('vivariums.form.create_title') }}</h1></CardTitle

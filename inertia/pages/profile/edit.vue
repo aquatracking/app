@@ -62,7 +62,7 @@ onMounted(() => {
 
 <template>
   <Head :title="t('profile.title')" />
-  <div class="mx-auto flex max-w-md flex-col gap-6">
+  <div class="mx-auto flex w-full max-w-md flex-col gap-6">
     <Card>
       <CardHeader>
         <CardTitle
