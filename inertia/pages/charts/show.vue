@@ -61,9 +61,10 @@ const { typeLabel, formatValue } = useMeasures()
 const { boundsLabel, statusLabel } = useTargetRanges()
 
 /**
- * Status of the last value, beside the title (docs/features/10-target-ranges.md).
+ * Status of the last value of the type, whatever the range, beside the
+ * title (docs/features/10-target-ranges.md).
  */
-const lastStatus = computed(() => props.series.stats?.last.status ?? null)
+const lastStatus = computed(() => props.series.status)
 
 /**
  * Points shown with a marker below this number.

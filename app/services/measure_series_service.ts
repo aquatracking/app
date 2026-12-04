@@ -5,7 +5,12 @@ import db from '@adonisjs/lucid/services/db'
 import MeasureType from '#models/measure_type'
 import { MeasureTypeCatalog } from '#catalog/measure_types'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
-import { targetStatus, type TargetRange, type TargetStatus } from '#models/tracked_measure'
+import {
+  TARGET_BOUNDS,
+  targetStatus,
+  type TargetRange,
+  type TargetStatus,
+} from '#models/tracked_measure'
 
 /**
  * Ranges of a chart (docs/CONTEXT.md), as in its URL ("?range=").
@@ -92,6 +97,11 @@ export interface MeasureSeries {
    * null for a type no longer tracked.
    */
   targetRange: TargetRange | null
+  /**
+   * Status of the last value of the type against the target range,
+   * whatever the range of the chart; null without any bound or value.
+   */
+  status: TargetStatus | null
 }
 
 /**
@@ -278,6 +288,9 @@ export class MeasureSeriesService {
     }: Options
   ): Promise<MeasureSeries> {
     const start = await this.seriesStart(vivarium, measureType, range, timezone, now)
+    const status = targetRange
+      ? targetStatus(targetRange, await this.lastValue(vivarium, measureType, targetRange))
+      : null
     const empty = {
       range,
       start,
@@ -288,6 +301,7 @@ export class MeasureSeriesService {
       stats: null,
       valueAxis: null,
       targetRange,
+      status,
     }
     if (!start) {
       return { ...empty, start: now }
@@ -403,6 +417,24 @@ export class MeasureSeriesService {
    * up to today included ("7d" is today and the 6 days before). "all"
    * starts on the local day of the first measure, null without any.
    */
+  /**
+   * The last value of a type on the vivarium, read only when the target
+   * range has a bound: without any, there is no status.
+   */
+  private async lastValue(vivarium: Vivarium, measureType: MeasureType, range: TargetRange) {
+    if (TARGET_BOUNDS.every((bound) => range[bound] === null)) {
+      return null
+    }
+    const row = await db
+      .from('measures')
+      .where('vivarium_id', vivarium.id)
+      .where('measure_type_id', measureType.id)
+      .orderBy('measured_at', 'desc')
+      .select('value')
+      .first()
+    return row ? Number(row.value) : null
+  }
+
   private async seriesStart(
     vivarium: Vivarium,
     measureType: MeasureType,

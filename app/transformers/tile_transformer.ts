@@ -7,7 +7,7 @@ import type { Tile } from '#services/measure_series_service'
  * A tile of the dashboard. Instants in UTC, values as numbers: shown
  * without forced trailing zeros. The sparkline carries the bounds of the
  * 30d range, its time axis, and those of its value axis. The status of
- * the last value colours the tile (docs/features/10-target-ranges.md).
+ * the last value is shown as a badge (docs/features/10-target-ranges.md).
  */
 export default class TileTransformer extends BaseTransformer<Tile> {
   toObject() {

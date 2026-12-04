@@ -63,7 +63,7 @@ Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire q
 - L'axe des valeurs couvre toujours, en plus des valeurs, les bornes renseignées de la plage cible, puis la règle d'échelle minimale du type s'applique ([07](07-charts.md)) : une variation de 0,1 °C dans une cible de 24–26 °C reste petite à l'écran. Les limites d'alerte n'élargissent pas l'axe.
 - Sous le graphe, une phrase rappelle les plages (« Plage cible : 25–26 °C · limites d'alerte : 24 et 28 °C »).
 - Pour un type qui n'est plus suivi, il n'y a pas de plage : ni bande, ni ligne, ni lien « Plages ».
-- À côté du titre, une **pastille donne l'état de la dernière valeur**, comme sur la tuile (couleur, icône et libellé). Sans état (aucune borne, type qui n'est plus suivi), pas de pastille.
+- À côté du titre, une **pastille donne l'état de la dernière valeur**, quelle que soit la période affichée, comme sur la tuile (couleur, icône et libellé). Sans état (aucune borne, type qui n'est plus suivi), pas de pastille.
 - Agrégé ou non, le graphe garde la bande et les lignes ; les points de la courbe ne sont pas colorés selon leur état.
 
 ### Accueil ([04](04-vivariums.md))
@@ -127,7 +127,7 @@ Pages modifiées : `tracked_measures/index` (résumé, dialogue, confirmation du
 - **TGT-14** Le graphe d'un type suivi reçoit les quatre bornes de la mesure suivie ; celui d'un type qui n'est plus suivi n'en reçoit aucune.
 - **TGT-15** L'accueil, rendu par le serveur (SSR), donne à chaque vivarium le nombre de mesures suivies « hors limites » et « à surveiller » ; un vivarium dont tout est dans la cible ou sans état a zéro pour les deux. Le nombre de requêtes de l'accueil est le même avec 1 et 10 vivariums.
 - **TGT-19** L'historique, rendu par le serveur (SSR), donne à chaque valeur son état selon la plage actuelle (`alert`, `watch`, `on_target`), et aucun à une valeur d'un type sans borne ou qui n'est plus suivi ; après modification de la plage, l'état des anciennes valeurs suit la nouvelle plage.
-- **TGT-20** La page du graphe d'un type suivi, rendue par le serveur (SSR), affiche l'état de la dernière valeur à côté du titre ; elle n'en affiche aucun pour un type sans borne ou qui n'est plus suivi.
+- **TGT-20** La page du graphe d'un type suivi, rendue par le serveur (SSR), affiche l'état de la dernière valeur à côté du titre, y compris sur une période qui ne la contient pas ; elle n'en affiche aucun pour un type sans borne ou qui n'est plus suivi.
 
 ### Assistants
 - **TGT-16** `get_vivarium` renvoie les bornes et l'état de chaque mesure suivie ; `get_series` les bornes de la mesure suivie.

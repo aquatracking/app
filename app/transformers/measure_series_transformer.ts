@@ -1,16 +1,16 @@
 import { iso, point } from '#helpers/instants'
 import { BaseTransformer } from '@adonisjs/core/transformers'
 import type { MeasureSeries } from '#services/measure_series_service'
-import { NO_TARGET_RANGE, targetStatus } from '#models/tracked_measure'
 
 /**
  * The series, statistics, value axis and target range of a chart. Instants in UTC: the
- * page shows them in the time zone of the user. The last value has its
- * status against the target range (docs/features/10-target-ranges.md).
+ * page shows them in the time zone of the user. The status is that of
+ * the last value of the type, whatever the range
+ * (docs/features/10-target-ranges.md).
  */
 export default class MeasureSeriesTransformer extends BaseTransformer<MeasureSeries> {
   toObject() {
-    const { range, start, end, interval, points, bins, stats, valueAxis, targetRange } =
+    const { range, start, end, interval, points, bins, stats, valueAxis, targetRange, status } =
       this.resource
     return {
       range,
@@ -24,10 +24,7 @@ export default class MeasureSeriesTransformer extends BaseTransformer<MeasureSer
         min: stats.min,
         max: stats.max,
         average: stats.average,
-        last: {
-          ...point(stats.last),
-          status: targetStatus(targetRange ?? NO_TARGET_RANGE, stats.last.value),
-        },
+        last: point(stats.last),
         largestVariation: stats.largestVariation && {
           from: point(stats.largestVariation.from),
           to: point(stats.largestVariation.to),
@@ -36,6 +33,7 @@ export default class MeasureSeriesTransformer extends BaseTransformer<MeasureSer
       },
       valueAxis,
       targetRange,
+      status,
     }
   }
 }
