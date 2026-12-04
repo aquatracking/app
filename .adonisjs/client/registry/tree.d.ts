@@ -87,6 +87,12 @@ export interface ApiDefinition {
   charts: {
     show: typeof routes['charts.show']
   }
+  vivariumMembers: {
+    index: typeof routes['vivarium_members.index']
+    store: typeof routes['vivarium_members.store']
+    destroy: typeof routes['vivarium_members.destroy']
+    leave: typeof routes['vivarium_members.leave']
+  }
   admin: {
     users: {
       index: typeof routes['admin.users.index']

@@ -78,5 +78,7 @@
   },
   "last_reading": "Dernier relevé le {date}",
   "no_reading": "Aucun relevé",
-  "history": "Historique"
+  "history": "Historique",
+  "shared_by": "Partagé par {name}",
+  "shared_with": "{count, plural, one {Partagé avec # personne} other {Partagé avec # personnes}}"
 }

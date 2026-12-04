@@ -19,10 +19,11 @@ import {
  * "New reading" of the dashboard: a button in the header, floating at
  * the bottom of the screen on mobile, that opens the reading form, full
  * screen on mobile. Without tracked measures, the window invites to add
- * some instead (docs/features/06-measures.md).
+ * some instead (docs/features/06-measures.md), or to ask the owner, who
+ * alone changes them (docs/features/10-sharing.md).
  */
 const props = defineProps<{
-  vivarium: Pick<Data.Vivarium, 'id'>
+  vivarium: Pick<Data.Vivarium, 'id'> & { isOwner?: boolean }
   fields: Data.MeasureTypeDefinition[]
 }>()
 
@@ -55,9 +56,13 @@ const open = ref(false)
       <template v-else>
         <DialogHeader>
           <DialogTitle>{{ t('measures.reading.new') }}</DialogTitle>
-          <DialogDescription>{{ t('measures.reading.no_tracked_measures') }}</DialogDescription>
+          <DialogDescription>{{
+            props.vivarium.isOwner === false
+              ? t('measures.reading.no_tracked_measures_member')
+              : t('measures.reading.no_tracked_measures')
+          }}</DialogDescription>
         </DialogHeader>
-        <Button as-child>
+        <Button v-if="props.vivarium.isOwner !== false" as-child>
           <Link route="tracked_measures.index" :params="{ id: props.vivarium.id }">{{
             t('measures.reading.add_tracked_measures')
           }}</Link>

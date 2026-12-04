@@ -1,8 +1,10 @@
 import { compose } from '@adonisjs/core/helpers'
-import { hasMany, scope } from '@adonisjs/lucid/orm'
+import { belongsTo, hasMany, scope } from '@adonisjs/lucid/orm'
+import User from '#models/user'
 import Measure from '#models/measure'
 import TrackedMeasure from '#models/tracked_measure'
-import type { HasMany } from '@adonisjs/lucid/types/relations'
+import VivariumMember from '#models/vivarium_member'
+import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import { VivariumSchema } from '#database/schema'
 import { withUuidV7 } from '#models/mixins/with_uuid_v7'
@@ -49,11 +51,48 @@ export default class Vivarium extends compose(VivariumSchema, withUuidV7) {
   declare waterType: WaterType | null
   declare climate: Climate | null
 
+  /**
+   * The owner (docs/CONTEXT.md, "Propriétaire"): the user who created it.
+   */
+  @belongsTo(() => User, { foreignKey: 'userId' })
+  declare owner: BelongsTo<typeof User>
+
+  /**
+   * The users it is shared with, the owner excepted
+   * (docs/features/10-sharing.md).
+   */
+  @hasMany(() => VivariumMember)
+  declare members: HasMany<typeof VivariumMember>
+
   @hasMany(() => TrackedMeasure)
   declare trackedMeasures: HasMany<typeof TrackedMeasure>
 
   @hasMany(() => Measure)
   declare measures: HasMany<typeof Measure>
+
+  /**
+   * Vivariums the user owns or is a member of
+   * (docs/features/10-sharing.md).
+   */
+  static accessibleBy = scope<
+    typeof Vivarium,
+    (query: ModelQueryBuilderContract<typeof Vivarium>, user: User) => void
+  >((query, user) => {
+    query.where((accessible) => {
+      accessible
+        .where('user_id', user.id)
+        .orWhereHas('members', (members) => members.where('user_id', user.id))
+    })
+  })
+
+  /**
+   * Adds what the cards and the header show of the sharing, in the same
+   * query: the owner (preloaded, one query for the whole list) and the
+   * number of members, as "$extras.membersCount".
+   */
+  static withSharing = scope((query: ModelQueryBuilderContract<typeof Vivarium>) => {
+    query.preload('owner').withCount('members', (members) => members.as('membersCount'))
+  })
 
   /**
    * Vivariums in service, shown on the home page.

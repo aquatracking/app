@@ -303,7 +303,7 @@ test.group('Administration of users', (group) => {
     })
   })
 
-  test('ADM-11 the users page exposes only the account columns and the number of vivariums', async ({
+  test('ADM-11 the users page exposes only the account columns and the numbers of vivariums', async ({
     client,
     assert,
   }) => {
@@ -329,6 +329,7 @@ test.group('Administration of users', (group) => {
         'createdAt',
         'lastSeenAt',
         'vivariumsCount',
+        'sharedVivariumsCount',
       ])
     }
     const props = JSON.stringify(response.inertiaProps)

@@ -26,7 +26,7 @@ export default class MeasuresController {
    */
   async storeReading({ params, auth, bouncer, request, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
-    await bouncer.with(VivariumPolicy).authorize('update', vivarium)
+    await bouncer.with(VivariumPolicy).authorize('record', vivarium)
     const data = await request.validateUsing(readingValidator, {
       meta: await this.validationMeta(auth.getUserOrFail().timezone, vivarium),
     })
@@ -56,7 +56,7 @@ export default class MeasuresController {
    */
   async editReading({ params, auth, bouncer, request, inertia }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
-    await bouncer.with(VivariumPolicy).authorize('update', vivarium)
+    await bouncer.with(VivariumPolicy).authorize('record', vivarium)
     const reading = await this.findReadingOrFail(vivarium, params.measuredAt)
     const fields = await this.readingService.fieldTypes(vivarium, reading)
 
@@ -76,7 +76,7 @@ export default class MeasuresController {
    */
   async updateReading({ params, auth, bouncer, request, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
-    await bouncer.with(VivariumPolicy).authorize('update', vivarium)
+    await bouncer.with(VivariumPolicy).authorize('record', vivarium)
     const reading = await this.findReadingOrFail(vivarium, params.measuredAt)
     const data = await request.validateUsing(readingValidator, {
       meta: await this.validationMeta(auth.getUserOrFail().timezone, vivarium, reading),
@@ -93,7 +93,7 @@ export default class MeasuresController {
 
   async destroyReading({ params, bouncer, request, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
-    await bouncer.with(VivariumPolicy).authorize('update', vivarium)
+    await bouncer.with(VivariumPolicy).authorize('record', vivarium)
     const reading = await this.findReadingOrFail(vivarium, params.measuredAt)
 
     const count = await this.readingService.destroy(vivarium, reading)

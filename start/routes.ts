@@ -153,6 +153,17 @@ router
          * ranges of MeasureSeriesService.
          */
         router.get('/charts/:code', [controllers.Charts, 'show'])
+
+        /**
+         * Sharing (docs/features/10-sharing.md): the members page, adding
+         * and removing a member (owner), leaving (member).
+         */
+        router.get('/members', [controllers.VivariumMembers, 'index'])
+        router.post('/members', [controllers.VivariumMembers, 'store'])
+        router
+          .delete('/members/:memberId', [controllers.VivariumMembers, 'destroy'])
+          .where('memberId', router.matchers.uuid())
+        router.delete('/membership', [controllers.VivariumMembers, 'leave'])
       })
       .prefix('/vivariums/:id')
       .where('id', router.matchers.uuid())

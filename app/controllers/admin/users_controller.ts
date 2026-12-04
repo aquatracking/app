@@ -18,6 +18,7 @@ export default class UsersController {
     const users = await User.query()
       .preload('invitedBy')
       .withCount('vivariums')
+      .withCount('vivariums', (vivariums) => vivariums.has('members').as('sharedVivariumsCount'))
       .orderBy('created_at', 'asc')
 
     return inertia.render('admin/users/index', {

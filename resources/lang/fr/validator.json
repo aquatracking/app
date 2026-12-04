@@ -37,7 +37,10 @@
       "localDateTime.nonexistent": "Cette heure n'existe pas dans votre fuseau horaire (passage à l'heure d'été)",
       "localDateTime.future": "La date ne peut pas être dans le futur",
       "localDateTime.beforeStartedOn": "La date ne peut pas être antérieure à la mise en service du bac",
-      "notAfterFirstReading": "La mise en service ne peut pas être après le premier relevé, le {date}"
+      "notAfterFirstReading": "La mise en service ne peut pas être après le premier relevé, le {date}",
+      "memberEmail.unknown": "Aucun compte avec cet email",
+      "memberEmail.owner": "C'est l'email du propriétaire du bac",
+      "memberEmail.member": "Cette personne est déjà membre de ce bac"
     }
   }
 }

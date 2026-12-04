@@ -1,9 +1,21 @@
 import { basename } from 'node:path'
+import type User from '#models/user'
 import type Vivarium from '#models/vivarium'
 import { BaseTransformer } from '@adonisjs/core/transformers'
 import { urlFor } from '@adonisjs/core/services/url_builder'
 
 export default class VivariumTransformer extends BaseTransformer<Vivarium> {
+  /**
+   * The signed-in user, for the variants that tell them whether they own
+   * the vivarium (docs/features/10-sharing.md).
+   */
+  constructor(
+    resource: Vivarium,
+    protected viewer?: User
+  ) {
+    super(resource)
+  }
+
   /**
    * A vivarium as shown on its cards, its dashboard and its form. The
    * image is served by a route protected by VivariumPolicy.
@@ -33,14 +45,29 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
 
   /**
    * A vivarium on the cards of the home page and of the archived ones,
-   * with the instant of its last reading, null without any. The query
-   * computes it ("withAggregate", as "lastMeasuredAt").
+   * with its sharing and the instant of its last reading, null without
+   * any. The query computes it ("withAggregate", as "lastMeasuredAt").
    */
   forCard() {
     const lastMeasuredAt: Date | null = this.resource.$extras.lastMeasuredAt ?? null
     return {
-      ...this.toObject(),
+      ...this.forDashboard(),
       lastMeasuredAt: lastMeasuredAt ? lastMeasuredAt.toISOString() : null,
+    }
+  }
+
+  /**
+   * A vivarium as its header shows it, with its sharing: whether the
+   * viewer owns it, else the name of its owner, and its number of
+   * members. The query loads them (scope "withSharing").
+   */
+  forDashboard() {
+    const isOwner = this.viewer!.id === this.resource.userId
+    return {
+      ...this.toObject(),
+      isOwner,
+      ownerName: isOwner ? null : this.resource.owner.displayName,
+      membersCount: Number(this.resource.$extras.membersCount),
     }
   }
 }

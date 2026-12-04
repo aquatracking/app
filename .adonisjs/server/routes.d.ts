@@ -53,6 +53,10 @@ export type ScannedRoutes = {
     'measures.update_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'measures.destroy_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'charts.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'code': ParamValue} }
+    'vivarium_members.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'vivarium_members.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'vivarium_members.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'memberId': ParamValue} }
+    'vivarium_members.leave': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.users.index': { paramsTuple?: []; params?: {} }
     'admin.users.toggle_admin': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.users.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -87,6 +91,7 @@ export type ScannedRoutes = {
     'measures.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.edit_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'charts.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'code': ParamValue} }
+    'vivarium_members.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.users.index': { paramsTuple?: []; params?: {} }
     'admin.invitations.index': { paramsTuple?: []; params?: {} }
   }
@@ -115,6 +120,7 @@ export type ScannedRoutes = {
     'measures.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.edit_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'charts.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'code': ParamValue} }
+    'vivarium_members.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.users.index': { paramsTuple?: []; params?: {} }
     'admin.invitations.index': { paramsTuple?: []; params?: {} }
   }
@@ -133,6 +139,7 @@ export type ScannedRoutes = {
     'vivariums.unarchive': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tracked_measures.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.store_reading': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'vivarium_members.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.users.create_password_reset': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.invitations.store': { paramsTuple?: []; params?: {} }
     'admin.invitations.renew': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -143,6 +150,8 @@ export type ScannedRoutes = {
     'vivarium_images.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tracked_measures.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'trackedMeasureId': ParamValue} }
     'measures.destroy_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
+    'vivarium_members.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'memberId': ParamValue} }
+    'vivarium_members.leave': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.users.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.invitations.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }

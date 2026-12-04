@@ -38,7 +38,7 @@ export function registerCreateReading(server: McpServer, context: AssistantConte
     },
     ({ vivariumId, measuredAt, values }) =>
       runTool(context, 'create_reading', async () => {
-        const vivarium = await findVivarium(context, vivariumId, 'update')
+        const vivarium = await findVivarium(context, vivariumId, 'record')
         const data = await validateReading(context, vivarium, {
           measuredAt: measuredAt ?? localDateTime(DateTime.now(), context.timezone),
           values,

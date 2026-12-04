@@ -25,11 +25,16 @@ export function registerGetVivarium(server: McpServer, context: AssistantContext
     ({ vivariumId }) =>
       runTool(context, 'get_vivarium', async () => {
         const vivarium = await findVivarium(context, vivariumId, 'view')
+        await vivarium.load('owner')
         const seriesService = await app.container.make(MeasureSeriesService)
         const tiles = await seriesService.tiles(vivarium, { timezone: context.timezone })
         const catalog = await app.container.make(MeasureTypeCatalog)
         return {
-          vivarium: AssistantVivariumTransformer.transform(vivarium, context.timezone),
+          vivarium: AssistantVivariumTransformer.transform(
+            vivarium,
+            context.timezone,
+            context.app.userId
+          ),
           trackedMeasures: AssistantTileTransformer.transform(
             tiles,
             catalog,

@@ -175,6 +175,21 @@ export class UserSchema extends BaseModel {
   declare updatedAt: DateTime
 }
 
+export class VivariumMemberSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'updatedAt', 'userId', 'vivariumId'] as const
+  $columns = VivariumMemberSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare userId: string
+  @column()
+  declare vivariumId: string
+}
+
 export class VivariumSchema extends BaseModel {
   static $columns = ['archivedAt', 'climate', 'createdAt', 'description', 'heightCm', 'id', 'imagePath', 'kind', 'lengthCm', 'name', 'startedOn', 'updatedAt', 'userId', 'volumeLiters', 'waterType', 'widthCm'] as const
   $columns = VivariumSchema.$columns

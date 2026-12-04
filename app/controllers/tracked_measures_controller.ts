@@ -15,7 +15,8 @@ import {
 
 /**
  * The tracked measures of a vivarium (docs/features/05-tracked-measures.md).
- * Read-only on an archived vivarium.
+ * Reserved to the owner (docs/features/10-sharing.md), read-only on an
+ * archived vivarium.
  */
 @inject()
 export default class TrackedMeasuresController {
@@ -26,7 +27,7 @@ export default class TrackedMeasuresController {
 
   async index({ params, bouncer, inertia }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
-    await bouncer.with(VivariumPolicy).authorize('view', vivarium)
+    await bouncer.with(VivariumPolicy).authorize('manage', vivarium)
 
     const trackedMeasures = await this.trackedMeasureService.list(vivarium)
     const addableTypes = vivarium.isArchived

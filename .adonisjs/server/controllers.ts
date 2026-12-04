@@ -29,5 +29,6 @@ export const controllers = {
   Setup: () => import('#controllers/setup_controller'),
   TrackedMeasures: () => import('#controllers/tracked_measures_controller'),
   VivariumImages: () => import('#controllers/vivarium_images_controller'),
+  VivariumMembers: () => import('#controllers/vivarium_members_controller'),
   Vivariums: () => import('#controllers/vivariums_controller'),
 }

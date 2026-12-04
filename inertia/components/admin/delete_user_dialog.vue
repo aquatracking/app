@@ -17,10 +17,15 @@ import {
 } from '~/components/ui/dialog'
 
 /**
- * Deletion of an account, confirmed by typing its email.
+ * Deletion of an account, confirmed by typing its email. Warns when
+ * vivariums of the account are shared: they are deleted for their
+ * members too (docs/features/10-sharing.md).
  */
 const props = defineProps<{
-  user: Pick<Data.User.Variants['forAdmin'], 'id' | 'email' | 'displayName'>
+  user: Pick<
+    Data.User.Variants['forAdmin'],
+    'id' | 'email' | 'displayName' | 'sharedVivariumsCount'
+  >
 }>()
 
 const { t } = useI18n()
@@ -45,6 +50,9 @@ const typed = ref('')
             t('admin.users.delete_title', { name: props.user.displayName })
           }}</DialogTitle>
           <DialogDescription>{{ t('admin.users.delete_description') }}</DialogDescription>
+          <DialogDescription v-if="props.user.sharedVivariumsCount > 0" class="text-destructive">
+            {{ t('admin.users.delete_shared', { count: props.user.sharedVivariumsCount }) }}
+          </DialogDescription>
         </DialogHeader>
         <FieldGroup class="my-4">
           <Field :data-invalid="!!errors.email">

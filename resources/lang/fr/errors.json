@@ -23,5 +23,8 @@
   "E_INVALID_IMAGE": "Cette image est illisible. Essayez un fichier JPEG, PNG ou WebP.",
   "E_TRACKED_MEASURE_ALREADY_EXISTS": "Ce paramètre est déjà suivi sur ce bac.",
   "E_INVALID_TRACKED_MEASURE_ORDER": "L'ordre a changé entre-temps : rechargez la page et réessayez.",
-  "E_READING_CONFLICT": "Ce relevé a déjà une valeur de {types} à cette date et heure. Modifiez le relevé existant depuis l'historique."
+  "E_READING_CONFLICT": "Ce relevé a déjà une valeur de {types} à cette date et heure. Modifiez le relevé existant depuis l'historique.",
+  "E_VIVARIUM_OWNER_ONLY": "Réservé au propriétaire du bac.",
+  "E_VIVARIUM_OWNER_CANNOT_LEAVE": "Vous êtes le propriétaire de ce bac : vous ne pouvez pas le quitter. Archivez-le s'il n'est plus en service.",
+  "E_VIVARIUM_MEMBER_ALREADY_EXISTS": "Cette personne est déjà membre de ce bac."
 }

@@ -31,7 +31,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 
 - Toute route passe par `VivariumPolicy` ([architecture](../architecture.md)) :
   - un utilisateur qui n'est ni propriétaire ni membre reçoit **404**, comme pour un vivarium qui n'existe pas : son existence n'est pas révélée ;
-  - un membre qui tente une action du propriétaire reçoit **403** avec la notification « Réservé au propriétaire du bac », sur la page précédente pour un envoi de formulaire, ou la page « interdit » pour une page ([architecture](../architecture.md) : gestion des refus de Bouncer). Rien n'est modifié. Les boutons de ces actions sont masqués pour un membre ;
+  - un membre qui tente une action du propriétaire est **refusé** (refus 403 de la policy) avec la notification « Réservé au propriétaire du bac » sur la page précédente, comme un changement sur un bac archivé : envoi de formulaire comme ouverture d'une page (modification, mesures suivies). Rien n'est modifié. Les boutons et les liens de ces actions sont masqués pour un membre ;
   - sur un vivarium archivé, le refus d'une action est celui du bac archivé ([04](04-vivariums.md)), sauf pour une action réservée au propriétaire tentée par un membre : le refus « réservé au propriétaire » passe avant.
 - L'action de la policy qui autorise les relevés est distincte de celle qui autorise la modification du vivarium : la première est ouverte aux membres, la seconde réservée au propriétaire.
 - L'appartenance est vérifiée à chaque requête, par une requête sur `vivarium_members` (jamais une par vivarium d'une liste). Une requête autorisée avant le retrait d'un membre peut aboutir pendant ce retrait : le retrait ne vaut que pour les requêtes suivantes.
@@ -41,7 +41,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 - Refusé, avec un message sur le champ et sans rien créer :
   - email sans compte sur l'instance : « Aucun compte avec cet email ». Le message révèle qu'une adresse n'a pas de compte : accepté sur une instance qui sert un petit groupe ([vision](../vision.md)). Une personne sans compte passe d'abord par une invitation d'administrateur ([03](03-admin.md)) ;
   - email du propriétaire ;
-  - email d'un membre déjà présent, y compris si deux ajouts simultanés du même email se croisent : un seul aboutit, l'autre reçoit ce refus.
+  - email d'un membre déjà présent. Si deux ajouts simultanés du même email se croisent, un seul aboutit ; l'autre, que le contrôle du champ n'a pas pu voir, est refusé avec le même message en notification (contrainte d'unicité).
 - Pas de limite au nombre de membres. Un administrateur s'ajoute comme n'importe quel utilisateur.
 - Impossible sur un vivarium archivé. Un ajout envoyé pendant l'archivage est refusé de même : sa transaction verrouille le bac en lecture et revérifie qu'il n'est pas archivé, comme un relevé ([06](06-measures.md)).
 
@@ -49,7 +49,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 - Le propriétaire retire un membre depuis la page « Partage », après confirmation. Un membre quitte le vivarium depuis la même page, après confirmation, et revient sur l'accueil.
 - Possible aussi sur un vivarium archivé : retirer un accès ne modifie pas le bac, et permet de le couper sur un bac vendu sans le désarchiver.
 - Le retrait supprime l'adhésion seule : les relevés saisis par le membre restent sur le vivarium (une mesure ne garde pas son auteur).
-- Le propriétaire ne peut pas quitter son vivarium (403) : il l'archive.
+- Le propriétaire ne peut pas quitter son vivarium : il est refusé avec une notification qui l'invite à l'archiver.
 
 ### Page « Partage » (`/vivariums/:id/members`)
 - Accessible au propriétaire et aux membres, depuis l'en-tête du tableau de bord.
@@ -93,13 +93,13 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 ## Critères d'acceptation
 - **SHR-1** Le propriétaire qui ajoute l'email d'un compte (en majuscules ou minuscules) en fait un membre : le vivarium apparaît sur l'accueil du membre avec « Partagé par » et le nom du propriétaire, et le membre consulte son tableau de bord, son historique, ses graphes et son image.
 - **SHR-2** Ajouter un email sans compte, l'email du propriétaire ou celui d'un membre déjà présent est refusé avec un message sur le champ, dans la langue de l'utilisateur, et ne crée aucun membre.
-- **SHR-3** Deux ajouts simultanés du même email créent un seul membre ; l'autre ajout est refusé comme membre déjà présent.
+- **SHR-3** Deux ajouts simultanés du même email créent un seul membre ; l'autre ajout est refusé avec la notification « membre déjà présent ».
 - **SHR-4** Un utilisateur qui n'est ni propriétaire ni membre, administrateur compris, reçoit 404 sur toutes les routes du vivarium, page « Partage » et routes des membres comprises.
 - **SHR-5** Un membre crée, modifie et supprime un relevé du vivarium.
-- **SHR-6** Un membre qui envoie une modification du vivarium, un changement ou un retrait d'image, un changement des mesures suivies (ajout, retrait, ordre), un archivage, un désarchivage, un ajout ou un retrait de membre reçoit 403 avec la notification « Réservé au propriétaire du bac », et rien n'est modifié. Les pages de modification et des mesures suivies lui répondent 403.
+- **SHR-6** Un membre qui envoie une modification du vivarium, un changement ou un retrait d'image, un changement des mesures suivies (ajout, retrait, ordre), un archivage, un désarchivage, un ajout ou un retrait de membre, ou qui ouvre la page de modification ou celle des mesures suivies, est renvoyé sur la page précédente avec la notification « Réservé au propriétaire du bac », et rien n'est modifié. Le tableau de bord ne lui montre ni « Modifier », ni « Archiver », ni « Paramètres suivis ».
 - **SHR-7** La page « Partage » rendue par le serveur (SSR) liste le propriétaire et les membres avec leur nom et leur date d'entrée ; elle contient les emails des membres pour le propriétaire, et aucun email pour un membre.
 - **SHR-8** Le propriétaire qui retire un membre lui coupe l'accès : ses requêtes suivantes sur le vivarium répondent 404, et les relevés qu'il a saisis restent. Retirer un identifiant qui n'est pas un membre de ce vivarium répond 404 et ne supprime rien.
-- **SHR-9** Un membre qui quitte le vivarium est renvoyé sur l'accueil, où le vivarium n'apparaît plus, et n'y a plus accès. Le propriétaire qui tente de quitter son vivarium reçoit 403.
+- **SHR-9** Un membre qui quitte le vivarium est renvoyé sur l'accueil, où le vivarium n'apparaît plus, et n'y a plus accès. Le propriétaire qui tente de quitter son vivarium est refusé avec une notification, et reste propriétaire.
 - **SHR-10** Sur un vivarium archivé, un membre le voit dans « Archivés » et le consulte ; ses relevés sont refusés avec la notification « bac archivé » ; un ajout de membre est refusé ; retirer un membre et quitter sont acceptés.
 - **SHR-11** Un ajout de membre envoyé pendant l'archivage du vivarium, qui attend la fin de l'archivage, est refusé avec la notification « bac archivé », et aucun membre n'est créé.
 - **SHR-12** Sur l'accueil, la carte d'un vivarium partagé par l'utilisateur porte « Partagé avec N personnes » ; celle d'un vivarium partagé avec lui porte « Partagé par » et le nom du propriétaire ; un vivarium non partagé ne porte aucune mention.

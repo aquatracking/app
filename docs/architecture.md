@@ -25,7 +25,7 @@ On n'écrit pas ce que le framework fournit. Avant d'ajouter une abstraction, v�
 |---|---|---|
 | Connexion, session, « se souvenir de moi » | `@adonisjs/auth` guard session + remember me tokens | `withAuthFinder` sur `User`. Session dans un cookie chiffré (store `cookie`), effacée à la fermeture du navigateur (`clearWithBrowser`) : voir la limite ci-dessous |
 | Validation des entrées | VineJS, un validator par action | Messages traduits via i18n |
-| « Ce vivarium est-il à moi ? » | Bouncer, `VivariumPolicy` | Aucun contrôle de propriété écrit à la main dans les contrôleurs |
+| « Ce vivarium est-il à moi ? » | Bouncer, `VivariumPolicy` | Aucun contrôle de propriété ni d'appartenance (membres, [10](features/10-sharing.md)) écrit à la main dans les contrôleurs |
 | Réservé aux admins | Bouncer, `UserPolicy` / `InvitationPolicy` + middleware `admin` | Le middleware vérifie l'ability `administer` (`app/abilities/main.ts`). Un refus répond 403 avec la page `errors/forbidden`, formulaires compris |
 | Forme des données envoyées aux pages | **Transformers** (`app/transformers/`) | Pas de DTO écrits à la main ; jamais de `serialize()` brut de modèle vers une page |
 | Typage des props de page | Props Inertia générées par Adonis 7 | `inertia.render` est vérifié à la compilation |

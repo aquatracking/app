@@ -37,7 +37,10 @@
       "localDateTime.nonexistent": "This time does not exist in your time zone (change to summer time)",
       "localDateTime.future": "The date cannot be in the future",
       "localDateTime.beforeStartedOn": "The date cannot be before the set-up date of the tank",
-      "notAfterFirstReading": "The set-up date cannot be after the first reading, on {date}"
+      "notAfterFirstReading": "The set-up date cannot be after the first reading, on {date}",
+      "memberEmail.unknown": "No account with this email",
+      "memberEmail.owner": "This is the email of the owner of the tank",
+      "memberEmail.member": "This person is already a member of this tank"
     }
   }
 }
