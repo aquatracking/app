@@ -27,6 +27,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 | Mesures suivies : page, ajout, retrait, ordre ([05](05-tracked-measures.md)), plage cible et limites d'alerte ([10](10-target-ranges.md)) | oui | non |
 | Archiver, désarchiver | oui | non |
 | Ajouter ou retirer un membre | oui | non |
+| Capteurs : voir, supprimer leurs mesures / les gérer ([12](12-sensors.md#ce-que-chacun-peut-faire)) | oui / oui | oui / non |
 | Quitter le vivarium | non | oui |
 
 - Toute route passe par `VivariumPolicy` ([architecture](../architecture.md)) :

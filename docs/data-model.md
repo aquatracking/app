@@ -4,7 +4,7 @@ PostgreSQL. Noms de tables et colonnes en `snake_case`, modèles Lucid en `camel
 
 ## Conventions
 
-- **Identifiants** : UUIDv7, générés côté application dans un hook `beforeCreate` commun aux modèles ([ADR 0002](adr/0002-postgresql-uuidv7.md)). Fonctionne quelle que soit la version de PostgreSQL. Exceptions : les tables gérées par une bibliothèque, `remember_me_tokens`, `auth_access_tokens` et `rate_limits` (voir plus bas).
+- **Identifiants** : UUIDv7, générés côté application dans un hook `beforeCreate` commun aux modèles ([ADR 0002](adr/0002-postgresql-uuidv7.md)). Fonctionne quelle que soit la version de PostgreSQL. Exceptions : les tables gérées par une bibliothèque, `remember_me_tokens`, `auth_access_tokens`, `device_access_tokens` et `rate_limits` (voir plus bas).
 - **Énumérations** : colonnes `text` avec contrainte `CHECK`, et l'énumération TypeScript correspondante dans le modèle. Ajouter une valeur = une migration qui modifie la contrainte.
 - **Booléens** : `boolean not null default false` (jamais une chaîne).
 - **Tokens** : seul le hash SHA-256 est stocké ; le token en clair n'existe que dans le lien.
@@ -20,6 +20,9 @@ PostgreSQL. Noms de tables et colonnes en `snake_case`, modèles Lucid en `camel
 users 1───* vivariums 1───* tracked_measures *───1 measure_types
   │              │  │                                │
   │              │  └─────* measures *───────────────┘
+  │              │              *
+  │              │              │ (device_id, mesures de capteur)
+  │              ├────────* devices 1───* device_access_tokens
   │              └────────* vivarium_members
   ├───* vivarium_members (user_id)
   ├───* invitations (invited_by_id)
@@ -128,6 +131,24 @@ Contrainte `CHECK` de cohérence du profil :
 - `terrarium` : `water_type` nul, `climate` non nul ;
 - `paludarium` : les deux non nuls.
 
+### `devices`
+Capteurs d'un vivarium ([12](features/12-sensors.md)).
+
+| Colonne | Type | Règles |
+|---|---|---|
+| `id` | uuid | PK |
+| `vivarium_id` | uuid | FK `vivariums` cascade |
+| `name` | text | requis, ≤ 100 caractères |
+| `disabled_at` | timestamptz | nullable. Renseigné : capteur désactivé, sans jeton |
+| `last_sent_at` | timestamptz | nullable. Dernier envoi authentifié et traité, refusé compris |
+| `last_status` | text | nullable, `CHECK in ('accepted','partial','rejected')`, renseigné avec `last_sent_at` |
+| `last_rejections` | jsonb | nullable. Motifs de refus du dernier envoi : liste de `{ type, reason }` (`reason` parmi les codes de la spec 12 ; `type` absent pour un motif qui vaut pour tout l'envoi). Codes et non messages : ils sont traduits dans la langue de celui qui regarde |
+
+Unique (`vivarium_id`, `lower(name)`) : un nom par vivarium, casse ignorée, capteurs désactivés compris ; l'index sert aussi à lister les capteurs d'un vivarium. Ne change jamais de `vivarium_id`. Supprimé seulement s'il n'a aucune mesure (contrôle applicatif, garanti par la clé étrangère de `measures.device_id`), et avec son vivarium.
+
+### `device_access_tokens`
+Table d'access tokens d'`@adonisjs/auth`, même structure que `auth_access_tokens`, avec `Device` comme modèle « tokenable » ([ADR 0008](adr/0008-serveur-oauth-integre-cimd.md)) : `tokenable_id` uuid → `devices.id` en cascade, `hash` unique, `abilities`, `expires_at` toujours vide (pas d'expiration), `last_used_at`. Une table à part, pour que la clé étrangère désigne `devices` et non `connected_apps`. Au plus un jeton par capteur : **unique** (`tokenable_id`), et réactiver ou régénérer remplacent l'existant dans une transaction qui verrouille la ligne du capteur (`FOR UPDATE`). Désactiver **garde** le jeton : il est refusé parce que le capteur est désactivé, sans compter comme un échec d'authentification par IP ([12](features/12-sensors.md#limitation-de-débit)). Comme `auth_access_tokens`, clé `id` entière auto-incrémentée, exclue de la génération de `database/schema.ts`.
+
 ### `vivarium_members`
 Membres d'un vivarium partagé ([11](features/11-sharing.md)). Le propriétaire reste `vivariums.user_id` : il n'a pas de ligne ici.
 
@@ -174,11 +195,18 @@ Unique (`vivarium_id`, `measure_type_id`).
 | `measure_type_id` | uuid | FK `measure_types` restrict |
 | `value` | numeric(10,3) | requis, dans les bornes de plausibilité du type |
 | `measured_at` | timestamptz | requis |
-| `source` | text | `CHECK in ('manual','device')`, défaut `manual`. Toujours `manual` en 2.0 : exception assumée à la règle « pas de colonne sans usage », pour ne pas migrer la plus grosse table à l'arrivée des capteurs |
+| `source` | text | `CHECK in ('manual','device')`, défaut `manual`. `manual` : saisie d'un relevé ; `device` : envoyée par un capteur ([12](features/12-sensors.md)) |
+| `device_id` | uuid | nullable, FK `devices` (`NO ACTION`, pas `RESTRICT` : la suppression d'un vivarium supprime ses mesures et ses capteurs dans la même instruction). `CHECK ((source = 'device') = (device_id IS NOT NULL))` |
 
-Index **unique** (`vivarium_id`, `measure_type_id`, `measured_at`) : interdit deux mesures du même type au même instant sur un vivarium, et sert à la dernière valeur, à l'historique filtré et aux graphes (PostgreSQL le parcourt aussi en ordre décroissant). Les mesures manuelles ont un `measured_at` tronqué à la minute.
+Index **unique** (`vivarium_id`, `measure_type_id`, `measured_at`) : interdit deux mesures du même type au même instant sur un vivarium, **toutes sources confondues** ([ADR 0010](adr/0010-mesures-capteur-minute.md)), et sert à la dernière valeur, à l'historique filtré et aux graphes (PostgreSQL le parcourt aussi en ordre décroissant). Toutes les mesures ont un `measured_at` tronqué à la minute.
 
-Index (`vivarium_id`, `measured_at`) : sert aux lectures de toutes les mesures d'un vivarium par date, sans filtre de type (historique non filtré, date du dernier et du plus ancien relevé).
+Index (`vivarium_id`, `measured_at`) : sert aux lectures de toutes les mesures d'un vivarium par date, sans filtre de type (plus ancienne mesure, historique de tous les capteurs).
+
+Index partiel (`vivarium_id`, `measured_at`) `WHERE source = 'manual'` : historique des relevés et date du dernier relevé, sans parcourir les mesures de capteur, bien plus nombreuses.
+
+Index partiel (`vivarium_id`, `measure_type_id`, `measured_at`) `WHERE source = 'manual'` : historique des relevés filtré par type, son comptage et les types proposés au filtre, pour la même raison.
+
+Index (`device_id`, `measured_at`) : historique d'un capteur et suppression d'une période ; vérifie aussi vite qu'un capteur n'a aucune mesure.
 
 Une mesure peut exister pour un type qui n'est plus suivi : l'historique reste consultable.
 
@@ -186,7 +214,10 @@ Une mesure peut exister pour un type qui n'est plus suivi : l'historique reste c
 
 - **Dernière et avant-dernière valeur par type** (tuiles du tableau de bord) : `tracked_measures CROSS JOIN LATERAL (… ORDER BY measured_at DESC LIMIT 2)`, qui parcourt l'index unique à rebours. Le coût dépend du nombre de mesures suivies, pas du nombre de mesures du vivarium.
 - **État des mesures suivies de l'accueil** ([10](features/10-target-ranges.md)) : la dernière valeur de chaque mesure suivie des vivariums affichés, en une seule requête (`tracked_measures` des vivariums de la liste `CROSS JOIN LATERAL (… LIMIT 1)` sur l'index unique), comparée aux bornes pour compter les « hors limites » et « à surveiller » par vivarium.
-- **Date du dernier relevé** de chaque vivarium d'une liste (une sous-requête `max(measured_at)` par vivarium, en une seule requête) et **plus ancien relevé** (`min(measured_at)`) : servis par l'index (`vivarium_id`, `measured_at`), qui donne la valeur sans lire les mesures.
-- **Historique** : les instants distincts des relevés, du plus récent, 20 par page, puis leurs mesures. Non filtré, la page parcourt l'index (`vivarium_id`, `measured_at`) à rebours et s'arrête à la page ; filtré par type, elle utilise l'index unique. Le nombre total de relevés (pagination) compte encore tous les instants, en lisant l'index seul.
-- **Types mesurés** d'un vivarium (filtres de l'historique) : une semi-jointure de `measure_types` vers l'index unique, une recherche par type du catalogue.
-- **Série d'un graphe** : valeurs brutes si la plage contient ≤ `MAX_CHART_POINTS` (500) points, sinon moyenne, min et max par intervalle pour revenir sous cette limite. 500 est une heuristique : un graphe fait 300 à 1000 px de large, au-delà d'un point par pixel rien ne se voit ; la série pèse ~20 Ko et reste fluide en SVG sur téléphone. En saisie manuelle (≈ 365 mesures/an) les valeurs brutes suffisent presque toujours ; l'agrégation sert surtout aux capteurs et à la plage « tout ». À revoir avec les capteurs (nombre de points selon la largeur du graphe, ou algorithme LTTB). Les intervalles d'un jour ou plus sont calculés dans le fuseau de l'utilisateur (`date_bin(…, measured_at AT TIME ZONE :tz, …)`), pour qu'un « jour » corresponde au jour local, y compris les jours de 23 ou 25 heures au changement d'heure.
+- **Date du dernier relevé** de chaque vivarium d'une liste (une sous-requête `max(measured_at)` par vivarium, en une seule requête, mesures manuelles seulement) : servie par l'index partiel des mesures manuelles. **Plus ancienne mesure** (`min(measured_at)`, toutes sources) : servi par l'index (`vivarium_id`, `measured_at`). Les deux donnent la valeur sans lire les mesures.
+- **Historique** : les instants distincts des relevés, du plus récent, 20 par page, puis leurs mesures. Seulement les mesures manuelles. Non filtré, la page parcourt l'index partiel des mesures manuelles à rebours et s'arrête à la page ; filtré par type, elle utilise l'index partiel (type) des mesures manuelles. Le nombre total de relevés (pagination) compte encore tous les instants, en lisant l'index seul.
+- **Historique d'un capteur** : les mesures de ce capteur, une par ligne, 50 par page, par l'index (`device_id`, `measured_at`) ; « tous les capteurs » par l'index (`vivarium_id`, `measured_at`) filtré sur `source = 'device'`.
+- **Types mesurés** d'un vivarium (filtres de l'historique), pour la source choisie (relevés, un capteur, tous les capteurs) : une semi-jointure de `measure_types` vers l'index unique, une recherche par type du catalogue.
+- **Série d'un graphe** : valeurs brutes si la plage contient ≤ `MAX_CHART_POINTS` (500) points, sinon moyenne, min et max par intervalle pour revenir sous cette limite. 500 est une heuristique : un graphe fait 300 à 1000 px de large, au-delà d'un point par pixel rien ne se voit ; la série pèse ~20 Ko et reste fluide en SVG sur téléphone. En saisie manuelle (≈ 365 mesures/an) les valeurs brutes suffisent presque toujours ; l'agrégation sert surtout aux capteurs (jusqu'à 1 440 mesures par jour et par type) et à la plage « tout ». Pourra être revu (nombre de points selon la largeur du graphe, ou algorithme LTTB). Les intervalles d'un jour ou plus sont calculés dans le fuseau de l'utilisateur (`date_bin(…, measured_at AT TIME ZONE :tz, …)`), pour qu'un « jour » corresponde au jour local, y compris les jours de 23 ou 25 heures au changement d'heure.
+- **Mini-courbes** : une requête pour toutes les tuiles ; un type qui a plus de 100 mesures sur les 30 jours est agrégé en moyennes de 12 heures ([12](features/12-sensors.md)), intervalles en temps absolu (de moins d'un jour, comme pour les graphes) à partir du début de la plage `30d`.
+- **Variation sur 24 h** d'une dernière valeur de capteur : une recherche `LATERAL … measured_at BETWEEN dernière − 48 h AND dernière − 24 h ORDER BY measured_at DESC LIMIT 1` par mesure suivie, sur l'index unique, dans la requête des dernières valeurs.

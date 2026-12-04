@@ -128,8 +128,8 @@ Chaque outil passe par les mêmes validators, la même policy (`VivariumPolicy`)
 | Outil | Droit | Entrée | Résultat |
 |---|---|---|---|
 | `list_vivariums` | `read` | — | Fuseau de l'utilisateur et heure locale actuelle ; vivariums en service puis archivés (marqués comme tels) : identifiant, nom, type, type d'eau, climat, mise en service, date du dernier relevé ; propriétaire ou non et nom du propriétaire (ajouté par [11](11-sharing.md)) |
-| `get_vivarium` | `read` | `vivariumId` | Le vivarium et ses mesures suivies dans l'ordre des tuiles : type, unité, décimales, bornes de plausibilité, dernière valeur et son instant, variation (comme les tuiles, [07](07-charts.md)), plage cible, limites d'alerte et état ([10](10-target-ranges.md)) |
-| `list_readings` | `read` | `vivariumId`, `type` (facultatif), `from` et `to` (facultatifs, dates locales `YYYY-MM-DD` incluses), `page` (facultatif, défaut 1) | Les relevés, du plus récent au plus ancien, 20 par page, comme l'historique ([06](06-measures.md)), limités aux jours locaux de `from` à `to` ; nombre de pages |
+| `get_vivarium` | `read` | `vivariumId` | Le vivarium et ses mesures suivies dans l'ordre des tuiles : type, unité, décimales, bornes de plausibilité, dernière valeur, son instant et sa source, variation (comme les tuiles, [07](07-charts.md)), plage cible, limites d'alerte et état ([10](10-target-ranges.md)) ; ses capteurs, sans jeton (ajoutés par [12](12-sensors.md#assistants-08)) |
+| `list_readings` | `read` | `vivariumId`, `type` (facultatif), `from` et `to` (facultatifs, dates locales `YYYY-MM-DD` incluses), `page` (facultatif, défaut 1) | Les relevés (mesures manuelles seulement), du plus récent au plus ancien, 20 par page, comme l'historique ([06](06-measures.md)), limités aux jours locaux de `from` à `to` ; nombre de pages |
 | `get_series` | `read` | `vivariumId`, `type`, `range` (`7d`, `30d`, `3m`, `6m`, `1y`, `all`) | La série calculée comme celle du graphe ([07](07-charts.md)), même plage et mêmes statistiques, mais avec ses valeurs brutes jusqu'à **200** mesures seulement, au-delà agrégée en **100** intervalles au plus (contre 500 pour un graphe affiché), le dernier intervalle s'arrêtant à la fin de la plage : valeurs brutes, ou intervalles agrégés (moyenne, min, max, nombre) ; plage cible et limites d'alerte de la mesure suivie ([10](10-target-ranges.md)) |
 | `create_reading` | `write` | `vivariumId`, `measuredAt` (facultatif), `values` (code du type → nombre) | Le relevé créé |
 | `update_reading` | `write` | `vivariumId`, `measuredAt` (instant UTC du relevé, tel que renvoyé par `list_readings`), `newMeasuredAt` (facultatif), `values` (code du type → nombre) | Le relevé modifié |
@@ -146,7 +146,7 @@ Chaque outil passe par les mêmes validators, la même policy (`VivariumPolicy`)
 - pas dans le futur (au-delà de 5 minutes) ni avant la mise en service ;
 - heure inexistante refusée, heure ambiguë ramenée à sa première occurrence ;
 - troncature à la minute ;
-- refus en entier si un type est déjà mesuré à cette minute ;
+- refus en entier si un type a déjà une mesure manuelle à cette minute ; une mesure de capteur du même type à cette minute est remplacée ([12](12-sensors.md)) ;
 - refus sur un vivarium archivé ;
 - `source = manual`.
 

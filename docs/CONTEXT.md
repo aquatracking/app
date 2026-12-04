@@ -60,7 +60,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Tuile** (`Tile`) — Carré du tableau de bord pour une mesure suivie : dernière valeur, ancienneté, variation, mini-courbe et, si la mesure suivie en a un, état.
 
-**Mini-courbe** (`Tile.sparkline`) — Petite courbe sans axes d'une tuile : les mesures des 30 derniers jours, sur un axe temporel qui couvre toute la plage `30d`, affichée à partir de 2 mesures.
+**Mini-courbe** (`Tile.sparkline`) — Petite courbe sans axes d'une tuile : les mesures des 30 derniers jours, sur un axe temporel qui couvre toute la plage `30d`, affichée à partir de 2 mesures. Au-delà de 100 mesures (capteur), des moyennes de 12 heures.
 
 ## Mesures
 
@@ -74,9 +74,11 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Mesure suivie** (`TrackedMeasure`) — Type de mesure que l'utilisateur suit sur un vivarium, avec sa position d'affichage. Les mesures suivies déterminent les tuiles du tableau de bord et les champs du formulaire de relevé. Ne plus suivre un type ne supprime pas ses mesures. L'interface dit « paramètre suivi » (« paramètres suivis », en anglais « tracked parameters »), comme pour le type de mesure ; le code garde `TrackedMeasure` et les specs « mesure suivie », hors objectifs et récits utilisateur (voir Type de mesure).
 
-**Mesure** (`Measure`) — Une valeur d'un type de mesure, sur un vivarium, à un instant donné (`measuredAt`). A une source : `manual` (saisie) ou `device` (capteur, feuille de route).
+**Mesure** (`Measure`) — Une valeur d'un type de mesure, sur un vivarium, à un instant donné (`measuredAt`). A une source : `manual` (saisie dans un relevé) ou `device` (envoyée par un capteur).
 
-**Relevé** (`reading`) — Action de saisir en une fois plusieurs mesures prises au même moment (un test en bandelette, une série de tests en gouttes). Le formulaire de relevé crée une mesure par valeur remplie, toutes au même instant, tronqué à la minute. Un relevé est identifié par son vivarium et cet instant : saisir la même minute le complète, et « Modifier le relevé » permet de le corriger. Ce n'est **pas** une entité en base : `reading` n'existe que dans les routes, les actions et l'interface.
+**Relevé** (`reading`) — Action de saisir en une fois plusieurs mesures prises au même moment (un test en bandelette, une série de tests en gouttes). Le formulaire de relevé crée une mesure par valeur remplie, toutes au même instant, tronqué à la minute. Un relevé est identifié par son vivarium et cet instant : saisir la même minute le complète, et « Modifier le relevé » permet de le corriger. Ce n'est **pas** une entité en base : `reading` n'existe que dans les routes, les actions et l'interface. Le **dernier relevé** d'un vivarium ne compte que les relevés, jamais les mesures d'un capteur.
+
+**Capteur** (`Device`) — Appareil (thermomètre, sonde…) qui envoie lui-même des mesures à un vivarium, par exemple depuis Home Assistant. Rattaché à un seul vivarium, il a un nom choisi par le propriétaire et un jeton secret qui l'authentifie. Ne change jamais de vivarium. Seul le propriétaire du vivarium gère ses capteurs ; les membres les voient. L'instant de ses mesures est tronqué à la minute ; un nouvel envoi du même type dans la même minute remplace la valeur, mais n'écrase jamais une mesure saisie dans un relevé, qui à l'inverse remplace la sienne. Ses mesures n'apparaissent pas parmi les relevés de l'historique, sauf filtre. Un capteur est **actif** ou **désactivé** : désactivé, son jeton ne vaut plus rien, mais il reste avec ses mesures, qui continuent de le désigner, et peut être réactivé (avec un nouveau jeton) quand la sonde resert. Seul un capteur sans mesure peut être supprimé. Libellés : « capteur », « désactiver », « désactivé », « réactiver » (fr) ; « sensor », « disable », « disabled », « re-enable » (en). Pas « retiré », réservé aux types de mesure du catalogue, qui ne reviennent jamais.
 
 **Plage cible** (`target`) — Zone de valeurs visée pour une mesure suivie sur un vivarium (ex. 25–26 °C). Bornes min et max facultatives. Ce ne sont pas les bornes de plausibilité. Une seule plage par mesure suivie, sans historique. Libellés : « plage cible » (fr), « target range » (en). *Remplace « seuil ».*
 
@@ -86,11 +88,11 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **État** (`TargetStatus`) — Situation de la dernière valeur d'une mesure suivie par rapport à sa plage cible et à ses limites d'alerte, bornes comprises : **dans la cible** (`on_target`), **à surveiller** (`watch`, hors de la plage cible mais dans les limites d'alerte) ou **hors limites** (`alert`, au-delà d'une limite d'alerte). Une borne absente ne limite pas ce côté ; sans aucune borne, la mesure suivie n'a pas d'état. Libellés : « dans la cible », « à surveiller », « hors limites » (fr) ; « on target », « watch », « out of limits » (en).
 
-**Historique** (`measures.index`) — Liste des relevés d'un vivarium, du plus récent au plus ancien, filtrable par type de mesure.
+**Historique** (`measures.index`) — Liste des relevés d'un vivarium, du plus récent au plus ancien, filtrable par type de mesure. Un filtre de **source** y montre à la place les mesures d'un capteur ou de tous, une par ligne.
 
 **Dernière valeur** — Mesure la plus récente d'un type sur un vivarium. Affichée sur les tuiles du tableau de bord.
 
-**Variation** — Écart entre la dernière valeur et la mesure précédente du même type.
+**Variation** — Écart entre la dernière valeur et la mesure précédente du même type. Pour une dernière valeur de capteur, écart avec la valeur prise entre 48 h et 24 h plus tôt (« sur 24 h »), la précédente datant d'une minute ; sans valeur dans cette fenêtre, pas de variation.
 
 **Plage** (`range`, de graphe) — Fenêtre de temps affichée : `7d`, `30d`, `3m`, `6m`, `1y`, `all` (7 jours, 30 jours, 3 mois, 6 mois, 1 an, tout).
 
@@ -113,8 +115,6 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 Termes réservés aux features prévues dans la [feuille de route](vision.md#feuille-de-route), à ne pas utiliser dans le code avant la feature qui les introduit :
 
 **En projet** — État d'un vivarium en cours de conception, avant sa mise en service : pas encore de date de mise en service, aucun relevé possible. Il devient **en service** quand on renseigne cette date. Cycle de vie : en projet → en service → archivé. Libellés : « en projet » (fr), « in design » (en). Contredit pour l'instant la règle « un vivarium non archivé est en service » et la date de mise en service obligatoire : à revoir avec la feature qui l'introduit.
-
-**Capteur** (`device`) — Appareil qui envoie des mesures automatiquement. Seule exception : la valeur `device` de `measures.source`, déjà prévue pour ne pas migrer la table à l'arrivée des capteurs ([data-model](data-model.md#measures)).
 
 **Mesure calculée** — Type de mesure dérivé d'autres mesures, calculé à la lecture.
 

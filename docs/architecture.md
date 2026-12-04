@@ -30,11 +30,12 @@ On n'écrit pas ce que le framework fournit. Avant d'ajouter une abstraction, v�
 | Forme des données envoyées aux pages | **Transformers** (`app/transformers/`) | Pas de DTO écrits à la main ; jamais de `serialize()` brut de modèle vers une page |
 | Typage des props de page | Props Inertia générées par Adonis 7 | `inertia.render` est vérifié à la compilation |
 | URLs | `urlFor` (serveur et client), routes nommées automatiquement `controller.method` | Jamais d'URL écrite en dur |
-| Limitation de débit | `@adonisjs/limiter`, store **database** (PostgreSQL) | Connexion, mot de passe oublié, installation, OAuth (par IP) et `/mcp` (échecs d'authentification par IP, appels par application connectée). Compteurs et historique des blocages dans la table `rate_limits` : ils survivent à un redémarrage et restent partagés si plusieurs instances tournent, sans ajouter Redis. Store `memory` en tests |
+| Limitation de débit | `@adonisjs/limiter`, store **database** (PostgreSQL) | Connexion, mot de passe oublié, installation, OAuth (par IP), `/mcp` (échecs d'authentification par IP, appels par application connectée) et l'API des capteurs (échecs d'authentification par IP, envois par capteur). Compteurs et historique des blocages dans la table `rate_limits` : ils survivent à un redémarrage et restent partagés si plusieurs instances tournent, sans ajouter Redis. Store `memory` en tests |
 | Tokens à usage unique (invitation, reset, code d'autorisation OAuth, jeton de rafraîchissement) | Token aléatoire, **haché** en base | Voir [data-model](data-model.md) |
 | Serveur MCP | SDK officiel v2 `@modelcontextprotocol/server`, transport Streamable HTTP **sans état** (gestionnaire web standard `Request → Response`) appelé depuis `McpController` | Un serveur et ses outils construits par requête pour l'application connectée authentifiée ; les outils (`app/mcp/tools/`) branchent validator, `VivariumPolicy`, service et transformer comme un contrôleur ([08](features/08-mcp.md)) |
 | Serveur d'autorisation OAuth (assistants) | **Écrit dans l'application** ([ADR 0008](adr/0008-serveur-oauth-integre-cimd.md)) : contrôleurs `oauth_*`, service `OAuthService`, lecture des documents clients (CIMD) par `ClientMetadataService` | Aucune brique Adonis ni du SDK MCP v2 ne le fournit. Clients publics identifiés par CIMD, PKCE S256, `resource`, `iss` |
 | Jetons d'accès des assistants | `@adonisjs/auth` access tokens (`DbAccessTokensProvider`) sur le modèle `ConnectedApp`, vérifiés par le middleware `mcpAuth` | Valables 1 h, droits en abilities (`read`, `write`). Pas de guard dans `config/auth.ts` : il rendrait l'utilisateur de toutes les requêtes `User \| ConnectedApp` ([ADR 0008](adr/0008-serveur-oauth-integre-cimd.md)). Un jeton d'accès n'ouvre que `/mcp`, une session jamais `/mcp` |
+| Jetons des capteurs | `@adonisjs/auth` access tokens (`DbAccessTokensProvider`) sur le modèle `Device`, table `device_access_tokens`, vérifiés par le middleware `deviceAuth` | Sans expiration, un par capteur ([12](features/12-sensors.md)). Même raison que pour les assistants : pas de guard. Un jeton de capteur n'ouvre que `POST /api/device/measures`, exclue de la protection CSRF ; une session ne l'ouvre jamais |
 | Traductions | `@adonisjs/i18n` (serveur) + mêmes fichiers côté Vue | Un seul jeu de fichiers `resources/lang/{fr,en}/*.json`. Le client ne charge que la langue de la page (un chunk par langue), avant de la rendre, et jamais `emails.json`, `validator.json` ni `assistant.json` (messages des outils MCP), utilisés seulement par le serveur (`inertia/composables/use_i18n.ts`) |
 | Fichiers | Drive, disque `vivariums` local | Servis par un contrôleur protégé par la policy |
 | Envois de fichiers | Bodyparser, `multipart.autoProcess` limité à une route | Voir [Envois de fichiers](#envois-de-fichiers) |
@@ -84,7 +85,7 @@ app/
   mails/                         # invitation_notification, password_reset_notification
   mcp/                           # construction du serveur MCP et un fichier par outil (tools/)
   models/                        # user, invitation, password_reset_token, vivarium, measure_type, tracked_measure, measure,
-                                 # connected_app, oauth_authorization_code
+                                 # connected_app, oauth_authorization_code, device
     mixins/                      # with_uuid_v7, with_one_time_token
   policies/                      # vivarium_policy, user_policy, invitation_policy
   transformers/                  # une classe par forme de données exposée
@@ -93,7 +94,8 @@ app/
   services/                      # opérations métier appelables hors HTTP, une classe par domaine :
                                  # setup, login, registration, invitation, password_reset, profile,
                                  # user_administration, vivarium, vivarium_image, tracked_measure,
-                                 # reading, measure_series, measure_type_catalog, oauth, client_metadata, connected_app
+                                 # reading, measure_series, measure_type_catalog, oauth, client_metadata, connected_app,
+                                 # device, device_measure
   middleware/                    # dont setup, admin, last_seen, delete_uploaded_files
 inertia/
   pages/                         # un dossier par ressource, miroir des contrôleurs
@@ -117,14 +119,15 @@ tests/helpers/
 
 - **Contrôleurs fins** : valider → autoriser → appeler le modèle ou un service → transformer → rendre ou rediriger. Pas de SQL brut dans un contrôleur.
 - **Modèles** : colonnes, relations, *query scopes* et petites méthodes métier sur l'instance (`vivarium.isArchived`). Pas d'envoi d'email ni d'accès au conteneur depuis un modèle.
-- **Services** : les **opérations métier** vivent dans des services appelables hors requête HTTP, car d'autres points d'entrée les appelleront (outils MCP, API capteurs plus tard). Sont concernés au minimum :
+- **Services** : les **opérations métier** vivent dans des services appelables hors requête HTTP, car d'autres points d'entrée les appelleront (outils MCP, API des capteurs). Sont concernés au minimum :
   - créer, modifier et supprimer un relevé (`ReadingService`) ;
+  - enregistrer l'envoi d'un capteur et supprimer des mesures de capteur (`DeviceMeasureService`), gérer les capteurs et leurs jetons (`DeviceService`) ;
   - calculer les dernières valeurs et les séries de graphes (`MeasureSeriesService`) ;
   - créer les mesures suivies par défaut d'un vivarium ;
-  - archiver et désarchiver un vivarium, trouver la date locale de son premier relevé (`VivariumService`).
+  - archiver et désarchiver un vivarium, trouver la date locale de sa plus ancienne mesure (`VivariumService`).
 
   Un service reçoit des données déjà validées (validators Vine) et l'utilisateur concerné, et non le `HttpContext`. L'autorisation reste faite par l'appelant avec les policies Bouncer, utilisables hors HTTP. Un simple CRUD sans règle (renommer un vivarium) peut rester dans le contrôleur. Pas de couche *repository* : Lucid en tient lieu.
-- **Points d'entrée** : les contrôleurs, les outils MCP et plus tard l'API capteurs, ne font que brancher validation, autorisation, service et transformer. Aucune règle métier ne doit exister dans un seul d'entre eux.
+- **Points d'entrée** : les contrôleurs, les outils MCP et l'API des capteurs, ne font que brancher validation, autorisation, service et transformer. Aucune règle métier ne doit exister dans un seul d'entre eux.
 - **Un nom par concept** : celui de `CONTEXT.md`. Pas de synonymes dans le code ni les identifiants (`tank`, `biotope`, `setting`…). Dans l'interface, les libellés sont ceux que le glossaire donne : « bac » (fr) et « tank » (en) pour un vivarium, « paramètre » (« parameter ») pour un type de mesure ou une mesure suivie.
 - **Erreurs métier** : exceptions Adonis nommées (`E_INVALID_INVITATION`…) traduites, rendues en messages flash.
 - **Dates** : `DateTime` Luxon côté serveur, en UTC dans le code et en base. Conversion vers le **fuseau de l'utilisateur** (`user.timezone`) seulement pour l'affichage et l'interprétation des saisies. Jamais de décalage fixe : toujours un nom de zone IANA, pour que Luxon applique les changements d'heure de la date concernée.
