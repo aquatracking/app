@@ -25,7 +25,7 @@ defineOptions({ layout: AppLayout })
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forDashboard']
   ownerName: string
-  members: (Data.VivariumMember & { email?: string })[]
+  members: (Data.VivariumMember | Data.VivariumMember.Variants['forOwner'])[]
 }>()
 
 const { t } = useI18n()
@@ -66,7 +66,9 @@ const { formatDate } = useDates()
       >
         <span class="flex min-w-0 flex-1 flex-col">
           <span>{{ member.displayName }}</span>
-          <span v-if="member.email" class="text-sm text-muted-foreground">{{ member.email }}</span>
+          <span v-if="'email' in member" class="text-sm text-muted-foreground">{{
+            member.email
+          }}</span>
           <span class="text-sm text-muted-foreground">{{
             t('vivarium_members.member_since', { date: formatDate(member.memberSince) })
           }}</span>
