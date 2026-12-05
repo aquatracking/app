@@ -35,6 +35,7 @@ AquaTracking permet de **noter ses relevés en quelques secondes et de visualise
 | 9 | Application installable (PWA) | [09-pwa](features/09-pwa.md) | 2.1.0 |
 | 10 | Plages cibles et limites d'alerte | [10-target-ranges](features/10-target-ranges.md) | 2.2.0 |
 | 11 | Partage d'un vivarium | [11-sharing](features/11-sharing.md) | 2.2.0 |
+| 12 | Capteurs | [12-sensors](features/12-sensors.md) | 2.3.0 |
 
 Les features 1 à 7 forment le périmètre 2.0, implémenté dans cet ordre : chaque feature est livrable et testable seule.
 
@@ -43,6 +44,8 @@ Un assistant IA (Claude, ChatGPT) consulte les bacs et saisit des relevés au no
 L'instance s'installe sur l'écran d'accueil du téléphone et s'ouvre en plein écran, pour noter un relevé devant le bac. Sans réseau, une page l'indique, et un relevé qui n'a pas pu être envoyé reste dans le formulaire.
 
 Chaque paramètre suivi a une plage cible et des limites d'alerte : les tuiles, les graphes et l'accueil montrent d'un coup d'œil ce qui est à surveiller ou hors limites. Un bac se partage avec d'autres utilisateurs de l'instance, ses membres, qui y saisissent leurs relevés.
+
+Un capteur (thermomètre, sonde pH…) envoie ses valeurs à un bac, par exemple depuis Home Assistant, sans saisie à la main : elles s'ajoutent aux tuiles et aux graphes, et une sonde défectueuse se repère et se corrige.
 
 ## Feuille de route
 
@@ -63,12 +66,11 @@ Chaque feature livre aussi ses outils MCP ([08](features/08-mcp.md)), au même t
 
 - **Méthode de mesure** : chaque mesure manuelle peut indiquer sa méthode (bandelette, test en gouttes / réactif, appareil électronique), pour expliquer un écart entre deux méthodes sur un graphe. Méthode par défaut sur la mesure suivie, préremplie dans le relevé. Facultative ; les mesures d'un capteur n'en ont pas.
 - **Mesures calculées** : types dérivés d'autres mesures (CO₂ depuis KH et pH, ammoniac libre depuis NH₃/NH₄⁺, pH et température, salinité depuis la conductivité, ratio NO₃/PO₄). Piste retenue : formule déclarée dans le catalogue (`derivedFrom` + calcul), valeur **calculée à la lecture** et non stockée, en associant les mesures d'entrée qui ont le même `measured_at` (tolérance temporelle à définir pour les capteurs). Un type dérivé peut être suivi (tuile, graphe) mais n'apparaît jamais comme champ du relevé. Stockage en `source = computed` seulement si les volumes de capteurs l'imposent.
-- **Capteurs** : appareils qui envoient des mesures à un vivarium via une route JSON authentifiée par leur jeton, avec un guide Home Assistant (`rest_command`). Les mesures sont **poussées** vers l'instance, jamais interrogées par elle. Spec : [12-sensors](features/12-sensors.md).
 - **Informations sur l'appareil** : un capteur transmet son modèle, son logiciel et sa version, affichés avec lui. Dépend de : [Capteurs](features/12-sensors.md).
 - **Source sur le graphe** : distinguer sur un graphe les mesures d'un capteur (ligne) et les relevés (points), pour voir une sonde qui dérive par rapport aux tests. Dépend de : [Capteurs](features/12-sensors.md).
 - **Envoi différé** : un appareil qui garde ses mesures en mémoire pendant une coupure les envoie avec leur instant ; demande de revoir l'[ADR 0010](adr/0010-mesures-capteur-minute.md). Dépend de : [Capteurs](features/12-sensors.md).
-- **Intégration Home Assistant** : composant HACS, **projet à part** (dépôt et publication propres), qui pousse les valeurs des entités choisies vers l'instance sans automatisation à écrire. Il se connecte par OAuth comme une application connectée ([ADR 0008](adr/0008-serveur-oauth-integre-cimd.md) : document CIMD publié par le projet, retour par `my.home-assistant.io`), ce qui lui permet de lister les vivariums à la configuration au lieu de demander un jeton et des identifiants. Il demande un droit d'accès propre, « envoyer des mesures de capteur » (mesures en `source = device`, sans toucher aux relevés manuels). Pourrait aussi exposer dans Home Assistant les dernières valeurs et les échéances. L'ADR 0008 sera précisée : la route générique garde ses jetons sans OAuth, l'intégration passe par OAuth. Dépend de : Capteurs.
-- **Mise à jour en direct** du tableau de bord et des graphes quand une mesure arrive : SSE via `@adonisjs/transmit`, canal par vivarium autorisé par la policy, puis rechargement partiel Inertia des props concernées. Dépend de : Capteurs.
+- **Intégration Home Assistant** : composant HACS, **projet à part** (dépôt et publication propres), qui pousse les valeurs des entités choisies vers l'instance sans automatisation à écrire. Il se connecte par OAuth comme une application connectée ([ADR 0008](adr/0008-serveur-oauth-integre-cimd.md) : document CIMD publié par le projet, retour par `my.home-assistant.io`), ce qui lui permet de lister les vivariums à la configuration au lieu de demander un jeton et des identifiants. Il demande un droit d'accès propre, « envoyer des mesures de capteur » (mesures en `source = device`, sans toucher aux relevés manuels). Pourrait aussi exposer dans Home Assistant les dernières valeurs et les échéances. L'ADR 0008 sera précisée : la route générique garde ses jetons sans OAuth, l'intégration passe par OAuth. Dépend de : [Capteurs](features/12-sensors.md).
+- **Mise à jour en direct** du tableau de bord et des graphes quand une mesure arrive : SSE via `@adonisjs/transmit`, canal par vivarium autorisé par la policy, puis rechargement partiel Inertia des props concernées. Dépend de : [Capteurs](features/12-sensors.md).
 
 ### Suivi
 
