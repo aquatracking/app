@@ -177,4 +177,27 @@ test.group('Charts', (group) => {
     untracked.assertStatus(200)
     assert.deepEqual(selectedOptions(untracked, 'measure-type'), ['no3'])
   })
+
+  test('CHT-19 the chart offers the 24h range', async ({ client, assert }) => {
+    const { user, vivarium } = await vivariumTracking(['ph'])
+    const recent = DateTime.utc().minus({ hours: 2 }).startOf('minute')
+    await storeMeasures(vivarium, daysAgo(2), { ph: 7 })
+    await storeMeasures(vivarium, recent.toISO({ suppressMilliseconds: true })!, { ph: 7.2 })
+
+    const response = await client
+      .get(`/vivariums/${vivarium.id}/charts/ph?range=24h`)
+      .withInertia()
+      .loginAs(user)
+    const props = response.inertiaProps as ChartProps & { ranges: string[] }
+    assert.equal(props.series.range, '24h')
+    assert.equal(props.ranges[0], '24h')
+    assert.deepEqual(
+      props.series.points.map(({ value }) => value),
+      [7.2]
+    )
+
+    const page = await client.get(`/vivariums/${vivarium.id}/charts/ph`).loginAs(user)
+    assert.include(page.text(), 'range=24h')
+    assert.include(page.text(), '24 hours')
+  })
 })

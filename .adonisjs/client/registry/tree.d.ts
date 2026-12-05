@@ -24,6 +24,9 @@ export interface ApiDefinition {
     get: typeof routes['mcp.get']
     delete: typeof routes['mcp.delete']
   }
+  deviceApi: {
+    store: typeof routes['device_api.store']
+  }
   setup: {
     show: typeof routes['setup.show']
     store: typeof routes['setup.store']
@@ -93,6 +96,19 @@ export interface ApiDefinition {
     store: typeof routes['vivarium_members.store']
     destroy: typeof routes['vivarium_members.destroy']
     leave: typeof routes['vivarium_members.leave']
+  }
+  devices: {
+    index: typeof routes['devices.index']
+    store: typeof routes['devices.store']
+    update: typeof routes['devices.update']
+    regenerateToken: typeof routes['devices.regenerate_token']
+    disable: typeof routes['devices.disable']
+    enable: typeof routes['devices.enable']
+    destroy: typeof routes['devices.destroy']
+  }
+  deviceMeasures: {
+    destroyPeriod: typeof routes['device_measures.destroy_period']
+    destroy: typeof routes['device_measures.destroy']
   }
   admin: {
     users: {

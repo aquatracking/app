@@ -26,7 +26,12 @@ const dbConfig = defineConfig({
          * Managed by @adonisjs/limiter and @adonisjs/auth only, never
          * through a model.
          */
-        excludeTables: ['rate_limits', 'remember_me_tokens', 'auth_access_tokens'],
+        excludeTables: [
+          'rate_limits',
+          'remember_me_tokens',
+          'auth_access_tokens',
+          'device_access_tokens',
+        ],
       },
       debug: app.inDev,
     },

@@ -21,15 +21,16 @@ Saisir en quelques secondes les valeurs d'un test, retrouver tous les relevés p
 - **Changement d'heure** : l'heure saisie est convertie en instant avec les règles du fuseau à cette date (un relevé de janvier et un de juillet à « 18:00 » à Paris donnent 17:00 et 16:00 UTC).
   - Heure **inexistante** (passage à l'heure d'été, ex. 02:30 le dernier dimanche de mars à Paris) : refusée avec un message qui l'explique.
   - Heure **ambiguë** (passage à l'heure d'hiver, ex. 02:30 qui existe deux fois fin octobre) : la première occurrence (heure d'été) est retenue.
-- L'instant est **tronqué à la minute** (secondes et millisecondes à zéro), y compris pour la valeur par défaut « maintenant ». Saisir la même date et la même heure qu'un relevé existant revient donc à le rejoindre. Les mesures de capteurs (hors 2.0) garderont leur précision à la seconde.
+- L'instant est **tronqué à la minute** (secondes et millisecondes à zéro), y compris pour la valeur par défaut « maintenant ». Saisir la même date et la même heure qu'un relevé existant revient donc à le rejoindre. Les mesures de capteur sont elles aussi tronquées à la minute ([ADR 0010](../adr/0010-mesures-capteur-minute.md)).
 - Chaque valeur crée une `Measure` (`source = manual`), toutes avec le même `measured_at`. L'ensemble est enregistré dans une transaction.
+- **Mesure de capteur à la même minute** : un relevé qui tombe sur une minute où un capteur a envoyé un des types saisis remplace la mesure du capteur, sans conflit ([12](12-sensors.md#relevés-manuels-et-mesures-de-capteur-adr-0010)). Les règles d'unicité ci-dessous ne portent que sur les mesures manuelles.
 - **Unicité** : un vivarium ne peut pas avoir deux mesures du même type au même instant (contrainte unique en base). Si un nouveau relevé tombe sur une minute qui contient déjà une valeur d'un des types saisis, il est refusé en entier, avec un message qui propose de modifier le relevé existant. Cela empêche aussi les doublons par double envoi du formulaire : quand deux envois simultanés passent la vérification en même temps, la contrainte unique refuse le second, présenté comme le même conflit et jamais comme une erreur serveur.
 - Après enregistrement : retour au tableau de bord, mis à jour, avec un message « Relevé enregistré (n mesures) », y compris quand le relevé a été ouvert depuis la page du graphe.
 - Impossible sur un vivarium archivé.
 - Si le vivarium ne suit aucun type, le formulaire n'a aucun champ de valeur : il invite à ajouter des mesures suivies ([05](05-tracked-measures.md)), avec un lien vers leur page.
 
 ### Historique
-- Page par vivarium, relevés les plus récents en premier : chaque groupe réunit les mesures de même `measured_at` (un groupe = un relevé).
+- Page par vivarium, relevés les plus récents en premier : chaque groupe réunit les mesures **manuelles** de même `measured_at` (un groupe = un relevé). Les mesures de capteur n'y apparaissent qu'avec le filtre de source ajouté par [12](12-sensors.md#historique-06).
 - Filtre par type de mesure (tous les types ayant au moins une mesure, suivis ou non). Un type inconnu dans l'URL (`?type=`) renvoie une liste vide. La liste du filtre montre le type de l'URL (ou « Tous les paramètres ») dès la page rendue par le serveur.
 - Filtré sur un type qui a des mesures, le menu `⋯` de l'en-tête de l'historique propose « Voir le graphe », qui ouvre le graphe de ce type ([07](07-charts.md)), y compris pour un type qui n'est plus suivi.
 - Pagination **par relevés** : 20 relevés par page. Un relevé n'est jamais coupé entre deux pages.
@@ -60,8 +61,8 @@ Saisir en quelques secondes les valeurs d'un test, retrouver tous les relevés p
 
 ### Ajouts à la feature 04
 La 04 a été livrée avant la table `measures`. La 06 y ajoute :
-- la **date du dernier relevé** sur les cartes de l'accueil et des archivés (une seule requête pour tous les vivariums de la liste, pas de N+1) ;
-- la règle de modification de la mise en service ([04](04-vivariums.md)) : la nouvelle date `started_on` ne peut pas être postérieure à la date locale (fuseau de l'utilisateur) du plus ancien relevé du vivarium ; le message indique cette date (critère VIV-12, reporté ici). La règle ne s'applique que si `started_on` change : une modification qui garde la date enregistrée est acceptée.
+- la **date du dernier relevé** sur les cartes de l'accueil et des archivés (une seule requête pour tous les vivariums de la liste, pas de N+1), mesures manuelles seulement ([12](12-sensors.md)) ;
+- la règle de modification de la mise en service ([04](04-vivariums.md)) : la nouvelle date `started_on` ne peut pas être postérieure à la date locale (fuseau de l'utilisateur) de la plus ancienne mesure (relevé ou capteur, [12](12-sensors.md)) du vivarium ; le message indique cette date (critère VIV-12, reporté ici). La règle ne s'applique que si `started_on` change : une modification qui garde la date enregistrée est acceptée.
 
 ## Données
 `measures` (création, lecture, modification et suppression par relevé), `tracked_measures` et `measure_types` (lecture), `vivariums` (lecture : `started_on`, `archived_at`, relu sous verrou partagé dans la transaction d'un relevé ; validation de la modification de `started_on`).
@@ -75,7 +76,7 @@ La 04 a été livrée avant la table `measures`. La 06 y ajoute :
 | PUT | `/vivariums/:id/readings/:measuredAt` | `measures.updateReading` | — |
 | DELETE | `/vivariums/:id/readings/:measuredAt` | `measures.destroyReading` | — |
 
-`:measuredAt` est l'instant du relevé en ISO 8601 UTC (`2026-11-26T17:42:00Z`), accepté aussi avec les « : » encodés (`%3A`), comme le client construit l'URL. Un relevé qui n'existe pas (aucune mesure à cet instant sur ce vivarium) répond 404.
+`:measuredAt` est l'instant du relevé en ISO 8601 UTC (`2026-11-26T17:42:00Z`), accepté aussi avec les « : » encodés (`%3A`), comme le client construit l'URL. Un relevé qui n'existe pas (aucune mesure **manuelle** à cet instant sur ce vivarium, les mesures de capteur ne formant pas un relevé, [12](12-sensors.md)) répond 404.
 
 ## Critères d'acceptation
 - **MEA-1** Un relevé avec trois valeurs remplies sur cinq champs crée exactement trois mesures avec le même `measured_at`, en une seule transaction : une erreur sur l'une des mesures n'en laisse aucune.
@@ -88,7 +89,7 @@ La 04 a été livrée avant la table `measures`. La 06 y ajoute :
 - **MEA-8** L'historique affiche les relevés du plus récent au plus ancien, 20 par page, et toutes les mesures d'un relevé sont sur la même page.
 - **MEA-9** Le filtre par type ne renvoie que les mesures de ce type, y compris pour un type qui n'est plus suivi.
 - **MEA-10** Modifier un relevé met à jour les valeurs changées, crée les valeurs ajoutées, supprime les valeurs vidées et déplace toutes les mesures si la date change, en une seule transaction ; une valeur hors bornes annule tout.
-- **MEA-11** Supprimer un relevé supprime toutes les mesures de ce vivarium à ce `measured_at`, et seulement celles-là.
+- **MEA-11** Supprimer un relevé supprime toutes les mesures manuelles de ce vivarium à ce `measured_at`, et seulement celles-là : les mesures de capteur de la même minute restent ([12](12-sensors.md)).
 - **MEA-12** Toutes les routes répondent 404 pour le vivarium d'un autre utilisateur, ou pour un relevé qui n'existe pas sur le vivarium de l'URL.
 - **MEA-13** Pour un utilisateur en `Europe/Paris`, un relevé saisi le 15 janvier à 18:00 est enregistré à 17:00 UTC, et un relevé saisi le 15 juillet à 18:00 à 16:00 UTC ; les deux s'affichent à 18:00.
 - **MEA-14** Une heure inexistante dans le fuseau de l'utilisateur (ex. 2027-03-28 02:30 à Paris) est refusée ; une heure ambiguë (2027-10-31 02:30 à Paris) est enregistrée à 00:30 UTC.
@@ -97,8 +98,8 @@ La 04 a été livrée avant la table `measures`. La 06 y ajoute :
 - **MEA-17** Un relevé saisi à 18:42:37 est enregistré à 18:42:00 ; un second relevé saisi à « 18:42 » le même jour avec d'autres types rejoint le même groupe.
 - **MEA-18** Un nouveau relevé qui contient un type déjà mesuré à la même minute est refusé en entier, sans créer aucune mesure. Deux envois simultanés du même relevé créent ses mesures une seule fois : le second est refusé avec le message de conflit sur la date, pas par une erreur 500.
 - **MEA-19** Déplacer un relevé vers une minute qui contient déjà un des mêmes types est refusé ; vers une minute qui ne contient que d'autres types, les deux groupes fusionnent.
-- **MEA-20** Il n'existe aucune route pour modifier ou supprimer une mesure seule.
-- **MEA-21** ([VIV-12](04-vivariums.md)) Déplacer la mise en service d'un vivarium après la date locale de son plus ancien relevé est refusé ; à cette date ou avant, c'est accepté ; une modification qui garde la date enregistrée est acceptée même si elle est postérieure. Les cartes de l'accueil affichent la date du dernier relevé.
+- **MEA-20** Il n'existe aucune route pour modifier ou supprimer une mesure manuelle seule. Seule une mesure de capteur se supprime seule ([12](12-sensors.md#historique-06)).
+- **MEA-21** ([VIV-12](04-vivariums.md)) Déplacer la mise en service d'un vivarium après la date locale de sa plus ancienne mesure est refusé ; à cette date ou avant, c'est accepté ; une modification qui garde la date enregistrée est acceptée même si elle est postérieure. Les cartes de l'accueil affichent la date du dernier relevé.
 - **MEA-22** ([VIV-13](04-vivariums.md)) Supprimer un utilisateur depuis l'administration supprime les mesures de ses vivariums.
 - **MEA-23** ([TRK-3](05-tracked-measures.md)) Les bornes et les décimales d'un type marqué `retired` valident toujours la modification d'un relevé qui le contient.
 - **MEA-24** ([05](05-tracked-measures.md)) Sur un vivarium qui ne suit aucun type, le relevé invite à ajouter des mesures suivies.

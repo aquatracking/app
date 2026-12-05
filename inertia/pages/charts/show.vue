@@ -10,6 +10,7 @@ import { Link, useRouter } from '@adonisjs/inertia/vue'
 import { useMeasures } from '~/composables/use_measures'
 import { Alert, AlertDescription } from '~/components/ui/alert'
 import VariationLabel from '~/components/charts/variation_label.vue'
+import MeasureSourceIcon from '~/components/charts/measure_source_icon.vue'
 import NewReadingDialog from '~/components/measures/new_reading_dialog.vue'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { ChartLine, SlidersHorizontal } from '@lucide/vue'
@@ -184,20 +185,81 @@ function value(number: number) {
   return `${formatValue(number, props.measureType.decimals)}${unit}`
 }
 
+const DAY_MS = 24 * 3600 * 1000
+
+/**
+ * Up to this span, the time axis shows hours rather than days.
+ */
+const MAX_HOURS_SPAN = 2 * DAY_MS
+
 /**
  * Up to this span, the time axis shows days rather than months.
  */
-const MAX_DAYS_SPAN = 62 * 24 * 3600 * 1000
+const MAX_DAYS_SPAN = 62 * DAY_MS
 
 /**
- * Labels of the time axis, in the time zone of the user: days on short
- * spans, months beyond.
+ * Local hour and minute of an instant in the time zone of the user.
+ */
+function localTime(instant: number) {
+  const parts = new Intl.DateTimeFormat('en', {
+    timeZone: page.props.timezone,
+    hourCycle: 'h23',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).formatToParts(instant)
+  const part = (type: string) => Number(parts.find((item) => item.type === type)!.value)
+  return { hour: part('hour'), minute: part('minute') }
+}
+
+function isMidnight(tick: number | Date) {
+  const { hour, minute } = localTime(Number(tick))
+  return hour === 0 && minute === 0
+}
+
+const QUARTER_MS = 15 * 60 * 1000
+
+/**
+ * On spans of hours, ticks on round local hours (every 4 hours up to a
+ * day and a few hours, every 12 hours beyond), so that a midnight shows
+ * its day. Looked for every quarter of an hour, for the time zones
+ * shifted by half an hour. Beyond, the ticks of the chart.
+ */
+const tickValues = computed(() => {
+  const [from, to] = xDomain.value
+  if (to - from > MAX_HOURS_SPAN) {
+    return undefined
+  }
+  const step = to - from <= 26 * 3600 * 1000 ? 4 : 12
+  const ticks: number[] = []
+  for (
+    let instant = Math.ceil(from / QUARTER_MS) * QUARTER_MS;
+    instant <= to;
+    instant += QUARTER_MS
+  ) {
+    const { hour, minute } = localTime(instant)
+    if (minute === 0 && hour % step === 0) {
+      ticks.push(instant)
+    }
+  }
+  return ticks
+})
+
+/**
+ * Labels of the time axis, in the time zone of the user: hours on the
+ * shortest spans (the day on a midnight), days on short spans, months
+ * beyond.
  */
 function formatTick(tick: number | Date) {
-  const short = xDomain.value[1] - xDomain.value[0] <= MAX_DAYS_SPAN
+  const span = xDomain.value[1] - xDomain.value[0]
+  const parts: Intl.DateTimeFormatOptions =
+    span <= MAX_HOURS_SPAN && !isMidnight(tick)
+      ? { hour: '2-digit', minute: '2-digit' }
+      : span <= MAX_DAYS_SPAN
+        ? { day: 'numeric', month: 'short' }
+        : { month: 'short', year: 'numeric' }
   return new Intl.DateTimeFormat(page.props.locale, {
     timeZone: page.props.timezone,
-    ...(short ? { day: 'numeric', month: 'short' } : { month: 'short', year: 'numeric' }),
+    ...parts,
   }).format(tick)
 }
 
@@ -355,7 +417,13 @@ function changeType(event: Event) {
               :size="6"
               color="var(--color-value)"
             />
-            <VisAxis type="x" :tick-format="formatTick" :num-ticks="5" :grid-line="false" />
+            <VisAxis
+              type="x"
+              :tick-format="formatTick"
+              :tick-values="tickValues"
+              :num-ticks="5"
+              :grid-line="false"
+            />
             <VisAxis
               type="y"
               :tick-format="(tick: number) => formatValue(tick, props.measureType.decimals)"
@@ -384,6 +452,7 @@ function changeType(event: Event) {
             <dt class="text-sm text-muted-foreground">{{ t('charts.stats.last') }}</dt>
             <dd class="tabular-nums">
               {{ value(props.series.stats.last.value) }}
+              <MeasureSourceIcon :source="props.series.stats.lastSource" focusable />
               <span class="block text-sm text-muted-foreground">{{
                 formatDateTime(props.series.stats.last.measuredAt)
               }}</span>

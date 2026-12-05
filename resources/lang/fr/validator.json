@@ -37,13 +37,15 @@
       "localDateTime.nonexistent": "Cette heure n'existe pas dans votre fuseau horaire (passage à l'heure d'été)",
       "localDateTime.future": "La date ne peut pas être dans le futur",
       "localDateTime.beforeStartedOn": "La date ne peut pas être antérieure à la mise en service du bac",
-      "notAfterFirstReading": "La mise en service ne peut pas être après le premier relevé, le {date}",
+      "notAfterFirstReading": "La mise en service ne peut pas être après la première mesure, le {date}",
       "memberEmail.unknown": "Aucun compte avec cet email",
       "memberEmail.owner": "C'est l'email du propriétaire du bac",
       "memberEmail.member": "Cette personne est déjà membre de ce bac",
       "boundOrder.alertMin": "Saisissez une valeur au moins égale à la limite d'alerte basse ({value})",
       "boundOrder.targetMin": "Saisissez une valeur au moins égale au bas de la plage cible ({value})",
-      "boundOrder.targetMax": "Saisissez une valeur au moins égale au haut de la plage cible ({value})"
+      "boundOrder.targetMax": "Saisissez une valeur au moins égale au haut de la plage cible ({value})",
+      "periodOrder": "La fin ne peut pas être avant le début",
+      "name.database.unique": "Ce nom est déjà utilisé"
     }
   }
 }

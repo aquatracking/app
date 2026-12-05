@@ -138,6 +138,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/mcp_controller').default['methodNotAllowed']>>>
     }
   }
+  'device_api.store': {
+    methods: ["POST"]
+    pattern: '/api/device/measures'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/device').deviceSendValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/device').deviceSendValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/device_apis_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/device_apis_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/device_apis_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'setup.show': {
     methods: ["GET","HEAD"]
     pattern: '/setup'
@@ -708,6 +721,123 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/vivarium_members_controller').default['leave']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/vivarium_members_controller').default['leave']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/vivarium_members_controller').default['leave']>>>
+    }
+  }
+  'devices.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/vivariums/:id/devices'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['index']>>>
+    }
+  }
+  'devices.store': {
+    methods: ["POST"]
+    pattern: '/vivariums/:id/devices'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/device').deviceNameValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/device').deviceNameValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'devices.update': {
+    methods: ["PATCH"]
+    pattern: '/vivariums/:id/devices/:deviceId'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/device').deviceNameValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; deviceId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/device').deviceNameValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'devices.regenerate_token': {
+    methods: ["POST"]
+    pattern: '/vivariums/:id/devices/:deviceId/token'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; deviceId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['regenerateToken']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['regenerateToken']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['regenerateToken']>>>
+    }
+  }
+  'devices.disable': {
+    methods: ["POST"]
+    pattern: '/vivariums/:id/devices/:deviceId/disable'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; deviceId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['disable']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['disable']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['disable']>>>
+    }
+  }
+  'devices.enable': {
+    methods: ["POST"]
+    pattern: '/vivariums/:id/devices/:deviceId/enable'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; deviceId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['enable']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['enable']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['enable']>>>
+    }
+  }
+  'devices.destroy': {
+    methods: ["DELETE"]
+    pattern: '/vivariums/:id/devices/:deviceId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; deviceId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/devices_controller').default['destroy']>>>
+    }
+  }
+  'device_measures.destroy_period': {
+    methods: ["DELETE"]
+    pattern: '/vivariums/:id/devices/:deviceId/measures'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/device').devicePeriodValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; deviceId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/device').devicePeriodValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/device_measures_controller').default['destroyPeriod']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/device_measures_controller').default['destroyPeriod']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/device_measures_controller').default['destroyPeriod']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'device_measures.destroy': {
+    methods: ["DELETE"]
+    pattern: '/vivariums/:id/device-measures/:measureId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; measureId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/device_measures_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/device_measures_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/device_measures_controller').default['destroy']>>>
     }
   }
   'admin.users.index': {

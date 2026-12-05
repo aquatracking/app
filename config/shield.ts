@@ -43,6 +43,11 @@ const shieldConfig = defineConfig({
        */
       '/oauth/token',
       '/mcp',
+      /**
+       * Called by the sensors, authenticated by their token
+       * (docs/features/12-sensors.md).
+       */
+      '/api/device/measures',
     ],
 
     /**

@@ -6,7 +6,8 @@ import type { MeasureSeries } from '#services/measure_series_service'
  * The series, statistics, value axis and target range of a chart. Instants in UTC: the
  * page shows them in the time zone of the user. The status is that of
  * the last value of the type, whatever the range
- * (docs/features/10-target-ranges.md).
+ * (docs/features/10-target-ranges.md). The last value of the statistics
+ * names its sensor (docs/features/12-sensors.md).
  */
 export default class MeasureSeriesTransformer extends BaseTransformer<MeasureSeries> {
   toObject() {
@@ -25,6 +26,7 @@ export default class MeasureSeriesTransformer extends BaseTransformer<MeasureSer
         max: stats.max,
         average: stats.average,
         last: point(stats.last),
+        lastSource: stats.lastSource,
         largestVariation: stats.largestVariation && {
           from: point(stats.largestVariation.from),
           to: point(stats.largestVariation.to),

@@ -30,6 +30,29 @@ export class ConnectedAppSchema extends BaseModel {
   declare userId: string
 }
 
+export class DeviceSchema extends BaseModel {
+  static $columns = ['createdAt', 'disabledAt', 'id', 'lastRejections', 'lastSentAt', 'lastStatus', 'name', 'updatedAt', 'vivariumId'] as const
+  $columns = DeviceSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare disabledAt: DateTime | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column({ prepare: (value)=>value === null ? null : JSON.stringify(value) })
+  declare lastRejections: unknown | null
+  @column.dateTime()
+  declare lastSentAt: DateTime | null
+  @column()
+  declare lastStatus: string | null
+  @column()
+  declare name: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare vivariumId: string
+}
+
 export class InvitationSchema extends BaseModel {
   static $columns = ['createdAt', 'email', 'expiresAt', 'id', 'invitedById', 'tokenHash', 'updatedAt'] as const
   $columns = InvitationSchema.$columns
@@ -65,10 +88,12 @@ export class MeasureTypeSchema extends BaseModel {
 }
 
 export class MeasureSchema extends BaseModel {
-  static $columns = ['createdAt', 'id', 'measureTypeId', 'measuredAt', 'source', 'updatedAt', 'value', 'vivariumId'] as const
+  static $columns = ['createdAt', 'deviceId', 'id', 'measureTypeId', 'measuredAt', 'source', 'updatedAt', 'value', 'vivariumId'] as const
   $columns = MeasureSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
+  @column()
+  declare deviceId: string | null
   @column({ isPrimary: true })
   declare id: string
   @column()

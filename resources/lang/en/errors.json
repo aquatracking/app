@@ -26,5 +26,8 @@
   "E_READING_CONFLICT": "This reading already has a value of {types} at this date and time. Edit the existing reading from the history.",
   "E_VIVARIUM_OWNER_ONLY": "Reserved to the owner of the tank.",
   "E_VIVARIUM_OWNER_CANNOT_LEAVE": "You own this tank: you cannot leave it. Archive it if it is no longer in service.",
-  "E_VIVARIUM_MEMBER_ALREADY_EXISTS": "This person is already a member of this tank."
+  "E_VIVARIUM_MEMBER_ALREADY_EXISTS": "This person is already a member of this tank.",
+  "E_DEVICE_HAS_MEASURES": "This sensor has measures: disable it instead, so that they keep naming it.",
+  "E_DEVICE_NAME_TAKEN": "This name is already used",
+  "E_DEVICE_DISABLED": "This sensor is disabled: re-enable it to get a new token."
 }

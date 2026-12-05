@@ -26,6 +26,13 @@ export type GeneratedLink = {
 }
 
 /**
+ * Token of a sensor just created, re-enabled or regenerated, shown once
+ * in a window with the Home Assistant guide (docs/features/12-sensors.md).
+ * Only its hash is stored: this is the only moment the token is known.
+ */
+export type DeviceToken = { deviceId: string; deviceName: string; token: string }
+
+/**
  * Cookie written by the browser when the sidebar is expanded or collapsed
  * (inertia/components/ui/sidebar/utils.ts), read so that the server
  * renders it in the same state.
@@ -90,8 +97,9 @@ export default class InertiaMiddleware extends BaseInertiaMiddleware {
     const { session } = ctx as Partial<HttpContext>
     const notification: Notification | undefined = session?.flashMessages.get('notification')
     const generatedLink: GeneratedLink | undefined = session?.flashMessages.get('generatedLink')
+    const deviceToken: DeviceToken | undefined = session?.flashMessages.get('deviceToken')
 
-    return { notification, generatedLink }
+    return { notification, generatedLink, deviceToken }
   }
 
   async handle(ctx: HttpContext, next: NextFn) {

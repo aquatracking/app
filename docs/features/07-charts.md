@@ -13,9 +13,9 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 ### Tableau de bord (`/vivariums/:id`)
 - En-tête : créé par [04](04-vivariums.md) (image, nom, type et profil, volume, âge, bandeau archivé avec « Désarchiver »). Les autres pages du vivarium (historique, paramètres suivis, partage, réglages) sont des sections de la barre latérale ([04](04-vivariums.md#navigation-adr-0009)), pas des liens de l'en-tête.
 - Une **tuile par mesure suivie**, dans l'ordre des mesures suivies :
-  - libellé, dernière valeur avec unité, ancienneté (« il y a 3 jours ») ;
-  - variation par rapport à la mesure précédente du même type (flèche et écart, ex. « ▲ 0,3 ») ;
-  - mini-courbe des 30 derniers jours (même bornes que la plage `30d`), sur un axe temporel réel et sans axes, si au moins 2 mesures sur la période ; son axe des valeurs suit la règle d'échelle minimale du graphe ;
+  - libellé, dernière valeur avec unité, ancienneté (« il y a 3 jours »), suivie d'une icône de capteur si la dernière valeur vient d'un capteur ([12](12-sensors.md#affichage-07-10)) ;
+  - variation par rapport à la mesure précédente du même type (flèche et écart, ex. « ▲ 0,3 ») ; sur 24 h si la dernière valeur vient d'un capteur ([12](12-sensors.md#affichage-07-10)) ;
+  - mini-courbe des 30 derniers jours (même bornes que la plage `30d`), sur un axe temporel réel et sans axes, si au moins 2 mesures sur la période ; son axe des valeurs suit la règle d'échelle minimale du graphe ; au-delà de 100 mesures, moyennes d'intervalles de 12 heures ([12](12-sensors.md#affichage-07-10)) ;
   - « Aucune mesure » si le type n'a jamais été mesuré.
 - Si le vivarium ne suit aucun type, à la place des tuiles : un message qui invite à en ajouter, avec un lien vers les mesures suivies ([05](05-tracked-measures.md)), sauf si archivé.
 - Cliquer sur une tuile ouvre le graphe du type.
@@ -23,8 +23,8 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 - La couleur d'une tuile dépend seulement de l'état de sa mesure suivie, ajouté par les plages cibles ([10](10-target-ranges.md)) ; sans plage, la tuile reste neutre.
 
 ### Graphe d'un type (`/vivariums/:id/charts/:code`)
-- Plages : 7 jours, 30 jours (défaut), 3 mois, 6 mois, 1 an, tout. La plage choisie est dans l'URL : `?range=` parmi `7d`, `30d`, `3m`, `6m`, `1y`, `all`.
-- Bornes d'une plage : elle se termine maintenant et commence à minuit local, de sorte qu'elle compte sa durée **aujourd'hui compris** : `7d` est aujourd'hui et les 6 jours précédents, `3m` commence le lendemain de la même date 3 mois plus tôt (de même pour `30d`, `6m`, `1y`). `all` commence à minuit local du jour de la première mesure du type.
+- Plages : 24 heures, 7 jours, 30 jours (défaut), 3 mois, 6 mois, 1 an, tout. La plage choisie est dans l'URL : `?range=` parmi `24h`, `7d`, `30d`, `3m`, `6m`, `1y`, `all`. La plage 24 heures sert surtout aux capteurs ([12](12-sensors.md)), qui envoient jusqu'à une mesure par minute.
+- Bornes d'une plage : elle se termine maintenant et commence à minuit local, de sorte qu'elle compte sa durée **aujourd'hui compris** : `7d` est aujourd'hui et les 6 jours précédents, `3m` commence le lendemain de la même date 3 mois plus tôt (de même pour `30d`, `6m`, `1y`). `all` commence à minuit local du jour de la première mesure du type. `24h` fait exception : ce sont les 24 dernières heures glissantes, de maintenant moins 24 heures (à la minute) à maintenant.
 - Courbe des valeurs dans le temps, axe des abscisses temporel réel (des mesures irrégulières ne sont pas espacées régulièrement), points visibles quand il y a moins de 100 points.
 - Infobulle : date et heure, valeur.
 - **Échelle minimale** : l'axe des valeurs couvre au moins l'échelle minimale du type (`minSpan`, [05](05-tracked-measures.md)), centrée sur les valeurs, pour qu'une petite variation (24,2 puis 24,1 °C) ne remplisse pas toute la hauteur du graphe.
@@ -35,11 +35,11 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
   - La même règle s'applique à la mini-courbe d'une tuile, sur les mesures de ses 30 jours.
 - Axe, infobulles et statistiques en heure locale du **fuseau de l'utilisateur**. Les limites de plage (« 7 jours ») et les intervalles d'agrégation d'un jour ou plus sont calculés en jours locaux : un jour de changement d'heure dure 23 ou 25 heures et reste un seul intervalle.
 - **Agrégation** : si la plage contient plus de `MAX_CHART_POINTS` (500, justification dans [data-model](../data-model.md)) mesures, le serveur renvoie au plus 500 intervalles (`date_bin`), avec moyenne, min et max par intervalle ; le graphe affiche la moyenne et une bande min–max. Sinon, valeurs brutes.
-  - La durée d'un intervalle est la plus petite de 1, 5, 15 et 30 minutes, 1, 3, 6 et 12 heures qui découpe la plage en au plus 500 intervalles (ex. `7d` → 30 min, `30d` → 3 h). Au-delà, c'est un nombre entier de jours : le nombre de jours de la plage plus un (marge pour les jours de 25 heures), divisé par 500 et arrondi à l'entier supérieur (ex. `1y` → 1 jour ; une plage de 999,5 jours → 3 jours, et non 2). Les intervalles commencent au début de la plage.
+  - La durée d'un intervalle est la plus petite de 1, 5, 15 et 30 minutes, 1, 3, 6 et 12 heures qui découpe la plage en au plus 500 intervalles (ex. `24h` → 5 min, `7d` → 30 min, `30d` → 3 h). Au-delà, c'est un nombre entier de jours : le nombre de jours de la plage plus un (marge pour les jours de 25 heures), divisé par 500 et arrondi à l'entier supérieur (ex. `1y` → 1 jour ; une plage de 999,5 jours → 3 jours, et non 2). Les intervalles commencent au début de la plage.
   - Les intervalles de moins d'un jour sont en temps absolu ; ceux d'un jour ou plus en jours locaux.
   - Infobulle d'un intervalle : sa période, la moyenne, le min–max et le nombre de mesures. Sous le graphe, une phrase indique la durée des intervalles.
 - La courbe relie les points par des segments droits : elle n'invente pas de valeur entre deux mesures.
-- Statistiques de la plage : dernière valeur, minimum, maximum, moyenne, nombre de mesures, plus grande variation entre deux mesures consécutives (avec les dates). Elles portent sur les mesures brutes, même quand la série est agrégée.
+- Statistiques de la plage : dernière valeur (avec l'icône de capteur si elle vient d'un capteur, [12](12-sensors.md#affichage-07-10)), minimum, maximum, moyenne, nombre de mesures, plus grande variation entre deux mesures consécutives (avec les dates). Elles portent sur les mesures brutes, même quand la série est agrégée.
   - Plus grande variation : le plus grand écart en valeur absolue entre deux mesures consécutives de la plage, affiché avec son signe (« ▼ 0,6 ») ; à égalité, la plus récente. Aucune avec une seule mesure.
 - Les valeurs calculées (moyennes des intervalles, moyenne, variation) sont affichées arrondies à la précision maximale du type (`decimals`), sans zéros forcés.
 - Plage sans mesure : message qui renvoie au bouton « Nouveau relevé » de la page ([06](06-measures.md), sauf si archivé ; après enregistrement, retour au tableau de bord).
@@ -49,7 +49,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 - Lecture seule : consultable aussi sur un vivarium archivé.
 
 ### Performance
-- Le tableau de bord exécute un nombre de requêtes **constant**, quel que soit le nombre de mesures suivies : une requête `LATERAL` pour la dernière et l'avant-dernière valeur de chaque mesure suivie (deux lignes par type, lues à rebours sur l'index unique), une requête pour les mini-courbes (pas de N+1, cf. le correctif de la v0.1.1).
+- Le tableau de bord exécute un nombre de requêtes **constant**, quel que soit le nombre de mesures suivies : une requête `LATERAL` pour la dernière et l'avant-dernière valeur de chaque mesure suivie (deux lignes par type, lues à rebours sur l'index unique), une requête `LATERAL` pour la mesure de 48 h à 24 h avant chaque dernière valeur (variation sur 24 h d'un capteur, [12](12-sensors.md)), une requête pour les mini-courbes (pas de N+1, cf. le correctif de la v0.1.1), agrégée au-delà de 100 mesures par type ([12](12-sensors.md)).
 - La série d'un graphe est calculée par `MeasureSeriesService`. Ses tests appellent directement le service (agrégation, statistiques), dans la suite `functional` car le calcul se fait en SQL ([architecture](../architecture.md#tests)).
 
 ## Données
@@ -75,8 +75,9 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 - **CHT-11** ([TRK-7](05-tracked-measures.md)) Retirer un type suivi conserve ses mesures ; le réajouter fait réapparaître sa tuile avec sa dernière valeur.
 - **CHT-12** ([05](05-tracked-measures.md)) Un vivarium qui ne suit aucun type affiche l'invitation à en ajouter à la place des tuiles. Vérifié sur la page rendue par le serveur (SSR).
 - **CHT-13** Chaque tuile reçoit les bornes de la plage `30d` en jours locaux du fuseau de l'utilisateur : début à minuit local, 29 jours avant aujourd'hui, et fin à l'instant de la requête, quelles que soient les dates des mesures. La mini-courbe les prend pour axe temporel.
-- **CHT-14** Chaque plage commence à minuit local et compte sa durée aujourd'hui compris (`7d` : aujourd'hui et les 6 jours précédents ; `3m` : le lendemain de la même date 3 mois plus tôt) ; `all` commence à minuit local du jour de la première mesure.
+- **CHT-14** Chaque plage sauf `24h` (CHT-19) commence à minuit local et compte sa durée aujourd'hui compris (`7d` : aujourd'hui et les 6 jours précédents ; `3m` : le lendemain de la même date 3 mois plus tôt) ; `all` commence à minuit local du jour de la première mesure.
 - **CHT-15** Une plage agrégée est découpée en au plus 500 intervalles qui partent de son début. Les intervalles de moins d'un jour sont la plus petite durée de la liste qui le permet (le 10 mars à midi : `7d` → 30 min, `30d` → 3 h, `3m` → 6 h, `6m` → 12 h) ; au-delà, le nombre de jours de la plage plus un, divisé par 500 et arrondi à l'entier supérieur (`1y` → 1 jour, `all` de 999,5 jours → 3 jours).
 - **CHT-16** À égalité, la plus grande variation retenue est la plus récente ; avec une seule mesure, il n'y en a aucune.
 - **CHT-17** La page du graphe rendue par le serveur (SSR) a le type affiché comme choix de la liste des types, y compris un type qui n'est plus suivi.
 - **CHT-18** L'axe des valeurs du graphe et de la mini-courbe couvre au moins l'échelle minimale du type, centrée sur les valeurs : des températures de 24,1 et 24,2 °C (échelle 2 °C) donnent un axe de 23,15 à 25,15 °C ; des nitrates de 1 et 2 mg/L (échelle 10 mg/L) un axe de 0 à 10 mg/L, sans descendre sous la borne de plausibilité ; des valeurs qui s'étendent sur plus que l'échelle minimale donnent un axe de leur minimum à leur maximum, y compris quand la série est agrégée.
+- **CHT-19** La plage `24h` va de maintenant moins 24 heures, à la minute, à maintenant, sans s'aligner sur minuit ; au-delà de 500 mesures, elle est agrégée en intervalles de 5 minutes. Le graphe rendu par le serveur la propose dans la liste des plages.

@@ -15,7 +15,7 @@ import {
 /**
  * Ranges of a chart (docs/CONTEXT.md), as in its URL ("?range=").
  */
-export const CHART_RANGES = ['7d', '30d', '3m', '6m', '1y', 'all'] as const
+export const CHART_RANGES = ['24h', '7d', '30d', '3m', '6m', '1y', 'all'] as const
 export type ChartRange = (typeof CHART_RANGES)[number]
 export const DEFAULT_CHART_RANGE: ChartRange = '30d'
 
@@ -25,7 +25,7 @@ export const DEFAULT_CHART_RANGE: ChartRange = '30d'
  */
 export const MAX_CHART_POINTS = 500
 
-const RANGE_DURATIONS: Record<Exclude<ChartRange, 'all'>, DurationLike> = {
+const RANGE_DURATIONS: Record<Exclude<ChartRange, 'all' | '24h'>, DurationLike> = {
   '7d': { days: 7 },
   '30d': { days: 30 },
   '3m': { months: 3 },
@@ -60,12 +60,19 @@ export interface SeriesBin {
   count: number
 }
 
+/**
+ * Where a measure comes from: a reading, or a sensor, named
+ * (docs/features/12-sensors.md).
+ */
+export type MeasureSource = { source: 'manual' } | { source: 'device'; deviceName: string }
+
 export interface SeriesStats {
   count: number
   min: number
   max: number
   average: number
   last: SeriesPoint
+  lastSource: MeasureSource
   /**
    * Largest difference between two consecutive measures of the range,
    * the most recent one on a tie; null with a single measure.
@@ -121,7 +128,13 @@ export interface Tile {
   targetRange: TargetRange
   status: TargetStatus | null
   last: SeriesPoint | null
+  lastSource: MeasureSource | null
+  /**
+   * From the previous measure, or over 24 hours for a last value of a
+   * sensor ("variationPeriod").
+   */
   variation: number | null
+  variationPeriod: 'previous' | 'day'
   sparkline: {
     start: DateTime
     end: DateTime
@@ -161,6 +174,25 @@ interface MeasureRow {
 }
 
 /**
+ * Above this number of measures over the 30 days of a tile, its sparkline
+ * shows the averages of SPARKLINE_INTERVAL intervals
+ * (docs/features/12-sensors.md).
+ */
+export const MAX_SPARKLINE_POINTS = 100
+
+/**
+ * The smallest interval of the charts that cuts 30 days into at most
+ * MAX_SPARKLINE_POINTS intervals.
+ */
+const SPARKLINE_INTERVAL = '12 hours'
+
+/**
+ * The variation of a last value of a sensor is taken against the last
+ * measure between these two durations before it (docs/features/12-sensors.md).
+ */
+const DAY_VARIATION_WINDOW = { from: '48 hours', to: '24 hours' }
+
+/**
  * Last values and series of the measures of a vivarium, callable outside
  * HTTP (docs/features/07-charts.md). The caller authorizes with
  * VivariumPolicy. Read-only: allowed on an archived vivarium.
@@ -195,34 +227,64 @@ export class MeasureSeriesService {
      * unique index: the cost depends on the number of tracked measures,
      * not on the number of measures of the vivarium. Most recent first.
      */
-    const recentRows: MeasureRow[] = await db
+    const recentRows: (MeasureRow & SourceRow)[] = await db
       .from('tracked_measures as t')
       .joinRaw(
         `cross join lateral (
-          select m.value, m.measured_at from measures m
+          select m.value, m.measured_at, m.source, d.name as device_name from measures m
+          left join devices d on d.id = m.device_id
           where m.vivarium_id = t.vivarium_id and m.measure_type_id = t.measure_type_id
           order by m.measured_at desc
           limit 2
         ) as recent`
       )
-      .select('t.measure_type_id', 'recent.value', 'recent.measured_at')
+      .select(
+        't.measure_type_id',
+        'recent.value',
+        'recent.measured_at',
+        'recent.source',
+        'recent.device_name'
+      )
       .where('t.vivarium_id', vivarium.id)
       .orderBy('recent.measured_at', 'desc')
 
+    /**
+     * For each tracked type, the measure a day before its last value:
+     * the reference of the variation of a last value of a sensor.
+     */
+    const dayBeforeRows: { measure_type_id: string; value: string }[] = await db
+      .from('tracked_measures as t')
+      .joinRaw(
+        `cross join lateral (
+          select m.measured_at from measures m
+          where m.vivarium_id = t.vivarium_id and m.measure_type_id = t.measure_type_id
+          order by m.measured_at desc
+          limit 1
+        ) as last`
+      )
+      .joinRaw(
+        `cross join lateral (
+          select m.value from measures m
+          where m.vivarium_id = t.vivarium_id and m.measure_type_id = t.measure_type_id
+            and m.measured_at between last.measured_at - ?::interval
+              and last.measured_at - ?::interval
+          order by m.measured_at desc
+          limit 1
+        ) as reference`,
+        [DAY_VARIATION_WINDOW.from, DAY_VARIATION_WINDOW.to]
+      )
+      .select('t.measure_type_id', 'reference.value')
+      .where('t.vivarium_id', vivarium.id)
+
     const sparklineStart = this.rangeStart('30d', timezone, now)
     const sparklineEnd = now.toUTC()
-    const sparklineRows: MeasureRow[] = await db
-      .from('measures')
-      .select('measure_type_id', 'value', 'measured_at')
-      .where('vivarium_id', vivarium.id)
-      .whereIn('measure_type_id', typeIds)
-      .where('measured_at', '>=', sparklineStart.toISO()!)
-      .where('measured_at', '<=', sparklineEnd.toISO()!)
-      .orderBy('measured_at', 'asc')
+    const sparklineRows = await this.sparklineRows(vivarium, typeIds, sparklineStart, sparklineEnd)
 
     return tracked.map(({ measureType, targetRange }) => {
-      const ofType = (row: MeasureRow) => row.measure_type_id === measureType.id
+      const ofType = (row: { measure_type_id: string }) => row.measure_type_id === measureType.id
       const [last, previous] = recentRows.filter(ofType)
+      const fromDevice = last?.source === 'device'
+      const reference = fromDevice ? dayBeforeRows.find(ofType) : previous
       const sparkline = sparklineRows.filter(ofType).map(toPoint)
       const values = sparkline.map(({ value }) => value)
       return {
@@ -230,10 +292,12 @@ export class MeasureSeriesService {
         targetRange,
         status: targetStatus(targetRange, last ? Number(last.value) : null),
         last: last ? toPoint(last) : null,
+        lastSource: last ? sourceOf(last) : null,
         variation:
-          last && previous
-            ? round(Number(last.value) - Number(previous.value), measureType.decimals)
+          last && reference
+            ? round(Number(last.value) - Number(reference.value), measureType.decimals)
             : null,
+        variationPeriod: fromDevice ? ('day' as const) : ('previous' as const),
         sparkline: {
           start: sparklineStart,
           end: sparklineEnd,
@@ -245,6 +309,50 @@ export class MeasureSeriesService {
         },
       }
     })
+  }
+
+  /**
+   * The measures of the tracked types over the 30 days of the tiles, in
+   * one query, oldest first: raw for a type with at most
+   * MAX_SPARKLINE_POINTS of them, else the averages of SPARKLINE_INTERVAL
+   * intervals from the start of the range (absolute time, as the
+   * intervals of less than a day of a chart), rounded to the decimals of
+   * the type and placed at the start of their interval.
+   */
+  private async sparklineRows(
+    vivarium: Vivarium,
+    typeIds: string[],
+    start: DateTime,
+    end: DateTime
+  ): Promise<MeasureRow[]> {
+    const result = await db.rawQuery(
+      `with ranged as (
+        select m.measure_type_id, m.value, m.measured_at,
+          count(*) over (partition by m.measure_type_id) as total
+        from measures m
+        where m.vivarium_id = :vivariumId
+          and m.measure_type_id = any(cast(:typeIds as uuid[]))
+          and m.measured_at >= :start and m.measured_at <= :end
+      )
+      select measure_type_id, value, measured_at from ranged where total <= :max
+      union all
+      select r.measure_type_id, round(avg(r.value), mt.decimals) as value,
+        date_bin(cast(:interval as interval), r.measured_at, cast(:start as timestamptz)) as measured_at
+      from ranged r
+      join measure_types mt on mt.id = r.measure_type_id
+      where r.total > :max
+      group by r.measure_type_id, mt.decimals, 3
+      order by measured_at asc`,
+      {
+        vivariumId: vivarium.id,
+        typeIds,
+        start: start.toISO()!,
+        end: end.toISO()!,
+        max: MAX_SPARKLINE_POINTS,
+        interval: SPARKLINE_INTERVAL,
+      }
+    )
+    return result.rows
   }
 
   /**
@@ -413,11 +521,6 @@ export class MeasureSeriesService {
   }
 
   /**
-   * Start of a range: the local midnight that makes it last its duration
-   * up to today included ("7d" is today and the 6 days before). "all"
-   * starts on the local day of the first measure, null without any.
-   */
-  /**
    * The last value of a type on the vivarium, read only when the target
    * range has a bound: without any, there is no status.
    */
@@ -435,6 +538,12 @@ export class MeasureSeriesService {
     return row ? Number(row.value) : null
   }
 
+  /**
+   * Start of a range: the local midnight that makes it last its duration
+   * up to today included ("7d" is today and the 6 days before). "24h"
+   * is the last 24 hours, to the minute. "all" starts on the local day of
+   * the first measure, null without any.
+   */
   private async seriesStart(
     vivarium: Vivarium,
     measureType: MeasureType,
@@ -457,6 +566,9 @@ export class MeasureSeriesService {
   }
 
   private rangeStart(range: Exclude<ChartRange, 'all'>, timezone: string, now: DateTime) {
+    if (range === '24h') {
+      return now.toUTC().minus({ hours: 24 }).startOf('minute')
+    }
     return now
       .setZone(timezone)
       .startOf('day')
@@ -503,8 +615,18 @@ export class MeasureSeriesService {
       return null
     }
 
-    const last: MeasureRow = await inRange()
-      .select('measure_type_id', 'value', 'measured_at')
+    /**
+     * The name of its sensor read by a subquery: a join would make the
+     * columns of the range ambiguous.
+     */
+    const last: MeasureRow & SourceRow = await inRange()
+      .select(
+        'measure_type_id',
+        'value',
+        'measured_at',
+        'source',
+        db.raw('(select d.name from devices d where d.id = measures.device_id) as device_name')
+      )
       .orderBy('measured_at', 'desc')
       .first()
 
@@ -529,6 +651,7 @@ export class MeasureSeriesService {
       max: Number(totals.max),
       average: Number(totals.average),
       last: toPoint(last),
+      lastSource: sourceOf(last),
       largestVariation: variation
         ? {
             from: {
@@ -541,6 +664,17 @@ export class MeasureSeriesService {
         : null,
     }
   }
+}
+
+interface SourceRow {
+  source: string
+  device_name: string | null
+}
+
+function sourceOf({ source, device_name: deviceName }: SourceRow): MeasureSource {
+  return source === 'device'
+    ? { source: 'device', deviceName: deviceName ?? '' }
+    : { source: 'manual' }
 }
 
 function toPoint(row: { value: string; measured_at: Date }): SeriesPoint {

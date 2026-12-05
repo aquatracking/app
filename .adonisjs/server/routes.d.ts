@@ -14,6 +14,7 @@ export type ScannedRoutes = {
     'mcp.handle': { paramsTuple?: []; params?: {} }
     'mcp.get': { paramsTuple?: []; params?: {} }
     'mcp.delete': { paramsTuple?: []; params?: {} }
+    'device_api.store': { paramsTuple?: []; params?: {} }
     'setup.show': { paramsTuple?: []; params?: {} }
     'setup.store': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
@@ -58,6 +59,15 @@ export type ScannedRoutes = {
     'vivarium_members.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vivarium_members.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'memberId': ParamValue} }
     'vivarium_members.leave': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'devices.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'devices.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'devices.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'deviceId': ParamValue} }
+    'devices.regenerate_token': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'deviceId': ParamValue} }
+    'devices.disable': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'deviceId': ParamValue} }
+    'devices.enable': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'deviceId': ParamValue} }
+    'devices.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'deviceId': ParamValue} }
+    'device_measures.destroy_period': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'deviceId': ParamValue} }
+    'device_measures.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measureId': ParamValue} }
     'admin.users.index': { paramsTuple?: []; params?: {} }
     'admin.users.toggle_admin': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.users.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -93,6 +103,7 @@ export type ScannedRoutes = {
     'measures.edit_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'charts.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'code': ParamValue} }
     'vivarium_members.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'devices.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.users.index': { paramsTuple?: []; params?: {} }
     'admin.invitations.index': { paramsTuple?: []; params?: {} }
   }
@@ -122,12 +133,14 @@ export type ScannedRoutes = {
     'measures.edit_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'charts.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'code': ParamValue} }
     'vivarium_members.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'devices.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.users.index': { paramsTuple?: []; params?: {} }
     'admin.invitations.index': { paramsTuple?: []; params?: {} }
   }
   POST: {
     'oauth_tokens.store': { paramsTuple?: []; params?: {} }
     'mcp.handle': { paramsTuple?: []; params?: {} }
+    'device_api.store': { paramsTuple?: []; params?: {} }
     'setup.store': { paramsTuple?: []; params?: {} }
     'session.store': { paramsTuple?: []; params?: {} }
     'registration.store': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
@@ -141,6 +154,10 @@ export type ScannedRoutes = {
     'tracked_measures.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.store_reading': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vivarium_members.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'devices.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'devices.regenerate_token': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'deviceId': ParamValue} }
+    'devices.disable': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'deviceId': ParamValue} }
+    'devices.enable': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'deviceId': ParamValue} }
     'admin.users.create_password_reset': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.invitations.store': { paramsTuple?: []; params?: {} }
     'admin.invitations.renew': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -153,6 +170,9 @@ export type ScannedRoutes = {
     'measures.destroy_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'vivarium_members.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'memberId': ParamValue} }
     'vivarium_members.leave': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'devices.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'deviceId': ParamValue} }
+    'device_measures.destroy_period': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'deviceId': ParamValue} }
+    'device_measures.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measureId': ParamValue} }
     'admin.users.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.invitations.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
@@ -165,6 +185,9 @@ export type ScannedRoutes = {
     'tracked_measures.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'trackedMeasureId': ParamValue} }
     'measures.update_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'admin.users.toggle_admin': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+  }
+  PATCH: {
+    'devices.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'deviceId': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {

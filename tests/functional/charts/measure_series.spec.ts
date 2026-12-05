@@ -182,6 +182,7 @@ test.group('Measure series', (group) => {
         // 4214 / 601
         average: 7.01,
         last: undefined,
+        lastSource: { source: 'manual' },
         largestVariation: undefined,
       }
     )
@@ -232,6 +233,7 @@ test.group('Measure series', (group) => {
       max: 7.4,
       average: 7.08,
       last: undefined,
+      lastSource: { source: 'manual' },
       largestVariation: undefined,
     })
     assert.equal(stats!.last.value, 7.1)
@@ -477,5 +479,34 @@ test.group('Measure series', (group) => {
     assert.equal(variation.to.measuredAt.toISO(), '2026-03-07T08:00:00.000Z')
     assert.equal(singleStats!.count, 1)
     assert.isNull(singleStats!.largestVariation)
+  })
+
+  test('CHT-19 the 24h range is the last 24 hours to the minute, aggregated in 5-minute intervals', async ({
+    assert,
+  }) => {
+    const { vivarium } = await vivariumTracking(['temperature', 'ph'])
+    await storeMeasures(vivarium, '2026-03-09T11:59:00Z', { ph: 6.5 })
+    await storeMeasures(vivarium, '2026-03-09T12:00:00Z', { ph: 6.6 })
+    await storeMeasures(vivarium, '2026-03-10T08:00:00Z', { ph: 6.7 })
+    const start = utc('2026-03-10T01:00:00Z')
+    await storeSeries(
+      vivarium,
+      'temperature',
+      Array.from({ length: 600 }, (_, index) => ({
+        measuredAt: start.plus({ minutes: index }),
+        value: 25,
+      }))
+    )
+    const options = { timezone: 'Europe/Paris', now: utc('2026-03-10T12:00:30Z') }
+
+    const raw = await series(vivarium, 'ph', '24h', options)
+    assert.equal(raw.start.toISO(), '2026-03-09T12:00:00.000Z')
+    assert.deepEqual(points(raw), ['2026-03-09T12:00:00.000Z 6.6', '2026-03-10T08:00:00.000Z 6.7'])
+
+    const aggregated = await series(vivarium, 'temperature', '24h', options)
+    assert.deepEqual(aggregated.interval, { unit: 'minute', size: 5 })
+    assert.equal(aggregated.bins.length, 120)
+    assert.equal(aggregated.bins[0].start.toISO(), '2026-03-10T01:00:00.000Z')
+    assert.equal(aggregated.stats!.count, 600)
   })
 })

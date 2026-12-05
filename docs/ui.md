@@ -9,7 +9,7 @@ Les pages d'un utilisateur connecté utilisent le layout `app` :
 - **Barre latérale** (`Sidebar`), repliable en icônes sur desktop (raccourci Ctrl/⌘+B), ouverte dans un `Sheet` depuis la barre supérieure sur mobile.
   - **Sélecteur de bac** en haut. Il montre le vivarium ouvert, ou « Tous les bacs » hors d'un vivarium. Son menu liste les vivariums en service (photo ou illustration, nom), puis « Tous les bacs », « Archivés » et « Nouveau bac ». Un vivarium archivé ouvert y apparaît avec un badge.
   - **Sections du contexte** au milieu :
-    - dans un vivarium : Tableau de bord, Historique, Paramètres suivis, Partage, Réglages. Paramètres suivis et Réglages sont réservés au propriétaire et masqués sur un vivarium archivé. Les futures pages d'un vivarium (journal, population, matériel, routine) s'insèrent entre Historique et Paramètres suivis ;
+    - dans un vivarium : Tableau de bord, Historique, Paramètres suivis, Capteurs, Partage, Réglages. Paramètres suivis et Réglages sont réservés au propriétaire et masqués sur un vivarium archivé ; Capteurs est visible des membres et sur un vivarium archivé ([12](features/12-sensors.md)). Les futures pages d'un vivarium (journal, population, matériel, routine) s'insèrent entre Historique et Paramètres suivis ;
     - dans l'administration : Utilisateurs, Invitations ;
     - ailleurs (accueil, archivés, création, profil) : aucune section.
   - En bas : Administration (administrateurs seulement) et le menu de l'utilisateur (nom, profil, déconnexion).

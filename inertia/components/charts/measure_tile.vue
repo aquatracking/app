@@ -8,12 +8,14 @@ import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { useMeasures } from '~/composables/use_measures'
 import VariationLabel from '~/components/charts/variation_label.vue'
+import MeasureSourceIcon from '~/components/charts/measure_source_icon.vue'
 import { STATUS_COLORS, STATUS_ICONS, useTargetRanges } from '~/composables/use_target_ranges'
 
 /**
  * A tile of the dashboard (docs/features/07-charts.md): the last value of
  * a tracked measure, its age, its variation and the curve of the last 30
- * days. With a target range, a badge with an icon and a label give the
+ * days; a last value of a sensor has its icon beside its age, and its
+ * variation is over 24 h (docs/features/12-sensors.md). With a target range, a badge with an icon and a label give the
  * status of the last value (docs/features/10-target-ranges.md); the
  * colour is never the only information. The line of the badge keeps its
  * height without a status, so that the values of a row line up. Opens
@@ -79,16 +81,23 @@ const sparkline = computed(() => {
           >
         </p>
         <p class="flex flex-wrap justify-between gap-x-2 text-sm text-muted-foreground">
-          <time
-            :datetime="props.tile.last.measuredAt"
-            :title="formatDateTime(props.tile.last.measuredAt)"
-            >{{ formatRelative(props.tile.last.measuredAt) }}</time
-          >
-          <VariationLabel
-            v-if="props.tile.variation !== null"
-            :value="props.tile.variation"
-            :decimals="props.tile.measureType.decimals"
-          />
+          <span class="inline-flex items-center gap-1">
+            <time
+              :datetime="props.tile.last.measuredAt"
+              :title="formatDateTime(props.tile.last.measuredAt)"
+              >{{ formatRelative(props.tile.last.measuredAt) }}</time
+            >
+            <MeasureSourceIcon :source="props.tile.lastSource" />
+          </span>
+          <span v-if="props.tile.variation !== null">
+            <VariationLabel
+              :value="props.tile.variation"
+              :decimals="props.tile.measureType.decimals"
+            />
+            <template v-if="props.tile.variationPeriod === 'day'">
+              {{ t('charts.tiles.over_day') }}</template
+            >
+          </span>
         </p>
         <svg
           v-if="sparkline"

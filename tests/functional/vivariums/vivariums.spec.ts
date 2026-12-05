@@ -549,6 +549,9 @@ test.group('Vivariums', (group) => {
       '/vivariums/:id/readings/:measuredAt',
       '/vivariums/:id/members/:memberId',
       '/vivariums/:id/membership',
+      '/vivariums/:id/devices/:deviceId',
+      '/vivariums/:id/devices/:deviceId/measures',
+      '/vivariums/:id/device-measures/:measureId',
     ])
 
     const user = await UserFactory.create()

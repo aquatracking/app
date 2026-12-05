@@ -14,15 +14,15 @@ import { AuthorizationResponse, BasePolicy } from '@adonisjs/bouncer'
  */
 export default class VivariumPolicy extends BasePolicy {
   /**
-   * Dashboard, history, charts, image and the members page.
+   * Dashboard, history, charts, image, the members and the sensors pages.
    */
   async view(user: User, vivarium: Vivarium) {
     return this.access(user, vivarium)
   }
 
   /**
-   * Creating, correcting or deleting a reading, for the owner and the
-   * members.
+   * Creating, correcting or deleting a reading, or deleting measures of
+   * the sensors, for the owner and the members.
    */
   async record(user: User, vivarium: Vivarium) {
     const access = await this.access(user, vivarium)
@@ -67,6 +67,23 @@ export default class VivariumPolicy extends BasePolicy {
    * vivarium.
    */
   async removeMember(user: User, vivarium: Vivarium) {
+    return this.owner(user, vivarium)
+  }
+
+  /**
+   * Creating, renaming and re-enabling a sensor, or giving it a new
+   * token (docs/features/12-sensors.md): the owner, not on an archived
+   * vivarium.
+   */
+  async configureDevices(user: User, vivarium: Vivarium) {
+    return this.update(user, vivarium)
+  }
+
+  /**
+   * Disabling a sensor or deleting one without measures, archived
+   * vivarium included: cutting an access does not change the vivarium.
+   */
+  async disableDevices(user: User, vivarium: Vivarium) {
     return this.owner(user, vivarium)
   }
 
