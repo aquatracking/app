@@ -38,6 +38,47 @@ export const LOG_ICONS: Record<string, Component> = {
 const QUANTITY_DECIMALS = 2
 
 /**
+ * Largest volume accepted, as the server checks it.
+ */
+const VOLUME_MAX = 999_999.99
+
+/**
+ * A positive decimal number with a comma or a point as separator, as
+ * the server accepts a volume.
+ */
+const QUANTITY = /^(\d+([.,]\d*)?|[.,]\d+)$/
+
+/**
+ * What is entered in the form of an entry, kept by the "Edit" window
+ * when the category changes.
+ */
+export interface LogEntryDraft {
+  volume: string
+  productName: string
+  dose: string
+  doseUnit: string
+  task: string
+  comment: string
+}
+
+/**
+ * The volume a text of the form stands for, null when the server would
+ * refuse it: not a number, not above 0, too large or with too many
+ * decimals.
+ */
+export function parseVolume(text: string) {
+  const entered = text.trim()
+  if (!QUANTITY.test(entered)) return null
+  const [, fraction = ''] = entered.split(/[.,]/)
+  const liters = Number(entered.replace(',', '.'))
+  return liters > 0 &&
+    liters <= VOLUME_MAX &&
+    fraction.replace(/0+$/, '').length <= QUANTITY_DECIMALS
+    ? liters
+    : null
+}
+
+/**
  * Labels and formatting of the entries of the log, in the language and
  * time zone of the user (docs/features/13-log.md).
  */
@@ -70,6 +111,20 @@ export function useLog() {
           maximumFractionDigits: QUANTITY_DECIMALS,
           useGrouping: false,
         }).format(value)
+  }
+
+  /**
+   * The fields of the form of an entry, empty for a new one.
+   */
+  function entryDraft(entry?: Data.LogEntry): LogEntryDraft {
+    return {
+      volume: inputQuantity(entry?.volumeLiters ?? null),
+      productName: entry?.productName ?? '',
+      dose: inputQuantity(entry?.dose ?? null),
+      doseUnit: entry?.doseUnit ?? '',
+      task: entry?.task ?? '',
+      comment: entry?.comment ?? '',
+    }
   }
 
   /**
@@ -147,6 +202,7 @@ export function useLog() {
     categoryLabel,
     formatQuantity,
     inputQuantity,
+    entryDraft,
     unitLabel,
     entryDetails,
     waterChangePercent,

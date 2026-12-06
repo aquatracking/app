@@ -139,6 +139,18 @@ test.group('Assistants: log', (group) => {
       '2026-01-09T23:30:00Z water_change',
     ])
 
+    /**
+     * In Santiago, September 6, 2026 starts at 01:00: half past midnight
+     * on the 7th is after its end.
+     */
+    user.timezone = 'America/Santiago'
+    await user.save()
+    await storeEntry(vivarium, user, 'pruning', '2026-09-06T15:00:00Z')
+    await storeEntry(vivarium, user, 'pruning', '2026-09-07T03:30:00Z')
+    assert.deepEqual(await instants({ from: '2026-09-06', to: '2026-09-06' }), [
+      '2026-09-06T15:00:00Z pruning',
+    ])
+
     const unknown = await list({ category: 'feeding' })
     assert.isFalse(unknown.isError)
     assert.deepEqual(unknown.data.entries, [])

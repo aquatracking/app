@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
+import { type LogEntryDraft, useLog } from '~/composables/use_log'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
 import EntryChoice from '~/components/log_entries/entry_choice.vue'
 import LogEntryForm from '~/components/log_entries/log_entry_form.vue'
@@ -30,19 +31,23 @@ const props = defineProps<{
 const emit = defineEmits<{ close: [] }>()
 
 const { t } = useI18n()
+const { entryDraft } = useLog()
 
 const choice = ref<string | null>(null)
 const occurredAt = ref<string>()
+const draft = ref<LogEntryDraft>()
 
 /**
  * Filled when an entry is opened, not at each visit: a refused form
- * sends the same entry again and must keep what was entered.
+ * sends the same entry again and must keep what was entered. What is
+ * entered is also kept when the category changes.
  */
 watch(
   () => props.entry?.id,
   () => {
     choice.value = props.entry?.category ?? null
     occurredAt.value = props.entry?.localOccurredAt
+    draft.value = props.entry ? entryDraft(props.entry) : undefined
   },
   { immediate: true }
 )
@@ -66,6 +71,7 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
         :category="category"
         :dose-units="props.doseUnits"
         :entry="props.entry"
+        :draft="draft"
         :qs="props.qs"
         :product-suggestions="props.productSuggestions"
         :task-suggestions="props.taskSuggestions"

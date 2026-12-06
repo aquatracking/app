@@ -128,6 +128,32 @@ test.group('Log page', (group) => {
     ])
   })
 
+  test('LOG-12 a page stops at the end of its last local day where summer time starts at midnight', async ({
+    client,
+    assert,
+  }) => {
+    const owner = await UserFactory.merge({ timezone: 'America/Santiago' }).create()
+    const { user, vivarium } = await vivariumWithLog({}, owner)
+    /**
+     * In Santiago, September 6, 2026 starts at 01:00: midnight does not
+     * exist. Half past midnight on the 7th is on the first page, with the
+     * 19 days after it, and not again on the second with the 6th.
+     */
+    const start = DateTime.fromISO('2026-09-08T15:00:00Z', { zone: 'utc' })
+    for (let day = 0; day < 19; day++) {
+      await storeEntry(vivarium, user, 'pruning', start.plus({ days: day }).toISO()!)
+    }
+    await storeEntry(vivarium, user, 'pruning', '2026-09-07T03:30:00Z')
+    await storeEntry(vivarium, user, 'pruning', '2026-09-06T15:00:00Z')
+
+    const second = await logEntries(client, user, vivarium, { page: 2 })
+
+    assert.deepEqual(
+      second.map(({ localOccurredAt }) => localOccurredAt),
+      ['2026-09-06T12:00']
+    )
+  })
+
   test('LOG-13 the category filter lists only its entries, pages on the days that have some and is the choice of the filter', async ({
     client,
     assert,

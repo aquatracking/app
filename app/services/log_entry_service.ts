@@ -102,10 +102,10 @@ export class LogEntryService {
       .limit(DAYS_PER_PAGE)
     /**
      * Entries deleted since the days were counted: the page is past the
-     * last one.
+     * last one, which is then the one before at most.
      */
     if (days.length === 0) {
-      return { ...empty, lastPage, totalDays }
+      return { ...empty, lastPage: Math.max(1, page - 1), totalDays }
     }
 
     /**

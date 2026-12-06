@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, reactive, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import { Form } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
@@ -7,7 +7,7 @@ import { Input } from '~/components/ui/input'
 import { Button } from '~/components/ui/button'
 import { Textarea } from '~/components/ui/textarea'
 import { useI18n } from '~/composables/use_i18n'
-import { useLog } from '~/composables/use_log'
+import { type LogEntryDraft, parseVolume, useLog } from '~/composables/use_log'
 import { useMeasures } from '~/composables/use_measures'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '~/components/ui/field'
@@ -35,6 +35,12 @@ const props = defineProps<{
   qs?: Record<string, string | number>
   productSuggestions?: Data.LogProductSuggestion[]
   taskSuggestions?: string[]
+  /**
+   * What is entered, when the window keeps it across a change of
+   * category ("Edit"). Without it, the form starts from the entry, or
+   * empty.
+   */
+  draft?: LogEntryDraft
 }>()
 
 /**
@@ -50,6 +56,7 @@ const { localNow } = useMeasures()
 const {
   categoryLabel,
   formatQuantity,
+  entryDraft,
   inputQuantity,
   percentLabel,
   unitLabel,
@@ -62,15 +69,16 @@ if (occurredAt.value === undefined) {
 
 const has = (field: string) => field in props.category.fields
 
+const fields = props.draft ?? reactive(entryDraft(props.entry))
+
 /**
  * Share of the vivarium the volume being entered renews, shown under
  * the field of a water change: null for another category, a vivarium
- * without volume or a volume that is not a positive number.
+ * without volume or a volume the server would refuse.
  */
-const volume = ref(inputQuantity(props.entry?.volumeLiters ?? null))
 const volumeShare = computed(() => {
-  const liters = Number(volume.value.trim().replace(',', '.'))
-  if (props.category.code !== 'water_change' || volume.value.trim() === '' || !(liters > 0)) {
+  const liters = parseVolume(fields.volume)
+  if (props.category.code !== 'water_change' || liters === null) {
     return null
   }
   const percent = waterChangePercent(liters, props.vivarium.volumeLiters)
@@ -93,28 +101,28 @@ const clearsFields = computed(() => {
   )
 })
 
-const productName = ref(props.entry?.productName ?? '')
-const dose = ref(inputQuantity(props.entry?.dose ?? null))
-const doseUnit = ref<string>(props.entry?.doseUnit ?? '')
-
 /**
- * Choosing a suggested product pre-fills its dose and unit, a field
- * already filled being left as it is.
+ * Choosing a suggested product pre-fills its dose and unit. A field the
+ * user filled is left as it is; one that is empty or still holds what
+ * was pre-filled follows the product: it takes the dose and unit of the
+ * new one, or is emptied when the name has none.
  */
+const prefilled = { dose: '', doseUnit: '' }
 function prefillDose() {
-  const entered = productName.value.trim().toLocaleLowerCase()
+  const entered = fields.productName.trim().toLocaleLowerCase()
   const suggestion = props.productSuggestions?.find(
     ({ name }) => name.toLocaleLowerCase() === entered
   )
-  if (!suggestion) return
-  if (dose.value.trim() === '' && suggestion.dose !== null) {
-    dose.value = inputQuantity(suggestion.dose)
+  if (fields.dose.trim() === '' || fields.dose === prefilled.dose) {
+    prefilled.dose = inputQuantity(suggestion?.dose ?? null)
+    fields.dose = prefilled.dose
   }
-  if (doseUnit.value === '' && suggestion.doseUnit !== null) {
-    doseUnit.value = suggestion.doseUnit
+  if (fields.doseUnit === '' || fields.doseUnit === prefilled.doseUnit) {
+    prefilled.doseUnit = suggestion?.doseUnit ?? ''
+    fields.doseUnit = prefilled.doseUnit
   }
 }
-watch(productName, prefillDose)
+watch(() => fields.productName, prefillDose)
 
 /**
  * The suggestions are not sent with the page: each is loaded once its
@@ -187,7 +195,7 @@ watch(
         </FieldLabel>
         <Input
           id="log-volume"
-          v-model="volume"
+          v-model="fields.volume"
           name="volumeLiters"
           type="text"
           inputmode="decimal"
@@ -211,7 +219,7 @@ watch(
         <FieldLabel for="log-product">{{ t('log.form.product') }}</FieldLabel>
         <Input
           id="log-product"
-          v-model="productName"
+          v-model="fields.productName"
           name="productName"
           type="text"
           list="log-product-suggestions"
@@ -238,7 +246,7 @@ watch(
           </FieldLabel>
           <Input
             id="log-dose"
-            v-model="dose"
+            v-model="fields.dose"
             name="dose"
             type="text"
             inputmode="decimal"
@@ -251,7 +259,7 @@ watch(
           <FieldLabel for="log-dose-unit">{{ t('log.form.dose_unit') }}</FieldLabel>
           <NativeSelect
             id="log-dose-unit"
-            v-model="doseUnit"
+            v-model="fields.doseUnit"
             name="doseUnit"
             class="w-full"
             :aria-invalid="!!errors.doseUnit"
@@ -269,8 +277,8 @@ watch(
         <FieldLabel for="log-task">{{ t('log.form.task') }}</FieldLabel>
         <Input
           id="log-task"
+          v-model="fields.task"
           name="task"
-          :default-value="props.entry?.task ?? ''"
           type="text"
           list="log-task-suggestions"
           autocomplete="off"
@@ -295,10 +303,10 @@ watch(
         </FieldLabel>
         <Textarea
           id="log-comment"
+          v-model="fields.comment"
           name="comment"
           rows="3"
           maxlength="2000"
-          :default-value="props.entry?.comment ?? ''"
           :required="props.category.comment === 'required'"
           :aria-invalid="!!errors.comment"
         />
