@@ -11,7 +11,7 @@ import PageHeader from '~/components/page_header.vue'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
 import VivariumSharing from '~/components/vivariums/vivarium_sharing.vue'
 import MeasureTile from '~/components/charts/measure_tile.vue'
-import NewReadingDialog from '~/components/measures/new_reading_dialog.vue'
+import AddDialog from '~/components/log_entries/add_dialog.vue'
 import {
   Empty,
   EmptyContent,
@@ -23,14 +23,19 @@ import {
 defineOptions({ layout: AppLayout })
 
 /**
- * Dashboard of a vivarium: its photo and header, with "New reading"
- * (feature 06), then one tile per tracked measure (feature 07). The other
- * pages of the vivarium are sections of the sidebar (docs/ui.md).
+ * Dashboard of a vivarium: its photo and header, with "Add" (a reading,
+ * feature 06, or an entry of the log, feature 13), then one tile per
+ * tracked measure (feature 07). The other pages of the vivarium are
+ * sections of the sidebar (docs/ui.md).
  */
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forDashboard']
   tiles: Data.Tile[]
   readingFields: Data.MeasureTypeDefinition[]
+  logCategories: Data.LogCategory[]
+  doseUnits: string[]
+  productSuggestions?: Data.LogProductSuggestion[]
+  taskSuggestions?: string[]
 }>()
 
 const { t } = useI18n()
@@ -39,7 +44,7 @@ const { profileLabel, ageLabel, volumeLabel } = useVivarium()
 
 <template>
   <Head :title="props.vivarium.name" />
-  <!-- On mobile, room for the floating "New reading" button at the end of the page -->
+  <!-- On mobile, room for the floating "Add" button at the end of the page -->
   <div class="flex flex-col gap-8" :class="{ 'pb-16 md:pb-0': !props.vivarium.isArchived }">
     <div class="grid items-start gap-6 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
       <div class="overflow-hidden rounded-xl border">
@@ -59,7 +64,14 @@ const { profileLabel, ageLabel, volumeLabel } = useVivarium()
           {{ props.vivarium.description }}
         </p>
         <template v-if="!props.vivarium.isArchived" #actions>
-          <NewReadingDialog :vivarium="props.vivarium" :fields="props.readingFields" />
+          <AddDialog
+            :vivarium="props.vivarium"
+            :reading-fields="props.readingFields"
+            :categories="props.logCategories"
+            :dose-units="props.doseUnits"
+            :product-suggestions="props.productSuggestions"
+            :task-suggestions="props.taskSuggestions"
+          />
         </template>
       </PageHeader>
     </div>

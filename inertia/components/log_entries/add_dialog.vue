@@ -1,0 +1,127 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { Plus } from '@lucide/vue'
+import { Link } from '@adonisjs/inertia/vue'
+import type { Data } from '@generated/data'
+import { Button } from '~/components/ui/button'
+import { useI18n } from '~/composables/use_i18n'
+import { READING_CHOICE } from '~/composables/use_log'
+import { useMeasures } from '~/composables/use_measures'
+import ReadingForm from '~/components/measures/reading_form.vue'
+import ResponsiveDialog from '~/components/responsive_dialog.vue'
+import EntryChoice from '~/components/log_entries/entry_choice.vue'
+import LogEntryForm from '~/components/log_entries/log_entry_form.vue'
+
+/**
+ * The primary action of the dashboard, the charts and the log
+ * (docs/ui.md, docs/features/13-log.md): a button, floating at the bottom
+ * of the screen on mobile, that opens a window, or a panel from the
+ * bottom on mobile, to create a reading or an entry of the log.
+ *
+ * With "readingFields" (dashboard, charts), "Add": the choice starts
+ * with "Reading", on which the window opens, so that entering a reading
+ * takes no more step than before. Without tracked measures, it invites
+ * to add some instead (docs/features/06-measures.md), or to ask the
+ * owner, who alone changes them. Without "readingFields" (log), "New
+ * entry": the categories only, opened on that of the filter.
+ */
+const props = defineProps<{
+  vivarium: Pick<Data.Vivarium.Variants['forViewer'], 'id' | 'isOwner' | 'volumeLiters'>
+  categories: Data.LogCategory[]
+  doseUnits: string[]
+  readingFields?: Data.MeasureTypeDefinition[]
+  /**
+   * Category of the filter of the log, chosen when the window opens.
+   */
+  initialCategory?: string | null
+  /**
+   * Filter of the log to go back to.
+   */
+  qs?: Record<string, string | number>
+  productSuggestions?: Data.LogProductSuggestion[]
+  taskSuggestions?: string[]
+}>()
+const open = defineModel<boolean>('open', { default: false })
+
+const { t } = useI18n()
+const { localNow } = useMeasures()
+
+const withReading = computed(() => props.readingFields !== undefined)
+const label = computed(() => (withReading.value ? t('log.add') : t('log.new')))
+
+const choice = ref<string | null>(null)
+const occurredAt = ref<string>()
+
+/**
+ * Each opening starts over: the first choice, and now. Changing the
+ * choice then keeps the date and time; the other fields and the errors
+ * start over with the form of the new choice.
+ */
+watch(
+  open,
+  (isOpen) => {
+    if (isOpen) {
+      choice.value = withReading.value ? READING_CHOICE : (props.initialCategory ?? null)
+      occurredAt.value = localNow()
+    }
+  },
+  { immediate: true }
+)
+
+const category = computed(() => props.categories.find(({ code }) => code === choice.value))
+</script>
+
+<template>
+  <ResponsiveDialog v-model:open="open" :title="label">
+    <template #trigger>
+      <Button
+        class="fixed right-4 bottom-4 z-40 h-12 rounded-full px-5 shadow-lg md:static md:h-8 md:rounded-lg md:px-2.5 md:shadow-none"
+      >
+        <Plus />{{ label }}
+      </Button>
+    </template>
+    <div v-if="open" class="flex min-h-0 flex-1 flex-col gap-4">
+      <EntryChoice v-model="choice" :categories="props.categories" :with-reading="withReading" />
+
+      <template v-if="choice === READING_CHOICE && props.readingFields">
+        <ReadingForm
+          v-if="props.readingFields.length > 0"
+          v-model:measured-at="occurredAt"
+          :vivarium="props.vivarium"
+          :fields="props.readingFields"
+          @success="open = false"
+          @cancel="open = false"
+        />
+        <template v-else>
+          <p class="px-1 text-sm text-muted-foreground">
+            {{
+              props.vivarium.isOwner
+                ? t('measures.reading.no_tracked_measures')
+                : t('measures.reading.no_tracked_measures_member')
+            }}
+          </p>
+          <Button v-if="props.vivarium.isOwner" as-child>
+            <Link route="tracked_measures.index" :params="{ id: props.vivarium.id }">{{
+              t('measures.reading.add_tracked_measures')
+            }}</Link>
+          </Button>
+        </template>
+      </template>
+      <LogEntryForm
+        v-else-if="category"
+        :key="category.code"
+        v-model:occurred-at="occurredAt"
+        :vivarium="props.vivarium"
+        :category="category"
+        :dose-units="props.doseUnits"
+        :from-log="!withReading"
+        :qs="props.qs"
+        :product-suggestions="props.productSuggestions"
+        :task-suggestions="props.taskSuggestions"
+        @success="open = false"
+        @cancel="open = false"
+      />
+      <p v-else class="px-1 text-sm text-muted-foreground">{{ t('log.form.choose_category') }}</p>
+    </div>
+  </ResponsiveDialog>
+</template>

@@ -9,6 +9,13 @@ import type { MeasureTypeDefinition } from '#catalog/measure_types'
 const DECIMAL = /^-?(\d+([.,]\d*)?|[.,]\d+)$/
 
 /**
+ * Whether a text is a decimal number as the forms accept them.
+ */
+export function isDecimal(text: string) {
+  return DECIMAL.test(text)
+}
+
+/**
  * Number of a value entered with a comma or a point.
  */
 export function parseMeasureValue(text: string) {
@@ -19,7 +26,7 @@ export function parseMeasureValue(text: string) {
  * Number of decimals of an entered value, trailing zeros excluded: "25,30"
  * is 25,3.
  */
-function decimalsOf(text: string) {
+export function decimalsOf(text: string) {
   const [, fraction = ''] = text.split(/[.,]/)
   return fraction.replace(/0+$/, '').length
 }
@@ -39,7 +46,7 @@ type FieldContext = Parameters<Validator<unknown>>[2]
  * (docs/features/05-tracked-measures.md).
  */
 function checkValue(value: string, type: MeasureTypeDefinition, field: FieldContext) {
-  if (!DECIMAL.test(value)) {
+  if (!isDecimal(value)) {
     field.report('The {{ field }} field must be a number', 'number', field)
     return
   }

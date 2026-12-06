@@ -13,7 +13,6 @@
     "page": "Page {page} of {last}"
   },
   "reading": {
-    "new": "New reading",
     "edit": "Edit",
     "edit_title": "Edit the reading",
     "measured_at": "Date and time",

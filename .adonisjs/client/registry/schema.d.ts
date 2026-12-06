@@ -658,6 +658,58 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/measures_controller').default['destroyReading']>>>
     }
   }
+  'log_entries.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/vivariums/:id/log'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['index']>>>
+    }
+  }
+  'log_entries.store': {
+    methods: ["POST"]
+    pattern: '/vivariums/:id/log'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/log_entry').logEntryValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/log_entry').logEntryValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'log_entries.update': {
+    methods: ["PUT"]
+    pattern: '/vivariums/:id/log/:entryId'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/log_entry').logEntryValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; entryId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/log_entry').logEntryValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'log_entries.destroy': {
+    methods: ["DELETE"]
+    pattern: '/vivariums/:id/log/:entryId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; entryId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['destroy']>>>
+    }
+  }
   'charts.show': {
     methods: ["GET","HEAD"]
     pattern: '/vivariums/:id/charts/:code'

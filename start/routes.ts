@@ -164,6 +164,19 @@ router
           })
 
         /**
+         * Log (docs/features/13-log.md): its page, "?category=" among
+         * the categories of the vivarium, and its entries.
+         */
+        router.get('/log', [controllers.LogEntries, 'index'])
+        router.post('/log', [controllers.LogEntries, 'store'])
+        router
+          .put('/log/:entryId', [controllers.LogEntries, 'update'])
+          .where('entryId', router.matchers.uuid())
+        router
+          .delete('/log/:entryId', [controllers.LogEntries, 'destroy'])
+          .where('entryId', router.matchers.uuid())
+
+        /**
          * Charts (docs/features/07-charts.md), "?range=" among the
          * ranges of MeasureSeriesService.
          */

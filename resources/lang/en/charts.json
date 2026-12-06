@@ -12,7 +12,7 @@
     "all": "All"
   },
   "empty": "No measure in this period.",
-  "empty_hint": "Enter a reading with “New reading”.",
+  "empty_hint": "Enter a reading with “Add”.",
   "aggregated": "{count, plural, one {# measure} other {# measures}}: average per {unit, select, day {{size, plural, one {day} other {# days}}} hour {{size, plural, one {hour} other {# hours}}} other {{size, plural, one {minute} other {# minutes}}}}, with the minimum and maximum.",
   "tooltip": {
     "average": "Average: {value}",

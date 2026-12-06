@@ -11,7 +11,7 @@ import { useMeasures } from '~/composables/use_measures'
 import { Alert, AlertDescription } from '~/components/ui/alert'
 import VariationLabel from '~/components/charts/variation_label.vue'
 import MeasureSourceIcon from '~/components/charts/measure_source_icon.vue'
-import NewReadingDialog from '~/components/measures/new_reading_dialog.vue'
+import AddDialog from '~/components/log_entries/add_dialog.vue'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { ChartLine, SlidersHorizontal } from '@lucide/vue'
 import PageHeader from '~/components/page_header.vue'
@@ -55,6 +55,10 @@ const props = defineProps<{
   ranges: string[]
   series: Data.MeasureSeries
   readingFields: Data.MeasureTypeDefinition[]
+  logCategories: Data.LogCategory[]
+  doseUnits: string[]
+  productSuggestions?: Data.LogProductSuggestion[]
+  taskSuggestions?: string[]
 }>()
 
 const { t } = useI18n()
@@ -305,7 +309,7 @@ function changeType(event: Event) {
 
 <template>
   <Head :title="typeLabel(props.measureType)" />
-  <!-- On mobile, room for the floating "New reading" button at the end of the page -->
+  <!-- On mobile, room for the floating "Add" button at the end of the page -->
   <div class="flex flex-col gap-6" :class="{ 'pb-16 md:pb-0': !props.vivarium.isArchived }">
     <PageHeader :title="typeLabel(props.measureType)">
       <template v-if="lastStatus" #badge>
@@ -315,7 +319,14 @@ function changeType(event: Event) {
         </Badge>
       </template>
       <template v-if="!props.vivarium.isArchived" #actions>
-        <NewReadingDialog :vivarium="props.vivarium" :fields="props.readingFields" />
+        <AddDialog
+          :vivarium="props.vivarium"
+          :reading-fields="props.readingFields"
+          :categories="props.logCategories"
+          :dose-units="props.doseUnits"
+          :product-suggestions="props.productSuggestions"
+          :task-suggestions="props.taskSuggestions"
+        />
       </template>
       <template v-if="isTracked && props.vivarium.isOwner && !props.vivarium.isArchived" #menu>
         <DropdownMenuItem as-child>

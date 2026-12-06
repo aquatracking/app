@@ -7,6 +7,7 @@
 import type { InferData, InferVariants } from '@adonisjs/core/types/transformers'
 import type { InferSharedProps, InferFlashData } from '@adonisjs/inertia/types'
 import type AssistantDeviceTransformer from '#transformers/assistant_device_transformer'
+import type AssistantLogEntryTransformer from '#transformers/assistant_log_entry_transformer'
 import type AssistantReadingTransformer from '#transformers/assistant_reading_transformer'
 import type AssistantSeriesTransformer from '#transformers/assistant_series_transformer'
 import type AssistantTargetRangeTransformer from '#transformers/assistant_target_range_transformer'
@@ -16,6 +17,9 @@ import type ConnectedAppTransformer from '#transformers/connected_app_transforme
 import type DeviceMeasureTransformer from '#transformers/device_measure_transformer'
 import type DeviceTransformer from '#transformers/device_transformer'
 import type InvitationTransformer from '#transformers/invitation_transformer'
+import type LogCategoryTransformer from '#transformers/log_category_transformer'
+import type LogEntryTransformer from '#transformers/log_entry_transformer'
+import type LogProductSuggestionTransformer from '#transformers/log_product_suggestion_transformer'
 import type MeasureSeriesTransformer from '#transformers/measure_series_transformer'
 import type MeasureTransformer from '#transformers/measure_transformer'
 import type MeasureTypeDefinitionTransformer from '#transformers/measure_type_definition_transformer'
@@ -33,6 +37,10 @@ export namespace Data {
   export type AssistantDevice = InferData<AssistantDeviceTransformer>
   export namespace AssistantDevice {
     export type Variants = InferVariants<AssistantDeviceTransformer>
+  }
+  export type AssistantLogEntry = InferData<AssistantLogEntryTransformer>
+  export namespace AssistantLogEntry {
+    export type Variants = InferVariants<AssistantLogEntryTransformer>
   }
   export type AssistantReading = InferData<AssistantReadingTransformer>
   export namespace AssistantReading {
@@ -69,6 +77,18 @@ export namespace Data {
   export type Invitation = InferData<InvitationTransformer>
   export namespace Invitation {
     export type Variants = InferVariants<InvitationTransformer>
+  }
+  export type LogCategory = InferData<LogCategoryTransformer>
+  export namespace LogCategory {
+    export type Variants = InferVariants<LogCategoryTransformer>
+  }
+  export type LogEntry = InferData<LogEntryTransformer>
+  export namespace LogEntry {
+    export type Variants = InferVariants<LogEntryTransformer>
+  }
+  export type LogProductSuggestion = InferData<LogProductSuggestionTransformer>
+  export namespace LogProductSuggestion {
+    export type Variants = InferVariants<LogProductSuggestionTransformer>
   }
   export type MeasureSeries = InferData<MeasureSeriesTransformer>
   export namespace MeasureSeries {

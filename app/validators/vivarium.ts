@@ -15,14 +15,14 @@ import { imageFormat } from '#validators/rules/image_format'
  * Metadata of the vivarium validators: the time zone of the user, whose
  * local date is "today", and on update the kind of the vivarium, which
  * cannot change, its stored set-up date ("YYYY-MM-DD") and the local date
- * of its oldest reading, with its label in the language of the user (none
- * without reading).
+ * of its oldest measure or log entry, with its label in the language of
+ * the user (none without any).
  */
 type Meta = {
   timezone: string
   kind?: VivariumKind
   startedOn?: string
-  firstReading?: { date: string; label: string } | null
+  firstRecorded?: { date: string; label: string } | null
 }
 
 /**
@@ -56,21 +56,22 @@ function isStoredStartedOn(field: FieldContext) {
 
 /**
  * Refuses moving the set-up date after the local date of the oldest
- * reading: no reading is before the set-up (docs/features/06-measures.md).
- * An unchanged date is accepted: the local date of the oldest reading
- * moves back a day when the user changes time zone.
+ * measure or log entry: none is before the set-up
+ * (docs/features/06-measures.md, docs/features/13-log.md). An unchanged
+ * date is accepted: that local date moves back a day when the user
+ * changes time zone.
  */
-const notAfterFirstReading = vine.createRule((value, _, field) => {
-  const { firstReading } = field.meta as Meta
-  if (!DateTime.isDateTime(value) || !firstReading || isStoredStartedOn(field)) {
+const notAfterFirstRecorded = vine.createRule((value, _, field) => {
+  const { firstRecorded } = field.meta as Meta
+  if (!DateTime.isDateTime(value) || !firstRecorded || isStoredStartedOn(field)) {
     return
   }
-  if (value.toISODate()! > firstReading.date) {
+  if (value.toISODate()! > firstRecorded.date) {
     field.report(
-      'The {{ field }} field cannot be after the first reading',
-      'notAfterFirstReading',
+      'The {{ field }} field cannot be after the first measure or log entry',
+      'notAfterFirstRecorded',
       field,
-      { date: firstReading.label }
+      { date: firstRecorded.label }
     )
   }
 })
@@ -109,7 +110,7 @@ const fields = {
       const today = DateTime.now().setZone(timezone).toISODate()!
       return isStoredStartedOn(field) && startedOn! > today ? startedOn! : today
     })
-    .use(notAfterFirstReading()),
+    .use(notAfterFirstRecorded()),
 }
 
 export const createVivariumValidator = vine.withMetaData<Meta>().create({
@@ -120,11 +121,11 @@ export const createVivariumValidator = vine.withMetaData<Meta>().create({
 /**
  * The kind cannot change: it is not part of the validator, so a
  * submitted kind is dropped. The set-up date cannot move after the oldest
- * reading.
+ * measure or log entry.
  */
 export const updateVivariumValidator = vine
   .withMetaData<
-    Meta & { kind: VivariumKind; startedOn: string; firstReading: Meta['firstReading'] }
+    Meta & { kind: VivariumKind; startedOn: string; firstRecorded: Meta['firstRecorded'] }
   >()
   .create(fields)
 

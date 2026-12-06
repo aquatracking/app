@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { Form } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Input } from '~/components/ui/input'
@@ -25,12 +24,20 @@ const props = defineProps<{
   qs?: Record<string, string | number>
 }>()
 
+/**
+ * Shared with the "Add" window, which keeps the date and time entered
+ * when its choice changes (docs/features/13-log.md).
+ */
+const measuredAt = defineModel<string>('measuredAt')
+
 const emit = defineEmits<{ success: []; cancel: [] }>()
 
 const { t } = useI18n()
 const { typeLabel, inputValue, localNow } = useMeasures()
 
-const measuredAt = ref(props.reading?.localMeasuredAt ?? localNow())
+if (measuredAt.value === undefined) {
+  measuredAt.value = props.reading?.localMeasuredAt ?? localNow()
+}
 
 /**
  * Current values of the edited reading, as text in the language of the

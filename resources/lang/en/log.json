@@ -1,0 +1,77 @@
+{
+  "title": "Log",
+  "description": "What was done to the tank, besides the measures.",
+  "new": "New entry",
+  "add": "Add",
+  "reading": "Reading",
+  "choice": "What do you want to add?",
+  "categories": {
+    "water_change": "Water change",
+    "top_off": "Top-off",
+    "product": "Product dosing",
+    "maintenance": "Maintenance",
+    "pruning": "Pruning",
+    "note": "Note"
+  },
+  "units": {
+    "ml": "mL",
+    "l": "L",
+    "g": "g",
+    "mg": "mg",
+    "drop": "{count, plural, one {drop} other {drops}}",
+    "tablet": "{count, plural, one {tablet} other {tablets}}",
+    "scoop": "{count, plural, one {scoop} other {scoops}}",
+    "pump": "{count, plural, one {pump} other {pumps}}"
+  },
+  "filter": {
+    "label": "Category",
+    "all": "All categories"
+  },
+  "empty": {
+    "title": "The log is empty",
+    "description": "Note here the water changes, product dosings, maintenance and prunings, to find what was done and when."
+  },
+  "empty_filtered": "No entry of this category",
+  "volume": "{volume} L",
+  "percent": "{percent}%",
+  "percent_below_one": "< 1%",
+  "author": "by {name}",
+  "deleted_account": "deleted account",
+  "pagination": {
+    "previous": "Newer",
+    "next": "Older",
+    "page": "Page {page} of {last}"
+  },
+  "form": {
+    "choose_category": "Choose a category.",
+    "occurred_at": "Date and time",
+    "volume_changed": "Volume changed (L)",
+    "volume_added": "Volume added (L)",
+    "volume_added_hint": "Leave empty if you topped off to the usual level without measuring.",
+    "volume_share": "That is {percent} of the tank ({volume} L).",
+    "optional": "optional",
+    "product": "Product",
+    "dose": "Dose",
+    "dose_unit": "Unit",
+    "no_unit": "None",
+    "task": "Task",
+    "task_hint": "What was done, in a few words. Tasks already entered are suggested.",
+    "comment": "Comment",
+    "note": "Note",
+    "category_change": "The category changes: the fields of “{category}” will be cleared.",
+    "submit": "Save",
+    "cancel": "Cancel"
+  },
+  "entry": {
+    "created": "Entry added to the log.",
+    "updated": "Entry updated.",
+    "deleted": "Entry deleted.",
+    "edit": "Edit",
+    "edit_title": "Edit the entry",
+    "delete": "Delete",
+    "delete_title": "Delete this entry?",
+    "delete_description": "{category} of {date}. It will be deleted permanently.",
+    "delete_submit": "Delete",
+    "actions": "Actions of the “{category}” entry of {date}"
+  }
+}

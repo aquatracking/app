@@ -16,7 +16,7 @@
   "password_changed": "Your password has been changed.",
   "connected_apps": {
     "title": "Connected apps",
-    "description": "AI assistants (Claude, ChatGPT…) that can view your tanks and enter readings.",
+    "description": "AI assistants (Claude, ChatGPT…) that can view your tanks, enter readings and keep their log.",
     "mcp_url": "MCP server URL",
     "mcp_url_hint": "Paste this URL in the settings of your assistant, as a custom connector.",
     "copy": "Copy",

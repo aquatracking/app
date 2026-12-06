@@ -1,9 +1,9 @@
 {
   "link": "Partage",
-  "description": "Les membres consultent ce bac, saisissent et corrigent ses relevés. Seul le propriétaire le modifie, gère ses paramètres suivis et le partage.",
+  "description": "Les membres consultent ce bac, saisissent et corrigent ses relevés et tiennent son journal. Seul le propriétaire le modifie, gère ses paramètres suivis et le partage.",
   "owner": "Propriétaire",
   "member_since": "Membre depuis le {date}",
-  "empty": "Ce bac n'est partagé avec personne. Ajoutez le compte d'une personne de l'instance pour qu'elle puisse y noter ses relevés.",
+  "empty": "Ce bac n'est partagé avec personne. Ajoutez le compte d'une personne de l'instance pour qu'elle puisse y noter ses relevés et tenir son journal.",
   "add": {
     "label": "Partager avec",
     "hint": "Email d'un compte de cette instance. La personne a accès au bac tout de suite.",

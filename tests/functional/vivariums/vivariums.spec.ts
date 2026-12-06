@@ -547,6 +547,7 @@ test.group('Vivariums', (group) => {
       '/vivariums/:id/image',
       '/vivariums/:id/tracked-measures/:trackedMeasureId',
       '/vivariums/:id/readings/:measuredAt',
+      '/vivariums/:id/log/:entryId',
       '/vivariums/:id/members/:memberId',
       '/vivariums/:id/membership',
       '/vivariums/:id/devices/:deviceId',

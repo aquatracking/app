@@ -74,6 +74,12 @@ type Options = {
    */
   kept?: (meta: any) => DateTime | null
   /**
+   * Whether the kept instant, sent back unchanged, is accepted as is: it
+   * was valid for whoever entered it, in their time zone
+   * (docs/features/13-log.md). Checked again by default.
+   */
+  keptIsValid?: boolean
+  /**
    * Whether a date in the future is accepted: not by default.
    */
   future?: boolean
@@ -94,17 +100,21 @@ export const localDateTime = vine.createRule((value, options: Options, field) =>
     field.report('The {{ field }} field must be a date and time', 'localDateTime', field)
     return
   }
-  const instant = resolveLocalDateTime(
-    value,
-    options.timezone(field.meta),
-    options.kept?.(field.meta)
-  )
+  const kept = options.kept?.(field.meta)
+  const instant = resolveLocalDateTime(value, options.timezone(field.meta), kept)
   if (!instant) {
     field.report(
       'The {{ field }} field is a time that does not exist in this time zone',
       'localDateTime.nonexistent',
       field
     )
+    return
+  }
+  if (
+    options.keptIsValid &&
+    kept &&
+    instant.startOf('minute').toMillis() === kept.startOf('minute').toMillis()
+  ) {
     return
   }
   if (!options.future && instant > DateTime.now().plus(FUTURE_TOLERANCE)) {

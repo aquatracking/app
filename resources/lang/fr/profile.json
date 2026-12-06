@@ -16,7 +16,7 @@
   "password_changed": "Votre mot de passe a été changé.",
   "connected_apps": {
     "title": "Applications connectées",
-    "description": "Assistants IA (Claude, ChatGPT…) qui peuvent consulter vos bacs et saisir des relevés.",
+    "description": "Assistants IA (Claude, ChatGPT…) qui peuvent consulter vos bacs, saisir des relevés et tenir leur journal.",
     "mcp_url": "URL du serveur MCP",
     "mcp_url_hint": "Collez cette URL dans les réglages de votre assistant, comme connecteur personnalisé.",
     "copy": "Copier",

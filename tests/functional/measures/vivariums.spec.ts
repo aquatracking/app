@@ -47,7 +47,7 @@ test.group('Vivariums and their readings', (group) => {
 
     const refused = await update('2026-01-16')
     assert.deepEqual(fieldErrors(refused, 'startedOn'), [
-      'The set-up date cannot be after the first measure, on Jan 15, 2026',
+      'The set-up date cannot be after the first measure or log entry, on Jan 15, 2026',
     ])
     await vivarium.refresh()
     assert.equal(vivarium.startedOn.toISODate(), '2025-01-01')
@@ -99,7 +99,7 @@ test.group('Vivariums and their readings', (group) => {
 
     const moved = await update({ name: 'Renamed', startedOn: '2026-01-17' })
     assert.deepEqual(fieldErrors(moved, 'startedOn'), [
-      'The set-up date cannot be after the first measure, on Jan 15, 2026',
+      'The set-up date cannot be after the first measure or log entry, on Jan 15, 2026',
     ])
     await vivarium.refresh()
     assert.equal(vivarium.startedOn.toISODate(), '2026-01-16')
