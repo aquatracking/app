@@ -11,7 +11,7 @@ PostgreSQL. Noms de tables et colonnes en `snake_case`, modèles Lucid en `camel
 - **Dates et heures** : instants stockés en `timestamptz` (absolus, indépendants du fuseau). Seules les dates « calendaires » sans heure (`started_on`) sont en `date`. Conversion vers et depuis le fuseau de l'utilisateur (`users.timezone`) uniquement à l'affichage et à la saisie.
 - **Suppression** : physique, avec `on delete cascade` sur les données qui appartiennent à leur parent. **Pas de soft delete** (`deleted_at`) : il obligerait chaque requête à filtrer les lignes supprimées, compliquerait les contraintes d'unicité (un email supprimé bloque-t-il une invitation ?) et les cascades. Les besoins sont couverts autrement :
   - un vivarium ne se supprime pas, il s'**archive** ; il n'est supprimé qu'avec le compte de son propriétaire, pour ses membres aussi ;
-  - les suppressions restantes (compte, relevé, mesure) demandent une confirmation ;
+  - les suppressions restantes (compte, relevé, mesure, entrée du journal) demandent une confirmation ;
   - le filet de sécurité d'une instance auto-hébergée, ce sont ses **sauvegardes** ([architecture](architecture.md)).
 
 ## Schéma
@@ -23,7 +23,9 @@ users 1───* vivariums 1───* tracked_measures *───1 measure_typ
   │              │              *
   │              │              │ (device_id, mesures de capteur)
   │              ├────────* devices 1───* device_access_tokens
-  │              └────────* vivarium_members
+  │              ├────────* vivarium_members
+  │              └────────* log_entries *───┐ (author_id)
+  ├───────────────────────────────────────────┘
   ├───* vivarium_members (user_id)
   ├───* invitations (invited_by_id)
   ├───* password_reset_tokens
@@ -210,6 +212,34 @@ Index (`device_id`, `measured_at`) : historique d'un capteur et suppression d'un
 
 Une mesure peut exister pour un type qui n'est plus suivi : l'historique reste consultable.
 
+### `log_entries`
+Entrées du journal ([13](features/13-log.md), [ADR 0011](adr/0011-entree-journal-table-unique.md)).
+
+| Colonne | Type | Règles |
+|---|---|---|
+| `id` | uuid | PK |
+| `vivarium_id` | uuid | FK `vivariums` cascade |
+| `author_id` | uuid | nullable, FK `users`, `on delete set null`. Utilisateur qui a créé l'entrée, jamais modifié ; vide si son compte est supprimé |
+| `category` | text | requis, `CHECK in ('water_change','top_off','product','maintenance','pruning','note')` |
+| `occurred_at` | timestamptz | requis, tronqué à la minute |
+| `volume_liters` | numeric(8,2) | nullable, `CHECK` > 0 ; ≤ 999 999,99 (limite du type). Volume d'un changement d'eau ou d'une compensation d'évaporation |
+| `product_name` | text | nullable, `CHECK` 1 à 100 caractères, sans espace de début ni de fin. Produit ajouté |
+| `task` | text | nullable, `CHECK` 1 à 100 caractères, sans espace de début ni de fin. Tâche d'un entretien |
+| `dose` | numeric(7,2) | nullable, `CHECK` > 0 ; ≤ 99 999,99 (limite du type) |
+| `dose_unit` | text | nullable, `CHECK in ('ml','l','g','mg','drop','tablet','scoop','pump')` |
+| `comment` | text | nullable, `CHECK` 1 à 2000 caractères, sans espace de début ni de fin : un commentaire vide est `NULL` |
+
+Contraintes `CHECK` de cohérence avec la catégorie :
+- `volume_liters` nul hors de `water_change` et `top_off`, non nul pour `water_change` ;
+- `product_name` non nul si et seulement si `category = 'product'` ;
+- `dose` et `dose_unit` nuls hors de `product`, et nuls ou non nuls ensemble (`(dose IS NULL) = (dose_unit IS NULL)`) ;
+- `task` non nul si et seulement si `category = 'maintenance'` ;
+- `comment` non nul pour `note`.
+
+Le nombre de décimales (deux pour le volume et la dose) est un contrôle applicatif : la base arrondirait en silence. Le refus d'un `water_change` ou d'un `top_off` sur un terrarium est aussi un contrôle applicatif (il dépend du vivarium). Pas de contrainte d'unicité : plusieurs entrées peuvent avoir le même instant.
+
+Index (`vivarium_id`, `occurred_at`) : page Journal et plus ancienne entrée. Index (`vivarium_id`, `category`, `occurred_at`) : journal filtré, et plus tard la dernière entrée d'une catégorie ou d'une tâche (routine). Index (`author_id`) : mise à `NULL` à la suppression d'un compte.
+
 ## Requêtes clés
 
 - **Dernière et avant-dernière valeur par type** (tuiles du tableau de bord) : `tracked_measures CROSS JOIN LATERAL (… ORDER BY measured_at DESC LIMIT 2)`, qui parcourt l'index unique à rebours. Le coût dépend du nombre de mesures suivies, pas du nombre de mesures du vivarium.
@@ -218,6 +248,10 @@ Une mesure peut exister pour un type qui n'est plus suivi : l'historique reste c
 - **Historique** : les instants distincts des relevés, du plus récent, 20 par page, puis leurs mesures. Seulement les mesures manuelles. Non filtré, la page parcourt l'index partiel des mesures manuelles à rebours et s'arrête à la page ; filtré par type, elle utilise l'index partiel (type) des mesures manuelles. Le nombre total de relevés (pagination) compte encore tous les instants, en lisant l'index seul.
 - **Historique d'un capteur** : les mesures de ce capteur, une par ligne, 50 par page, par l'index (`device_id`, `measured_at`) ; « tous les capteurs » par l'index (`vivarium_id`, `measured_at`) filtré sur `source = 'device'`.
 - **Types mesurés** d'un vivarium (filtres de l'historique), pour la source choisie (relevés, un capteur, tous les capteurs) : une semi-jointure de `measure_types` vers l'index unique, une recherche par type du catalogue.
+- **Journal** : les jours locaux distincts ayant une entrée (`(occurred_at AT TIME ZONE :tz)::date`), du plus récent, 20 par page, puis toutes les entrées entre le début du plus ancien de ces jours et la fin du plus récent (plage sur `occurred_at`, servie par l'index), triées par `occurred_at` puis `id` décroissants, avec le nom de l'auteur par jointure. L'expression de jour n'est pas indexable : la liste des jours parcourt les entrées du vivarium par l'index, ce qui reste petit (quelques entrées par jour). Le volume du vivarium est lu une fois pour les pourcentages. Le nombre de pages compte les jours distincts.
+- **Plus ancienne entrée** du journal (`min(occurred_at)`, règle de la mise en service) : servie par l'index (`vivarium_id`, `occurred_at`).
+- **Suggestions de produits** : les entrées `product` des vivariums visibles de l'utilisateur (propriétaire ou membre, archivés compris), regroupées par `lower(product_name)` avec la plus récente de chaque groupe (`DISTINCT ON`, par `occurred_at` puis `id`), triées de la plus récente à la plus ancienne, 100 au plus, en une requête. Une seconde requête donne, pour ces produits, la plus récente entrée **qui a une dose** sur le vivarium ouvert (dose et unité) et, à défaut, sur les autres vivariums visibles (unité seule).
+- **Suggestions de tâches** : même requête sur les entrées `maintenance`, regroupées par `lower(task)`, sans seconde requête.
 - **Série d'un graphe** : valeurs brutes si la plage contient ≤ `MAX_CHART_POINTS` (500) points, sinon moyenne, min et max par intervalle pour revenir sous cette limite. 500 est une heuristique : un graphe fait 300 à 1000 px de large, au-delà d'un point par pixel rien ne se voit ; la série pèse ~20 Ko et reste fluide en SVG sur téléphone. En saisie manuelle (≈ 365 mesures/an) les valeurs brutes suffisent presque toujours ; l'agrégation sert surtout aux capteurs (jusqu'à 1 440 mesures par jour et par type) et à la plage « tout ». Pourra être revu (nombre de points selon la largeur du graphe, ou algorithme LTTB). Les intervalles d'un jour ou plus sont calculés dans le fuseau de l'utilisateur (`date_bin(…, measured_at AT TIME ZONE :tz, …)`), pour qu'un « jour » corresponde au jour local, y compris les jours de 23 ou 25 heures au changement d'heure.
 - **Mini-courbes** : une requête pour toutes les tuiles ; un type qui a plus de 100 mesures sur les 30 jours est agrégé en moyennes de 12 heures ([12](features/12-sensors.md)), intervalles en temps absolu (de moins d'un jour, comme pour les graphes) à partir du début de la plage `30d`.
 - **Variation sur 24 h** d'une dernière valeur de capteur : une recherche `LATERAL … measured_at BETWEEN dernière − 48 h AND dernière − 24 h ORDER BY measured_at DESC LIMIT 1` par mesure suivie, sur l'index unique, dans une requête de plus, une seule pour toutes les tuiles.

@@ -12,7 +12,7 @@ Saisir en quelques secondes les valeurs d'un test, retrouver tous les relevés p
 ## Règles métier
 
 ### Relevé ([ADR 0006](../adr/0006-releve-sans-entite.md))
-- Accessible depuis le tableau de bord du vivarium et depuis la page du graphe d'un type ([07](07-charts.md)) par un bouton « Nouveau relevé » toujours visible (action principale de l'en-tête sur desktop, bouton flottant sur mobile), sauf sur un vivarium archivé. S'ouvre dans une fenêtre sur desktop et dans un panneau qui monte du bas de l'écran sur mobile, avec les mêmes champs sur les deux pages.
+- Accessible depuis le tableau de bord du vivarium et depuis la page du graphe d'un type ([07](07-charts.md)) par l'action « Ajouter », commune au relevé et au journal et ouverte sur « Relevé » ([13](13-log.md#fenêtre--ajouter-)), toujours visible (action principale de l'en-tête sur desktop, bouton flottant sur mobile), sauf sur un vivarium archivé. S'ouvre dans une fenêtre sur desktop et dans un panneau qui monte du bas de l'écran sur mobile, avec les mêmes champs sur les deux pages.
 - Champs : date et heure (défaut maintenant), saisies et affichées dans le **fuseau de l'utilisateur** ([CONTEXT](../CONTEXT.md)), puis un champ numérique par **mesure suivie**, dans l'ordre des mesures suivies, avec l'unité affichée et au plus le nombre de décimales du type ([05](05-tracked-measures.md), sens de `decimals`).
 - Les champs vides sont ignorés. Il faut au moins une valeur.
 - Un nouveau relevé ne peut contenir que des types **suivis** par le vivarium (la modification accepte en plus les types déjà présents dans le groupe, voir plus bas).
@@ -62,7 +62,7 @@ Saisir en quelques secondes les valeurs d'un test, retrouver tous les relevés p
 ### Ajouts à la feature 04
 La 04 a été livrée avant la table `measures`. La 06 y ajoute :
 - la **date du dernier relevé** sur les cartes de l'accueil et des archivés (une seule requête pour tous les vivariums de la liste, pas de N+1), mesures manuelles seulement ([12](12-sensors.md)) ;
-- la règle de modification de la mise en service ([04](04-vivariums.md)) : la nouvelle date `started_on` ne peut pas être postérieure à la date locale (fuseau de l'utilisateur) de la plus ancienne mesure (relevé ou capteur, [12](12-sensors.md)) du vivarium ; le message indique cette date (critère VIV-12, reporté ici). La règle ne s'applique que si `started_on` change : une modification qui garde la date enregistrée est acceptée.
+- la règle de modification de la mise en service ([04](04-vivariums.md)) : la nouvelle date `started_on` ne peut pas être postérieure à la date locale (fuseau de l'utilisateur) de la plus ancienne mesure (relevé ou capteur, [12](12-sensors.md)) du vivarium ; le message indique cette date (critère VIV-12, reporté ici). La [13](13-log.md#ajouts-à-la-feature-04) étend la règle à la plus ancienne entrée du journal. La règle ne s'applique que si `started_on` change : une modification qui garde la date enregistrée est acceptée.
 
 ## Données
 `measures` (création, lecture, modification et suppression par relevé), `tracked_measures` et `measure_types` (lecture), `vivariums` (lecture : `started_on`, `archived_at`, relu sous verrou partagé dans la transaction d'un relevé ; validation de la modification de `started_on`).

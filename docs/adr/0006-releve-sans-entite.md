@@ -12,6 +12,6 @@ En pratique, on teste plusieurs paramètres au même moment (bandelette multi-te
 
 ## Conséquences
 - Le modèle reste simple : une mesure = un type, une valeur, un instant. Les capteurs produiront exactement la même chose.
-- On ne peut pas attacher de note ou de méthode à un relevé. Si le besoin apparaît, il passera par le futur journal (événement daté) plutôt que par une entité relevé.
+- On ne peut pas attacher de note ou de méthode à un relevé. Si le besoin apparaît, il passera par le journal (une entrée au même instant, [ADR 0012](0012-journal-distinct-des-mesures.md)) plutôt que par une entité relevé.
 - Un relevé est identifié par son vivarium et son instant. Les mesures manuelles sont tronquées à la minute et une contrainte unique interdit deux mesures du même type au même instant : le groupe est ainsi stable et sans doublon.
 - Le formulaire de relevé sert aussi à **modifier** un relevé existant (compléter, corriger, vider un champ, changer la date), et c'est le seul écran de correction : pas d'édition mesure par mesure.

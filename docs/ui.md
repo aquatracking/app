@@ -9,7 +9,7 @@ Les pages d'un utilisateur connecté utilisent le layout `app` :
 - **Barre latérale** (`Sidebar`), repliable en icônes sur desktop (raccourci Ctrl/⌘+B), ouverte dans un `Sheet` depuis la barre supérieure sur mobile.
   - **Sélecteur de bac** en haut. Il montre le vivarium ouvert, ou « Tous les bacs » hors d'un vivarium. Son menu liste les vivariums en service (photo ou illustration, nom), puis « Tous les bacs », « Archivés » et « Nouveau bac ». Un vivarium archivé ouvert y apparaît avec un badge.
   - **Sections du contexte** au milieu :
-    - dans un vivarium : Tableau de bord, Historique, Paramètres suivis, Capteurs, Partage, Réglages. Paramètres suivis et Réglages sont réservés au propriétaire et masqués sur un vivarium archivé ; Capteurs est visible des membres et sur un vivarium archivé ([12](features/12-sensors.md)). Les futures pages d'un vivarium (journal, population, matériel, routine) s'insèrent entre Historique et Paramètres suivis ;
+    - dans un vivarium : Tableau de bord, Historique, Journal, Paramètres suivis, Capteurs, Partage, Réglages. Paramètres suivis et Réglages sont réservés au propriétaire et masqués sur un vivarium archivé ; Capteurs et Journal sont visibles des membres et sur un vivarium archivé ([12](features/12-sensors.md), [13](features/13-log.md)). Les futures pages d'un vivarium (population, matériel, routine) s'insèrent entre Journal et Paramètres suivis ;
     - dans l'administration : Utilisateurs, Invitations ;
     - ailleurs (accueil, archivés, création, profil) : aucune section.
   - En bas : Administration (administrateurs seulement) et le menu de l'utilisateur (nom, profil, déconnexion).
@@ -20,7 +20,7 @@ Les pages isolées (connexion, inscription, mot de passe oublié, réinitialisat
 
 ## Gabarits de page
 
-1. **Page de données** (tableau de bord, historique, graphe, accueil, archivés, partage, listes de l'administration) : toute la largeur utile (`max-w-6xl`). Les cartes et tuiles sont en grille dont le nombre de colonnes suit la largeur. Une page de données peut finir par une zone sensible (partage : « Quitter ce bac » pour un membre).
+1. **Page de données** (tableau de bord, historique, journal, graphe, accueil, archivés, partage, listes de l'administration) : toute la largeur utile (`max-w-6xl`). Les cartes et tuiles sont en grille dont le nombre de colonnes suit la largeur. Une page de données peut finir par une zone sensible (partage : « Quitter ce bac » pour un membre).
 2. **Page de réglages** (profil, réglages d'un vivarium, paramètres suivis, création d'un vivarium) : une suite de **sections** séparées par un `Separator`, pas une pile de `Card`. Sur desktop, chaque section a deux colonnes : titre et description à gauche (1/3), contenu à droite (2/3) ; sur mobile, une seule. Une section a son propre bouton d'enregistrement. Les actions irréversibles ou qui retirent quelque chose (archiver, quitter) sont dans une dernière section « Zone sensible ».
 3. **Page isolée** : une carte étroite centrée. C'est le seul gabarit en colonne étroite.
 
@@ -29,12 +29,12 @@ Chaque page commence par un **en-tête** (`PageHeader`) : titre, description fac
 ## Actions
 
 - **Navigation** : passer d'une page d'un vivarium à une autre se fait par la barre latérale, jamais par un bouton dans la page. Un lien lié au contexte reste permis : action d'un état vide (« Ajouter des paramètres »), entrée d'un menu `⋯` (« Voir le graphe », « Plages »).
-- **En-tête** : au plus **une** action principale visible (« Nouveau relevé », « Partager », « Inviter »). Les autres actions de la page sont dans un menu `⋯` (`DropdownMenu`).
+- **En-tête** : au plus **une** action principale visible (« Ajouter », « Partager », « Inviter »). Les autres actions de la page sont dans un menu `⋯` (`DropdownMenu`).
 - **Lignes d'une liste ou d'un tableau** : un menu `⋯` par ligne plutôt qu'une suite de boutons. Une seule action peut rester un bouton si la ligne n'en a pas d'autre.
 - **Actions destructives** (supprimer, retirer, quitter, révoquer) : dans un menu, une zone sensible ou seules sur leur ligne, confirmées par un `AlertDialog`. Exceptions écrites dans les specs : la suppression d'un compte se confirme en saisissant son email ([03](features/03-admin.md)), et ne plus suivre un paramètre sans plage est immédiat car rien n'est perdu ([10](features/10-target-ranges.md)).
 - **Actions réservées au propriétaire** : masquées pour un membre. La policy reste la garde ([11](features/11-sharing.md)).
 - **Vivarium archivé** : un bandeau en haut de chaque page du vivarium, avec « Désarchiver » pour le propriétaire. Les actions d'écriture sont masquées ([04](features/04-vivariums.md)).
-- **Nouveau relevé** sur mobile : bouton flottant en bas de l'écran sur le tableau de bord et les graphes ; le formulaire s'ouvre dans un `Drawer`. Sur desktop, bouton principal de l'en-tête et `Dialog` ([06](features/06-measures.md)).
+- **Ajouter** (relevé ou entrée du journal) : action principale du tableau de bord et des graphes. Sur mobile, bouton flottant en bas de l'écran et formulaire dans un `Drawer` ; sur desktop, bouton principal de l'en-tête et `Dialog`. La fenêtre propose « Relevé » puis les catégories du journal, et s'ouvre sur « Relevé ». Sur la page Journal, l'action principale est « Nouvelle entrée » : même présentation et même fenêtre, sans « Relevé » ([06](features/06-measures.md), [13](features/13-log.md)).
 
 ## Identité visuelle
 

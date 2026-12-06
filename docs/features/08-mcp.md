@@ -1,11 +1,11 @@
 # 08 — Assistants : serveur MCP et applications connectées
 
 ## Objectif
-Consulter ses bacs et saisir un relevé en parlant à son assistant IA (Claude, ChatGPT), depuis le web ou le téléphone : « quel est mon dernier KH ? », « ajoute un relevé pH 7,2 et KH 6 sur le bac du salon ».
+Consulter ses bacs, saisir un relevé et tenir le journal ([13](13-log.md)) en parlant à son assistant IA (Claude, ChatGPT), depuis le web ou le téléphone : « quel est mon dernier KH ? », « ajoute un relevé pH 7,2 et KH 6 sur le bac du salon ».
 
 ## User stories
 - En tant qu'utilisateur, je veux brancher mon assistant sur mon instance sans rien installer, en collant une URL.
-- En tant qu'utilisateur, je veux choisir si mon assistant peut seulement lire mes bacs ou aussi saisir des relevés.
+- En tant qu'utilisateur, je veux choisir si mon assistant peut seulement lire mes bacs ou aussi saisir des relevés et des entrées du journal.
 - En tant qu'utilisateur, je veux demander à mon assistant les dernières valeurs, l'historique ou l'évolution d'un paramètre.
 - En tant qu'utilisateur, je veux dicter un relevé à mon assistant, ou lui faire compléter ou corriger un relevé.
 - En tant qu'utilisateur, je veux voir quelles applications ont accès à mes bacs et couper l'accès de l'une d'elles.
@@ -15,7 +15,7 @@ Consulter ses bacs et saisir un relevé en parlant à son assistant IA (Claude, 
 ### Principe ([ADR 0008](../adr/0008-serveur-oauth-integre-cimd.md))
 - L'instance expose un **serveur MCP** sur `/mcp` et sert elle-même de **serveur d'autorisation OAuth 2.1**. Un assistant s'y branche comme connecteur personnalisé (claude.ai, ChatGPT) à partir de l'URL `APP_URL` + `/mcp`.
 - Un assistant agit **au nom d'un utilisateur, avec ses droits** : il ne voit que les vivariums de cet utilisateur et suit toutes les règles de l'interface (policies, archivage, validation). Il ne voit rien des autres utilisateurs, même si l'utilisateur est administrateur.
-- Un assistant **ne supprime jamais rien** : ni relevé, ni mesure, ni vivarium.
+- Un assistant **ne supprime jamais rien** : ni relevé, ni mesure, ni entrée du journal, ni vivarium.
 - Le serveur MCP est toujours actif : aucun accès n'existe sans le consentement d'un utilisateur connecté. Un administrateur qui veut le couper bloque `/mcp`, `/oauth/` et `/.well-known/oauth-*` au reverse proxy ([déploiement](../deployment.md#assistants-ia-mcp)).
 
 ### Découverte (métadonnées)
@@ -64,7 +64,7 @@ Consulter ses bacs et saisir un relevé en parlant à son assistant IA (Claude, 
   - le nom déclaré par le client (`client_name`, sinon le domaine) ;
   - le **domaine du `client_id`** (`claude.ai`, `chatgpt.com`), toujours, car le nom est choisi par le client ;
   - le domaine de l'URL de retour, s'il diffère ;
-  - que l'accès porte sur **tous** les bacs de l'utilisateur, archivés compris, que les données consultées sont transmises à l'éditeur de l'assistant, et que l'accès expire après 90 jours sans usage ;
+  - que l'accès porte sur **tous** les bacs de l'utilisateur, archivés compris, que les données consultées sont transmises à l'éditeur de l'assistant, et que l'accès expire après 90 jours sans usage. La description de chaque droit cite le journal : `read` le lit, `write` en crée et corrige les entrées ([13](13-log.md#ajouts-à-la-feature-08)) ;
   - les droits demandés : « Lecture seule » ou « Lecture et saisie ». Si le client demande `write`, l'utilisateur peut aussi n'accorder que la lecture ;
   - les boutons « Autoriser » et « Refuser ».
 - **Autoriser** crée un code d'autorisation à usage unique, valable 5 minutes. L'instance redirige ensuite vers l'URL de retour avec `code`, `state` et `iss` (RFC 9207).
@@ -103,7 +103,7 @@ Consulter ses bacs et saisir un relevé en parlant à son assistant IA (Claude, 
 - Un administrateur ne voit pas les applications connectées des autres utilisateurs.
 
 ### Profil : section « Applications connectées »
-- Ajoutée à la page de profil ([02](02-auth-profile.md)).
+- Ajoutée à la page de profil ([02](02-auth-profile.md)). Sa description dit ce qu'un assistant peut faire : consulter les bacs, saisir des relevés et tenir le journal ([13](13-log.md#ajouts-à-la-feature-08)).
 - Elle affiche l'**URL du serveur MCP** (`APP_URL` + `/mcp`) avec un bouton de copie et une phrase qui explique où la coller (connecteur personnalisé de son assistant). Le pas à pas par assistant est dans la [doc de déploiement](../deployment.md#assistants-ia-mcp), pas dans l'application.
 - Elle liste les applications connectées non expirées de l'utilisateur, de la plus récente à la plus ancienne. Pour chacune : nom et domaine du client, droits (« Lecture seule » / « Lecture et saisie »), date de connexion, dernière utilisation (« jamais » si aucune).
 - **Révoquer** demande une confirmation, supprime l'application connectée et ses jetons, puis revient au profil avec un message. L'appel suivant de l'assistant reçoit un 401.
@@ -116,7 +116,7 @@ Consulter ses bacs et saisir un relevé en parlant à son assistant IA (Claude, 
   - `GET /mcp` et `DELETE /mcp` répondent 405 ;
   - les versions du protocole acceptées sont celles que gère le SDK, y compris 2025-11-25 pour les assistants qui ne sont pas encore passés à 2026-07-28.
 - Une requête avec un en-tête `Origin` différent de l'origine de `APP_URL` est refusée (403). Sans `Origin`, comme pour les appels de serveur à serveur, elle est acceptée.
-- Le serveur se présente sous le nom `AquaTracking`, avec la version de `package.json`. Il n'expose que des **outils** : ni ressources ni prompts.
+- Le serveur se présente sous le nom `AquaTracking`, avec la version de `package.json`. Il n'expose que des **outils** : ni ressources ni prompts. Ses instructions, en anglais, présentent ce que l'instance suit : les paramètres des bacs et leur journal ([13](13-log.md#ajouts-à-la-feature-08)).
 - La liste des outils dépend des droits : une application connectée en lecture seule ne voit pas les outils de saisie. Un appel à un outil de saisie sans le droit `write` est refusé par le SDK comme un outil inconnu.
 - Les noms, descriptions et schémas des outils sont en anglais. Les **messages d'erreur** renvoyés à l'assistant (validation, règles métier) sont dans la **langue de l'utilisateur**, avec les mêmes textes que l'interface, chaque message de validation précédé du champ concerné (`values.ph: …`).
 - Exception : un argument qui ne respecte pas le schéma de l'outil (type JSON inattendu, champ requis absent, valeur hors de l'énumération) et un outil inconnu sont refusés par le SDK avant l'outil, en anglais, comme une erreur de protocole ou d'outil : ces appels ne sont pas journalisés par l'application.
@@ -134,6 +134,7 @@ Chaque outil passe par les mêmes validators, la même policy (`VivariumPolicy`)
 | `create_reading` | `write` | `vivariumId`, `measuredAt` (facultatif), `values` (code du type → nombre) | Le relevé créé |
 | `update_reading` | `write` | `vivariumId`, `measuredAt` (instant UTC du relevé, tel que renvoyé par `list_readings`), `newMeasuredAt` (facultatif), `values` (code du type → nombre) | Le relevé modifié |
 | `set_target_range` | `write` | `vivariumId`, `type`, au moins un de `targetMin`, `targetMax`, `alertMin`, `alertMax` (nombre, ou `null` pour effacer) | La mesure suivie avec ses bornes et son état. Ajouté par [10](10-target-ranges.md), qui en donne les règles |
+| `list_log_entries`, `list_log_suggestions`, `create_log_entry`, `update_log_entry` | `read` / `read` / `write` / `write` | Voir [13](13-log.md#assistants-08) | Entrées du journal et suggestions de saisie. Ajoutés par [13](13-log.md), qui en donne les règles |
 
 **Filtre par dates de `list_readings`** : `from` et `to` sont des jours locaux de l'utilisateur, inclus ; un jour local va de minuit à minuit dans son fuseau (23 à 25 heures aux changements d'heure). Une date mal formée, ou un `to` antérieur à `from`, est refusé avec un message dans sa langue.
 
@@ -169,10 +170,10 @@ Les limites passent par `@adonisjs/limiter` (store existant). Un dépassement r�
 - `POST /mcp` : 60 requêtes par minute par application connectée, et 30 **échecs d'authentification** par minute par IP ; au-delà, l'IP est refusée avant même la vérification du jeton (vérifier un jeton écrit sa dernière utilisation, même quand son secret est faux). Seuls les échecs comptent par IP : les assistants de tous les utilisateurs d'une instance appellent depuis les mêmes adresses de leur éditeur.
 
 ### Journalisation
-Chaque appel d'outil est journalisé dans les logs JSON de l'application. Le journal contient :
+Chaque appel d'outil est journalisé dans les logs JSON de l'application. Chaque ligne contient :
 - l'utilisateur, l'application connectée (identifiant et domaine du client) et l'outil ;
 - le résultat (succès ou code d'erreur) et la durée ;
-- **jamais** les valeurs saisies ni les jetons.
+- **jamais** les valeurs saisies ni les jetons, ni le contenu d'une entrée du journal ([13](13-log.md#assistants-08)).
 
 Rien n'est conservé en base : un relevé saisi par un assistant ne garde pas son origine.
 
@@ -187,7 +188,8 @@ Rien n'est conservé en base : un relevé saisi par un assistant ne garde pas so
 - `rate_limits` via le limiter ;
 - en lecture : `vivariums`, `measure_types` ;
 - `tracked_measures` (lecture, et plages modifiées par `set_target_range`, [10](10-target-ranges.md)) ;
-- `measures` (création et modification, jamais suppression).
+- `measures` (création et modification, jamais suppression) ;
+- `log_entries` (lecture, création et modification, jamais suppression, [13](13-log.md)).
 
 Voir le [modèle de données](../data-model.md).
 
