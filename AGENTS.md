@@ -3,7 +3,7 @@
 Instructions pour toute personne ou IA qui travaille sur AquaTracking. À lire avant de modifier le code.
 
 ## Le projet
-Application auto-hébergée de suivi des paramètres d'aquariums, terrariums et paludariums. AdonisJS 7, Inertia + Vue, PostgreSQL. Version en cours : **2.3.0**, développée sur `main` avec une PR par feature. Publication : pousser un tag `vX.Y.Z` égal à la version de `package.json` (voir [architecture](docs/architecture.md#ci-github-actions)).
+Application auto-hébergée de suivi des paramètres d'aquariums, terrariums et paludariums. AdonisJS 7, Inertia + Vue, PostgreSQL. Version en cours : **2.4.0**, développée sur `main` avec une PR par feature. Publication : pousser un tag `vX.Y.Z` égal à la version de `package.json` (voir [architecture](docs/architecture.md#ci-github-actions)).
 
 ## Où trouver quoi
 | Besoin | Fichier |
