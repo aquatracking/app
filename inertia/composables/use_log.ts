@@ -59,6 +59,10 @@ export interface LogEntryDraft {
   doseUnit: string
   task: string
   comment: string
+  /**
+   * Dose and unit the choice of a product pre-filled, empty when none.
+   */
+  prefilled: { dose: string; doseUnit: string }
 }
 
 /**
@@ -124,6 +128,7 @@ export function useLog() {
       doseUnit: entry?.doseUnit ?? '',
       task: entry?.task ?? '',
       comment: entry?.comment ?? '',
+      prefilled: { dose: '', doseUnit: '' },
     }
   }
 

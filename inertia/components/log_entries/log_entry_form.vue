@@ -102,25 +102,26 @@ const clearsFields = computed(() => {
 })
 
 /**
- * Choosing a suggested product pre-fills its dose and unit. A field the
- * user filled is left as it is; one that is empty or still holds what
- * was pre-filled follows the product: it takes the dose and unit of the
- * new one, or is emptied when the name has none.
+ * Choosing a suggested product pre-fills its dose and unit. They go
+ * together: once the user filled or changed one of them, both are left
+ * as they are. While each is empty or still holds what was pre-filled,
+ * they follow the product: they take the dose and unit of the new one,
+ * or are emptied when the name has none.
  */
-const prefilled = { dose: '', doseUnit: '' }
 function prefillDose() {
+  const { prefilled } = fields
+  const untouched =
+    (fields.dose.trim() === '' || fields.dose === prefilled.dose) &&
+    (fields.doseUnit === '' || fields.doseUnit === prefilled.doseUnit)
+  if (!untouched) return
   const entered = fields.productName.trim().toLocaleLowerCase()
   const suggestion = props.productSuggestions?.find(
     ({ name }) => name.toLocaleLowerCase() === entered
   )
-  if (fields.dose.trim() === '' || fields.dose === prefilled.dose) {
-    prefilled.dose = inputQuantity(suggestion?.dose ?? null)
-    fields.dose = prefilled.dose
-  }
-  if (fields.doseUnit === '' || fields.doseUnit === prefilled.doseUnit) {
-    prefilled.doseUnit = suggestion?.doseUnit ?? ''
-    fields.doseUnit = prefilled.doseUnit
-  }
+  prefilled.dose = inputQuantity(suggestion?.dose ?? null)
+  prefilled.doseUnit = suggestion?.doseUnit ?? ''
+  fields.dose = prefilled.dose
+  fields.doseUnit = prefilled.doseUnit
 }
 watch(() => fields.productName, prefillDose)
 

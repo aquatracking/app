@@ -67,7 +67,7 @@ Liste fixe, définie dans le code (`app/catalog/log_categories.ts`) ; libellés 
   - la dose et l'unité de l'entrée la plus récente de ce produit **qui a une dose, sur ce vivarium** ;
   - à défaut, l'unité seule de l'entrée la plus récente de ce produit qui a une dose sur un autre vivarium visible (la dose dépend du volume du bac) ;
   - sinon rien.
-- Les champs préremplis restent modifiables. Un champ que l'utilisateur a rempli ou modifié n'est pas écrasé, y compris, à la modification, les valeurs de l'entrée. Un champ vide, ou qui contient encore la valeur préremplie, suit le produit : changer de produit le remplit avec la dose et l'unité du nouveau, ou le vide si le nouveau nom n'en a pas, pour ne pas enregistrer la dose d'un autre produit.
+- Les champs préremplis restent modifiables. La dose et l'unité vont ensemble : dès que l'utilisateur a rempli ou modifié l'une des deux, aucune n'est écrasée, y compris, à la modification, les valeurs de l'entrée. Tant que chacune est vide ou contient encore la valeur préremplie, elles suivent le produit : changer de produit les remplit avec la dose et l'unité du nouveau, ou les vide si le nouveau nom n'en a pas, pour ne pas enregistrer la dose d'un autre produit. Cet état est gardé, à la modification, quand on change de catégorie puis qu'on y revient.
 - Un nom de produit ne révèle rien d'un vivarium que l'utilisateur ne voit pas : un ancien membre ne reçoit plus les produits du bac qu'il a quitté.
 
 ### Suggestions de tâches
