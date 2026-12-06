@@ -1,0 +1,102 @@
+import { z } from 'zod'
+import app from '@adonisjs/core/services/app'
+import { errors as lucidErrors } from '@adonisjs/lucid'
+import type { McpServer } from '@modelcontextprotocol/server'
+import type { AssistantContext } from '#mcp/context'
+import { ToolRefusal, UUID, findVivarium, runTool } from '#mcp/tool'
+import { LogEntryService } from '#services/log_entry_service'
+import { localDateTime, localDateTimeSchema } from '#mcp/tools/reading_input'
+import {
+  assistantLogEntry,
+  logEntryNotFound,
+  logFieldsSchema,
+  reuseNames,
+  validateLogEntry,
+} from '#mcp/tools/log_entry_input'
+
+/**
+ * Texts an assistant may replace, never empty: nothing is removed.
+ */
+const TEXTS = ['productName', 'task', 'comment'] as const
+
+/**
+ * Edits an entry of the log without removing anything from it nor
+ * changing its category (docs/features/13-log.md): an argument sent
+ * replaces the value, an argument not sent keeps it. Without a new date,
+ * the instant is kept.
+ */
+export function registerUpdateLogEntry(server: McpServer, context: AssistantContext) {
+  server.registerTool(
+    'update_log_entry',
+    {
+      title: 'Update a log entry',
+      description: `Changes an existing entry of the log of a tank: the fields sent replace those of the entry, the others are kept. Its category cannot be changed, no field can be emptied and nothing can be deleted. dose and doseUnit always go together. ${reuseNames}`,
+      inputSchema: z.object({
+        vivariumId: z.string().describe('Id from list_vivariums'),
+        entryId: z.string().describe('Id of the entry, from list_log_entries'),
+        occurredAt: localDateTimeSchema.optional(),
+        ...logFieldsSchema,
+      }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    ({ vivariumId, entryId, ...changes }) =>
+      runTool(context, 'update_log_entry', async () => {
+        const { i18n } = context
+        const vivarium = await findVivarium(context, vivariumId, 'record')
+        if (Object.values(changes).every((value) => value === undefined)) {
+          throw new ToolRefusal(
+            'E_NOTHING_TO_UPDATE',
+            i18n.t('assistant.errors.log_nothing_to_update')
+          )
+        }
+        if ((changes.dose === undefined) !== (changes.doseUnit === undefined)) {
+          throw new ToolRefusal('E_DOSE_WITH_UNIT', i18n.t('assistant.errors.log_dose_with_unit'))
+        }
+        const emptied = TEXTS.find((field) => changes[field]?.trim() === '')
+        if (emptied) {
+          throw new ToolRefusal(
+            'E_EMPTY_TEXT',
+            i18n.t('assistant.errors.log_empty_text', { field: emptied })
+          )
+        }
+
+        const service = await app.container.make(LogEntryService)
+        const entry = UUID.test(entryId) ? await service.find(vivarium, entryId) : null
+        if (!entry) {
+          throw logEntryNotFound(context)
+        }
+        const data = await validateLogEntry(
+          context,
+          vivarium,
+          {
+            category: entry.category,
+            occurredAt: changes.occurredAt ?? localDateTime(entry.occurredAt, context.timezone),
+            volumeLiters: changes.volumeLiters ?? entry.volumeLiters ?? undefined,
+            productName: changes.productName ?? entry.productName ?? undefined,
+            dose: changes.dose ?? entry.dose ?? undefined,
+            doseUnit: changes.doseUnit ?? entry.doseUnit ?? undefined,
+            task: changes.task ?? entry.task ?? undefined,
+            comment: changes.comment ?? entry.comment ?? undefined,
+          },
+          entry
+        )
+        try {
+          await service.update(vivarium, entry, data)
+        } catch (error) {
+          /**
+           * Deleted since it was read.
+           */
+          if (error instanceof lucidErrors.E_ROW_NOT_FOUND) {
+            throw logEntryNotFound(context)
+          }
+          throw error
+        }
+        return assistantLogEntry(context, service, vivarium, entry.id)
+      })
+  )
+}

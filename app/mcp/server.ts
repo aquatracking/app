@@ -10,6 +10,10 @@ import { registerCreateReading } from '#mcp/tools/create_reading'
 import { registerUpdateReading } from '#mcp/tools/update_reading'
 import { registerListVivariums } from '#mcp/tools/list_vivariums'
 import { registerSetTargetRange } from '#mcp/tools/set_target_range'
+import { registerListLogEntries } from '#mcp/tools/list_log_entries'
+import { registerCreateLogEntry } from '#mcp/tools/create_log_entry'
+import { registerUpdateLogEntry } from '#mcp/tools/update_log_entry'
+import { registerListLogSuggestions } from '#mcp/tools/list_log_suggestions'
 
 /**
  * The MCP server of a call, for its connected app
@@ -27,7 +31,7 @@ export function createMcpServer(connectedApp: ConnectedApp) {
     { name: 'AquaTracking', version: APP_VERSION },
     {
       instructions:
-        "AquaTracking tracks the water and climate parameters of the user's tanks (aquariums, terrariums, paludariums). Start with list_vivariums to get the tanks, the user's time zone and local time. Dates sent to tools are local times in that zone. Nothing can be deleted through these tools.",
+        "AquaTracking tracks the water and climate parameters of the user's tanks (aquariums, terrariums, paludariums), and keeps the log of what was done to each tank: water changes, top-offs, products added, maintenance, pruning, notes. Start with list_vivariums to get the tanks, the user's time zone and local time. Dates sent to tools are local times in that zone. Nothing can be deleted through these tools.",
     }
   )
 
@@ -35,10 +39,14 @@ export function createMcpServer(connectedApp: ConnectedApp) {
   registerGetVivarium(server, context)
   registerListReadings(server, context)
   registerGetSeries(server, context)
+  registerListLogEntries(server, context)
+  registerListLogSuggestions(server, context)
   if (connectedApp.canWrite) {
     registerCreateReading(server, context)
     registerUpdateReading(server, context)
     registerSetTargetRange(server, context)
+    registerCreateLogEntry(server, context)
+    registerUpdateLogEntry(server, context)
   }
   return server
 }

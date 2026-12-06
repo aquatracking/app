@@ -72,6 +72,37 @@ export class InvitationSchema extends BaseModel {
   declare updatedAt: DateTime
 }
 
+export class LogEntrySchema extends BaseModel {
+  static $columns = ['authorId', 'category', 'comment', 'createdAt', 'dose', 'doseUnit', 'id', 'occurredAt', 'productName', 'task', 'updatedAt', 'vivariumId', 'volumeLiters'] as const
+  $columns = LogEntrySchema.$columns
+  @column()
+  declare authorId: string | null
+  @column()
+  declare category: string
+  @column()
+  declare comment: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ consume: (value)=>value === null ? null : Number(value) })
+  declare dose: number | null
+  @column()
+  declare doseUnit: string | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column.dateTime()
+  declare occurredAt: DateTime
+  @column()
+  declare productName: string | null
+  @column()
+  declare task: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare vivariumId: string
+  @column({ consume: (value)=>value === null ? null : Number(value) })
+  declare volumeLiters: number | null
+}
+
 export class MeasureTypeSchema extends BaseModel {
   static $columns = ['code', 'decimals', 'id', 'position', 'unit'] as const
   $columns = MeasureTypeSchema.$columns

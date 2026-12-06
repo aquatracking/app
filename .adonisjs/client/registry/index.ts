@@ -308,6 +308,30 @@ const routes = {
     tokens: [[0,"vivariums"],[1,"id"],[0,"readings"],[1,"measuredAt"]],
     types: placeholder as Registry['measures.destroy_reading']['types'],
   },
+  'log_entries.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/vivariums/:id/log',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"log"]],
+    types: placeholder as Registry['log_entries.index']['types'],
+  },
+  'log_entries.store': {
+    methods: ["POST"],
+    pattern: '/vivariums/:id/log',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"log"]],
+    types: placeholder as Registry['log_entries.store']['types'],
+  },
+  'log_entries.update': {
+    methods: ["PUT"],
+    pattern: '/vivariums/:id/log/:entryId',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"log"],[1,"entryId"]],
+    types: placeholder as Registry['log_entries.update']['types'],
+  },
+  'log_entries.destroy': {
+    methods: ["DELETE"],
+    pattern: '/vivariums/:id/log/:entryId',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"log"],[1,"entryId"]],
+    types: placeholder as Registry['log_entries.destroy']['types'],
+  },
   'charts.show': {
     methods: ["GET","HEAD"],
     pattern: '/vivariums/:id/charts/:code',

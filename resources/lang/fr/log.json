@@ -1,0 +1,76 @@
+{
+  "title": "Journal",
+  "description": "Ce qui a été fait au bac, en dehors des mesures.",
+  "new": "Nouvelle entrée",
+  "add": "Ajouter",
+  "reading": "Relevé",
+  "choice": "Que voulez-vous ajouter ?",
+  "categories": {
+    "water_change": "Changement d'eau",
+    "top_off": "Compensation d'évaporation",
+    "product": "Ajout de produit",
+    "maintenance": "Entretien",
+    "pruning": "Taille",
+    "note": "Note"
+  },
+  "units": {
+    "ml": "mL",
+    "l": "L",
+    "g": "g",
+    "mg": "mg",
+    "drop": "{count, plural, one {goutte} other {gouttes}}",
+    "tablet": "{count, plural, one {comprimé} other {comprimés}}",
+    "scoop": "{count, plural, one {dosette} other {dosettes}}",
+    "pump": "{count, plural, one {pression} other {pressions}}"
+  },
+  "filter": {
+    "label": "Catégorie",
+    "all": "Toutes les catégories"
+  },
+  "empty": {
+    "title": "Le journal est vide",
+    "description": "Notez ici les changements d'eau, ajouts de produit, entretiens et tailles, pour retrouver ce qui a été fait et quand."
+  },
+  "empty_filtered": "Aucune entrée de cette catégorie",
+  "volume": "{volume} L",
+  "percent": "{percent} %",
+  "percent_below_one": "< 1 %",
+  "author": "par {name}",
+  "deleted_account": "compte supprimé",
+  "pagination": {
+    "previous": "Plus récents",
+    "next": "Plus anciens",
+    "page": "Page {page} sur {last}"
+  },
+  "form": {
+    "choose_category": "Choisissez une catégorie.",
+    "occurred_at": "Date et heure",
+    "volume_changed": "Volume changé (L)",
+    "volume_added": "Volume ajouté (L)",
+    "volume_added_hint": "Laissez vide si vous avez complété jusqu'au niveau sans mesurer.",
+    "optional": "facultatif",
+    "product": "Produit",
+    "dose": "Dose",
+    "dose_unit": "Unité",
+    "no_unit": "Aucune",
+    "task": "Tâche",
+    "task_hint": "Ce qui a été fait, en quelques mots. Les tâches déjà saisies sont proposées.",
+    "comment": "Commentaire",
+    "note": "Note",
+    "category_change": "La catégorie change : les champs de « {category} » seront effacés.",
+    "submit": "Enregistrer",
+    "cancel": "Annuler"
+  },
+  "entry": {
+    "created": "Entrée ajoutée au journal.",
+    "updated": "Entrée modifiée.",
+    "deleted": "Entrée supprimée.",
+    "edit": "Modifier",
+    "edit_title": "Modifier l'entrée",
+    "delete": "Supprimer",
+    "delete_title": "Supprimer cette entrée ?",
+    "delete_description": "{category} du {date}. Elle sera supprimée définitivement.",
+    "delete_submit": "Supprimer",
+    "actions": "Actions de l'entrée « {category} » du {date}"
+  }
+}

@@ -39,7 +39,7 @@ function serialize<Value>(value: Value) {
   return serializer.serializeWithoutWrapping(value as any) as Promise<unknown>
 }
 
-const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
+export const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
 
 /**
  * A vivarium the user owns or is a member of, authorized for the action,

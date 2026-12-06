@@ -5,6 +5,7 @@ import Vivarium from '#models/vivarium'
 import db from '@adonisjs/lucid/services/db'
 import type { Infer } from '@vinejs/vine/types'
 import { ReadingService } from '#services/reading_service'
+import { LogEntryService } from '#services/log_entry_service'
 import type { createVivariumValidator, updateVivariumValidator } from '#validators/vivarium'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
 
@@ -17,7 +18,8 @@ import { TrackedMeasureService } from '#services/tracked_measure_service'
 export class VivariumService {
   constructor(
     protected trackedMeasureService: TrackedMeasureService,
-    protected readingService: ReadingService
+    protected readingService: ReadingService,
+    protected logEntryService: LogEntryService
   ) {}
 
   /**
@@ -46,19 +48,23 @@ export class VivariumService {
   }
 
   /**
-   * Instant of the oldest reading of the vivarium in the given time zone,
-   * null without any: its local date is the latest set-up date allowed
-   * (docs/features/06-measures.md).
+   * Instant of the oldest measure or log entry of the vivarium, the
+   * older of the two, in the given time zone, null without any: its local
+   * date is the latest set-up date allowed (docs/features/06-measures.md,
+   * docs/features/13-log.md).
    */
-  async firstReadingIn(vivarium: Vivarium, timezone: string) {
-    const firstMeasuredAt = await this.readingService.firstMeasuredAt(vivarium)
-    return firstMeasuredAt && firstMeasuredAt.setZone(timezone)
+  async firstMeasureOrLogEntryIn(vivarium: Vivarium, timezone: string) {
+    const instants = [
+      await this.readingService.firstMeasuredAt(vivarium),
+      await this.logEntryService.firstOccurredAt(vivarium),
+    ].filter((instant) => instant !== null)
+    return instants.length > 0 ? DateTime.min(...instants)!.setZone(timezone) : null
   }
 
   /**
    * Archives the vivarium: it leaves the home page and becomes read-only.
    * Updating its row locks it for writing: the archiving waits for the
-   * changes under way (readings, tracked measures, form, image), which hold a
+   * changes under way (readings, log entries, tracked measures, form, image), which hold a
    * lock on it, and those that come after find it archived
    * (Vivarium.lockUnarchived).
    */

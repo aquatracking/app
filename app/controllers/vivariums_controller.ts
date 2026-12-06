@@ -6,6 +6,8 @@ import VivariumPolicy from '#policies/vivarium_policy'
 import { VivariumService } from '#services/vivarium_service'
 import { ReadingService } from '#services/reading_service'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
+import { LogEntryService } from '#services/log_entry_service'
+import { logFormProps } from '#helpers/log_form_props'
 import TileTransformer from '#transformers/tile_transformer'
 import { MeasureSeriesService } from '#services/measure_series_service'
 import VivariumTransformer from '#transformers/vivarium_transformer'
@@ -25,7 +27,8 @@ export default class VivariumsController {
   constructor(
     protected readingService: ReadingService,
     protected vivariumService: VivariumService,
-    protected trackedMeasureService: TrackedMeasureService
+    protected trackedMeasureService: TrackedMeasureService,
+    protected logEntryService: LogEntryService
   ) {}
 
   /**
@@ -84,8 +87,11 @@ export default class VivariumsController {
 
   /**
    * Dashboard of the vivarium: its header, one tile per tracked measure
-   * and the reading form, whose fields are the tracked measures (none
-   * when archived).
+   * and the "Add" window: the reading form, whose fields are the tracked
+   * measures (none when archived), and the form of a log entry
+   * (docs/features/13-log.md). The tiles are evaluated on demand: a
+   * partial reload of the suggestions of the log does not compute them
+   * again.
    */
   @inject()
   async show(
@@ -98,13 +104,16 @@ export default class VivariumsController {
       .firstOrFail()
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
     const user = auth.getUserOrFail()
-    const tiles = await measureSeriesService.tiles(vivarium, { timezone: user.timezone })
     const fields = vivarium.isArchived ? [] : await this.readingService.fieldTypes(vivarium)
 
     return inertia.render('vivariums/show', {
       vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forDashboard'),
-      tiles: TileTransformer.transform(tiles),
+      tiles: async () =>
+        TileTransformer.transform(
+          await measureSeriesService.tiles(vivarium, { timezone: user.timezone })
+        ),
       readingFields: MeasureTypeDefinitionTransformer.transform(fields),
+      ...logFormProps(inertia, this.logEntryService, user, vivarium),
     })
   }
 
@@ -129,15 +138,15 @@ export default class VivariumsController {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('update', vivarium)
     const { timezone } = auth.getUserOrFail()
-    const firstReading = await this.vivariumService.firstReadingIn(vivarium, timezone)
+    const firstRecorded = await this.vivariumService.firstMeasureOrLogEntryIn(vivarium, timezone)
     const data = await request.validateUsing(updateVivariumValidator, {
       meta: {
         timezone,
         kind: vivarium.kind,
         startedOn: vivarium.startedOn.toISODate()!,
-        firstReading: firstReading && {
-          date: firstReading.toISODate()!,
-          label: firstReading.setLocale(i18n.locale).toLocaleString(DateTime.DATE_MED),
+        firstRecorded: firstRecorded && {
+          date: firstRecorded.toISODate()!,
+          label: firstRecorded.setLocale(i18n.locale).toLocaleString(DateTime.DATE_MED),
         },
       },
     })

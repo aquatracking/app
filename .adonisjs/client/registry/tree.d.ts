@@ -88,6 +88,12 @@ export interface ApiDefinition {
     updateReading: typeof routes['measures.update_reading']
     destroyReading: typeof routes['measures.destroy_reading']
   }
+  logEntries: {
+    index: typeof routes['log_entries.index']
+    store: typeof routes['log_entries.store']
+    update: typeof routes['log_entries.update']
+    destroy: typeof routes['log_entries.destroy']
+  }
   charts: {
     show: typeof routes['charts.show']
   }

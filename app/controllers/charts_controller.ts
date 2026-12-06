@@ -9,16 +9,20 @@ import MeasureTypeTransformer from '#transformers/measure_type_transformer'
 import MeasureSeriesTransformer from '#transformers/measure_series_transformer'
 import { CHART_RANGES, MeasureSeriesService } from '#services/measure_series_service'
 import MeasureTypeDefinitionTransformer from '#transformers/measure_type_definition_transformer'
+import { LogEntryService } from '#services/log_entry_service'
+import { logFormProps } from '#helpers/log_form_props'
 
 /**
  * Chart of a measure type of a vivarium (docs/features/07-charts.md),
- * tracked or measured only. Read-only: also on an archived vivarium.
+ * tracked or measured only. Read-only: also on an archived vivarium. It
+ * also opens the "Add" window of the dashboard (docs/features/13-log.md).
  */
 @inject()
 export default class ChartsController {
   constructor(
     protected measureSeriesService: MeasureSeriesService,
-    protected readingService: ReadingService
+    protected readingService: ReadingService,
+    protected logEntryService: LogEntryService
   ) {}
 
   async show({ params, auth, bouncer, request, inertia }: HttpContext) {
@@ -30,10 +34,6 @@ export default class ChartsController {
       throw new lucidErrors.E_ROW_NOT_FOUND()
     }
     const range = MeasureSeriesService.parseRange(request.qs().range)
-    const series = await this.measureSeriesService.series(vivarium, types.measureType, range, {
-      timezone: user.timezone,
-      targetRange: types.trackedMeasure?.targetRange ?? null,
-    })
     const fields = vivarium.isArchived ? [] : await this.readingService.fieldTypes(vivarium)
 
     return inertia.render('charts/show', {
@@ -41,8 +41,19 @@ export default class ChartsController {
       measureType: MeasureTypeTransformer.transform(types.measureType).useVariant('withDecimals'),
       trackedTypes: MeasureTypeTransformer.transform(types.tracked),
       ranges: [...CHART_RANGES],
-      series: MeasureSeriesTransformer.transform(series),
+      /**
+       * Evaluated on demand: a partial reload of the suggestions of the
+       * log does not compute the series again (docs/features/13-log.md).
+       */
+      series: async () =>
+        MeasureSeriesTransformer.transform(
+          await this.measureSeriesService.series(vivarium, types.measureType, range, {
+            timezone: user.timezone,
+            targetRange: types.trackedMeasure?.targetRange ?? null,
+          })
+        ),
       readingFields: MeasureTypeDefinitionTransformer.transform(fields),
+      ...logFormProps(inertia, this.logEntryService, user, vivarium),
     })
   }
 }

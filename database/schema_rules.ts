@@ -53,6 +53,28 @@ export default {
       ),
     },
     /**
+     * Volume and dose of an entry of the log (docs/features/13-log.md):
+     * two decimals at most fit a number, nullable.
+     */
+    log_entries: {
+      columns: Object.fromEntries(
+        ['volume_liters', 'dose'].map((column) => [
+          column,
+          {
+            tsType: 'number',
+            decorators: [
+              {
+                name: '@column',
+                args: {
+                  consume: (value: string | null) => (value === null ? null : Number(value)),
+                },
+              },
+            ],
+          },
+        ])
+      ),
+    },
+    /**
      * Rights of an assistant (docs/features/08-mcp.md): PostgreSQL returns
      * a "text[]" as an array of strings.
      */

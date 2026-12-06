@@ -1,0 +1,140 @@
+import type { Component } from 'vue'
+import { usePage } from '@inertiajs/vue3'
+import {
+  Droplets,
+  FlaskConical,
+  GlassWater,
+  Scissors,
+  StickyNote,
+  TestTubeDiagonal,
+  Wrench,
+} from '@lucide/vue'
+import type { Data } from '@generated/data'
+import { useI18n } from '~/composables/use_i18n'
+
+/**
+ * Choice of the "Add" window that is not a category of the log: a
+ * reading (docs/features/13-log.md).
+ */
+export const READING_CHOICE = 'reading'
+
+/**
+ * Icons of the categories of the log, and of the reading in the "Add"
+ * window.
+ */
+export const LOG_ICONS: Record<string, Component> = {
+  [READING_CHOICE]: TestTubeDiagonal,
+  water_change: Droplets,
+  top_off: GlassWater,
+  product: FlaskConical,
+  maintenance: Wrench,
+  pruning: Scissors,
+  note: StickyNote,
+}
+
+/**
+ * Most decimals of a volume or a dose.
+ */
+const QUANTITY_DECIMALS = 2
+
+/**
+ * Labels and formatting of the entries of the log, in the language and
+ * time zone of the user (docs/features/13-log.md).
+ */
+export function useLog() {
+  const page = usePage()
+  const { t } = useI18n()
+
+  function categoryLabel(code: string) {
+    return code === READING_CHOICE ? t('log.reading') : t(`log.categories.${code}`)
+  }
+
+  /**
+   * A volume or a dose, without forced trailing zeros: "5,5" in French,
+   * "5.5" in English.
+   */
+  function formatQuantity(value: number) {
+    return new Intl.NumberFormat(page.props.locale, {
+      maximumFractionDigits: QUANTITY_DECIMALS,
+    }).format(value)
+  }
+
+  /**
+   * A volume or a dose to put back in a field of the form: no thousands
+   * separator, the decimal separator of the language.
+   */
+  function inputQuantity(value: number | null) {
+    return value === null
+      ? ''
+      : new Intl.NumberFormat(page.props.locale, {
+          maximumFractionDigits: QUANTITY_DECIMALS,
+          useGrouping: false,
+        }).format(value)
+  }
+
+  /**
+   * Label of a unit of dose, agreed with the number: "1 goutte",
+   * "3 gouttes".
+   */
+  function unitLabel(unit: string, count: number) {
+    return t(`log.units.${unit}`, { count })
+  }
+
+  /**
+   * The fields of an entry on one line: "20 L · 33 %", "1,5 L",
+   * "Easy-Life Profito · 5 mL", "Rinçage du préfiltre". Null without any.
+   * The share of a water change is computed by the server; 0 stands for
+   * less than 1 %.
+   */
+  function entryDetails(entry: Data.LogEntry) {
+    const parts: string[] = []
+    if (entry.productName !== null) parts.push(entry.productName)
+    if (entry.task !== null) parts.push(entry.task)
+    if (entry.volumeLiters !== null) {
+      parts.push(t('log.volume', { volume: formatQuantity(entry.volumeLiters) }))
+    }
+    if (entry.waterChangePercent !== null) {
+      parts.push(
+        entry.waterChangePercent === 0
+          ? t('log.percent_below_one')
+          : t('log.percent', { percent: entry.waterChangePercent })
+      )
+    }
+    if (entry.dose !== null && entry.doseUnit !== null) {
+      parts.push(`${formatQuantity(entry.dose)} ${unitLabel(entry.doseUnit, entry.dose)}`)
+    }
+    return parts.length > 0 ? parts.join(' · ') : null
+  }
+
+  /**
+   * The local day of an instant, as the header of a day of the log:
+   * "Jeudi 3 décembre 2026".
+   */
+  function dayLabel(iso: string) {
+    const label = new Intl.DateTimeFormat(page.props.locale, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: page.props.timezone,
+    }).format(new Date(iso))
+    return label.charAt(0).toLocaleUpperCase(page.props.locale) + label.slice(1)
+  }
+
+  function timeLabel(iso: string) {
+    return new Intl.DateTimeFormat(page.props.locale, {
+      timeStyle: 'short',
+      timeZone: page.props.timezone,
+    }).format(new Date(iso))
+  }
+
+  return {
+    categoryLabel,
+    formatQuantity,
+    inputQuantity,
+    unitLabel,
+    entryDetails,
+    dayLabel,
+    timeLabel,
+  }
+}

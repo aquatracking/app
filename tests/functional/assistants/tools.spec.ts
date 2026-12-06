@@ -11,12 +11,16 @@ import { callTool, connectApp, listTools } from '#tests/helpers/assistants'
 import { measuresOf, storeMeasures, vivariumTracking } from '#tests/helpers/measures'
 
 const ALL_TOOLS = [
+  'create_log_entry',
   'create_reading',
   'get_series',
   'get_vivarium',
+  'list_log_entries',
+  'list_log_suggestions',
   'list_readings',
   'list_vivariums',
   'set_target_range',
+  'update_log_entry',
   'update_reading',
 ]
 
@@ -34,6 +38,8 @@ test.group('Assistants: tools', (group) => {
     assert.deepEqual(await listTools(client, readOnly.token), [
       'get_series',
       'get_vivarium',
+      'list_log_entries',
+      'list_log_suggestions',
       'list_readings',
       'list_vivariums',
     ])

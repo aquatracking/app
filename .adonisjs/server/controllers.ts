@@ -19,6 +19,7 @@ export const controllers = {
   DeviceMeasures: () => import('#controllers/device_measures_controller'),
   Devices: () => import('#controllers/devices_controller'),
   HealthChecks: () => import('#controllers/health_checks_controller'),
+  LogEntries: () => import('#controllers/log_entries_controller'),
   Mcp: () => import('#controllers/mcp_controller'),
   Measures: () => import('#controllers/measures_controller'),
   oauth: {

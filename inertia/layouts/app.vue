@@ -58,6 +58,7 @@ const breadcrumb = computed<Crumb[]>(() => {
     const props = page.props as { measureType?: { code: string } }
     const section = {
       'measures/index': t('vivariums.history'),
+      'log_entries/index': t('log.title'),
       'tracked_measures/index': t('tracked_measures.link'),
       'vivarium_members/index': t('vivarium_members.link'),
       'vivariums/edit': t('navigation.sections.settings'),

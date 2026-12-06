@@ -1,0 +1,322 @@
+import { DateTime } from 'luxon'
+import type User from '#models/user'
+import LogEntry from '#models/log_entry'
+import type Vivarium from '#models/vivarium'
+import db from '@adonisjs/lucid/services/db'
+import { errors as lucidErrors } from '@adonisjs/lucid'
+import type { LogEntryData } from '#validators/log_entry'
+import { logCategoriesFor, type DoseUnit, type LogCategory } from '#catalog/log_categories'
+
+/**
+ * Days with at least one entry per page of the log.
+ */
+const DAYS_PER_PAGE = 20
+
+/**
+ * Suggestions of products or of tasks at most.
+ */
+const MAX_SUGGESTIONS = 100
+
+/**
+ * A product already entered, as the form suggests it: its name, and the
+ * dose and unit it pre-fills (docs/features/13-log.md).
+ */
+export interface ProductSuggestion {
+  name: string
+  dose: number | null
+  doseUnit: DoseUnit | null
+}
+
+/**
+ * A page of the log: its entries, from the most recent, with their
+ * author preloaded, and the pages counted in days.
+ */
+export interface LogPage {
+  entries: LogEntry[]
+  currentPage: number
+  lastPage: number
+  totalDays: number
+}
+
+/**
+ * Operations on the log of a vivarium, callable outside HTTP
+ * (docs/features/13-log.md, ADR 0011). The caller authorizes with
+ * VivariumPolicy (an archived vivarium has no log change; each change
+ * checks it again under lock, against a concurrent archiving) and
+ * validates the data with "logEntryValidator".
+ */
+export class LogEntryService {
+  /**
+   * A page of the log: the 20 most recent local days of the time zone
+   * that have an entry, after those of the previous pages, with all their
+   * entries, by instant then id, both descending. A day is never split
+   * between two pages. Filtered by category, the days that have an entry
+   * of it; a category that is unknown or does not apply to the vivarium
+   * lists nothing. Optionally limited to entries from "from" included to
+   * "to" excluded, starts of local days (the assistants). A constant
+   * number of queries.
+   */
+  async list(
+    vivarium: Vivarium,
+    options: {
+      timezone: string
+      page: number
+      category?: string | null
+      from?: DateTime
+      to?: DateTime
+    }
+  ): Promise<LogPage> {
+    const { timezone, page } = options
+    const category = options.category ?? null
+    const empty = { entries: [], currentPage: page, lastPage: 1, totalDays: 0 }
+    if (category !== null && !this.isCategoryOf(vivarium, category)) {
+      return empty
+    }
+
+    const filtered = () =>
+      db
+        .from('log_entries')
+        .where('vivarium_id', vivarium.id)
+        .if(category, (query) => query.where('category', category!))
+        .if(options.from, (query) => query.where('occurred_at', '>=', options.from!.toISO()!))
+        .if(options.to, (query) => query.where('occurred_at', '<', options.to!.toISO()!))
+    /**
+     * The local days that have an entry: grouped by the name of the
+     * column, as the time zone is a binding.
+     */
+    const localDays = () =>
+      filtered()
+        .select(db.raw(`to_char(occurred_at at time zone ?, 'YYYY-MM-DD') as day`, [timezone]))
+        .groupBy('day')
+
+    const [{ total }] = await db.from(localDays().as('days')).count('* as total')
+    const totalDays = Number(total)
+    const lastPage = Math.max(1, Math.ceil(totalDays / DAYS_PER_PAGE))
+    if (totalDays === 0 || page > lastPage) {
+      return { ...empty, lastPage, totalDays }
+    }
+
+    const days: { day: string }[] = await localDays()
+      .orderBy('day', 'desc')
+      .offset((page - 1) * DAYS_PER_PAGE)
+      .limit(DAYS_PER_PAGE)
+
+    /**
+     * The next day is added in the zone: a local day lasts 23 to 25
+     * hours.
+     */
+    const startOf = (date: string) => DateTime.fromISO(date, { zone: timezone }).startOf('day')
+    const from = startOf(days.at(-1)!.day)
+    const to = startOf(days[0].day).plus({ days: 1 })
+    const entries = await LogEntry.query()
+      .where('vivarium_id', vivarium.id)
+      .if(category, (query) => query.where('category', category!))
+      .where('occurred_at', '>=', from.toUTC().toISO()!)
+      .where('occurred_at', '<', to.toUTC().toISO()!)
+      .orderBy('occurred_at', 'desc')
+      .orderBy('id', 'desc')
+      .preload('author')
+
+    return { entries, currentPage: page, lastPage, totalDays }
+  }
+
+  /**
+   * The entry of the vivarium with this id, with its author, null when
+   * it has none: the entry of another vivarium is not found.
+   */
+  find(vivarium: Vivarium, id: string) {
+    return LogEntry.query()
+      .where('vivarium_id', vivarium.id)
+      .where('id', id)
+      .preload('author')
+      .first()
+  }
+
+  /**
+   * Creates an entry at its instant truncated to the minute, with the
+   * user as its author. Nothing is unique: two entries may share an
+   * instant and a category.
+   */
+  async create(vivarium: Vivarium, author: User, data: LogEntryData) {
+    return db.transaction(async (trx) => {
+      await vivarium.lockUnarchived(trx)
+      return LogEntry.create(
+        { vivariumId: vivarium.id, authorId: author.id, ...this.attributes(data) },
+        { client: trx }
+      )
+    })
+  }
+
+  /**
+   * Saves the edited form of an entry: its category may change, and the
+   * columns the new one does not have are emptied. Its author is kept.
+   *
+   * @throws E_ROW_NOT_FOUND when the entry no longer exists, deleted
+   * since it was read: it is not created again
+   */
+  async update(vivarium: Vivarium, entry: LogEntry, data: LogEntryData) {
+    return db.transaction(async (trx) => {
+      await vivarium.lockUnarchived(trx)
+      const locked = await LogEntry.query({ client: trx })
+        .where('vivarium_id', vivarium.id)
+        .where('id', entry.id)
+        .forUpdate()
+        .firstOrFail()
+      await locked.merge(this.attributes(data)).save()
+      return locked
+    })
+  }
+
+  /**
+   * Deletes the entry, and only it.
+   *
+   * @throws E_ROW_NOT_FOUND when it was already deleted
+   */
+  async destroy(vivarium: Vivarium, entry: LogEntry) {
+    await db.transaction(async (trx) => {
+      await vivarium.lockUnarchived(trx)
+      const deleted = await LogEntry.query({ client: trx })
+        .where('vivarium_id', vivarium.id)
+        .where('id', entry.id)
+        .delete()
+      if (Number(deleted[0]) === 0) {
+        throw new lucidErrors.E_ROW_NOT_FOUND()
+      }
+    })
+  }
+
+  /**
+   * Instant of the oldest entry of the vivarium, null without any: the
+   * set-up date may not follow it.
+   */
+  async firstOccurredAt(vivarium: Vivarium) {
+    const row = await db
+      .from('log_entries')
+      .where('vivarium_id', vivarium.id)
+      .min('occurred_at as first')
+      .first()
+    return row?.first ? DateTime.fromJSDate(row.first).toUTC() : null
+  }
+
+  /**
+   * Products already entered on the vivariums the user sees (owned or
+   * shared with them, archived included), 100 at most, from the most
+   * recently used. Two names that differ only by case are one product,
+   * named as in its most recent entry. Each with the dose and unit of its
+   * most recent entry that has a dose on this vivarium; failing that, the
+   * unit alone of the one on another visible vivarium, as the dose
+   * depends on the volume. Two queries.
+   */
+  async productSuggestions(user: User, vivarium: Vivarium): Promise<ProductSuggestion[]> {
+    const products = await this.suggestedNames(user, 'product', 'product_name')
+    if (products.length === 0) {
+      return []
+    }
+    const visible = this.visibleVivariumIds(user)
+    const { rows } = await db.rawQuery<{
+      rows: { key: string; here: boolean; dose: string; dose_unit: DoseUnit }[]
+    }>(
+      `select distinct on (key, here) key, here, dose, dose_unit
+        from (
+          select lower(product_name) as key, vivarium_id = :vivariumId as here,
+            dose, dose_unit, occurred_at, id
+          from log_entries
+          where category = 'product' and dose is not null
+            and vivarium_id in (${visible.sql})
+            and lower(product_name) = any(cast(:keys as text[]))
+        ) dosed
+        order by key, here, occurred_at desc, id desc`,
+      {
+        ...visible.bindings,
+        vivariumId: vivarium.id,
+        keys: products.map(({ key }) => key),
+      }
+    )
+
+    return products.map(({ name, key }) => {
+      const dosed = rows.filter((row) => row.key === key)
+      const here = dosed.find((row) => row.here)
+      const elsewhere = dosed.find((row) => !row.here)
+      return {
+        name,
+        dose: here ? Number(here.dose) : null,
+        doseUnit: here?.dose_unit ?? elsewhere?.dose_unit ?? null,
+      }
+    })
+  }
+
+  /**
+   * Tasks already entered in the maintenance entries of the vivariums the
+   * user sees, with the rules of the products: 100 at most, from the most
+   * recently used, case ignored.
+   */
+  async taskSuggestions(user: User) {
+    const tasks = await this.suggestedNames(user, 'maintenance', 'task')
+    return tasks.map(({ name }) => name)
+  }
+
+  /**
+   * Whether a category is one of the kind of the vivarium.
+   */
+  private isCategoryOf(vivarium: Vivarium, category: string): category is LogCategory {
+    return logCategoriesFor(vivarium.kind).some(({ code }) => code === category)
+  }
+
+  /**
+   * Columns of an entry from its validated form. The validator refuses a
+   * filled field of another category: the columns the category does not
+   * have are empty.
+   */
+  private attributes(data: LogEntryData) {
+    return {
+      category: data.category,
+      occurredAt: data.occurredAt.startOf('minute'),
+      volumeLiters: data.volumeLiters ?? null,
+      productName: data.productName ?? null,
+      dose: data.dose ?? null,
+      doseUnit: data.doseUnit ?? null,
+      task: data.task ?? null,
+      comment: data.comment ?? null,
+    }
+  }
+
+  /**
+   * Ids of the vivariums the user owns or is a member of, archived
+   * included, as a subquery with named bindings: a name of a vivarium
+   * they left, or never saw, is not suggested.
+   */
+  private visibleVivariumIds(user: User) {
+    return {
+      sql: `select id from vivariums where user_id = :userId
+        union select vivarium_id from vivarium_members where user_id = :userId`,
+      bindings: { userId: user.id },
+    }
+  }
+
+  /**
+   * The distinct values of a text column of the entries of a category on
+   * the visible vivariums, case ignored, each as in its most recent entry
+   * (by instant, then id), from the most recently used, with the
+   * lowercase the database groups them by ("key").
+   */
+  private async suggestedNames(
+    user: User,
+    category: LogCategory,
+    column: 'product_name' | 'task'
+  ): Promise<{ name: string; key: string }[]> {
+    const visible = this.visibleVivariumIds(user)
+    const { rows } = await db.rawQuery<{ rows: { name: string; key: string }[] }>(
+      `select name, key from (
+          select distinct on (lower(${column}))
+            ${column} as name, lower(${column}) as key, occurred_at, id
+          from log_entries
+          where category = :category and vivarium_id in (${visible.sql})
+          order by lower(${column}), occurred_at desc, id desc
+        ) latest
+        order by occurred_at desc, id desc
+        limit :limit`,
+      { ...visible.bindings, category, limit: MAX_SUGGESTIONS }
+    )
+    return rows
+  }
+}
