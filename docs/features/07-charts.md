@@ -19,7 +19,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
   - « Aucune mesure » si le type n'a jamais été mesuré.
 - Si le vivarium ne suit aucun type, à la place des tuiles : un message qui invite à en ajouter, avec un lien vers les mesures suivies ([05](05-tracked-measures.md)), sauf si archivé.
 - Cliquer sur une tuile ouvre le graphe du type.
-- « Nouveau relevé » en action principale de l'en-tête ([06](06-measures.md)), sauf si archivé.
+- « Ajouter » en action principale de l'en-tête ([06](06-measures.md), [13](13-log.md#fenêtre--ajouter-)), sauf si archivé.
 - La couleur d'une tuile dépend seulement de l'état de sa mesure suivie, ajouté par les plages cibles ([10](10-target-ranges.md)) ; sans plage, la tuile reste neutre.
 
 ### Graphe d'un type (`/vivariums/:id/charts/:code`)
@@ -42,7 +42,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 - Statistiques de la plage : dernière valeur (avec l'icône de capteur si elle vient d'un capteur, [12](12-sensors.md#affichage-07-10)), minimum, maximum, moyenne, nombre de mesures, plus grande variation entre deux mesures consécutives (avec les dates). Elles portent sur les mesures brutes, même quand la série est agrégée.
   - Plus grande variation : le plus grand écart en valeur absolue entre deux mesures consécutives de la plage, affiché avec son signe (« ▼ 0,6 ») ; à égalité, la plus récente. Aucune avec une seule mesure.
 - Les valeurs calculées (moyennes des intervalles, moyenne, variation) sont affichées arrondies à la précision maximale du type (`decimals`), sans zéros forcés.
-- Plage sans mesure : message qui renvoie au bouton « Nouveau relevé » de la page ([06](06-measures.md), sauf si archivé ; après enregistrement, retour au tableau de bord).
+- Plage sans mesure : message qui renvoie au bouton « Ajouter » de la page ([06](06-measures.md), sauf si archivé ; après enregistrement, retour au tableau de bord).
 - Navigation vers les autres types suivis sans revenir au tableau de bord : liste déroulante des types suivis, dans leur ordre, plus le type affiché s'il n'est plus suivi. Le type affiché y est choisi dès la page rendue par le serveur.
 - Fonctionne aussi pour un type qui n'est plus suivi mais qui a des mesures : un bandeau le signale. Accès depuis l'historique filtré sur ce type (« Voir le graphe »).
 - Bande de la plage cible et lignes des limites d'alerte : ajoutées par [10](10-target-ranges.md).

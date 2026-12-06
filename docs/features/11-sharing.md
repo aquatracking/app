@@ -22,6 +22,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 |---|---|---|
 | Consulter : tableau de bord, historique, graphes, image | oui | oui |
 | Relevés : saisie, correction, suppression ([06](06-measures.md)) | oui | oui |
+| Journal : consultation, création, modification, suppression ([13](13-log.md)) | oui | oui |
 | Voir la page « Partage » | oui | oui |
 | Modifier le vivarium (formulaire, image) | oui | non |
 | Mesures suivies : page, ajout, retrait, ordre ([05](05-tracked-measures.md)), plage cible et limites d'alerte ([10](10-target-ranges.md)) | oui | non |
@@ -49,7 +50,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 ### Retirer un membre, quitter
 - Le propriétaire retire un membre depuis la page « Partage », après confirmation. Un membre quitte le vivarium depuis la même page, après confirmation, et revient sur l'accueil.
 - Possible aussi sur un vivarium archivé : retirer un accès ne modifie pas le bac, et permet de le couper sur un bac vendu sans le désarchiver.
-- Le retrait supprime l'adhésion seule : les relevés saisis par le membre restent sur le vivarium (une mesure ne garde pas son auteur).
+- Le retrait supprime l'adhésion seule : les relevés saisis par le membre restent sur le vivarium (une mesure ne garde pas son auteur), comme ses entrées du journal, qui gardent le leur ([13](13-log.md#auteur)).
 - Le propriétaire ne peut pas quitter son vivarium : il est refusé avec une notification qui l'invite à l'archiver.
 
 ### Page « Partage » (`/vivariums/:id/members`)
@@ -57,7 +58,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 - Liste le propriétaire, marqué comme tel, puis les membres du plus ancien au plus récent, chacun avec son nom affiché (prénom et nom) et la date à laquelle il est devenu membre (« membre depuis le … », dans le fuseau de l'utilisateur qui regarde).
 - L'email de chaque membre n'est envoyé à la page **que pour le propriétaire**. Un membre voit les noms, pas les emails.
 - Pour le propriétaire : « Partager », action principale de l'en-tête, qui ouvre le champ email dans une fenêtre (masqué sur un vivarium archivé), et un bouton « Retirer » sur chaque membre. Pour un membre : « Quitter ce bac » dans la zone sensible en bas de page. Retirer et quitter sont confirmés.
-- Sans membre, le propriétaire voit une explication : les membres saisissent et corrigent les relevés, et seul lui modifie le bac.
+- Sans membre, le propriétaire voit une explication : les membres saisissent et corrigent les relevés et tiennent le journal, et seul lui modifie le bac.
 
 ### Accueil et en-tête
 - L'accueil liste les vivariums en service dont l'utilisateur est propriétaire **ou membre**, mêlés et triés par nom ([04](04-vivariums.md)). « Archivés » fait de même pour les vivariums archivés.
@@ -69,7 +70,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 - Un relevé est validé dans le fuseau de celui qui le saisit (pas dans le futur, pas avant la mise en service), comme aujourd'hui ([06](06-measures.md)). La date de mise en service n'est modifiée que par le propriétaire, dans son fuseau.
 
 ### Assistants ([08](08-mcp.md))
-- L'application connectée d'un membre accède aux vivariums partagés avec lui comme aux siens, dans la limite de ses droits d'accès : lecture, et saisie et correction de relevés avec `write`. `set_target_range` lui est refusé avec le message « Réservé au propriétaire du bac », comme les plages cibles dans l'application ([10](10-target-ranges.md)).
+- L'application connectée d'un membre accède aux vivariums partagés avec lui comme aux siens, dans la limite de ses droits d'accès : lecture, et saisie et correction de relevés et d'entrées du journal ([13](13-log.md#assistants-08)) avec `write`. `set_target_range` lui est refusé avec le message « Réservé au propriétaire du bac », comme les plages cibles dans l'application ([10](10-target-ranges.md)).
 - `list_vivariums` et `get_vivarium` indiquent pour chaque vivarium si l'utilisateur en est le propriétaire et, sinon, le nom du propriétaire.
 - Aucun outil ne gère le partage : ajouter ou retirer un membre ne se fait que dans l'interface.
 

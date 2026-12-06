@@ -62,6 +62,7 @@ Structure standard d'Adonis 7, fichiers créés avec `node ace make:*`. À l'int
 app/
   abilities/main.ts              # abilities Bouncer hors policy
   catalog/measure_types.ts       # catalogue des types de mesure + mesures suivies par défaut
+  catalog/log_categories.ts      # catégories du journal, leurs champs et les unités de dose
   catalog/timezones.ts           # liste des fuseaux acceptés
   controllers/
     setup_controller.ts
@@ -95,7 +96,7 @@ app/
                                  # setup, login, registration, invitation, password_reset, profile,
                                  # user_administration, vivarium, vivarium_image, tracked_measure,
                                  # reading, measure_series, measure_type_catalog, oauth, client_metadata, connected_app,
-                                 # device, device_measure
+                                 # device, device_measure, log_entry
   middleware/                    # dont setup, admin, last_seen, delete_uploaded_files
 inertia/
   pages/                         # un dossier par ressource, miroir des contrôleurs
@@ -121,10 +122,11 @@ tests/helpers/
 - **Modèles** : colonnes, relations, *query scopes* et petites méthodes métier sur l'instance (`vivarium.isArchived`). Pas d'envoi d'email ni d'accès au conteneur depuis un modèle.
 - **Services** : les **opérations métier** vivent dans des services appelables hors requête HTTP, car d'autres points d'entrée les appelleront (outils MCP, API des capteurs). Sont concernés au minimum :
   - créer, modifier et supprimer un relevé (`ReadingService`) ;
+  - lister, créer, modifier et supprimer une entrée du journal, suggérer les produits (`LogEntryService`) ;
   - enregistrer l'envoi d'un capteur et supprimer des mesures de capteur (`DeviceMeasureService`), gérer les capteurs et leurs jetons (`DeviceService`) ;
   - calculer les dernières valeurs et les séries de graphes (`MeasureSeriesService`) ;
   - créer les mesures suivies par défaut d'un vivarium ;
-  - archiver et désarchiver un vivarium, trouver la date locale de sa plus ancienne mesure (`VivariumService`).
+  - archiver et désarchiver un vivarium, trouver la date locale de sa plus ancienne mesure ou entrée du journal (`VivariumService`).
 
   Un service reçoit des données déjà validées (validators Vine) et l'utilisateur concerné, et non le `HttpContext`. L'autorisation reste faite par l'appelant avec les policies Bouncer, utilisables hors HTTP. Un simple CRUD sans règle (renommer un vivarium) peut rester dans le contrôleur. Pas de couche *repository* : Lucid en tient lieu.
 - **Points d'entrée** : les contrôleurs, les outils MCP et l'API des capteurs, ne font que brancher validation, autorisation, service et transformer. Aucune règle métier ne doit exister dans un seul d'entre eux.

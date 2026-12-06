@@ -44,13 +44,13 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Profil** (`Vivarium.profile`, calculé) — Combinaison du type de vivarium, du type d'eau et du climat. Détermine les mesures suivies par défaut. Ce n'est pas une entité : c'est une valeur calculée.
 
-**Mise en service** (`Vivarium.startedOn`) — Date de mise en eau (aquarium, paludarium) ou d'installation (terrarium). Sert à afficher l'âge du bac. Ne peut pas être après la date du jour dans le fuseau de l'utilisateur. Aucun relevé ne peut lui être antérieur.
+**Mise en service** (`Vivarium.startedOn`) — Date de mise en eau (aquarium, paludarium) ou d'installation (terrarium). Sert à afficher l'âge du bac. Ne peut pas être après la date du jour dans le fuseau de l'utilisateur. Aucun relevé ni aucune entrée du journal ne peut lui être antérieur.
 
-**Archivage** (`Vivarium.archivedAt`) — Un vivarium archivé est un bac démonté ou vendu. Il reste consultable avec tout son historique, mais il est en **lecture seule** : ni modification du vivarium (informations, image), ni relevé (création, modification, suppression), ni changement des mesures suivies. Seule action possible : le désarchiver. Un vivarium non archivé est **en service** (`Vivarium.active` dans le code) : c'est lui qu'affiche la page d'accueil. C'est le seul moyen pour un utilisateur de retirer un vivarium : il n'y a pas de suppression (voir [data-model](data-model.md)).
+**Archivage** (`Vivarium.archivedAt`) — Un vivarium archivé est un bac démonté ou vendu. Il reste consultable avec tout son historique, mais il est en **lecture seule** : ni modification du vivarium (informations, image), ni relevé ni entrée du journal (création, modification, suppression), ni changement des mesures suivies. Seule action possible : le désarchiver. Un vivarium non archivé est **en service** (`Vivarium.active` dans le code) : c'est lui qu'affiche la page d'accueil. C'est le seul moyen pour un utilisateur de retirer un vivarium : il n'y a pas de suppression (voir [data-model](data-model.md)).
 
 **Propriétaire** (`Vivarium.userId`) — Utilisateur qui a créé un vivarium. Un vivarium a toujours un et un seul propriétaire ; lui seul en modifie les informations, l'image et les mesures suivies, l'archive, le désarchive et en gère le partage. Le vivarium est supprimé avec son compte, y compris pour ses membres. Libellés : « propriétaire » (fr), « owner » (en).
 
-**Membre** (`VivariumMember`) — Utilisateur, autre que le propriétaire, avec qui un vivarium est partagé. Il le consulte et en saisit, corrige et supprime les relevés, comme le propriétaire ; il ne touche pas au reste du vivarium. Le vivarium apparaît sur son accueil parmi les siens, avec le nom du propriétaire. Un membre peut quitter le vivarium à tout moment. Libellés : « membre » (fr), « member » (en).
+**Membre** (`VivariumMember`) — Utilisateur, autre que le propriétaire, avec qui un vivarium est partagé. Il le consulte et en saisit, corrige et supprime les relevés et les entrées du journal, comme le propriétaire ; il ne touche pas au reste du vivarium. Le vivarium apparaît sur son accueil parmi les siens, avec le nom du propriétaire. Un membre peut quitter le vivarium à tout moment. Libellés : « membre » (fr), « member » (en).
 
 **Partage** — Fait de donner à d'autres utilisateurs l'accès à un vivarium, et l'ensemble de ses membres. Le propriétaire ajoute un membre par l'email de son compte sur l'instance ; l'accès est immédiat, sans acceptation. Libellés : « partager », « partagé avec », « partagé par » (fr) ; « share », « shared with », « shared by » (en).
 
@@ -100,15 +100,29 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Intervalle** (`SeriesBin`) — Période d'une série agrégée, de durée fixe (de 1 minute à plusieurs jours), avec la moyenne, le minimum, le maximum et le nombre de ses mesures. Un intervalle d'un jour ou plus est compté en jours locaux.
 
+## Journal
+
+**Journal** (`log`) — Ensemble des entrées datées d'un vivarium : ce qui lui a été fait ou lui est arrivé, en dehors des mesures. Page d'un vivarium, entre Historique et Paramètres suivis ([13](features/13-log.md)).
+
+**Entrée du journal** (`LogEntry`) — Un fait daté du journal, d'une seule catégorie, avec les champs propres à sa catégorie et un commentaire (requis pour un entretien ou une note). Datée d'un instant à la minute près ; plusieurs entrées peuvent partager le même instant (un dimanche d'entretien = un changement d'eau, un entretien et un ajout de produit). Garde son **auteur**, l'utilisateur qui l'a créée, même quand un autre la modifie. Libellés : « journal », « entrée », « nouvelle entrée » (fr) ; « log », « entry », « new entry » (en). Pas « événement », réservé aux événements techniques. Ce n'est **pas** une mesure : une mesure décrit l'état du bac, une entrée ce qui lui a été fait ([ADR 0012](adr/0012-journal-distinct-des-mesures.md)).
+
+**Catégorie** (`LogEntry.category`) — Nature d'une entrée du journal, tirée d'une liste fixe définie dans le code : changement d'eau (`water_change`, « water change »), ajout de produit (`product`, « product dosing »), entretien (`maintenance`, « maintenance »), taille (`pruning`, « pruning » : couper les plantes, pas les dimensions du bac), note (`note`, « note »). Certaines ne valent pas pour tous les types de vivarium (pas de changement d'eau dans un terrarium). Ce n'est pas le **catalogue**, qui désigne les types de mesure.
+
+**Auteur** (`LogEntry.authorId`) — Utilisateur qui a créé une entrée du journal, directement ou par un assistant. Ne change jamais, même quand un autre la modifie. Affiché sur un vivarium partagé, et sur l'entrée d'un autre que celui qui regarde (ancien membre). Vide quand son compte est supprimé : l'entrée reste. Libellés : « auteur », « compte supprimé » (fr) ; « author », « deleted account » (en).
+
+**Commentaire** (`LogEntry.comment`) — Texte libre d'une entrée du journal. Facultatif, sauf pour un entretien, où il dit ce qui a été fait, et pour une note, dont il est le contenu. Libellés : « commentaire » (fr), « comment » (en).
+
+**Produit** (`LogEntry.productName`) — Nom libre de ce qui est ajouté au bac dans une entrée « ajout de produit » (engrais, conditionneur, médicament…), avec une **dose** et une **unité** facultatives, tirée d'une liste fixe. Ce n'est pas une entité : les noms déjà saisis sont seulement proposés à la saisie. Libellés : « produit », « dose » (fr) ; « product », « dose » (en).
+
 ## Assistants
 
-**Assistant** — IA (Claude, ChatGPT…) qui consulte les vivariums d'un utilisateur (les siens et ceux dont il est membre) et saisit des relevés en son nom, avec ses droits, au travers d'une application connectée. **Libellé d'interface et de spec** seulement : ce n'est pas une entité. Un assistant ne supprime jamais rien : ni relevé, ni mesure.
+**Assistant** — IA (Claude, ChatGPT…) qui consulte les vivariums d'un utilisateur (les siens et ceux dont il est membre), saisit des relevés et tient le journal en son nom, avec ses droits, au travers d'une application connectée. **Libellé d'interface et de spec** seulement : ce n'est pas une entité. Un assistant ne supprime jamais rien : ni relevé, ni mesure, ni entrée du journal.
 
 **Serveur MCP** (`/mcp`) — Point d'accès de l'instance auquel un assistant se branche. Terme technique : employé dans les specs, et dans l'interface seulement là où l'on explique comment brancher un assistant.
 
 **Application connectée** (`ConnectedApp`) — Autorisation qu'un utilisateur a donnée à un client d'assistant (claude.ai, chatgpt.com…) d'accéder à ses vivariums. Une seule par utilisateur et par client : se reconnecter la remplace. Porte des droits d'accès, une date de création et une dernière utilisation ; expire après 90 jours sans usage ; l'utilisateur peut la révoquer. Un administrateur ne voit pas celles des autres utilisateurs. Libellés : « application connectée » (fr), « connected app » (en).
 
-**Droits d'accès** (`ConnectedApp.scopes`) — `read` (lire vivariums, dernières valeurs, historique, séries) ou `read` et `write` (en plus, créer un relevé, modifier un relevé sans rien en retirer et, sur les vivariums dont l'utilisateur est propriétaire, régler les plages cibles et limites d'alerte). Valent pour tous les vivariums de l'utilisateur, ceux dont il est propriétaire comme ceux dont il est membre, archivés compris en lecture. Libellés : « lecture seule », « lecture et saisie » (fr) ; « read only », « read and write » (en).
+**Droits d'accès** (`ConnectedApp.scopes`) — `read` (lire vivariums, dernières valeurs, historique, séries, journal) ou `read` et `write` (en plus, créer un relevé ou une entrée du journal, modifier l'un ou l'autre sans rien en retirer et, sur les vivariums dont l'utilisateur est propriétaire, régler les plages cibles et limites d'alerte). Valent pour tous les vivariums de l'utilisateur, ceux dont il est propriétaire comme ceux dont il est membre, archivés compris en lecture. Libellés : « lecture seule », « lecture et saisie » (fr) ; « read only », « read and write » (en).
 
 ## Feuille de route
 
@@ -119,10 +133,6 @@ Termes réservés aux features prévues dans la [feuille de route](vision.md#feu
 **Mesure calculée** — Type de mesure dérivé d'autres mesures, calculé à la lecture.
 
 **Méthode** (`Measure.method`) — Façon dont une mesure manuelle a été prise : bandelette (`strip`), test en gouttes ou réactif (`reagent`), appareil électronique (`meter`). Facultative ; une mesure suivie peut avoir une méthode par défaut. Une mesure de capteur n'en a pas : sa source suffit.
-
-**Journal** (`log`) — Ensemble des entrées datées d'un vivarium : ce qui lui est arrivé en dehors des mesures.
-
-**Entrée du journal** (`LogEntry`) — Un fait daté du journal, d'une catégorie tirée d'un catalogue fixe (changement d'eau, ajout de produit, entretien, note…), avec les champs propres à sa catégorie. Libellés : « journal », « entrée » (fr) ; « log », « entry » (en). Pas « événement », réservé aux événements techniques.
 
 **Habitant** (`Inhabitant`) — Espèce animale (faune) ou végétale (flore) présente dans un vivarium. Son nombre d'individus se calcule à partir des entrées du journal (ajout, mort, retrait) et des comptages. Un habitant **non compté** (colonie) n'a qu'un nombre estimé. Un habitant est **présent** ou **prévu** : un habitant prévu a un nombre prévu, ne compte pas dans la population et devient présent à son **arrivée** (entrée « ajout » du journal), dans un bac en projet comme en service. Libellés : « prévu » (fr), « planned » (en). **Population** — Ensemble des habitants d'un vivarium. Libellés : « habitants », « population » (fr) ; « inhabitants », « population » (en).
 
