@@ -76,6 +76,7 @@ app/
     vivarium_images_controller.ts
     tracked_measures_controller.ts
     measures_controller.ts       # relevé, historique, correction
+    log_entries_controller.ts    # journal : page, création, modification, suppression
     charts_controller.ts
     oauth/…                      # metadata, authorizations, tokens
     connected_apps_controller.ts # révocation depuis le profil
@@ -83,10 +84,12 @@ app/
   exceptions/                    # handler.ts, NotifiedException et une classe par erreur métier (code E_…)
   helpers/instants.ts            # instants et points de séries envoyés aux pages (ISO, UTC), partagés par les transformers
   helpers/app_version.ts         # version de package.json (serveur MCP, cache du service worker)
+  helpers/log_qs.ts              # filtre et page du journal dans la query string
+  helpers/log_form_props.ts      # props du formulaire d'entrée, partagées par le journal, le tableau de bord et les graphes
   mails/                         # invitation_notification, password_reset_notification
   mcp/                           # construction du serveur MCP et un fichier par outil (tools/)
   models/                        # user, invitation, password_reset_token, vivarium, measure_type, tracked_measure, measure,
-                                 # connected_app, oauth_authorization_code, device
+                                 # connected_app, oauth_authorization_code, device, log_entry
     mixins/                      # with_uuid_v7, with_one_time_token
   policies/                      # vivarium_policy, user_policy, invitation_policy
   transformers/                  # une classe par forme de données exposée
