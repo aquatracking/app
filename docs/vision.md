@@ -36,7 +36,7 @@ AquaTracking permet de **noter ses relevés en quelques secondes et de visualise
 | 10 | Plages cibles et limites d'alerte | [10-target-ranges](features/10-target-ranges.md) | 2.2.0 |
 | 11 | Partage d'un vivarium | [11-sharing](features/11-sharing.md) | 2.2.0 |
 | 12 | Capteurs | [12-sensors](features/12-sensors.md) | 2.3.0 |
-| 13 | Journal : entrées, suggestions, outils MCP | [13-log](features/13-log.md) | 2.4.0 |
+| 13 | Journal : entrées, suggestions, outils MCP | [13-log](features/13-log.md) | non publiée |
 
 Les features 1 à 7 forment le périmètre 2.0, implémenté dans cet ordre : chaque feature est livrable et testable seule.
 
