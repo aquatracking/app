@@ -6,7 +6,8 @@ Noter ce qui a été fait à un bac en dehors des mesures (changement d'eau, com
 ## User stories
 - En tant qu'utilisateur, je veux noter en quelques secondes un changement d'eau et son volume, et voir quel pourcentage du bac il représente.
 - En tant qu'utilisateur, je veux noter un ajout de produit avec sa dose, sans ressaisir à chaque fois le nom exact et l'unité.
-- En tant qu'utilisateur, je veux noter un entretien, une taille ou une simple remarque sur mon bac.
+- En tant qu'utilisateur, je veux noter que j'ai complété le niveau d'eau après évaporation, sans forcément mesurer combien.
+- En tant qu'utilisateur, je veux noter un entretien en reprenant le nom d'une tâche déjà saisie, une taille ou une simple remarque sur mon bac.
 - En tant qu'utilisateur, je veux relire le journal de mon bac, jour par jour, et le filtrer par catégorie (« quand ai-je changé l'eau pour la dernière fois ? »).
 - En tant que membre d'un bac partagé, je veux tenir le journal comme le propriétaire, et voir qui a fait quoi.
 - En tant qu'utilisateur, je veux qu'un assistant puisse lire et tenir le journal de mon bac.
@@ -38,7 +39,7 @@ Liste fixe, définie dans le code (`app/catalog/log_categories.ts`) ; libellés 
 ### Champs
 - **Date et heure** : défaut maintenant, saisies et affichées dans le **fuseau de l'utilisateur**, avec les mêmes règles que le relevé ([06](06-measures.md#relevé-adr-0006)) : pas dans le futur (tolérance 5 minutes), pas antérieure à la mise en service (comparée sur la date locale), heure inexistante refusée, heure ambiguë ramenée à sa première occurrence, **tronquée à la minute**.
 - **Date inchangée à la modification** : si la date et l'heure envoyées sont celles qu'affiche l'entrée dans le fuseau de l'utilisateur, l'instant enregistré est conservé (seconde occurrence d'une heure répétée comprise) et **n'est pas revalidé**. La mise en service est une date sans fuseau : une entrée valide pour un membre d'un autre fuseau peut tomber, vue d'ici, la veille de la mise en service, et doit rester corrigeable. Une date ou une heure modifiée suit les règles de la création.
-- **Nombres** (volume, dose) : champs texte à clavier décimal, comme les valeurs d'un relevé. Virgule et point acceptés ; les zéros finaux ne comptent pas comme décimales (`20,50` vaut 20,5). Affichés sans zéros forcés et selon la langue (`5,5` / `5.5`).
+- **Nombres** (volume, dose) : champs texte à clavier décimal, comme les valeurs d'un relevé. Virgule et point acceptés ; les zéros finaux ne comptent pas comme décimales (`20,500` vaut 20,5). Affichés sans zéros forcés et selon la langue (`5,5` / `5.5`).
 - **Volume** (`water_change`, `top_off`) : en litres, > 0, au plus 999 999,99, deux décimales au plus (une compensation se compte en dizaines de millilitres). Requis pour un changement d'eau, facultatif pour une compensation. Aucun plafond lié au volume du bac : une remise en eau complète dépasse 100 %.
 - **Pourcentage du changement d'eau** : affiché pour un changement d'eau seulement, jamais pour une compensation, si le vivarium a un volume net, arrondi à l'entier le plus proche, la demie vers le haut (« 20 L · 33 % ») ; quand la valeur avant arrondi est inférieure à 1 %, « < 1 % » ; au-delà de 100 %, tel quel (« 150 % »). Calculé **à l'affichage** avec le volume net actuel : il n'est pas enregistré, et corriger le volume du bac change les pourcentages passés.
 - **Produit** (`product`) : nom libre, 1 à 100 caractères, espaces de début et de fin retirés (un nom fait d'espaces est vide). La casse est gardée telle que saisie.
@@ -70,7 +71,7 @@ Liste fixe, définie dans le code (`app/catalog/log_categories.ts`) ; libellés 
 - Un nom de produit ne révèle rien d'un vivarium que l'utilisateur ne voit pas : un ancien membre ne reçoit plus les produits du bac qu'il a quitté.
 
 ### Suggestions de tâches
-- Le champ tâche propose les tâches déjà saisies dans les entrées `maintenance`, avec les règles des suggestions de produits : vivariums que l'utilisateur voit, archivés compris, 100 au plus, de la plus récemment utilisée à la plus ancienne, sans doublon de casse, chargées quand la catégorie « entretien » est choisie, échec réseau sans notification. Saisir une tâche absente des suggestions reste possible.
+- Le champ tâche propose les tâches déjà saisies dans les entrées `maintenance`, avec les règles des suggestions de produits : vivariums que l'utilisateur voit, archivés compris, 100 au plus, de la plus récemment utilisée à la plus ancienne, sans doublon de casse (affichée avec la casse de son entrée la plus récente), chargées quand la catégorie « entretien » est choisie, échec réseau sans notification. Saisir une tâche absente des suggestions reste possible.
 - Choisir une suggestion ne préremplit rien d'autre.
 
 ### Auteur
@@ -85,7 +86,7 @@ Liste fixe, définie dans le code (`app/catalog/log_categories.ts`) ; libellés 
 ### Page « Journal » (`/vivariums/:id/log`)
 - Section « Journal » de la barre latérale, entre Historique et Paramètres suivis, visible du propriétaire et des membres, et sur un vivarium archivé ([ui.md](../ui.md)). Page de données ; fil d'Ariane `Bac › Journal`.
 - En-tête : titre « Journal », action principale « Nouvelle entrée » (bouton flottant sur mobile), masquée sur un vivarium archivé.
-- **Filtre par catégorie** (`?category=water_change`) : « Toutes les catégories » ou une catégorie valable pour ce type de vivarium. Une catégorie inconnue, ou non valable pour ce vivarium (`water_change` sur un terrarium), renvoie une liste vide, avec le message « Aucune entrée de cette catégorie ». Le filtre est rendu par le serveur avec la catégorie de l'URL si elle est valable, « Toutes les catégories » sinon.
+- **Filtre par catégorie** (`?category=water_change`) : « Toutes les catégories » ou une catégorie valable pour ce type de vivarium. Une catégorie inconnue, ou non valable pour ce vivarium (`water_change` ou `top_off` sur un terrarium), renvoie une liste vide, avec le message « Aucune entrée de cette catégorie ». Le filtre est rendu par le serveur avec la catégorie de l'URL si elle est valable, « Toutes les catégories » sinon.
 - Entrées de la plus récente à la plus ancienne, **regroupées par jour local** (fuseau de celui qui regarde), un en-tête par jour (« Jeudi 3 décembre 2026 »). Dans un jour, par instant décroissant, puis par identifiant décroissant (UUIDv7 : la dernière créée d'abord).
 - **Pagination par jours** : 20 jours ayant au moins une entrée par page. Un jour n'est jamais coupé entre deux pages. Filtré, ce sont 20 jours ayant une entrée de cette catégorie. Une page au-delà de la dernière redirige vers la dernière page, avec le même filtre.
 - Chaque entrée affiche : icône et libellé de sa catégorie, heure, champs propres (« 20 L · 33 % » ; « 1,5 L » pour une compensation ; « Easy-Life Profito · 5 mL » ; « Rinçage du préfiltre »), commentaire, auteur selon la règle ci-dessus, et un menu `⋯` avec « Modifier » et « Supprimer » (masqué sur un vivarium archivé).
@@ -109,7 +110,7 @@ Liste fixe, définie dans le code (`app/catalog/log_categories.ts`) ; libellés 
 
 ### Modifier une entrée
 - « Modifier » ouvre le même formulaire, prérempli depuis les données de la liste, qui portent pour chaque entrée sa date et son heure locales (`yyyy-MM-ddTHH:mm`) : il n'y a pas de route de lecture d'une entrée.
-- **La catégorie se change**, entre les catégories de cette spec : le formulaire affiche les champs de la nouvelle, et les colonnes propres à l'ancienne sont vidées à l'enregistrement. Toutes les règles de la nouvelle catégorie s'appliquent. Les features suivantes pourront interdire ce changement pour leurs catégories (une entrée qui désigne un habitant).
+- **La catégorie se change**, entre les catégories de cette spec : le formulaire affiche les champs de la nouvelle, et les colonnes que la nouvelle catégorie n'a pas sont vidées à l'enregistrement. Une colonne commune aux deux, le volume entre un changement d'eau et une compensation d'évaporation, garde la valeur envoyée. Toutes les règles de la nouvelle catégorie s'appliquent. Les features suivantes pourront interdire ce changement pour leurs catégories (une entrée qui désigne un habitant).
 - L'auteur est conservé.
 - Une entrée qui n'existe plus au moment d'enregistrer (supprimée entre-temps) répond 404.
 - Après enregistrement, retour au journal avec le même filtre et la même page.
@@ -141,7 +142,7 @@ Mêmes validators, policy et services que l'interface. Instants renvoyés en ISO
   - `occurredAt` suit les règles de date de la création, et un `occurredAt` égal à l'heure locale de l'entrée la laisse inchangée, sans revalidation ;
   - refus sur un vivarium archivé.
 - Une entrée introuvable donne l'erreur « entrée introuvable » : `entryId` qui n'est pas un UUID, entrée d'un autre vivarium, entrée supprimée entre-temps.
-- **Réutiliser les noms** : les descriptions de `create_log_entry` et de `update_log_entry` demandent à l'assistant d'appeler d'abord `list_log_suggestions` et de reprendre tel quel un nom de produit ou de tâche existant quand il désigne la même chose, plutôt que d'en écrire une variante (« Profito » pour « Easy-Life Profito »). C'est une consigne, pas un contrôle : un nom nouveau est accepté.
+- **Réutiliser les noms** : les descriptions de `create_log_entry` et de `update_log_entry` demandent à l'assistant d'appeler `list_log_suggestions` avant un ajout de produit ou un entretien, et de reprendre tel quel un nom de produit ou de tâche existant quand il désigne la même chose, plutôt que d'en écrire une variante (« Profito » pour « Easy-Life Profito »). C'est une consigne, pas un contrôle : un nom nouveau est accepté.
 - Les logs d'un appel ne contiennent ni le commentaire, ni le nom du produit, ni la tâche, ni le volume, ni la dose ([08](08-mcp.md#journalisation)).
 - `get_vivarium` ne change pas.
 
@@ -177,7 +178,7 @@ Les trois pages reçoivent les catégories valables pour le vivarium et les unit
 ## Critères d'acceptation
 
 ### Création et validation
-- **LOG-1** Créer un changement d'eau de `20,5` L sur un aquarium de 60 L enregistre une entrée `water_change` de 20,5 L avec l'utilisateur comme auteur ; le journal rendu par le serveur (SSR) l'affiche avec « 20,5 L · 34 % ». `20.5` et `20,50` donnent la même entrée. Sur un bac sans volume net, seul « 20,5 L » est affiché.
+- **LOG-1** Créer un changement d'eau de `20,5` L sur un aquarium de 60 L enregistre une entrée `water_change` de 20,5 L avec l'utilisateur comme auteur ; le journal rendu par le serveur (SSR) l'affiche avec « 20,5 L · 34 % ». `20.5` et `20,500` donnent la même entrée. Sur un bac sans volume net, seul « 20,5 L » est affiché.
 - **LOG-2** Un changement d'eau sur un terrarium est refusé ; les catégories envoyées aux pages d'un terrarium ne contiennent ni `water_change` ni `top_off`, celles d'un aquarium et d'un paludarium les contiennent.
 - **LOG-3** Un changement d'eau sans volume, avec un volume de 0, de `1000000` ou de `20,555` est refusé avec un message sur le champ, et rien n'est créé ; `999999,99` et `0,25` sont acceptés.
 - **LOG-4** Un champ étranger à la catégorie envoyée (un nom de produit avec `water_change`, un volume avec `note`) est refusé, à la création comme à la modification.
@@ -191,13 +192,13 @@ Les trois pages reçoivent les catégories valables pour le vivarium et les unit
 ### Page Journal
 - **LOG-11** Le journal affiche les entrées de la plus récente à la plus ancienne, groupées par jour local de l'utilisateur, 20 jours par page, et toutes les entrées d'un jour sont sur la même page même quand le jour en a plus de 20. Une page au-delà de la dernière redirige vers la dernière.
 - **LOG-12** Pour un utilisateur en `Europe/Paris`, une entrée stockée à `2026-12-03T23:30Z` apparaît sous le vendredi 4 décembre ; pour un utilisateur en `America/Toronto`, sous le jeudi 3 décembre.
-- **LOG-13** Le filtre `?category=water_change` ne renvoie que les changements d'eau, et pagine sur les jours qui en ont ; la page rendue par le serveur a cette catégorie comme choix du filtre. Une catégorie inconnue, ou `water_change` sur un terrarium, renvoie une liste vide avec « Toutes les catégories » comme choix.
+- **LOG-13** Le filtre `?category=water_change` ne renvoie que les changements d'eau, et pagine sur les jours qui en ont ; la page rendue par le serveur a cette catégorie comme choix du filtre. Une catégorie inconnue, ou `water_change` ou `top_off` sur un terrarium, renvoie une liste vide avec « Toutes les catégories » comme choix.
 - **LOG-14** Un journal sans entrée affiche l'état vide et « Nouvelle entrée » ; un filtre sans résultat affiche « Aucune entrée de cette catégorie ».
 - **LOG-15** Un changement d'eau de 90 L sur un bac de 60 L affiche « 150 % », de 20,7 L « 35 % », de 0,4 L (0,67 %) « < 1 % », de 0,6 L « 1 % » ; après correction du volume du bac à 120 L, le changement de 90 L affiche « 75 % ».
 - **LOG-16** Sur un vivarium qui a un membre, chaque entrée affiche le nom de son auteur ; sur un vivarium sans membre, les entrées de l'utilisateur n'en affichent pas, mais celle d'un ancien membre affiche son nom. Après suppression du compte de l'auteur, l'entrée reste et affiche « compte supprimé ».
 
 ### Modification et suppression
-- **LOG-17** Modifier une entrée `maintenance` en `product` avec un nom de produit enregistre la nouvelle catégorie et ses champs et vide sa tâche ; passer un changement d'eau en `note` vide son volume. Passer en `note` sans commentaire est refusé et l'entrée reste inchangée.
+- **LOG-17** Modifier une entrée `maintenance` en `product` avec un nom de produit enregistre la nouvelle catégorie et ses champs et vide sa tâche ; passer un changement d'eau en `note` vide son volume. Un changement d'eau passé en compensation d'évaporation garde son volume ; une compensation sans volume passée en changement d'eau est refusée. Passer en `note` sans commentaire, ou en `maintenance` sans tâche, est refusé et l'entrée reste inchangée.
 - **LOG-18** Un membre modifie l'entrée créée par le propriétaire : l'auteur reste le propriétaire. Un membre crée, modifie et supprime des entrées.
 - **LOG-19** Modifier une entrée applique les règles de date de la création quand la date change : futur, mise en service et heure inexistante sont refusés, et l'entrée reste inchangée.
 - **LOG-20** Pour un utilisateur en `Europe/Paris`, une entrée stockée à `2027-10-31T01:30Z` (affichée « 02:30 ») et enregistrée sans changer sa date garde son instant. Une entrée dont la date locale, pour celui qui la modifie, précède la mise en service (créée par un membre d'un autre fuseau) est enregistrée si sa date n'est pas changée.
@@ -223,15 +224,15 @@ Les trois pages reçoivent les catégories valables pour le vivarium et les unit
 - **LOG-32** `list_log_entries` renvoie les entrées comme la page (ordre, 20 jours par page, filtre de catégorie), limitées aux jours locaux de `from` à `to`, avec l'instant en UTC et en heure locale, le pourcentage du changement d'eau et le nom de l'auteur (`null` pour un compte supprimé) ; une date mal formée est refusée ; une catégorie inconnue renvoie une liste vide.
 - **LOG-33** `create_log_entry` crée une entrée avec l'utilisateur de l'application connectée comme auteur ; une catégorie ou une unité inconnue, `water_change` sur un terrarium, un `occurredAt` avec `Z` et un champ requis par la catégorie manquant (le volume d'un `water_change`) sont refusés avec un message dans la langue de l'utilisateur.
 - **LOG-34** `update_log_entry` remplace les arguments fournis et garde les autres ; `dose` sans `doseUnit`, un argument étranger à la catégorie, un `comment` vide et un appel sans argument à modifier sont refusés ; il n'accepte pas de catégorie. Un `entryId` qui n'est pas un UUID, ou d'un autre vivarium, donne « entrée introuvable ».
-- **LOG-35** Une application connectée en lecture seule ne voit ni `create_log_entry` ni `update_log_entry` ; aucun outil ne supprime une entrée. Sur un vivarium archivé, `list_log_entries` fonctionne et les deux outils d'écriture sont refusés (« bac archivé »).
-- **LOG-36** `list_log_entries`, `create_log_entry` et `update_log_entry` renvoient « bac introuvable » pour un vivarium dont l'utilisateur n'est ni propriétaire ni membre, et fonctionnent pour l'application connectée d'un membre.
+- **LOG-35** Une application connectée en lecture seule ne voit ni `create_log_entry` ni `update_log_entry` ; aucun outil ne supprime une entrée. Sur un vivarium archivé, `list_log_entries` et `list_log_suggestions` fonctionnent et les deux outils d'écriture sont refusés (« bac archivé »).
+- **LOG-36** Les quatre outils du journal renvoient « bac introuvable » pour un vivarium dont l'utilisateur n'est ni propriétaire ni membre, et fonctionnent pour l'application connectée d'un membre.
 - **LOG-37** L'écran de consentement décrit les droits `read` et `write` avec le journal, et la section « Applications connectées » du profil le cite, en `fr` et en `en`. Les instructions renvoyées par le serveur MCP mentionnent le journal. Les logs d'un appel d'outil du journal ne contiennent ni commentaire, ni nom de produit, ni tâche, ni volume, ni dose.
 
 ### Compensation d'évaporation et tâche
-- **LOG-39** Une compensation d'évaporation est acceptée sans volume, et avec un volume de `1,5` L ; le journal l'affiche avec « 1,5 L », sans pourcentage, même sur un bac qui a un volume net. Elle est refusée sur un terrarium, et avec un volume de 0.
-- **LOG-40** Une entrée `maintenance` sans tâche, avec une tâche faite d'espaces ou de 101 caractères est refusée ; avec une tâche et sans commentaire, elle est acceptée et affichée « Entretien · Rinçage du préfiltre ». Une tâche envoyée avec une autre catégorie est refusée.
-- **LOG-41** Les suggestions de tâches, absentes du premier rendu, contiennent les tâches des entrées des vivariums que l'utilisateur voit, sans doublon de casse, de la plus récente à la plus ancienne, et aucune d'un vivarium qu'il ne voit pas.
-- **LOG-42** `list_log_suggestions` renvoie les produits, avec la dose et l'unité préremplies par le formulaire sur ce vivarium, et les tâches ; disponible avec le droit `read`, « bac introuvable » pour un vivarium que l'utilisateur ne voit pas. `create_log_entry` accepte `task` pour un entretien et le refuse sans ; `update_log_entry` refuse une `task` vide.
+- **LOG-39** Une compensation d'évaporation est acceptée sans volume, et avec un volume de `1,5` L ; le journal l'affiche avec « 1,5 L », sans pourcentage, même sur un bac qui a un volume net. Elle est refusée sur un terrarium, et avec un volume de 0 ou de `1,555`. `create_log_entry` la crée sans `volumeLiters`.
+- **LOG-40** Une entrée `maintenance` sans tâche, avec une tâche faite d'espaces ou de 101 caractères est refusée ; avec une tâche et sans commentaire, elle est acceptée et le journal affiche « Rinçage du préfiltre ». Une tâche envoyée avec une autre catégorie est refusée.
+- **LOG-41** Les suggestions de tâches sont absentes du premier rendu et présentes après le rechargement partiel de leur prop. Elles contiennent les tâches des entrées des vivariums dont l'utilisateur est propriétaire ou membre, archivés compris, sans doublon de casse et avec la casse la plus récente, de la plus récente à la plus ancienne, 100 au plus ; elles ne contiennent pas celles d'un vivarium qu'il ne voit pas, ni d'un vivarium qu'il a quitté.
+- **LOG-42** `list_log_suggestions` renvoie les produits, avec la dose et l'unité préremplies par le formulaire sur ce vivarium, et les tâches ; disponible avec le droit `read`, « bac introuvable » pour un vivarium que l'utilisateur ne voit pas (LOG-36). Il ne renvoie aucun nom d'un vivarium que l'utilisateur ne voit pas ou a quitté. Les descriptions de `create_log_entry` et de `update_log_entry` citent `list_log_suggestions`. `create_log_entry` accepte `task` pour un entretien et le refuse sans ; `update_log_entry` refuse une `task` vide.
 
 ### Langues
 - **LOG-38** La page Journal rendue pour un utilisateur `en` affiche « Water change » et « New entry » ; un refus de validation est dans la langue de l'utilisateur.

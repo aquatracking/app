@@ -134,7 +134,7 @@ Chaque outil passe par les mêmes validators, la même policy (`VivariumPolicy`)
 | `create_reading` | `write` | `vivariumId`, `measuredAt` (facultatif), `values` (code du type → nombre) | Le relevé créé |
 | `update_reading` | `write` | `vivariumId`, `measuredAt` (instant UTC du relevé, tel que renvoyé par `list_readings`), `newMeasuredAt` (facultatif), `values` (code du type → nombre) | Le relevé modifié |
 | `set_target_range` | `write` | `vivariumId`, `type`, au moins un de `targetMin`, `targetMax`, `alertMin`, `alertMax` (nombre, ou `null` pour effacer) | La mesure suivie avec ses bornes et son état. Ajouté par [10](10-target-ranges.md), qui en donne les règles |
-| `list_log_entries`, `list_log_suggestions`, `create_log_entry`, `update_log_entry` | `read` / `read` / `write` / `write` | Voir [13](13-log.md#assistants-08) | Entrées du journal. Ajoutés par [13](13-log.md), qui en donne les règles |
+| `list_log_entries`, `list_log_suggestions`, `create_log_entry`, `update_log_entry` | `read` / `read` / `write` / `write` | Voir [13](13-log.md#assistants-08) | Entrées du journal et suggestions de saisie. Ajoutés par [13](13-log.md), qui en donne les règles |
 
 **Filtre par dates de `list_readings`** : `from` et `to` sont des jours locaux de l'utilisateur, inclus ; un jour local va de minuit à minuit dans son fuseau (23 à 25 heures aux changements d'heure). Une date mal formée, ou un `to` antérieur à `from`, est refusé avec un message dans sa langue.
 

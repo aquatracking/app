@@ -238,7 +238,7 @@ Contraintes `CHECK` de cohérence avec la catégorie :
 
 Le nombre de décimales (deux pour le volume et la dose) est un contrôle applicatif : la base arrondirait en silence. Le refus d'un `water_change` ou d'un `top_off` sur un terrarium est aussi un contrôle applicatif (il dépend du vivarium). Pas de contrainte d'unicité : plusieurs entrées peuvent avoir le même instant.
 
-Index (`vivarium_id`, `occurred_at`) : page Journal et plus ancienne entrée. Index (`vivarium_id`, `category`, `occurred_at`) : journal filtré, et plus tard la dernière entrée d'une catégorie (routine). Index (`author_id`) : mise à `NULL` à la suppression d'un compte.
+Index (`vivarium_id`, `occurred_at`) : page Journal et plus ancienne entrée. Index (`vivarium_id`, `category`, `occurred_at`) : journal filtré, et plus tard la dernière entrée d'une catégorie ou d'une tâche (routine). Index (`author_id`) : mise à `NULL` à la suppression d'un compte.
 
 ## Requêtes clés
 

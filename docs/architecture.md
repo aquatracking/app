@@ -122,7 +122,7 @@ tests/helpers/
 - **Modèles** : colonnes, relations, *query scopes* et petites méthodes métier sur l'instance (`vivarium.isArchived`). Pas d'envoi d'email ni d'accès au conteneur depuis un modèle.
 - **Services** : les **opérations métier** vivent dans des services appelables hors requête HTTP, car d'autres points d'entrée les appelleront (outils MCP, API des capteurs). Sont concernés au minimum :
   - créer, modifier et supprimer un relevé (`ReadingService`) ;
-  - lister, créer, modifier et supprimer une entrée du journal, suggérer les produits (`LogEntryService`) ;
+  - lister, créer, modifier et supprimer une entrée du journal, suggérer les produits et les tâches (`LogEntryService`) ;
   - enregistrer l'envoi d'un capteur et supprimer des mesures de capteur (`DeviceMeasureService`), gérer les capteurs et leurs jetons (`DeviceService`) ;
   - calculer les dernières valeurs et les séries de graphes (`MeasureSeriesService`) ;
   - créer les mesures suivies par défaut d'un vivarium ;

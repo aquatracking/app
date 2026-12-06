@@ -142,7 +142,7 @@ Termes réservés aux features prévues dans la [feuille de route](vision.md#feu
 
 **Matériel** (`Equipment`) — Équipement d'un vivarium (filtre, éclairage, chauffage…), désigné par son modèle. Ses entretiens sont des entrées du journal. Il peut être **prévu**, comme un habitant, jusqu'à son installation.
 
-**Tâche récurrente** — Action à refaire à intervalle régulier sur un vivarium (« changer 15 L chaque semaine »), liée à une catégorie d'entrée du journal. **Échéance** — Date à laquelle une tâche récurrente est à refaire, calculée depuis la dernière entrée de sa catégorie ; ou date à laquelle une mesure arrive à péremption.
+**Tâche récurrente** — Action à refaire à intervalle régulier sur un vivarium (« changer 15 L chaque semaine »), liée à une catégorie d'entrée du journal et, pour un entretien, à sa tâche. **Échéance** — Date à laquelle une tâche récurrente est à refaire, calculée depuis la dernière entrée qui lui correspond ; ou date à laquelle une mesure arrive à péremption.
 
 **Péremption** — Durée, propre à chaque type de mesure, au-delà de laquelle la dernière valeur n'est plus représentative de l'état du bac. Produit une échéance de test.
 

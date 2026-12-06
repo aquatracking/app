@@ -7,7 +7,7 @@ Une entrée du journal a une catégorie tirée d'une liste fixe et des champs pr
 
 ## Décision
 - Une seule table **`log_entries`** : colonnes communes (vivarium, catégorie, instant, auteur, commentaire) et une **colonne typée et nullable par champ propre** (`volume_liters`, `product_name`, `dose`, `task`…).
-- Des contraintes `CHECK`, une par colonne propre, interdisent chaque colonne aux autres catégories que la sienne et l'imposent quand le champ est requis, comme la contrainte de profil des `vivariums` ([ADR 0004](0004-vivarium-entite-generique.md)). D'autres bornent les valeurs (volume et dose positifs, commentaire et nom de produit non vides).
+- Des contraintes `CHECK`, une par colonne propre, interdisent chaque colonne aux autres catégories que les siennes et l'imposent quand le champ est requis, comme la contrainte de profil des `vivariums` ([ADR 0004](0004-vivarium-entite-generique.md)). D'autres bornent les valeurs (volume et dose positifs, commentaire, nom de produit et tâche non vides).
 - La catégorie est une colonne `text` avec `CHECK`, et la liste des catégories est définie dans le code. Ajouter une catégorie demande une migration qui modifie les contraintes.
 - Les features suivantes ajoutent leurs références comme colonnes nullables avec clé étrangère (`inhabitant_id`, `equipment_id`).
 
@@ -16,7 +16,7 @@ Une entrée du journal a une catégorie tirée d'une liste fixe et des champs pr
 - **Une table par catégorie** (sous-types) : une jointure par catégorie pour lister le journal, et la complexité que l'[ADR 0004](0004-vivarium-entite-generique.md) a écartée pour les vivariums.
 
 ## Conséquences
-- La table s'élargit à chaque catégorie qui a des champs propres. Les colonnes restent peu nombreuses, car la plupart des catégories n'ont que le commentaire.
+- La table s'élargit à chaque catégorie qui a des champs propres. Les colonnes restent peu nombreuses : cinq colonnes propres pour six catégories, dont deux partagent le volume et deux n'ont que le commentaire.
 - La base garantit qu'une entrée n'a que les champs de sa catégorie, et tous ceux qu'elle exige. Ce qui dépend d'une autre table (pas de changement d'eau sur un terrarium) reste un contrôle applicatif.
 - Une catégorie ne suffit pas à désigner une tâche récurrente : « rincer le préfiltre » et « nettoyer les vitres » sont deux entretiens. La colonne `task` d'un entretien les distingue, et la routine pourra s'appuyer dessus, ou sur le matériel désigné, ajouté comme les autres références.
 - Chaque nouvelle catégorie touche la migration, le validateur, le transformer et les deux langues.
