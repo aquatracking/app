@@ -13,7 +13,7 @@ import LogEntryForm from '~/components/log_entries/log_entry_form.vue'
  * an entry does not become a reading.
  */
 const props = defineProps<{
-  vivarium: Pick<Data.Vivarium, 'id'>
+  vivarium: Pick<Data.Vivarium, 'id' | 'volumeLiters'>
   /**
    * The entry being edited, null when the window is closed.
    */
@@ -34,11 +34,15 @@ const { t } = useI18n()
 const choice = ref<string | null>(null)
 const occurredAt = ref<string>()
 
+/**
+ * Filled when an entry is opened, not at each visit: a refused form
+ * sends the same entry again and must keep what was entered.
+ */
 watch(
-  () => props.entry,
-  (entry) => {
-    choice.value = entry?.category ?? null
-    occurredAt.value = entry?.localOccurredAt
+  () => props.entry?.id,
+  () => {
+    choice.value = props.entry?.category ?? null
+    occurredAt.value = props.entry?.localOccurredAt
   },
   { immediate: true }
 )
@@ -53,7 +57,7 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
     @update:open="(open) => open || emit('close')"
   >
     <div v-if="props.entry" class="flex min-h-0 flex-1 flex-col gap-4">
-      <EntryChoice v-model="choice" :categories="props.categories" />
+      <EntryChoice v-model="choice" :categories="props.categories" :label="t('log.filter.label')" />
       <LogEntryForm
         v-if="category"
         :key="`${props.entry.id}-${category.code}`"

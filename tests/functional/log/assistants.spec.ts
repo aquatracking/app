@@ -599,6 +599,30 @@ test.group('Assistants: log', (group) => {
     assert.deepEqual(await entriesOf(vivarium), ['2026-01-15T18:00:00Z top_off'])
   })
 
+  test('LOG-33 create_log_entry takes an empty text as an absent field', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const { token } = await connectApp(user)
+
+    const { data } = await callTool(client, token, 'create_log_entry', {
+      vivariumId: vivarium.id,
+      category: 'water_change',
+      occurredAt: '2026-01-15T18:00',
+      volumeLiters: 20,
+      productName: '',
+      doseUnit: '',
+      task: ' ',
+      comment: '',
+    })
+
+    assert.deepInclude(data, { volumeLiters: 20, comment: null })
+    assert.deepEqual(await entriesOf(vivarium), [
+      '2026-01-15T18:00:00Z water_change volumeLiters=20',
+    ])
+  })
+
   test('LOG-42 list_log_suggestions returns the products, with the dose and unit the form pre-fills on this vivarium, and the tasks, with the read right', async ({
     client,
     assert,
@@ -608,6 +632,8 @@ test.group('Assistants: log', (group) => {
     const neighbour = await UserFactory.create()
     const { vivarium: hidden } = await vivariumWithLog({}, neighbour)
     const { vivarium: left } = await vivariumWithLog({}, neighbour)
+    const membership = await VivariumMember.create({ vivariumId: left.id, userId: user.id })
+    await membership.delete()
     const { token } = await connectApp(user, ['read'])
     await storeEntry(vivarium, user, 'product', '2026-01-12T08:00:00Z', {
       productName: 'Easy-Life Profito',

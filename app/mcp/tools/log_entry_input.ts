@@ -49,7 +49,7 @@ export interface LogEntryInput {
  * Validates an entry of an assistant with the validator of the entry
  * form (docs/features/13-log.md): the same rules and messages, in the
  * language of the user. Numbers are sent to it as the text of the form
- * fields.
+ * fields, and an empty text as an absent field, as the form does.
  */
 export function validateLogEntry(
   context: AssistantContext,
@@ -58,8 +58,17 @@ export function validateLogEntry(
   entry?: LogEntry
 ) {
   const text = (value?: number) => (value === undefined ? undefined : String(value))
+  const filled = (value?: string) => (value?.trim() === '' ? undefined : value)
   return logEntryValidator.validate(
-    { ...input, volumeLiters: text(input.volumeLiters), dose: text(input.dose) },
+    {
+      ...input,
+      volumeLiters: text(input.volumeLiters),
+      dose: text(input.dose),
+      productName: filled(input.productName),
+      doseUnit: filled(input.doseUnit),
+      task: filled(input.task),
+      comment: filled(input.comment),
+    },
     {
       meta: {
         timezone: context.timezone,

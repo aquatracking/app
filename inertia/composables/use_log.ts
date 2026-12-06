@@ -81,6 +81,25 @@ export function useLog() {
   }
 
   /**
+   * Share of the net volume of the vivarium a water change renews, as
+   * LogEntry.waterChangePercent computes it for a saved entry: whole
+   * percent, half rounded up, 0 below 1 %, null without volume.
+   */
+  function waterChangePercent(volumeLiters: number, vivariumVolumeLiters: number | null) {
+    if (vivariumVolumeLiters === null) return null
+    const changed = Math.round(volumeLiters * 100)
+    const total = Math.round(vivariumVolumeLiters * 10)
+    return changed * 10 < total ? 0 : Math.floor((changed * 20 + total) / (total * 2))
+  }
+
+  /**
+   * "33 %", or "< 1 %" for 0.
+   */
+  function percentLabel(percent: number) {
+    return percent === 0 ? t('log.percent_below_one') : t('log.percent', { percent })
+  }
+
+  /**
    * The fields of an entry on one line: "20 L · 33 %", "1,5 L",
    * "Easy-Life Profito · 5 mL", "Rinçage du préfiltre". Null without any.
    * The share of a water change is computed by the server; 0 stands for
@@ -94,11 +113,7 @@ export function useLog() {
       parts.push(t('log.volume', { volume: formatQuantity(entry.volumeLiters) }))
     }
     if (entry.waterChangePercent !== null) {
-      parts.push(
-        entry.waterChangePercent === 0
-          ? t('log.percent_below_one')
-          : t('log.percent', { percent: entry.waterChangePercent })
-      )
+      parts.push(percentLabel(entry.waterChangePercent))
     }
     if (entry.dose !== null && entry.doseUnit !== null) {
       parts.push(`${formatQuantity(entry.dose)} ${unitLabel(entry.doseUnit, entry.dose)}`)
@@ -134,6 +149,8 @@ export function useLog() {
     inputQuantity,
     unitLabel,
     entryDetails,
+    waterChangePercent,
+    percentLabel,
     dayLabel,
     timeLabel,
   }

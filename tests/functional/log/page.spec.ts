@@ -226,17 +226,17 @@ test.group('Log page', (group) => {
     const percents = entries.map((entry) => entry.waterChangePercent)
     assert.deepEqual(percents, [150, 35, 0, 1])
     assert.deepEqual(renderedEntries(await logPage(client, user, vivarium)), [
-      "Changement d'eau 90 L · 150 % 18:00",
-      "Changement d'eau 20,7 L · 35 % 17:00",
-      "Changement d'eau 0,4 L · < 1 % 16:00",
-      "Changement d'eau 0,6 L · 1 % 15:00",
+      "Changement d'eau – 90 L · 150 % 18:00",
+      "Changement d'eau – 20,7 L · 35 % 17:00",
+      "Changement d'eau – 0,4 L · < 1 % 16:00",
+      "Changement d'eau – 0,6 L · 1 % 15:00",
     ])
 
     vivarium.volumeLiters = 120
     await vivarium.save()
     assert.equal(
       renderedEntries(await logPage(client, user, vivarium))[0],
-      "Changement d'eau 90 L · 75 % 18:00"
+      "Changement d'eau – 90 L · 75 % 18:00"
     )
   })
 
@@ -383,14 +383,14 @@ test.group('Log page', (group) => {
       )
 
     const english = await logPage(client, user, vivarium)
-    assert.deepEqual(renderedEntries(english), ['Water change 20 L · 33% 6:00 PM'])
+    assert.deepEqual(renderedEntries(english), ['Water change – 20 L · 33% 6:00 PM'])
     assert.include(renderedButtons(english), 'New entry')
     assert.deepEqual(await refusal(), ['This field is required'])
 
     user.locale = 'fr'
     await user.save()
     const french = await logPage(client, user, vivarium)
-    assert.deepEqual(renderedEntries(french), ["Changement d'eau 20 L · 33 % 18:00"])
+    assert.deepEqual(renderedEntries(french), ["Changement d'eau – 20 L · 33 % 18:00"])
     assert.include(renderedButtons(french), 'Nouvelle entrée')
     assert.deepEqual(await refusal(), ['Ce champ est obligatoire'])
   })

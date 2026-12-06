@@ -12,6 +12,10 @@ import { LOG_ICONS, READING_CHOICE, useLog } from '~/composables/use_log'
 const props = defineProps<{
   categories: Data.LogCategory[]
   withReading?: boolean
+  /**
+   * Accessible name of the group, "What do you want to add?" by default.
+   */
+  label?: string
 }>()
 const choice = defineModel<string | null>({ required: true })
 
@@ -20,7 +24,7 @@ const { categoryLabel } = useLog()
 </script>
 
 <template>
-  <div role="group" :aria-label="t('log.choice')" class="flex flex-wrap gap-2 px-1">
+  <div role="group" :aria-label="props.label ?? t('log.choice')" class="flex flex-wrap gap-2 px-1">
     <Button
       v-for="code in [
         ...(props.withReading ? [READING_CHOICE] : []),

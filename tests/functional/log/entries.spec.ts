@@ -50,7 +50,7 @@ test.group('Log entries: creation and validation', (group) => {
     assert.equal(entry.volumeLiters, 20.5)
     assert.equal(entry.authorId, user.id)
     assert.deepEqual(renderedEntries(await logPage(client, user, vivarium)), [
-      "Changement d'eau 20,5 L · 34 % 18:00",
+      "Changement d'eau – 20,5 L · 34 % 18:00",
     ])
 
     for (const volumeLiters of ['20.5', '20,500']) {
@@ -80,7 +80,7 @@ test.group('Log entries: creation and validation', (group) => {
     })
 
     assert.deepEqual(renderedEntries(await logPage(client, user, vivarium)), [
-      "Changement d'eau 20,5 L 18:00",
+      "Changement d'eau – 20,5 L 18:00",
     ])
   })
 
@@ -290,17 +290,17 @@ test.group('Log entries: creation and validation', (group) => {
       '2026-01-15T18:00:00Z product productName=Easy-Life Profito dose=5.5 doseUnit=ml',
     ])
     assert.deepEqual(renderedEntries(await logPage(client, user, vivarium)), [
-      'Ajout de produit Easy-Life Profito · 5,5 mL 18:00',
-      'Ajout de produit JBL Ferropol · 1 goutte 17:00',
-      'Ajout de produit Seachem Flourish · 3 gouttes 16:00',
+      'Ajout de produit – Easy-Life Profito · 5,5 mL 18:00',
+      'Ajout de produit – JBL Ferropol · 1 goutte 17:00',
+      'Ajout de produit – Seachem Flourish · 3 gouttes 16:00',
     ])
 
     user.locale = 'en'
     await user.save()
     assert.deepEqual(renderedEntries(await logPage(client, user, vivarium)), [
-      'Product dosing Easy-Life Profito · 5.5 mL 6:00 PM',
-      'Product dosing JBL Ferropol · 1 drop 5:00 PM',
-      'Product dosing Seachem Flourish · 3 drops 4:00 PM',
+      'Product dosing – Easy-Life Profito · 5.5 mL 6:00 PM',
+      'Product dosing – JBL Ferropol · 1 drop 5:00 PM',
+      'Product dosing – Seachem Flourish · 3 drops 4:00 PM',
     ])
   })
 
@@ -361,6 +361,13 @@ test.group('Log entries: creation and validation', (group) => {
       ['This time does not exist in your time zone (change to summer time)'],
     ])
     assert.deepEqual(await entriesOf(vivarium), [])
+
+    /**
+     * The set-up date is compared with the local date: half past midnight
+     * in Paris on that day is still the day before in UTC.
+     */
+    await postEntry(client, user, vivarium, { category: 'pruning', occurredAt: '2025-01-01T00:30' })
+    assert.deepEqual(await entriesOf(vivarium), ['2024-12-31T23:30:00Z pruning'])
   })
 
   test('LOG-8 an entry is stored at its minute, an ambiguous time at its first occurrence', async ({
@@ -466,7 +473,7 @@ test.group('Log entries: creation and validation', (group) => {
       '2026-01-15T18:00:00Z top_off volumeLiters=1.5',
     ])
     assert.deepEqual(renderedEntries(await logPage(client, user, vivarium)), [
-      "Compensation d'évaporation 1,5 L 18:00",
+      "Compensation d'évaporation – 1,5 L 18:00",
       "Compensation d'évaporation 17:00",
     ])
   })
@@ -545,7 +552,7 @@ test.group('Log entries: creation and validation', (group) => {
       '2026-01-15T18:00:00Z maintenance task=Rinçage du préfiltre',
     ])
     assert.deepEqual(renderedEntries(await logPage(client, user, vivarium)), [
-      'Entretien Rinçage du préfiltre 18:00',
+      'Entretien – Rinçage du préfiltre 18:00',
     ])
   })
 })

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { router } from '@inertiajs/vue3'
+import { computed, onMounted, ref, watch } from 'vue'
+import { router, usePage } from '@inertiajs/vue3'
 import { Form } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Input } from '~/components/ui/input'
@@ -21,7 +21,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '~/c
  * are those of the window that holds it.
  */
 const props = defineProps<{
-  vivarium: Pick<Data.Vivarium, 'id'>
+  vivarium: Pick<Data.Vivarium, 'id' | 'volumeLiters'>
   category: Data.LogCategory
   doseUnits: string[]
   entry?: Data.LogEntry
@@ -47,13 +47,51 @@ const emit = defineEmits<{ success: []; cancel: [] }>()
 
 const { t } = useI18n()
 const { localNow } = useMeasures()
-const { categoryLabel, inputQuantity, unitLabel } = useLog()
+const {
+  categoryLabel,
+  formatQuantity,
+  inputQuantity,
+  percentLabel,
+  unitLabel,
+  waterChangePercent,
+} = useLog()
 
 if (occurredAt.value === undefined) {
   occurredAt.value = props.entry?.localOccurredAt ?? localNow()
 }
 
 const has = (field: string) => field in props.category.fields
+
+/**
+ * Share of the vivarium the volume being entered renews, shown under
+ * the field of a water change: null for another category, a vivarium
+ * without volume or a volume that is not a positive number.
+ */
+const volume = ref(inputQuantity(props.entry?.volumeLiters ?? null))
+const volumeShare = computed(() => {
+  const liters = Number(volume.value.trim().replace(',', '.'))
+  if (props.category.code !== 'water_change' || volume.value.trim() === '' || !(liters > 0)) {
+    return null
+  }
+  const percent = waterChangePercent(liters, props.vivarium.volumeLiters)
+  return percent === null ? null : percentLabel(percent)
+})
+
+/**
+ * Fields of the entry the new category does not have: they are cleared
+ * when it is saved. The volume is kept between a water change and a
+ * top-off.
+ */
+const clearsFields = computed(() => {
+  const entry = props.entry
+  return (
+    entry !== undefined &&
+    entry.category !== props.category.code &&
+    (['volumeLiters', 'productName', 'dose', 'task'] as const).some(
+      (field) => entry[field] !== null && !has(field)
+    )
+  )
+})
 
 const productName = ref(props.entry?.productName ?? '')
 const dose = ref(inputQuantity(props.entry?.dose ?? null))
@@ -64,7 +102,10 @@ const doseUnit = ref<string>(props.entry?.doseUnit ?? '')
  * already filled being left as it is.
  */
 function prefillDose() {
-  const suggestion = props.productSuggestions?.find(({ name }) => name === productName.value)
+  const entered = productName.value.trim().toLocaleLowerCase()
+  const suggestion = props.productSuggestions?.find(
+    ({ name }) => name.toLocaleLowerCase() === entered
+  )
   if (!suggestion) return
   if (dose.value.trim() === '' && suggestion.dose !== null) {
     dose.value = inputQuantity(suggestion.dose)
@@ -73,13 +114,15 @@ function prefillDose() {
     doseUnit.value = suggestion.doseUnit
   }
 }
+watch(productName, prefillDose)
 
 /**
  * The suggestions are not sent with the page: each is loaded once its
  * category is chosen. Without network, the field stays a free one,
- * without the "no connection" notification.
+ * without the "no connection" notification. A refused form reloads the
+ * page without them: they are loaded again.
  */
-onMounted(() => {
+function loadSuggestions() {
   const missing = [
     ...(has('productName') && props.productSuggestions === undefined ? ['productSuggestions'] : []),
     ...(has('task') && props.taskSuggestions === undefined ? ['taskSuggestions'] : []),
@@ -87,7 +130,14 @@ onMounted(() => {
   if (missing.length > 0) {
     router.reload({ only: missing, onNetworkError: () => false })
   }
-})
+}
+onMounted(loadSuggestions)
+watch(
+  () => [props.productSuggestions, props.taskSuggestions],
+  () => {
+    if (Object.keys(usePage().props.errors ?? {}).length > 0) loadSuggestions()
+  }
+)
 </script>
 
 <template>
@@ -137,8 +187,8 @@ onMounted(() => {
         </FieldLabel>
         <Input
           id="log-volume"
+          v-model="volume"
           name="volumeLiters"
-          :default-value="inputQuantity(props.entry?.volumeLiters ?? null)"
           type="text"
           inputmode="decimal"
           autocomplete="off"
@@ -147,6 +197,12 @@ onMounted(() => {
         />
         <FieldDescription v-if="props.category.fields.volumeLiters === 'optional'">{{
           t('log.form.volume_added_hint')
+        }}</FieldDescription>
+        <FieldDescription v-if="volumeShare" data-volume-share>{{
+          t('log.form.volume_share', {
+            percent: volumeShare,
+            volume: formatQuantity(props.vivarium.volumeLiters!),
+          })
         }}</FieldDescription>
         <FieldError :errors="[errors.volumeLiters]" />
       </Field>
@@ -163,7 +219,6 @@ onMounted(() => {
           maxlength="100"
           required
           :aria-invalid="!!errors.productName"
-          @input="prefillDose"
         />
         <datalist id="log-product-suggestions">
           <option
@@ -250,10 +305,7 @@ onMounted(() => {
         <FieldError :errors="[errors.comment]" />
       </Field>
 
-      <p
-        v-if="props.entry && props.entry.category !== props.category.code"
-        class="text-sm text-muted-foreground"
-      >
+      <p v-if="props.entry && clearsFields" class="text-sm text-muted-foreground">
         {{ t('log.form.category_change', { category: categoryLabel(props.entry.category) }) }}
       </p>
     </FieldGroup>

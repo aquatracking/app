@@ -166,9 +166,10 @@ function filter(category: string) {
           <div class="flex min-w-0 flex-1 flex-col gap-0.5">
             <p class="flex flex-wrap items-baseline gap-x-2">
               <span class="font-medium">{{ categoryLabel(entry.category) }}</span>
-              <span v-if="entryDetails(entry)" class="min-w-0 break-words" data-details>{{
-                entryDetails(entry)
-              }}</span>
+              <template v-if="entryDetails(entry)">
+                <span class="text-muted-foreground" aria-hidden="true">–</span>
+                <span class="min-w-0 break-words" data-details>{{ entryDetails(entry) }}</span>
+              </template>
               <time :datetime="entry.occurredAt" class="text-sm text-muted-foreground">{{
                 timeLabel(entry.occurredAt)
               }}</time>

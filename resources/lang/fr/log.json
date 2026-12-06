@@ -48,6 +48,7 @@
     "volume_changed": "Volume changé (L)",
     "volume_added": "Volume ajouté (L)",
     "volume_added_hint": "Laissez vide si vous avez complété jusqu'au niveau sans mesurer.",
+    "volume_share": "Soit {percent} du bac ({volume} L).",
     "optional": "facultatif",
     "product": "Produit",
     "dose": "Dose",

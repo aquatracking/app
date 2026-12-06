@@ -26,7 +26,7 @@ import LogEntryForm from '~/components/log_entries/log_entry_form.vue'
  * entry": the categories only, opened on that of the filter.
  */
 const props = defineProps<{
-  vivarium: Pick<Data.Vivarium.Variants['forViewer'], 'id' | 'isOwner'>
+  vivarium: Pick<Data.Vivarium.Variants['forViewer'], 'id' | 'isOwner' | 'volumeLiters'>
   categories: Data.LogCategory[]
   doseUnits: string[]
   readingFields?: Data.MeasureTypeDefinition[]

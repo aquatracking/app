@@ -100,14 +100,21 @@ export class LogEntryService {
       .orderBy('day', 'desc')
       .offset((page - 1) * DAYS_PER_PAGE)
       .limit(DAYS_PER_PAGE)
+    /**
+     * Entries deleted since the days were counted: the page is past the
+     * last one.
+     */
+    if (days.length === 0) {
+      return { ...empty, lastPage, totalDays }
+    }
 
     /**
-     * The next day is added in the zone: a local day lasts 23 to 25
-     * hours.
+     * The next day is added in the zone, before its start is taken: a
+     * local day lasts 23 to 25 hours, and may not start at midnight.
      */
-    const startOf = (date: string) => DateTime.fromISO(date, { zone: timezone }).startOf('day')
-    const from = startOf(days.at(-1)!.day)
-    const to = startOf(days[0].day).plus({ days: 1 })
+    const local = (date: string) => DateTime.fromISO(date, { zone: timezone })
+    const from = local(days.at(-1)!.day).startOf('day')
+    const to = local(days[0].day).plus({ days: 1 }).startOf('day')
     const entries = await LogEntry.query()
       .where('vivarium_id', vivarium.id)
       .if(category, (query) => query.where('category', category!))

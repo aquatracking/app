@@ -59,6 +59,8 @@ async function vivariumsAround() {
   await archived.save()
   const { vivarium: hidden } = await vivariumWithLog({}, neighbour)
   const { vivarium: left } = await vivariumWithLog({}, neighbour)
+  const membership = await VivariumMember.create({ vivariumId: left.id, userId: user.id })
+  await membership.delete()
   return { user, neighbour, own, shared, archived, hidden, left }
 }
 

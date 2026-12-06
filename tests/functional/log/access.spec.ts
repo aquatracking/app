@@ -119,7 +119,9 @@ test.group('Log access', (group) => {
     await VivariumMember.create({ vivariumId: vivarium.id, userId: member.id })
     await storeEntry(vivarium, owner, 'pruning', '2026-01-15T16:00:00Z')
     const fromMember = await storeEntry(vivarium, member, 'pruning', '2026-01-15T17:00:00Z')
+    const membership = await VivariumMember.create({ vivariumId: vivarium.id, userId: former.id })
     const fromFormer = await storeEntry(vivarium, former, 'pruning', AT)
+    await membership.delete()
 
     await deleteAccount(client, admin, member)
     await deleteAccount(client, admin, former)
