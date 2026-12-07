@@ -28,6 +28,8 @@ export interface MeasureOverview {
   dueTypes: string[]
 }
 
+type RangesAndSchedule = TargetRange & Schedule
+
 /**
  * Operations on the tracked measures of a vivarium, callable outside HTTP
  * (docs/features/05-tracked-measures.md). The caller authorizes with
@@ -36,8 +38,6 @@ export interface MeasureOverview {
  * checks again under lock that the vivarium is not archived, against a
  * concurrent archiving.
  */
-type RangesAndSchedule = TargetRange & Schedule
-
 @inject()
 export class TrackedMeasureService {
   constructor(protected catalog: MeasureTypeCatalog) {}

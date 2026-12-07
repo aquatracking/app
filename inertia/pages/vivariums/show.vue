@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, ref } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import { ListChecks } from '@lucide/vue'
 import AppLayout from '~/layouts/app.vue'
@@ -49,24 +49,21 @@ const { profileLabel, ageLabel, volumeLabel } = useVivarium()
  * Whether the "Add" window is open. "?add=reading", from a line of the
  * "To do" list of the home page (docs/features/14-measure-schedule.md),
  * opens it on arrival: read once mounted, so that SSR and hydration
- * match, and ignored on an archived vivarium, which has no window.
+ * match, and ignored on an archived vivarium, which has no window. It is
+ * removed from the URL as soon as it is read, keeping the state of
+ * Inertia: a reload, or going back after the reading is saved (the
+ * redirection adds an entry to the history), does not open the window
+ * again.
  */
 const adding = ref(false)
 onMounted(() => {
-  const add = new URLSearchParams(window.location.search).get('add')
-  adding.value = add === 'reading' && !props.vivarium.isArchived
-})
-
-/**
- * Closing the window removes "?add=" from the URL, keeping the state of
- * Inertia, so that a reload or going back does not open it again.
- */
-watch(adding, (open) => {
   const url = new URL(window.location.href)
-  if (!open && url.searchParams.has('add')) {
-    url.searchParams.delete('add')
-    window.history.replaceState(window.history.state, '', url)
+  if (!url.searchParams.has('add')) {
+    return
   }
+  adding.value = url.searchParams.get('add') === 'reading' && !props.vivarium.isArchived
+  url.searchParams.delete('add')
+  window.history.replaceState(window.history.state, '', url)
 })
 </script>
 
