@@ -25,7 +25,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 | Journal : consultation, création, modification, suppression ([13](13-log.md)) | oui | oui |
 | Voir la page « Partage » | oui | oui |
 | Modifier le vivarium (formulaire, image) | oui | non |
-| Mesures suivies : page, ajout, retrait, ordre ([05](05-tracked-measures.md)), plage cible et limites d'alerte ([10](10-target-ranges.md)) | oui | non |
+| Mesures suivies : page, ajout, retrait, ordre ([05](05-tracked-measures.md)), plage cible et limites d'alerte ([10](10-target-ranges.md)), rythme et péremption ([14](14-measure-schedule.md)) | oui | non |
 | Archiver, désarchiver | oui | non |
 | Ajouter ou retirer un membre | oui | non |
 | Capteurs : voir, supprimer leurs mesures / les gérer ([12](12-sensors.md#ce-que-chacun-peut-faire)) | oui / oui | oui / non |
@@ -33,7 +33,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 
 - Toute route passe par `VivariumPolicy` ([architecture](../architecture.md)) :
   - un utilisateur qui n'est ni propriétaire ni membre reçoit **404**, comme pour un vivarium qui n'existe pas : son existence n'est pas révélée ;
-  - un membre qui tente une action du propriétaire est **refusé** (refus 403 de la policy) avec la notification « Réservé au propriétaire du bac » sur la page précédente, comme un changement sur un bac archivé : envoi de formulaire comme ouverture d'une page (modification, mesures suivies et leurs plages cibles). Rien n'est modifié. Les boutons et les liens de ces actions sont masqués pour un membre ;
+  - un membre qui tente une action du propriétaire est **refusé** (refus 403 de la policy) avec la notification « Réservé au propriétaire du bac » sur la page précédente, comme un changement sur un bac archivé : envoi de formulaire comme ouverture d'une page (modification, mesures suivies, leurs plages cibles, leur rythme et leur péremption). Rien n'est modifié. Les boutons et les liens de ces actions sont masqués pour un membre ;
   - sur un vivarium archivé, le refus d'une action est celui du bac archivé ([04](04-vivariums.md)), sauf pour une action réservée au propriétaire tentée par un membre : le refus « réservé au propriétaire » passe avant.
 - L'action de la policy qui autorise les relevés est distincte de celle qui autorise la modification du vivarium : la première est ouverte aux membres, la seconde réservée au propriétaire.
 - L'appartenance est vérifiée à chaque requête, par une requête sur `vivarium_members` (jamais une par vivarium d'une liste). Une requête autorisée avant le retrait d'un membre peut aboutir pendant ce retrait : le retrait ne vaut que pour les requêtes suivantes.
@@ -63,7 +63,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 ### Accueil et en-tête
 - L'accueil liste les vivariums en service dont l'utilisateur est propriétaire **ou membre**, mêlés et triés par nom ([04](04-vivariums.md)). « Archivés » fait de même pour les vivariums archivés.
 - Une carte d'un vivarium partagé avec l'utilisateur porte « Partagé par » et le nom du propriétaire. Une carte d'un vivarium que l'utilisateur partage porte « Partagé avec N personnes ». Les deux se calculent dans la requête de la liste, sans requête par vivarium.
-- L'en-tête du tableau de bord porte les mêmes mentions. Pour un membre, les sections « Paramètres suivis » et « Réglages » de la barre latérale et « Désarchiver » sont masqués. Sur la page graphe, « Plages » est masqué de même ([10](10-target-ranges.md)).
+- L'en-tête du tableau de bord porte les mêmes mentions. Pour un membre, les sections « Paramètres suivis » et « Réglages » de la barre latérale et « Désarchiver » sont masqués. Sur la page graphe, « Plages » (« Plages et rythme » depuis la [14](14-measure-schedule.md)) est masqué de même ([10](10-target-ranges.md)).
 
 ### Dates et fuseaux
 - Chacun voit les dates et heures dans son propre fuseau ([CONTEXT](../CONTEXT.md#instance-et-utilisateurs)) : un relevé saisi par un membre apparaît à la même heure absolue pour tous.
@@ -98,7 +98,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 - **SHR-3** Deux ajouts simultanés du même email créent un seul membre ; l'autre ajout est refusé avec la notification « membre déjà présent ».
 - **SHR-4** Un utilisateur qui n'est ni propriétaire ni membre, administrateur compris, reçoit 404 sur toutes les routes du vivarium, page « Partage » et routes des membres comprises.
 - **SHR-5** Un membre crée, modifie et supprime un relevé du vivarium.
-- **SHR-6** Un membre qui envoie une modification du vivarium, un changement ou un retrait d'image, un changement des mesures suivies (ajout, retrait, ordre, plage cible), un archivage, un désarchivage, un ajout ou un retrait de membre, ou qui ouvre la page de modification ou celle des mesures suivies, est renvoyé sur la page précédente avec la notification « Réservé au propriétaire du bac », et rien n'est modifié. Le tableau de bord ne lui montre ni « Modifier », ni « Archiver », ni « Paramètres suivis », et la page graphe ne lui montre pas « Plages ».
+- **SHR-6** Un membre qui envoie une modification du vivarium, un changement ou un retrait d'image, un changement des mesures suivies (ajout, retrait, ordre, plage cible, rythme, péremption), un archivage, un désarchivage, un ajout ou un retrait de membre, ou qui ouvre la page de modification ou celle des mesures suivies, est renvoyé sur la page précédente avec la notification « Réservé au propriétaire du bac », et rien n'est modifié. Le tableau de bord ne lui montre ni « Modifier », ni « Archiver », ni « Paramètres suivis », et la page graphe ne lui montre pas « Plages et rythme ».
 - **SHR-7** La page « Partage » rendue par le serveur (SSR) liste le propriétaire et les membres avec leur nom et leur date d'entrée ; elle contient les emails des membres pour le propriétaire, et aucun email pour un membre.
 - **SHR-8** Le propriétaire qui retire un membre lui coupe l'accès : ses requêtes suivantes sur le vivarium répondent 404, et les relevés qu'il a saisis restent. Retirer un identifiant qui n'est pas un membre de ce vivarium répond 404 et ne supprime rien.
 - **SHR-9** Un membre qui quitte le vivarium est renvoyé sur l'accueil, où le vivarium n'apparaît plus, et n'y a plus accès. Le propriétaire qui tente de quitter son vivarium est refusé avec une notification, et reste propriétaire.

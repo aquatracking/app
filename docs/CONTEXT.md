@@ -58,13 +58,13 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Réglages** (`vivariums.edit`) — Section d'un vivarium réservée au propriétaire : ses informations, son image et, en zone sensible, l'archivage. Libellés : « réglages » (fr), « settings » (en). Le code garde `edit` : ce n'est pas une entité.
 
-**Tuile** (`Tile`) — Carré du tableau de bord pour une mesure suivie : dernière valeur, ancienneté, variation, mini-courbe et, si la mesure suivie en a un, état.
+**Tuile** (`Tile`) — Carré du tableau de bord pour une mesure suivie : dernière valeur, ancienneté, variation, mini-courbe et, si la mesure suivie en a, pastille de l'état et marque du niveau (à mesurer, périmée), sur une même ligne. Quand la grille n'a qu'une colonne, la tuile est compacte : mêmes informations, sans la mini-courbe.
 
 **Mini-courbe** (`Tile.sparkline`) — Petite courbe sans axes d'une tuile : les mesures des 30 derniers jours, sur un axe temporel qui couvre toute la plage `30d`, affichée à partir de 2 mesures. Au-delà de 100 mesures (capteur), des moyennes de 12 heures.
 
 ## Mesures
 
-**Type de mesure** (`MeasureType`) — Paramètre mesurable : température, pH, nitrites… Les types forment un **catalogue fixe** défini dans le code ; les utilisateurs ne peuvent pas en créer. Chaque type a un code stable (`temperature`, `ph`, `no2`…), une unité, une précision maximale (nombre de décimales accepté à la saisie) et des bornes de plausibilité. L'interface dit « paramètre » (en anglais « parameter ») : c'est un **libellé d'interface**, le code garde `MeasureType` et les règles, données et critères d'acceptation des specs « type de mesure ». Les objectifs et récits utilisateur des specs, écrits du point de vue de l'utilisateur, emploient les libellés d'interface (« paramètre », « bac »).
+**Type de mesure** (`MeasureType`) — Paramètre mesurable : température, pH, nitrites… Les types forment un **catalogue fixe** défini dans le code ; les utilisateurs ne peuvent pas en créer. Chaque type a un code stable (`temperature`, `ph`, `no2`…), une unité, une précision maximale (nombre de décimales accepté à la saisie) et des bornes de plausibilité. Il a un libellé (« Nitrates (NO₃) ») et un **libellé court** (« NO₃ »), employé là où plusieurs types sont cités sur une ligne ([14](features/14-measure-schedule.md)). L'interface dit « paramètre » (en anglais « parameter ») : c'est un **libellé d'interface**, le code garde `MeasureType` et les règles, données et critères d'acceptation des specs « type de mesure ». Les objectifs et récits utilisateur des specs, écrits du point de vue de l'utilisateur, emploient les libellés d'interface (« paramètre », « bac »).
 
 **Catalogue** (`app/catalog/measure_types.ts`) — La source unique des types de mesure et des mesures suivies par défaut pour chaque profil. Synchronisé en base à chaque déploiement. Aucune entrée n'en est jamais retirée : un type qui ne doit plus être proposé y reste indéfiniment, marqué **retiré** (`retired`), et garde ses règles (bornes, décimales), qu'il ait des mesures ou non. Un code présent en base et absent du catalogue est donc toujours une erreur ([ADR 0005](adr/0005-catalogue-types-de-mesure-fixe.md)).
 
@@ -87,6 +87,18 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 **Valeurs recommandées** (`recommended`, du catalogue) — Plage cible et limites d'alerte proposées par le catalogue pour un type de mesure et un type d'eau, seulement là où elles ne dépendent pas des espèces (toxiques, chimie de l'eau de mer). Copiées dans la mesure suivie quand elle est créée (création du vivarium ou ajout), puis propres à l'utilisateur : changer le catalogue ne modifie pas les plages déjà enregistrées.
 
 **État** (`TargetStatus`) — Situation de la dernière valeur d'une mesure suivie par rapport à sa plage cible et à ses limites d'alerte, bornes comprises : **dans la cible** (`on_target`), **à surveiller** (`watch`, hors de la plage cible mais dans les limites d'alerte) ou **hors limites** (`alert`, au-delà d'une limite d'alerte). Une borne absente ne limite pas ce côté ; sans aucune borne, la mesure suivie n'a pas d'état. Libellés : « dans la cible », « à surveiller », « hors limites » (fr) ; « on target », « watch », « out of limits » (en).
+
+**Rythme** (`TrackedMeasure.measureEveryDays`) — Durée, en jours, au bout de laquelle une mesure suivie est à mesurer de nouveau (« tous les 7 jours »). Propre à chaque mesure suivie et facultatif : le catalogue donne un rythme par défaut pour chaque type de mesure, calé sur un bac rodé, copié dans la mesure suivie à sa création, puis propre à l'utilisateur. C'est le pendant, dans le temps, de la plage cible. Libellés : « à mesurer tous les N jours » (fr), « measure every N days » (en).
+
+**Échéance** (`dueAt`) — Instant auquel une mesure suivie est à mesurer de nouveau : l'instant de sa dernière valeur plus son rythme. Toute mesure la repousse, qu'elle vienne d'un relevé ou d'un capteur.
+
+**Péremption** (`TrackedMeasure.staleAfterDays`) — Durée, en jours, au-delà de laquelle la dernière valeur d'une mesure suivie est trop ancienne pour dire comment va le bac. Facultative, jamais plus courte que le rythme ; valeur par défaut donnée par le catalogue, comme le rythme. C'est le pendant, dans le temps, des limites d'alerte. Elle ne change pas l'**état** de la mesure suivie : une valeur périmée garde le sien. Libellés : « périmée après N jours » (fr), « stale after N days » (en). Ce n'est pas non plus le silence d'un capteur, qui signale un appareil en panne et non un test à refaire.
+
+**Niveau** (`DueStatus`) — Situation d'une mesure suivie par rapport à son rythme et à sa péremption, calculée à l'instant où on la lit : **à mesurer** (`due`, échéance atteinte, ou rythme défini et encore aucune mesure) ou **périmée** (`stale`, péremption de la dernière valeur atteinte ; jamais pour une mesure suivie sans mesure). Sans durée, pas de niveau ; un vivarium archivé n'en a aucun. Distinct de l'**état**, qui compare la valeur à ses plages : une mesure suivie peut avoir les deux. Sans rapport avec le niveau d'eau d'une compensation d'évaporation. Dans l'interface, un niveau est montré par une **marque** : une icône et son libellé, sans les couleurs d'état. Libellés : « à mesurer », « périmée », au pluriel « périmées » (fr) ; « due », « stale » (en).
+
+**Durées par défaut** (`schedule`, du catalogue) — Rythme et péremption proposés par le catalogue pour un type de mesure, calés sur un bac rodé. Copiées dans la mesure suivie quand elle est créée, puis propres à l'utilisateur, comme les valeurs recommandées. Libellés : « durées par défaut » (fr), « default schedule » (en). En anglais, « schedule » désigne le rythme et la péremption ensemble : le dialogue « Plages et rythme » est « Ranges and schedule ».
+
+**À faire** (`todo`) — Liste de l'accueil : une ligne par vivarium en service qui a au moins une mesure suivie à mesurer ou périmée, avec ses types ; la carte du vivarium en donne seulement le nombre. Libellés : « à faire » (fr), « to do » (en).
 
 **Historique** (`measures.index`) — Liste des relevés d'un vivarium, du plus récent au plus ancien, filtrable par type de mesure. Un filtre de **source** y montre à la place les mesures d'un capteur ou de tous, une par ligne.
 
@@ -124,7 +136,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Application connectée** (`ConnectedApp`) — Autorisation qu'un utilisateur a donnée à un client d'assistant (claude.ai, chatgpt.com…) d'accéder à ses vivariums. Une seule par utilisateur et par client : se reconnecter la remplace. Porte des droits d'accès, une date de création et une dernière utilisation ; expire après 90 jours sans usage ; l'utilisateur peut la révoquer. Un administrateur ne voit pas celles des autres utilisateurs. Libellés : « application connectée » (fr), « connected app » (en).
 
-**Droits d'accès** (`ConnectedApp.scopes`) — `read` (lire vivariums, dernières valeurs, historique, séries, journal) ou `read` et `write` (en plus, créer un relevé ou une entrée du journal, modifier l'un ou l'autre sans rien en retirer et, sur les vivariums dont l'utilisateur est propriétaire, régler les plages cibles et limites d'alerte). Valent pour tous les vivariums de l'utilisateur, ceux dont il est propriétaire comme ceux dont il est membre, archivés compris en lecture. Libellés : « lecture seule », « lecture et saisie » (fr) ; « read only », « read and write » (en).
+**Droits d'accès** (`ConnectedApp.scopes`) — `read` (lire vivariums, dernières valeurs, historique, séries, journal) ou `read` et `write` (en plus, créer un relevé ou une entrée du journal, modifier l'un ou l'autre sans rien en retirer et, sur les vivariums dont l'utilisateur est propriétaire, régler les plages cibles, les limites d'alerte, le rythme et la péremption). Valent pour tous les vivariums de l'utilisateur, ceux dont il est propriétaire comme ceux dont il est membre, archivés compris en lecture. Libellés : « lecture seule », « lecture et saisie » (fr) ; « read only », « read and write » (en).
 
 ## Feuille de route
 
@@ -142,9 +154,9 @@ Termes réservés aux features prévues dans la [feuille de route](vision.md#feu
 
 **Matériel** (`Equipment`) — Équipement d'un vivarium (filtre, éclairage, chauffage…), désigné par son modèle. Ses entretiens sont des entrées du journal. Il peut être **prévu**, comme un habitant, jusqu'à son installation.
 
-**Tâche récurrente** — Action à refaire à intervalle régulier sur un vivarium (« changer 15 L chaque semaine »), liée à une catégorie d'entrée du journal et, pour un entretien, à sa tâche. **Échéance** — Date à laquelle une tâche récurrente est à refaire, calculée depuis la dernière entrée qui lui correspond ; ou date à laquelle une mesure arrive à péremption.
+**Capteur silencieux** — Capteur actif qui n'a rien envoyé depuis plus longtemps que son délai. Signale une panne d'appareil ; ce n'est pas une mesure suivie à mesurer.
 
-**Péremption** — Durée, propre à chaque type de mesure, au-delà de laquelle la dernière valeur n'est plus représentative de l'état du bac. Produit une échéance de test.
+**Tâche récurrente** — Action à refaire à intervalle régulier sur un vivarium (« changer 15 L chaque semaine »), liée à une catégorie d'entrée du journal et, pour un entretien, à sa tâche. Elle aura un rythme et une **échéance**, comme une mesure suivie : l'instant auquel elle est à refaire, calculé depuis la dernière entrée qui lui correspond.
 
 **Conseiller** (`Advisor`) — IA intégrée à l'instance qui analyse d'elle-même les données d'un vivarium et donne des conseils. Lecture seule. Facultatif, désactivé par défaut pour chaque utilisateur. À ne pas confondre avec un **assistant**, IA externe branchée par une application connectée. Libellés : « conseiller » (fr), « advisor » (en).
 

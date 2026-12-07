@@ -23,7 +23,7 @@ Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire q
   - **dans la cible** (`on_target`) : sinon.
 - Une borne absente ne limite pas ce côté. Exemples : NO₂ avec seulement une alerte max de 0,1 → « dans la cible » ou « hors limites », jamais « à surveiller » ; température avec seulement une cible 25–26 → jamais « hors limites ».
 - Pas d'état si aucune borne n'est renseignée ou si le type n'a jamais été mesuré sur le vivarium.
-- L'ancienneté de la dernière valeur ne change pas l'état : elle est déjà affichée (la péremption est une autre feature de la [feuille de route](../vision.md#feuille-de-route)).
+- L'ancienneté de la dernière valeur ne change pas l'état : une valeur périmée garde le sien, et son niveau (« à mesurer », « périmée ») s'affiche avec lui ([14](14-measure-schedule.md)).
 - Pas d'historique des plages : seule la plage actuelle existe, et le graphe l'applique à toute la période affichée.
 
 ### Valeurs recommandées
@@ -43,17 +43,17 @@ Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire q
 - La migration ne remplit pas les plages des vivariums existants : leurs tuiles ne changent pas de couleur sans un choix de l'utilisateur. Le bouton « Valeurs recommandées » du dialogue (voir plus bas) leur permet d'en profiter.
 
 ### Saisie des plages
-- Sur la page des mesures suivies ([05](05-tracked-measures.md)), chaque ligne affiche ses plages en résumé (« cible 25–26 · alerte 24–28 °C », « cible ≤ 0 · alerte ≤ 0,1 mg/L ») et, dans son menu `⋯`, « Plages », qui ouvre un dialogue.
+- Sur la page des mesures suivies ([05](05-tracked-measures.md)), chaque ligne affiche ses plages en résumé (« cible 25–26 · alerte 24–28 °C », « cible ≤ 0 · alerte ≤ 0,1 mg/L », « Aucune plage ») et, dans son menu `⋯`, « Plages », qui ouvre un dialogue. Depuis la [14](14-measure-schedule.md#réglage-des-durées), l'entrée et le dialogue s'appellent « Plages et rythme » et le résumé indique aussi les durées.
 - Le dialogue a quatre champs (cible min, cible max, alerte min, alerte max), avec l'unité du type. Un champ vide = pas de borne. La virgule décimale est acceptée, comme dans le relevé ([06](06-measures.md)).
-- Si le type a des valeurs recommandées pour le type d'eau du vivarium, un bouton « Valeurs recommandées » remplit les quatre champs, sans enregistrer. Le serveur envoie ces valeurs avec la page : le formulaire n'a pas de copie du catalogue.
-- Enregistrer remplace les quatre bornes de la mesure suivie. Les erreurs de validation (ordre, plausibilité, décimales) sont affichées sous le champ concerné.
-- Le menu `⋯` de l'en-tête du graphe d'un type suivi a un lien « Plages » vers la page des mesures suivies (`?edit=<code>`), qui ouvre ce dialogue (sauf sur un vivarium archivé).
+- Si le type a des valeurs recommandées pour le type d'eau du vivarium, un bouton « Valeurs recommandées » remplit les quatre champs, sans enregistrer. Depuis la [14](14-measure-schedule.md#réglage-des-durées), il est à côté du titre du groupe « Plages » et non dans le pied du dialogue. Le serveur envoie ces valeurs avec la page : le formulaire n'a pas de copie du catalogue.
+- Enregistrer remplace les quatre bornes de la mesure suivie, et ses deux durées, que le même dialogue règle depuis la [14](14-measure-schedule.md#réglage-des-durées). Les erreurs de validation (ordre, plausibilité, décimales) sont affichées sous le champ concerné.
+- Le menu `⋯` de l'en-tête du graphe d'un type suivi a un lien « Plages » (« Plages et rythme » depuis la [14](14-measure-schedule.md#réglage-des-durées)) vers la page des mesures suivies (`?edit=<code>`), qui ouvre ce dialogue (sauf sur un vivarium archivé).
 - Sur un vivarium **archivé**, les plages sont affichées mais pas modifiables, et leur modification est refusée par la route. Comme les autres modifications des mesures suivies ([05](05-tracked-measures.md)), la transaction relit le vivarium sous verrou partagé et revérifie qu'il n'est pas archivé.
-- **Retirer** une mesure suivie qui a au moins une borne demande une confirmation qui précise que ses plages seront perdues ; la réajouter lui redonne les valeurs recommandées, ou aucune. Sans borne, le retrait reste immédiat. Ce choix est fait dans le menu `⋯` de la mesure suivie, rendu seulement dans le navigateur : il n'est pas vérifiable sur la page rendue par le serveur et n'a pas de test fonctionnel.
+- **Retirer** une mesure suivie qui a au moins une borne demande une confirmation qui précise que ses plages seront perdues ; la réajouter lui redonne les valeurs recommandées, ou aucune. Sans borne, le retrait reste immédiat, sauf si ses durées diffèrent de celles du catalogue ([14](14-measure-schedule.md)). Ce choix est fait dans le menu `⋯` de la mesure suivie, rendu seulement dans le navigateur : il n'est pas vérifiable sur la page rendue par le serveur et n'a pas de test fonctionnel.
 
 ### Tableau de bord ([07](07-charts.md))
-- Une tuile dont la mesure suivie a un état affiche, sur sa propre ligne sous le nom du type, une **pastille de la couleur de l'état** (vert, orange, rouge) avec une icône et le libellé de l'état (« à surveiller »). La carte elle-même reste neutre, sans bordure colorée. La couleur n'est jamais la seule information. Lisible en thème clair et sombre.
-- Sans état, la tuile reste neutre, mais la ligne de la pastille garde sa hauteur : les valeurs des tuiles d'une même rangée restent alignées.
+- Une tuile dont la mesure suivie a un état affiche, sur sa propre ligne sous le nom du type, une **pastille de la couleur de l'état** (vert, orange, rouge) avec une icône et le libellé de l'état (« à surveiller »). La carte elle-même reste neutre, sans bordure colorée. La couleur n'est jamais la seule information. Lisible en thème clair et sombre. Depuis la [14](14-measure-schedule.md#tableau-de-bord-07), la marque du niveau suit la pastille sur cette ligne.
+- Sans état, la tuile reste neutre, mais la ligne de la pastille garde sa hauteur : les valeurs des tuiles d'une même rangée restent alignées. Cela ne vaut pas pour la tuile compacte de la grille à une colonne ([14](14-measure-schedule.md#tableau-de-bord-07)), qui n'a pas de rangée.
 - La mini-courbe n'affiche pas de bande.
 - Le nombre de requêtes reste constant (CHT-3) : l'état se calcule depuis la dernière valeur déjà lue.
 
@@ -62,13 +62,13 @@ Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire q
 - Les **limites d'alerte** sont des lignes pointillées, affichées seulement si elles tombent dans l'axe des valeurs. Une valeur hors limites dépassant forcément sa ligne, celle-ci apparaît alors d'elle-même.
 - L'axe des valeurs couvre toujours, en plus des valeurs, les bornes renseignées de la plage cible, puis la règle d'échelle minimale du type s'applique ([07](07-charts.md)) : une variation de 0,1 °C dans une cible de 24–26 °C reste petite à l'écran. Les limites d'alerte n'élargissent pas l'axe.
 - Sous le graphe, une phrase rappelle les plages (« Plage cible : 25–26 °C · limites d'alerte : 24 et 28 °C »).
-- Pour un type qui n'est plus suivi, il n'y a pas de plage : ni bande, ni ligne, ni lien « Plages ».
+- Pour un type qui n'est plus suivi, il n'y a pas de plage : ni bande, ni ligne, ni lien « Plages » (« Plages et rythme » depuis la [14](14-measure-schedule.md)).
 - À côté du titre, une **pastille donne l'état de la dernière valeur**, quelle que soit la période affichée, comme sur la tuile (couleur, icône et libellé). Sans état (aucune borne, type qui n'est plus suivi), pas de pastille.
 - Agrégé ou non, le graphe garde la bande et les lignes ; les points de la courbe ne sont pas colorés selon leur état.
 
 ### Accueil ([04](04-vivariums.md))
 - La carte d'un vivarium en service affiche une **pastille par état problématique**, avec le nombre de mesures suivies dans cet état : rouge pour « hors limites », orange pour « à surveiller » (« 2 », « 1 »), avec une icône et un texte pour les lecteurs d'écran (« 2 hors limites », « 1 à surveiller »).
-- Rien n'est affiché pour les mesures dans la cible ou sans état : une carte sans pastille est un bac sans problème connu.
+- Rien n'est affiché pour les mesures dans la cible ou sans état : une carte sans pastille est un bac sans problème connu. Depuis la [14](14-measure-schedule.md#accueil-04), la carte dit aussi, en texte, combien de mesures suivies sont à mesurer ou périmées, et les pastilles sont dans le coin supérieur droit de l'image, non plus à côté du nom.
 - Le nombre de requêtes de l'accueil est constant, quel que soit le nombre de vivariums et de mesures suivies : une seule requête lit la dernière valeur de chaque mesure suivie des vivariums affichés.
 - Les vivariums archivés n'ont pas de pastille.
 
@@ -81,10 +81,10 @@ Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire q
 - `get_vivarium` renvoie, pour chaque mesure suivie, ses quatre bornes (`null` si absente) et son état (`on_target`, `watch`, `alert` ou `null`).
 - `get_series` renvoie les quatre bornes de la mesure suivie (`null` pour un type qui n'est plus suivi).
 - Nouvel outil **`set_target_range`**, droit `write` :
-  - entrée : `vivariumId`, `type` (code), et au moins un de `targetMin`, `targetMax`, `alertMin`, `alertMax` ;
+  - entrée : `vivariumId`, `type` (code), et au moins un de `targetMin`, `targetMax`, `alertMin`, `alertMax` ; depuis la [14](14-measure-schedule.md#assistants-08), au moins un de ces quatre champs ou de `measureEveryDays` et `staleAfterDays` ;
   - un champ absent laisse la borne inchangée ; `null` l'efface ; un nombre la remplace ;
   - mêmes règles que le dialogue, appliquées aux bornes qui résultent de la modification (ordre, plausibilité, décimales) ; type suivi seulement ; refus sur un vivarium archivé ;
-  - résultat : la mesure suivie avec ses quatre bornes et son état.
+  - résultat : la mesure suivie avec ses quatre bornes et son état, et depuis la [14](14-measure-schedule.md#assistants-08) ses durées, son échéance et son niveau.
 - Effacer une borne ne supprime aucune donnée : un assistant ne supprime toujours rien.
 - Le droit `write` couvre désormais aussi le réglage des plages : le glossaire est mis à jour ; les libellés « Lecture et saisie » / « Read and write » restent inchangés.
 

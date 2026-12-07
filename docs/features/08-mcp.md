@@ -64,7 +64,7 @@ Consulter ses bacs, saisir un relevé et tenir le journal ([13](13-log.md)) en p
   - le nom déclaré par le client (`client_name`, sinon le domaine) ;
   - le **domaine du `client_id`** (`claude.ai`, `chatgpt.com`), toujours, car le nom est choisi par le client ;
   - le domaine de l'URL de retour, s'il diffère ;
-  - que l'accès porte sur **tous** les bacs de l'utilisateur, archivés compris, que les données consultées sont transmises à l'éditeur de l'assistant, et que l'accès expire après 90 jours sans usage. La description de chaque droit cite le journal : `read` le lit, `write` en crée et corrige les entrées ([13](13-log.md#ajouts-à-la-feature-08)) ;
+  - que l'accès porte sur **tous** les bacs de l'utilisateur, archivés compris, que les données consultées sont transmises à l'éditeur de l'assistant, et que l'accès expire après 90 jours sans usage. La description de chaque droit cite le journal : `read` le lit, `write` en crée et corrige les entrées ([13](13-log.md#ajouts-à-la-feature-08)), et règle les plages cibles, le rythme et la péremption ([14](14-measure-schedule.md#ajouts-à-la-feature-08)) ;
   - les droits demandés : « Lecture seule » ou « Lecture et saisie ». Si le client demande `write`, l'utilisateur peut aussi n'accorder que la lecture ;
   - les boutons « Autoriser » et « Refuser ».
 - **Autoriser** crée un code d'autorisation à usage unique, valable 5 minutes. L'instance redirige ensuite vers l'URL de retour avec `code`, `state` et `iss` (RFC 9207).
@@ -116,7 +116,7 @@ Consulter ses bacs, saisir un relevé et tenir le journal ([13](13-log.md)) en p
   - `GET /mcp` et `DELETE /mcp` répondent 405 ;
   - les versions du protocole acceptées sont celles que gère le SDK, y compris 2025-11-25 pour les assistants qui ne sont pas encore passés à 2026-07-28.
 - Une requête avec un en-tête `Origin` différent de l'origine de `APP_URL` est refusée (403). Sans `Origin`, comme pour les appels de serveur à serveur, elle est acceptée.
-- Le serveur se présente sous le nom `AquaTracking`, avec la version de `package.json`. Il n'expose que des **outils** : ni ressources ni prompts. Ses instructions, en anglais, présentent ce que l'instance suit : les paramètres des bacs et leur journal ([13](13-log.md#ajouts-à-la-feature-08)).
+- Le serveur se présente sous le nom `AquaTracking`, avec la version de `package.json`. Il n'expose que des **outils** : ni ressources ni prompts. Ses instructions, en anglais, présentent ce que l'instance suit : les paramètres des bacs et leur journal ([13](13-log.md#ajouts-à-la-feature-08)), et ce qui est à mesurer ([14](14-measure-schedule.md#ajouts-à-la-feature-08)).
 - La liste des outils dépend des droits : une application connectée en lecture seule ne voit pas les outils de saisie. Un appel à un outil de saisie sans le droit `write` est refusé par le SDK comme un outil inconnu.
 - Les noms, descriptions et schémas des outils sont en anglais. Les **messages d'erreur** renvoyés à l'assistant (validation, règles métier) sont dans la **langue de l'utilisateur**, avec les mêmes textes que l'interface, chaque message de validation précédé du champ concerné (`values.ph: …`).
 - Exception : un argument qui ne respecte pas le schéma de l'outil (type JSON inattendu, champ requis absent, valeur hors de l'énumération) et un outil inconnu sont refusés par le SDK avant l'outil, en anglais, comme une erreur de protocole ou d'outil : ces appels ne sont pas journalisés par l'application.
@@ -127,13 +127,13 @@ Chaque outil passe par les mêmes validators, la même policy (`VivariumPolicy`)
 
 | Outil | Droit | Entrée | Résultat |
 |---|---|---|---|
-| `list_vivariums` | `read` | — | Fuseau de l'utilisateur et heure locale actuelle ; vivariums en service puis archivés (marqués comme tels) : identifiant, nom, type, type d'eau, climat, mise en service, date du dernier relevé ; propriétaire ou non et nom du propriétaire (ajouté par [11](11-sharing.md)) |
-| `get_vivarium` | `read` | `vivariumId` | Le vivarium et ses mesures suivies dans l'ordre des tuiles : type, unité, décimales, bornes de plausibilité, dernière valeur, son instant et sa source, variation (comme les tuiles, [07](07-charts.md)), plage cible, limites d'alerte et état ([10](10-target-ranges.md)) ; ses capteurs, sans jeton (ajoutés par [12](12-sensors.md#assistants-08)) |
+| `list_vivariums` | `read` | — | Fuseau de l'utilisateur et heure locale actuelle ; vivariums en service puis archivés (marqués comme tels) : identifiant, nom, type, type d'eau, climat, mise en service, date du dernier relevé ; propriétaire ou non et nom du propriétaire (ajouté par [11](11-sharing.md)) ; types à mesurer et périmés de chaque vivarium, en listes vides pour un vivarium archivé (ajoutés par [14](14-measure-schedule.md#assistants-08)) |
+| `get_vivarium` | `read` | `vivariumId` | Le vivarium et ses mesures suivies dans l'ordre des tuiles : type, unité, décimales, bornes de plausibilité, dernière valeur, son instant et sa source, variation (comme les tuiles, [07](07-charts.md)), plage cible, limites d'alerte et état ([10](10-target-ranges.md)), rythme, péremption, échéance et niveau ([14](14-measure-schedule.md#assistants-08)) ; ses capteurs, sans jeton (ajoutés par [12](12-sensors.md#assistants-08)) |
 | `list_readings` | `read` | `vivariumId`, `type` (facultatif), `from` et `to` (facultatifs, dates locales `YYYY-MM-DD` incluses), `page` (facultatif, défaut 1) | Les relevés (mesures manuelles seulement), du plus récent au plus ancien, 20 par page, comme l'historique ([06](06-measures.md)), limités aux jours locaux de `from` à `to` ; nombre de pages |
 | `get_series` | `read` | `vivariumId`, `type`, `range` (`24h`, `7d`, `30d`, `3m`, `6m`, `1y`, `all`) | La série calculée comme celle du graphe ([07](07-charts.md)), même plage et mêmes statistiques, mais avec ses valeurs brutes jusqu'à **200** mesures seulement, au-delà agrégée en **100** intervalles au plus (contre 500 pour un graphe affiché), le dernier intervalle s'arrêtant à la fin de la plage : valeurs brutes, ou intervalles agrégés (moyenne, min, max, nombre) ; plage cible et limites d'alerte de la mesure suivie ([10](10-target-ranges.md)) |
 | `create_reading` | `write` | `vivariumId`, `measuredAt` (facultatif), `values` (code du type → nombre) | Le relevé créé |
 | `update_reading` | `write` | `vivariumId`, `measuredAt` (instant UTC du relevé, tel que renvoyé par `list_readings`), `newMeasuredAt` (facultatif), `values` (code du type → nombre) | Le relevé modifié |
-| `set_target_range` | `write` | `vivariumId`, `type`, au moins un de `targetMin`, `targetMax`, `alertMin`, `alertMax` (nombre, ou `null` pour effacer) | La mesure suivie avec ses bornes et son état. Ajouté par [10](10-target-ranges.md), qui en donne les règles |
+| `set_target_range` | `write` | `vivariumId`, `type`, au moins un des six champs `targetMin`, `targetMax`, `alertMin`, `alertMax` (nombre, ou `null` pour effacer), `measureEveryDays`, `staleAfterDays` (entier, ou `null` pour effacer) | La mesure suivie avec ses bornes, son état, ses durées, son échéance et son niveau. Ajouté par [10](10-target-ranges.md), étendu au rythme et à la péremption par [14](14-measure-schedule.md#assistants-08), qui en donnent les règles |
 | `list_log_entries`, `list_log_suggestions`, `create_log_entry`, `update_log_entry` | `read` / `read` / `write` / `write` | Voir [13](13-log.md#assistants-08) | Entrées du journal et suggestions de saisie. Ajoutés par [13](13-log.md), qui en donne les règles |
 
 **Filtre par dates de `list_readings`** : `from` et `to` sont des jours locaux de l'utilisateur, inclus ; un jour local va de minuit à minuit dans son fuseau (23 à 25 heures aux changements d'heure). Une date mal formée, ou un `to` antérieur à `from`, est refusé avec un message dans sa langue.
@@ -187,7 +187,7 @@ Rien n'est conservé en base : un relevé saisi par un assistant ne garde pas so
 - `auth_access_tokens` (access tokens d'Adonis, rattachés à l'application connectée) ;
 - `rate_limits` via le limiter ;
 - en lecture : `vivariums`, `measure_types` ;
-- `tracked_measures` (lecture, et plages modifiées par `set_target_range`, [10](10-target-ranges.md)) ;
+- `tracked_measures` (lecture, et plages et durées modifiées par `set_target_range`, [10](10-target-ranges.md), [14](14-measure-schedule.md)) ;
 - `measures` (création et modification, jamais suppression) ;
 - `log_entries` (lecture, création et modification, jamais suppression, [13](13-log.md)).
 
