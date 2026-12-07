@@ -6,6 +6,7 @@ import type { Data } from '@generated/data'
 import { Input } from '~/components/ui/input'
 import { Button } from '~/components/ui/button'
 import { Textarea } from '~/components/ui/textarea'
+import SuggestionInput from '~/components/suggestion_input.vue'
 import { useI18n } from '~/composables/use_i18n'
 import { type LogEntryDraft, parseVolume, useLog } from '~/composables/use_log'
 import { useMeasures } from '~/composables/use_measures'
@@ -100,6 +101,8 @@ const clearsFields = computed(() => {
     )
   )
 })
+
+const productNames = computed(() => (props.productSuggestions ?? []).map(({ name }) => name))
 
 /**
  * Choosing a suggested product pre-fills its dose and unit. They go
@@ -218,24 +221,15 @@ watch(
 
       <Field v-if="has('productName')" :data-invalid="!!errors.productName">
         <FieldLabel for="log-product">{{ t('log.form.product') }}</FieldLabel>
-        <Input
+        <SuggestionInput
           id="log-product"
           v-model="fields.productName"
           name="productName"
-          type="text"
-          list="log-product-suggestions"
-          autocomplete="off"
+          :suggestions="productNames"
           maxlength="100"
           required
           :aria-invalid="!!errors.productName"
         />
-        <datalist id="log-product-suggestions">
-          <option
-            v-for="suggestion in props.productSuggestions ?? []"
-            :key="suggestion.name"
-            :value="suggestion.name"
-          />
-        </datalist>
         <FieldError :errors="[errors.productName]" />
       </Field>
 
@@ -276,20 +270,15 @@ watch(
 
       <Field v-if="has('task')" :data-invalid="!!errors.task">
         <FieldLabel for="log-task">{{ t('log.form.task') }}</FieldLabel>
-        <Input
+        <SuggestionInput
           id="log-task"
           v-model="fields.task"
           name="task"
-          type="text"
-          list="log-task-suggestions"
-          autocomplete="off"
+          :suggestions="props.taskSuggestions ?? []"
           maxlength="100"
           required
           :aria-invalid="!!errors.task"
         />
-        <datalist id="log-task-suggestions">
-          <option v-for="task in props.taskSuggestions ?? []" :key="task" :value="task" />
-        </datalist>
         <FieldDescription>{{ t('log.form.task_hint') }}</FieldDescription>
         <FieldError :errors="[errors.task]" />
       </Field>

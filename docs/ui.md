@@ -58,3 +58,4 @@ Composants de shadcn-vue (`inertia/components/ui/`, ajoutés avec `pnpm shadcn-v
 | Liste sans contenu | `Empty` |
 | Info-bulle d'une icône seule | `Tooltip` |
 | Section de formulaire | `Field`, `FieldSet`, `Separator` |
+| Champ libre avec suggestions de valeurs déjà saisies | `SuggestionInput` (`Autocomplete` de reka-ui et liste du `Combobox`), jamais un `datalist` : sa liste, dessinée par le navigateur, se place mal sur mobile. Entrée envoie le texte saisi, et ne choisit une suggestion qu'après un déplacement dans la liste avec les flèches |
