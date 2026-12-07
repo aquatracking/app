@@ -8,7 +8,7 @@
     "read": "Lecture seule",
     "read_description": "Consulter vos bacs, leurs dernières valeurs, leur historique, leur journal et l'évolution de leurs paramètres.",
     "write": "Lecture et saisie",
-    "write_description": "En plus, créer des relevés et des entrées du journal, et compléter ou corriger ceux qui existent. L'assistant ne peut rien supprimer.",
+    "write_description": "En plus, créer des relevés et des entrées du journal, compléter ou corriger ceux qui existent, et régler les plages cibles, le rythme et la péremption de vos paramètres. L'assistant ne peut rien supprimer.",
     "revoke_hint": "Vous pourrez couper cet accès à tout moment depuis votre profil. Il expire de lui-même après 90 jours sans utilisation.",
     "allow": "Autoriser",
     "deny": "Refuser",

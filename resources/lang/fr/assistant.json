@@ -7,7 +7,7 @@
     "internal": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
     "invalid_date": "Indiquez une date valide au format AAAA-MM-JJ.",
     "invalid_date_range": "La date de fin ne peut pas être antérieure à la date de début.",
-    "no_bound": "Indiquez au moins une borne à modifier.",
+    "no_bound_or_duration": "Indiquez au moins une borne ou une durée à modifier.",
     "measure_type_not_tracked": "Ce paramètre n'est pas suivi sur ce bac.",
     "log_entry_not_found": "Entrée du journal introuvable.",
     "log_nothing_to_update": "Indiquez au moins un champ à modifier.",

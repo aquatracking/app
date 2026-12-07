@@ -5,12 +5,15 @@ import type ConnectedApp from '#models/connected_app'
 
 /**
  * What a tool of the MCP server knows of its call: the connected app,
- * its user, and their time zone and language (docs/features/08-mcp.md).
+ * its user, their time zone and language (docs/features/08-mcp.md), and
+ * the instant of the call, taken once and shared by all it computes
+ * (docs/features/14-measure-schedule.md).
  */
 export interface AssistantContext {
   app: ConnectedApp
   timezone: string
   i18n: I18n
+  now: DateTime
 }
 
 /**
