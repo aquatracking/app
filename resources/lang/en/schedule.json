@@ -1,0 +1,28 @@
+{
+  "status": {
+    "due": "Due",
+    "stale": "Stale"
+  },
+  "summary": {
+    "every": "{days, plural, one {every day} other {every # days}}",
+    "stale": "{days, plural, one {stale after # day} other {stale after # days}}"
+  },
+  "dialog": {
+    "title": "Schedule",
+    "every": "Measure every",
+    "stale": "Stale after",
+    "days": "days",
+    "defaults": "Default schedule"
+  },
+  "todo": {
+    "title": "To do",
+    "stale": "stale: {types}",
+    "due": "due: {types}"
+  },
+  "counts": {
+    "stale": "{count} stale",
+    "due": "{count} due",
+    "stale_parameters": "{count, plural, one {# stale parameter} other {# stale parameters}}",
+    "due_parameters": "{count, plural, one {# parameter due} other {# parameters due}}"
+  }
+}

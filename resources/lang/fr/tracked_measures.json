@@ -12,13 +12,13 @@
   "drag": "Glisser pour déplacer {name}",
   "added": "{name} est maintenant suivi.",
   "removed": "{name} n'est plus suivi. Ses mesures sont conservées.",
-  "target_range_saved": "Plages de {name} enregistrées.",
+  "target_range_saved": "Plages et rythme de {name} enregistrés.",
   "actions": "Actions de {name}",
   "menu": {
     "move_up": "Monter",
     "move_down": "Descendre",
     "remove": "Ne plus suivre"
   },
-  "list_title": "Ordre et plages",
-  "add_description": "Choisissez un paramètre du catalogue : il est ajouté en dernière position, avec les plages recommandées."
+  "list_title": "Ordre, plages et rythme",
+  "add_description": "Choisissez un paramètre du catalogue : il est ajouté en dernière position, avec ses plages recommandées et ses durées par défaut."
 }

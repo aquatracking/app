@@ -23,21 +23,22 @@
     "target": "Target range: {range}",
     "alert": "alert limits: {range}"
   },
-  "edit": "Ranges",
+  "edit": "Ranges and schedule",
   "dialog": {
-    "title": "Ranges of {name}",
-    "description": "The target range is the zone you aim at; beyond the alert limits, there is a problem. Leave a field empty not to limit that side.",
+    "title": "Ranges and schedule of {name}",
+    "description": "The target range is the zone you aim at; beyond the alert limits, there is a problem. Once its measuring interval has elapsed, the parameter is due; once its last value is stale, it can no longer be relied on. An empty field does not limit that side, or sets no duration.",
     "target": "Target range",
     "alert": "Alert limits",
     "min": "Min",
     "max": "Max",
     "recommended": "Recommended values",
     "cancel": "Cancel",
-    "submit": "Save"
+    "submit": "Save",
+    "ranges": "Ranges"
   },
   "remove_confirm": {
     "title": "Remove {name}?",
-    "description": "Its measures are kept, but its target range and alert limits will be lost.",
+    "description": "Its measures are kept, but its ranges and its schedule will be lost.",
     "cancel": "Cancel",
     "submit": "Remove"
   }

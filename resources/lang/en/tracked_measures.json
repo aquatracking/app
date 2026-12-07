@@ -12,13 +12,13 @@
   "drag": "Drag to move {name}",
   "added": "{name} is now tracked.",
   "removed": "{name} is no longer tracked. Its measures are kept.",
-  "target_range_saved": "Ranges of {name} saved.",
+  "target_range_saved": "Ranges and schedule of {name} saved.",
   "actions": "Actions for {name}",
   "menu": {
     "move_up": "Move up",
     "move_down": "Move down",
     "remove": "Stop tracking"
   },
-  "list_title": "Order and ranges",
-  "add_description": "Choose a parameter from the catalog: it is added last, with the recommended ranges."
+  "list_title": "Order, ranges and schedule",
+  "add_description": "Choose a parameter from the catalog: it is added last, with its recommended ranges and its default schedule."
 }

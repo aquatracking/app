@@ -15,9 +15,10 @@ import {
 } from '~/components/ui/alert-dialog'
 
 /**
- * Confirmation to stop tracking a type that has a target range, which
- * will be lost (docs/features/10-target-ranges.md). Opened from the menu
- * of the tracked measure.
+ * Confirmation to stop tracking a type that has a target range or a
+ * schedule of its own, which will be lost
+ * (docs/features/10-target-ranges.md, docs/features/14-measure-schedule.md).
+ * Opened from the menu of the tracked measure.
  */
 const props = defineProps<{ vivariumId: string; trackedMeasure: Data.TrackedMeasure }>()
 const open = defineModel<boolean>('open', { default: false })

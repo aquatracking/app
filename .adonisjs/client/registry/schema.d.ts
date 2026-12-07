@@ -571,10 +571,10 @@ export interface Registry {
     methods: ["PUT"]
     pattern: '/vivariums/:id/tracked-measures/:trackedMeasureId'
     types: {
-      body: ExtractBody<InferInput<(typeof import('#validators/tracked_measure').targetRangeValidator)>>
+      body: ExtractBody<InferInput<(typeof import('#validators/tracked_measure').rangesAndScheduleValidator)>>
       paramsTuple: [ParamValue, ParamValue]
       params: { id: ParamValue; trackedMeasureId: ParamValue }
-      query: ExtractQuery<InferInput<(typeof import('#validators/tracked_measure').targetRangeValidator)>>
+      query: ExtractQuery<InferInput<(typeof import('#validators/tracked_measure').rangesAndScheduleValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/tracked_measures_controller').default['update']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tracked_measures_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tracked_measures_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }

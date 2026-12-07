@@ -1,0 +1,28 @@
+{
+  "status": {
+    "due": "À mesurer",
+    "stale": "Périmée"
+  },
+  "summary": {
+    "every": "{days, plural, one {tous les jours} other {tous les # jours}}",
+    "stale": "{days, plural, one {périmée après # jour} other {périmée après # jours}}"
+  },
+  "dialog": {
+    "title": "Rythme et péremption",
+    "every": "À mesurer tous les",
+    "stale": "Périmée après",
+    "days": "jours",
+    "defaults": "Durées par défaut"
+  },
+  "todo": {
+    "title": "À faire",
+    "stale": "périmées : {types}",
+    "due": "à mesurer : {types}"
+  },
+  "counts": {
+    "stale": "{count, plural, one {# périmée} other {# périmées}}",
+    "due": "{count} à mesurer",
+    "stale_parameters": "{count, plural, one {# paramètre périmé} other {# paramètres périmés}}",
+    "due_parameters": "{count, plural, one {# paramètre à mesurer} other {# paramètres à mesurer}}"
+  }
+}
