@@ -105,7 +105,7 @@ inertia/
   pages/                         # un dossier par ressource, miroir des contrôleurs
   components/ui/                 # shadcn-vue (généré)
   components/                    # composants métier
-  composables/                   # use_dates, use_i18n, use_is_mobile, use_measures, use_now, use_target_ranges, use_vivarium
+  composables/                   # use_dates, use_i18n, use_is_mobile, use_measures, use_now, use_schedule, use_target_ranges, use_vivarium
   service_worker.ts              # enregistrement du service worker (production seulement)
   layouts/                       # app (barre latérale), isolated (pages sans session)
 database/
