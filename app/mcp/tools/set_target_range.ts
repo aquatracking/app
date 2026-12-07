@@ -83,22 +83,25 @@ export function registerSetTargetRange(server: McpServer, context: AssistantCont
 
         /**
          * The rules apply to the values that result from the change: a
-         * duration sent alone is compared with the one saved.
+         * duration sent alone is compared with the one saved, read under
+         * the lock of the service.
          */
-        const merged = { ...trackedMeasure.targetRange, ...trackedMeasure.schedule, ...changes }
         const catalog = await app.container.make(MeasureTypeCatalog)
-        const values = await rangesAndScheduleValidator.validate(
-          Object.fromEntries(
-            FIELDS.map((field) => [field, merged[field] === null ? null : String(merged[field])])
-          ),
-          {
-            meta: { measureType: catalog.find(type)! },
-            messagesProvider: context.i18n.createMessagesProvider(),
-          }
-        )
+        const resolve = (saved: TrackedMeasure) => {
+          const merged = { ...saved.targetRange, ...saved.schedule, ...changes }
+          return rangesAndScheduleValidator.validate(
+            Object.fromEntries(
+              FIELDS.map((field) => [field, merged[field] === null ? null : String(merged[field])])
+            ),
+            {
+              meta: { measureType: catalog.find(type)! },
+              messagesProvider: context.i18n.createMessagesProvider(),
+            }
+          )
+        }
         const service = await app.container.make(TrackedMeasureService)
         try {
-          await service.setRangesAndSchedule(vivarium, trackedMeasure, values)
+          await service.setRangesAndSchedule(vivarium, trackedMeasure, resolve)
         } catch (error) {
           /**
            * Removed meanwhile: no longer tracked.

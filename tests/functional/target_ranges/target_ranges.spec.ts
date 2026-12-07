@@ -490,6 +490,36 @@ test.group('Target ranges', (group) => {
     )
   })
 
+  test('SCH-1 saving from a copy read before a concurrent change replaces the six values', async ({
+    assert,
+  }) => {
+    const { vivarium } = await vivariumTracking(['no3'])
+    const service = await app.container.make(TrackedMeasureService)
+    const first = await trackedMeasureOf(vivarium, 'no3')
+    const second = await trackedMeasureOf(vivarium, 'no3')
+
+    await service.setRangesAndSchedule(vivarium, first, {
+      ...NO_TARGET_RANGE,
+      measureEveryDays: 20,
+      staleAfterDays: 30,
+    })
+    /**
+     * Against its old copy (7 and 14), only the staleness differs: saving
+     * that copy would leave a rhythm of 20 above a staleness of 10.
+     */
+    await service.setRangesAndSchedule(vivarium, second, {
+      ...NO_TARGET_RANGE,
+      targetMax: 25,
+      measureEveryDays: 7,
+      staleAfterDays: 10,
+    })
+
+    const saved = await trackedMeasureOf(vivarium, 'no3')
+    assert.deepEqual(saved.schedule, { measureEveryDays: 7, staleAfterDays: 10 })
+    assert.equal(saved.targetRange.targetMax, 25)
+    assert.deepEqual(second.schedule, saved.schedule)
+  })
+
   test('TGT-12 removing a tracked measure loses its ranges', async ({ client, assert }) => {
     const { user, vivarium } = await vivariumTracking(['no3', 'temperature'])
     await setRange(vivarium, 'no3', { targetMax: 10, alertMax: 20 })

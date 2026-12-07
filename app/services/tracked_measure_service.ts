@@ -36,6 +36,8 @@ export interface MeasureOverview {
  * checks again under lock that the vivarium is not archived, against a
  * concurrent archiving.
  */
+type RangesAndSchedule = TargetRange & Schedule
+
 @inject()
 export class TrackedMeasureService {
   constructor(protected catalog: MeasureTypeCatalog) {}
@@ -136,27 +138,35 @@ export class TrackedMeasureService {
   /**
    * Replaces the four bounds of the target range and the two durations of
    * the schedule of a tracked measure, validated by the caller
-   * (rangesAndScheduleValidator). The database also refuses bounds out of
-   * order and durations out of their limits. A tracked measure removed
-   * meanwhile is not found (E_ROW_NOT_FOUND): saving it would update
-   * nothing.
+   * (rangesAndScheduleValidator). The values are either given, or
+   * resolved from the row read under lock: a caller that changes only
+   * some of them (the assistants) merges and validates against what is
+   * saved at that moment, not against the copy it read before. The
+   * database also refuses bounds out of order and durations out of their
+   * limits. A tracked measure removed meanwhile is not found
+   * (E_ROW_NOT_FOUND): saving it would update nothing.
    */
   async setRangesAndSchedule(
     vivarium: Vivarium,
     trackedMeasure: TrackedMeasure,
-    values: TargetRange & Schedule
+    values: RangesAndSchedule | ((saved: TrackedMeasure) => Promise<RangesAndSchedule>)
   ) {
     await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
       /**
-       * The row lock keeps a concurrent removal from committing before
-       * the update.
+       * The row lock keeps a concurrent removal or change from committing
+       * before the update. The update is made on the row read under it:
+       * the given copy may be older than a concurrent change, and saving
+       * it would write only the columns that differ from that old copy.
        */
-      await TrackedMeasure.query({ client: trx })
+      const saved = await TrackedMeasure.query({ client: trx })
         .where('id', trackedMeasure.id)
         .forUpdate()
         .firstOrFail()
-      await trackedMeasure.useTransaction(trx).merge(values).save()
+      const resolved = typeof values === 'function' ? await values(saved) : values
+      await saved.merge(resolved).save()
+      trackedMeasure.merge(resolved)
+      trackedMeasure.$hydrateOriginals()
     })
   }
 
