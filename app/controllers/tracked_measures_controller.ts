@@ -11,7 +11,7 @@ import TrackedMeasureTransformer from '#transformers/tracked_measure_transformer
 import {
   addTrackedMeasureValidator,
   reorderTrackedMeasuresValidator,
-  targetRangeValidator,
+  rangesAndScheduleValidator,
 } from '#validators/tracked_measure'
 
 /**
@@ -39,8 +39,10 @@ export default class TrackedMeasuresController {
       vivarium: VivariumTransformer.transform(vivarium, auth.getUserOrFail()).useVariant(
         'forViewer'
       ),
-      trackedMeasures: TrackedMeasureTransformer.transform(trackedMeasures, (code: string) =>
-        this.catalog.recommendedFor(code, vivarium.waterType)
+      trackedMeasures: TrackedMeasureTransformer.transform(
+        trackedMeasures,
+        this.catalog,
+        vivarium.waterType
       ),
       addableTypes: MeasureTypeTransformer.transform(addableTypes),
     })
@@ -73,18 +75,19 @@ export default class TrackedMeasuresController {
   }
 
   /**
-   * Sets the target range and alert limits of a tracked measure
-   * (docs/features/10-target-ranges.md).
+   * Sets the target range, the alert limits and the schedule of a
+   * tracked measure (docs/features/10-target-ranges.md,
+   * docs/features/14-measure-schedule.md).
    */
   async update({ params, bouncer, request, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('update', vivarium)
     const trackedMeasure = await this.find(vivarium, params.trackedMeasureId)
-    const range = await request.validateUsing(targetRangeValidator, {
+    const values = await request.validateUsing(rangesAndScheduleValidator, {
       meta: { measureType: this.catalog.find(trackedMeasure.measureType.code)! },
     })
 
-    await this.trackedMeasureService.setTargetRange(vivarium, trackedMeasure, range)
+    await this.trackedMeasureService.setRangesAndSchedule(vivarium, trackedMeasure, values)
 
     session.notify(
       'success',
@@ -96,8 +99,8 @@ export default class TrackedMeasuresController {
   }
 
   /**
-   * Stops tracking a type. Its measures are kept, its target range is
-   * lost.
+   * Stops tracking a type. Its measures are kept, its target range and
+   * its schedule are lost.
    */
   async destroy({ params, bouncer, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)

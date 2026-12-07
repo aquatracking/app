@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon'
 import { inject } from '@adonisjs/core'
 import Vivarium from '#models/vivarium'
 import { errors as lucidErrors } from '@adonisjs/lucid'
@@ -29,6 +30,7 @@ export default class ChartsController {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
     const user = auth.getUserOrFail()
+    const now = DateTime.now()
     const types = await this.measureSeriesService.chartTypes(vivarium, params.code)
     if (!types) {
       throw new lucidErrors.E_ROW_NOT_FOUND()
@@ -49,7 +51,9 @@ export default class ChartsController {
         MeasureSeriesTransformer.transform(
           await this.measureSeriesService.series(vivarium, types.measureType, range, {
             timezone: user.timezone,
+            now,
             targetRange: types.trackedMeasure?.targetRange ?? null,
+            schedule: types.trackedMeasure?.schedule ?? null,
           })
         ),
       readingFields: MeasureTypeDefinitionTransformer.transform(fields),

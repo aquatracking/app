@@ -1,6 +1,7 @@
 import { basename } from 'node:path'
 import type User from '#models/user'
 import type Vivarium from '#models/vivarium'
+import type { MeasureOverview } from '#services/tracked_measure_service'
 import { BaseTransformer } from '@adonisjs/core/transformers'
 import { urlFor } from '@adonisjs/core/services/url_builder'
 
@@ -48,18 +49,33 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
    * with its sharing and the instant of its last reading, null without
    * any. The query computes it ("withAggregate", as "lastMeasuredAt"). On
    * the home page, the number of its tracked measures out of limits and
-   * to watch ("statusCounts", TrackedMeasureService.statusCounts); null on
-   * the archived ones (docs/features/10-target-ranges.md).
+   * to watch ("statusCounts", docs/features/10-target-ranges.md), and of
+   * those stale and to measure ("dueCounts",
+   * docs/features/14-measure-schedule.md), from its overview
+   * (TrackedMeasureService.overviews); null on the archived ones.
    */
   forCard() {
     const lastMeasuredAt: Date | null = this.resource.$extras.lastMeasuredAt ?? null
-    const statusCounts: { alert: number; watch: number } | null =
-      this.resource.$extras.statusCounts ?? null
+    const overview = this.overview
     return {
       ...this.forDashboard(),
       lastMeasuredAt: lastMeasuredAt ? lastMeasuredAt.toISOString() : null,
-      statusCounts,
+      statusCounts: overview ? overview.statusCounts : null,
+      dueCounts: overview
+        ? { stale: overview.staleTypes.length, due: overview.dueTypes.length }
+        : null,
     }
+  }
+
+  /**
+   * A vivarium on its line of the "To do" list of the home page
+   * (docs/features/14-measure-schedule.md): what its picture needs, and
+   * the codes of its stale types and of its types to measure, from its
+   * overview.
+   */
+  forTodo() {
+    const { staleTypes, dueTypes } = this.overview!
+    return { ...this.forNavigation(), staleTypes, dueTypes }
   }
 
   /**
@@ -83,6 +99,14 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
   forNavigation() {
     const { id, kind, name, imageUrl } = this.toObject()
     return { id, kind, name, imageUrl }
+  }
+
+  /**
+   * The overview of its tracked measures, when the controller computed
+   * it ("$extras.measureOverview").
+   */
+  private get overview(): MeasureOverview | undefined {
+    return this.resource.$extras.measureOverview
   }
 
   /**

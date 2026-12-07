@@ -1,5 +1,5 @@
 import vine from '@vinejs/vine'
-import { TARGET_BOUNDS } from '#models/tracked_measure'
+import { MAX_SCHEDULE_DAYS, MIN_SCHEDULE_DAYS, TARGET_BOUNDS } from '#models/tracked_measure'
 import type { MeasureTypeDefinition } from '#catalog/measure_types'
 import { measureBound, parseMeasureValue } from '#validators/rules/measure_value'
 
@@ -71,13 +71,65 @@ const bound = () =>
     .nullable()
 
 /**
- * The target range and alert limits of a tracked measure
- * (docs/features/10-target-ranges.md): four bounds, each a number of the
- * type or null for a missing bound, with a comma or a point.
+ * A duration as entered: digits only, a whole number of days within the
+ * limits of a schedule. NaN otherwise ("1,5", "7.0", "abc", "0", "366").
  */
-export const targetRangeValidator = vine.withMetaData<TargetRangeMeta>().create({
+function parseDuration(value: unknown) {
+  if (typeof value !== 'string' || !/^\d+$/.test(value.trim())) {
+    return Number.NaN
+  }
+  const days = Number(value.trim())
+  return days >= MIN_SCHEDULE_DAYS && days <= MAX_SCHEDULE_DAYS ? days : Number.NaN
+}
+
+const durationDays = vine.createRule((value, _, field) => {
+  if (Number.isNaN(parseDuration(value))) {
+    field.report(
+      'The {{ field }} field must be a whole number of days between {{ min }} and {{ max }}',
+      'durationDays',
+      field,
+      { min: MIN_SCHEDULE_DAYS, max: MAX_SCHEDULE_DAYS }
+    )
+  }
+})
+
+/**
+ * Refuses, on "staleAfterDays", a "measureEveryDays" greater than it. A
+ * "measureEveryDays" that is not a duration is not compared: it is
+ * refused on its own field.
+ */
+const scheduleOrder = vine.createRule((value, _, field) => {
+  const measureEveryDays = parseDuration((field.parent as Record<string, unknown>).measureEveryDays)
+  if (measureEveryDays > parseDuration(value)) {
+    field.report(
+      'The {{ field }} field must be greater than or equal to {{ value }}',
+      'scheduleOrder',
+      field,
+      { value: measureEveryDays }
+    )
+  }
+})
+
+const duration = () => vine.string().trim().use(durationDays())
+
+/**
+ * The transformation also receives a missing duration.
+ */
+const toDays = (value: string | null) => (value ? Number(value) : null)
+
+/**
+ * The target range, the alert limits and the schedule of a tracked
+ * measure (docs/features/10-target-ranges.md,
+ * docs/features/14-measure-schedule.md): four bounds, each a number of
+ * the type or null for a missing bound, with a comma or a point, and two
+ * durations, each a whole number of days or null for none. The six
+ * fields are always sent: a request without one of them is refused.
+ */
+export const rangesAndScheduleValidator = vine.withMetaData<TargetRangeMeta>().create({
   alertMin: bound(),
   targetMin: bound(),
   targetMax: bound(),
   alertMax: bound(),
+  measureEveryDays: duration().transform(toDays).nullable(),
+  staleAfterDays: duration().use(scheduleOrder()).transform(toDays).nullable(),
 })

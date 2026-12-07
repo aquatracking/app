@@ -35,14 +35,17 @@ export default class VivariumsController {
    * Home page: the vivariums in service the user owns or is a member of,
    * by name, each with the number of its tracked measures out of limits
    * and to watch (docs/features/10-target-ranges.md,
-   * docs/features/11-sharing.md).
+   * docs/features/11-sharing.md), stale and to measure, and above them
+   * the "To do" list of those that have some
+   * (docs/features/14-measure-schedule.md). The levels of the list and of
+   * the cards are computed at the same instant.
    */
   async index({ auth, inertia }: HttpContext) {
     const user = auth.getUserOrFail()
     const vivariums = await this.forCards(user).withScopes((scopes) => scopes.active())
-    const statusCounts = await this.trackedMeasureService.statusCounts(vivariums)
+    const overviews = await this.trackedMeasureService.overviews(vivariums, DateTime.now())
     for (const vivarium of vivariums) {
-      vivarium.$extras.statusCounts = statusCounts.get(vivarium.id)
+      vivarium.$extras.measureOverview = overviews.get(vivarium.id)
     }
     const archived = await Vivarium.query()
       .withScopes((scopes) => scopes.accessibleBy(user))
@@ -51,6 +54,10 @@ export default class VivariumsController {
 
     return inertia.render('vivariums/index', {
       vivariums: VivariumTransformer.transform(vivariums, user).useVariant('forCard'),
+      todo: VivariumTransformer.transform(
+        this.trackedMeasureService.todo(vivariums, overviews),
+        user
+      ).useVariant('forTodo'),
       hasArchived: archived !== null,
     })
   }
@@ -104,13 +111,14 @@ export default class VivariumsController {
       .firstOrFail()
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
     const user = auth.getUserOrFail()
+    const now = DateTime.now()
     const fields = vivarium.isArchived ? [] : await this.readingService.fieldTypes(vivarium)
 
     return inertia.render('vivariums/show', {
       vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forDashboard'),
       tiles: async () =>
         TileTransformer.transform(
-          await measureSeriesService.tiles(vivarium, { timezone: user.timezone })
+          await measureSeriesService.tiles(vivarium, { timezone: user.timezone, now })
         ),
       readingFields: MeasureTypeDefinitionTransformer.transform(fields),
       ...logFormProps(inertia, this.logEntryService, user, vivarium),
