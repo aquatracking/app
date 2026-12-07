@@ -285,6 +285,7 @@ test.group('Measure schedule: assistants', (group) => {
     await vivarium.merge({ archivedAt: DateTime.now() }).save()
     const archived = await set(token, { measureEveryDays: 3 })
     assert.isTrue(archived.isError)
+    assert.equal(archived.text, 'Ce bac est archivé : désarchivez-le pour le modifier.')
     assert.deepEqual(await schedulesOf(vivarium), { no3: [20, null] })
   })
 

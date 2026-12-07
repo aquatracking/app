@@ -68,6 +68,30 @@ async function trackBySql(vivarium: Vivarium, codes: string[]) {
   }
 }
 
+/**
+ * The table of docs/features/14-measure-schedule.md, type by type: the
+ * migration carries its own copy of it, which no other test reads.
+ */
+const MIGRATED: Record<string, [number | null, number | null]> = {
+  temperature: [1, 2],
+  humidity: [1, 2],
+  no3: [7, 14],
+  salinity: [7, 14],
+  specific_gravity: [7, 14],
+  conductivity: [7, 14],
+  ph: [14, 30],
+  kh: [14, 30],
+  po4: [14, 30],
+  ca: [14, 30],
+  mg: [14, 30],
+  gh: [30, 60],
+  no2: [30, 60],
+  nh3: [30, 60],
+  fe: [30, 60],
+  co2: [30, 60],
+  illuminance: [null, null],
+}
+
 test.group('Measure schedule: migration', (group) => {
   group.each.setup(() => testUtils.db().truncate())
   group.each.setup(() => testUtils.db().seed())
@@ -91,18 +115,12 @@ test.group('Measure schedule: migration', (group) => {
     await migration('rollback', [`--step=${await migrationsSince()}`])
     assert.deepEqual(await scheduleColumns(), [])
 
-    await trackBySql(inService, ['temperature', 'no3', 'ph', 'gh', 'illuminance'])
+    await trackBySql(inService, Object.keys(MIGRATED))
     await trackBySql(archived, ['humidity', 'kh', 'no2', 'illuminance'])
     await migration('run')
 
     assert.deepEqual(await scheduleColumns(), DURATIONS)
-    assert.deepEqual(await schedulesOf(inService), {
-      temperature: [1, 2],
-      no3: [7, 14],
-      ph: [14, 30],
-      gh: [30, 60],
-      illuminance: [null, null],
-    })
+    assert.deepEqual(await schedulesOf(inService), MIGRATED)
     assert.deepEqual(await schedulesOf(archived), {
       humidity: [1, 2],
       kh: [14, 30],

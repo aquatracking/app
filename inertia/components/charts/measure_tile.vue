@@ -71,12 +71,12 @@ const sparkline = computed(() => {
     <Link
       route="charts.show"
       :params="{ id: props.vivariumId, code: props.tile.measureType.code }"
-      class="flex h-full items-center justify-between gap-3 px-4 py-3 @[30rem]:flex-col @[30rem]:items-stretch @[30rem]:justify-start @[30rem]:gap-2 @[30rem]:py-4"
+      class="flex h-full items-center justify-between gap-3 px-4 py-3 @[31rem]:flex-col @[31rem]:items-stretch @[31rem]:justify-start @[31rem]:gap-2 @[31rem]:py-4"
     >
-      <div class="flex min-w-0 flex-col gap-1.5 @[30rem]:contents">
+      <div class="flex min-w-0 flex-col gap-1.5 @[31rem]:contents">
         <h2 class="text-sm text-muted-foreground">{{ typeLabel(props.tile.measureType) }}</h2>
         <div
-          class="flex-wrap items-center gap-1 @[30rem]:flex @[30rem]:min-h-5"
+          class="flex-wrap items-center gap-1 @[31rem]:flex @[31rem]:min-h-5"
           :class="props.tile.status || props.tile.dueStatus ? 'flex' : 'hidden'"
         >
           <Badge v-if="props.tile.status" :class="STATUS_COLORS[props.tile.status].badge">
@@ -87,9 +87,9 @@ const sparkline = computed(() => {
         </div>
       </div>
       <template v-if="props.tile.last">
-        <div class="flex shrink-0 flex-col items-end gap-0.5 text-right @[30rem]:contents">
+        <div class="flex shrink-0 flex-col items-end gap-0.5 text-right @[31rem]:contents">
           <p
-            class="text-xl tabular-nums @[30rem]:text-left @[30rem]:text-2xl"
+            class="text-xl tabular-nums @[31rem]:text-left @[31rem]:text-2xl"
             :class="
               props.tile.dueStatus === 'stale'
                 ? 'font-normal text-muted-foreground'
@@ -105,7 +105,7 @@ const sparkline = computed(() => {
             >
           </p>
           <p
-            class="flex flex-wrap justify-end gap-x-2 text-sm text-muted-foreground @[30rem]:justify-between @[30rem]:text-left"
+            class="flex flex-wrap justify-end gap-x-2 text-sm text-muted-foreground @[31rem]:justify-between @[31rem]:text-left"
           >
             <span class="inline-flex items-center gap-1">
               <time
@@ -130,7 +130,7 @@ const sparkline = computed(() => {
           v-if="sparkline"
           :viewBox="`-2 -2 ${WIDTH + 4} ${HEIGHT + 4}`"
           preserveAspectRatio="none"
-          class="mt-auto hidden h-8 w-full @[30rem]:block"
+          class="mt-auto hidden h-8 w-full @[31rem]:block"
           :class="props.tile.dueStatus === 'stale' ? 'text-muted-foreground' : 'text-primary'"
           aria-hidden="true"
         >

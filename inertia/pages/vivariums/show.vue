@@ -106,7 +106,7 @@ watch(adding, (open) => {
     </div>
 
     <section v-if="props.tiles.length > 0" class="@container">
-      <div class="grid grid-cols-1 gap-3 @[30rem]:grid-cols-2 @[46rem]:grid-cols-3">
+      <div class="grid grid-cols-1 gap-3 @[31rem]:grid-cols-2 @[46rem]:grid-cols-3">
         <MeasureTile
           v-for="tile in props.tiles"
           :key="tile.measureType.code"

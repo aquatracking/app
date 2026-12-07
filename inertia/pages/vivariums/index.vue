@@ -4,6 +4,7 @@ import { Head } from '@inertiajs/vue3'
 import AppLayout from '~/layouts/app.vue'
 import { Link } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
+import { cn } from 'cn'
 import { Button, buttonVariants } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
@@ -83,7 +84,7 @@ function typesLabel(vivarium: Data.Vivarium.Variants['forTodo']) {
           route="vivariums.show"
           :params="{ id: vivarium.id }"
           :qs="{ add: 'reading' }"
-          class="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50"
+          class="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         >
           <span class="size-10 shrink-0 overflow-hidden rounded-lg">
             <VivariumPicture :vivarium="vivarium" avatar />
@@ -92,7 +93,7 @@ function typesLabel(vivarium: Data.Vivarium.Variants['forTodo']) {
             <span class="font-medium">{{ vivarium.name }}</span>
             <span class="text-sm text-muted-foreground">{{ typesLabel(vivarium) }}</span>
           </span>
-          <span :class="[buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0']">
+          <span :class="cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')">
             <Plus />{{ t('log.reading') }}
           </span>
         </Link>

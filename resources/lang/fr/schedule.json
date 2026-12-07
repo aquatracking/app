@@ -16,8 +16,8 @@
   },
   "todo": {
     "title": "À faire",
-    "stale": "périmées : {types}",
-    "due": "à mesurer : {types}"
+    "stale": "périmées\u00a0: {types}",
+    "due": "à mesurer\u00a0: {types}"
   },
   "counts": {
     "stale": "{count, plural, one {# périmée} other {# périmées}}",
