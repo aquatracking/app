@@ -23,21 +23,22 @@
     "target": "Plage cible : {range}",
     "alert": "limites d'alerte : {range}"
   },
-  "edit": "Plages",
+  "edit": "Plages et rythme",
   "dialog": {
-    "title": "Plages de {name}",
-    "description": "La plage cible est la zone visée ; au-delà des limites d'alerte, il y a un problème. Laissez un champ vide pour ne pas limiter ce côté.",
+    "title": "Plages et rythme de {name}",
+    "description": "La plage cible est la zone visée ; au-delà des limites d'alerte, il y a un problème. Passé le rythme, le paramètre est à mesurer ; passé la péremption, sa valeur n'est plus fiable. Un champ vide ne limite pas ce côté, ou ne donne pas de durée.",
     "target": "Plage cible",
     "alert": "Limites d'alerte",
     "min": "Min",
     "max": "Max",
     "recommended": "Valeurs recommandées",
     "cancel": "Annuler",
-    "submit": "Enregistrer"
+    "submit": "Enregistrer",
+    "ranges": "Plages"
   },
   "remove_confirm": {
     "title": "Retirer {name} ?",
-    "description": "Ses mesures sont conservées, mais sa plage cible et ses limites d'alerte seront perdues.",
+    "description": "Ses mesures sont conservées, mais ses plages, son rythme et sa péremption seront perdus.",
     "cancel": "Annuler",
     "submit": "Retirer"
   }

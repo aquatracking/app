@@ -1,13 +1,34 @@
+import { DateTime } from 'luxon'
 import { inject } from '@adonisjs/core'
 import db from '@adonisjs/lucid/services/db'
 import { isUniqueViolation } from '#database/errors'
 import type Vivarium from '#models/vivarium'
 import MeasureType from '#models/measure_type'
-import TrackedMeasure, { targetStatus, type TargetRange } from '#models/tracked_measure'
+import TrackedMeasure, {
+  dueOf,
+  targetStatus,
+  type Schedule,
+  type TargetRange,
+} from '#models/tracked_measure'
 import { MeasureTypeCatalog } from '#catalog/measure_types'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import TrackedMeasureAlreadyExistsException from '#exceptions/tracked_measure_already_exists_exception'
 import InvalidTrackedMeasureOrderException from '#exceptions/invalid_tracked_measure_order_exception'
+
+/**
+ * What the home page and "list_vivariums" tell of the tracked measures
+ * of a vivarium (docs/features/10-target-ranges.md,
+ * docs/features/14-measure-schedule.md): how many have a last value out
+ * of limits or to watch, and the codes of the stale types and of those to
+ * measure, each in the order of the tracked measures.
+ */
+export interface MeasureOverview {
+  statusCounts: { alert: number; watch: number }
+  staleTypes: string[]
+  dueTypes: string[]
+}
+
+type RangesAndSchedule = TargetRange & Schedule
 
 /**
  * Operations on the tracked measures of a vivarium, callable outside HTTP
@@ -50,7 +71,8 @@ export class TrackedMeasureService {
   /**
    * Tracks the default types of the profile of a new vivarium, in catalog
    * order, within its creation transaction, with their recommended target
-   * ranges (docs/features/10-target-ranges.md).
+   * ranges (docs/features/10-target-ranges.md) and their default schedule
+   * (docs/features/14-measure-schedule.md).
    */
   async createDefaults(vivarium: Vivarium, trx: TransactionClientContract) {
     const codes = this.catalog.defaultsFor(vivarium.profile).map((entry) => entry.code)
@@ -66,6 +88,7 @@ export class TrackedMeasureService {
         measureTypeId: type.id,
         position,
         ...this.catalog.recommendedFor(type.code, vivarium.waterType),
+        ...this.catalog.scheduleFor(type.code),
       })),
       { client: trx }
     )
@@ -73,8 +96,8 @@ export class TrackedMeasureService {
 
   /**
    * Tracks one more type, in last position, with its recommended target
-   * range. A type already tracked is
-   * refused, including by two concurrent requests (unique constraint).
+   * range and its default schedule. A type already tracked is refused,
+   * including by two concurrent requests (unique constraint).
    */
   async add(vivarium: Vivarium, code: string) {
     const type = await MeasureType.findByOrFail('code', code)
@@ -99,6 +122,7 @@ export class TrackedMeasureService {
             measureTypeId: type.id,
             position,
             ...this.catalog.recommendedFor(type.code, vivarium.waterType),
+            ...this.catalog.scheduleFor(type.code),
           },
           { client: trx }
         )
@@ -112,23 +136,37 @@ export class TrackedMeasureService {
   }
 
   /**
-   * Replaces the four bounds of the target range of a tracked measure,
-   * validated by the caller (targetRangeValidator). The database also
-   * refuses bounds out of order. A tracked measure removed meanwhile is
-   * not found (E_ROW_NOT_FOUND): saving it would update nothing.
+   * Replaces the four bounds of the target range and the two durations of
+   * the schedule of a tracked measure, validated by the caller
+   * (rangesAndScheduleValidator). The values are either given, or
+   * resolved from the row read under lock: a caller that changes only
+   * some of them (the assistants) merges and validates against what is
+   * saved at that moment, not against the copy it read before. The
+   * database also refuses bounds out of order and durations out of their
+   * limits. A tracked measure removed meanwhile is not found
+   * (E_ROW_NOT_FOUND): saving it would update nothing.
    */
-  async setTargetRange(vivarium: Vivarium, trackedMeasure: TrackedMeasure, range: TargetRange) {
+  async setRangesAndSchedule(
+    vivarium: Vivarium,
+    trackedMeasure: TrackedMeasure,
+    values: RangesAndSchedule | ((saved: TrackedMeasure) => Promise<RangesAndSchedule>)
+  ) {
     await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
       /**
-       * The row lock keeps a concurrent removal from committing before
-       * the update.
+       * The row lock keeps a concurrent removal or change from committing
+       * before the update. The update is made on the row read under it:
+       * the given copy may be older than a concurrent change, and saving
+       * it would write only the columns that differ from that old copy.
        */
-      await TrackedMeasure.query({ client: trx })
+      const saved = await TrackedMeasure.query({ client: trx })
         .where('id', trackedMeasure.id)
         .forUpdate()
         .firstOrFail()
-      await trackedMeasure.useTransaction(trx).merge(range).save()
+      const resolved = typeof values === 'function' ? await values(saved) : values
+      await saved.merge(resolved).save()
+      trackedMeasure.merge(resolved)
+      trackedMeasure.$hydrateOriginals()
     })
   }
 
@@ -143,40 +181,57 @@ export class TrackedMeasureService {
   }
 
   /**
-   * Number of tracked measures of each vivarium whose last value is out
-   * of limits or to watch (docs/features/10-target-ranges.md), in one
-   * query whatever the number of vivariums and of tracked measures. A
-   * vivarium without any has none of them.
+   * The overview of the tracked measures of each vivarium at an instant,
+   * in one query whatever the number of vivariums and of tracked
+   * measures (docs/data-model.md): the last value of each tracked measure
+   * that has a bound or a duration, with its instant, none for a tracked
+   * measure never measured, which has no status but may be to measure. An
+   * archived vivarium has neither status counted nor level: the query
+   * leaves it out.
    */
-  async statusCounts(vivariums: Vivarium[]) {
-    const counts = new Map(vivariums.map(({ id }) => [id, { alert: 0, watch: 0 }]))
-    if (vivariums.length === 0) {
-      return counts
+  async overviews(vivariums: Vivarium[], now: DateTime) {
+    const overviews = new Map<string, MeasureOverview>(
+      vivariums.map(({ id }) => [
+        id,
+        { statusCounts: { alert: 0, watch: 0 }, staleTypes: [], dueTypes: [] },
+      ])
+    )
+    const inService = vivariums.filter((vivarium) => !vivarium.isArchived)
+    if (inService.length === 0) {
+      return overviews
     }
-    const rows: (Record<keyof TargetRange, string | null> & {
-      vivarium_id: string
-      value: string
-    })[] = await db
+    const rows: (Record<keyof TargetRange, string | null> &
+      Schedule & {
+        vivarium_id: string
+        code: string
+        value: string | null
+        measured_at: Date | null
+      })[] = await db
       .from('tracked_measures as t')
+      .join('measure_types as mt', 'mt.id', 't.measure_type_id')
       .joinRaw(
-        `cross join lateral (
-          select m.value from measures m
+        `left join lateral (
+          select m.value, m.measured_at from measures m
           where m.vivarium_id = t.vivarium_id and m.measure_type_id = t.measure_type_id
           order by m.measured_at desc
           limit 1
-        ) as last`
+        ) as last on true`
       )
       .select(
         't.vivarium_id',
+        'mt.code',
         'last.value',
+        'last.measured_at',
         't.alert_min as alertMin',
         't.target_min as targetMin',
         't.target_max as targetMax',
-        't.alert_max as alertMax'
+        't.alert_max as alertMax',
+        't.measure_every_days as measureEveryDays',
+        't.stale_after_days as staleAfterDays'
       )
       .whereIn(
         't.vivarium_id',
-        vivariums.map(({ id }) => id)
+        inService.map(({ id }) => id)
       )
       .where((query) =>
         query
@@ -184,9 +239,13 @@ export class TrackedMeasureService {
           .orWhereNotNull('t.target_min')
           .orWhereNotNull('t.target_max')
           .orWhereNotNull('t.alert_max')
+          .orWhereNotNull('t.measure_every_days')
+          .orWhereNotNull('t.stale_after_days')
       )
+      .orderBy('t.position', 'asc')
     const toNumber = (value: string | null) => (value === null ? null : Number(value))
     for (const row of rows) {
+      const overview = overviews.get(row.vivarium_id)!
       const status = targetStatus(
         {
           alertMin: toNumber(row.alertMin),
@@ -194,15 +253,44 @@ export class TrackedMeasureService {
           targetMax: toNumber(row.targetMax),
           alertMax: toNumber(row.alertMax),
         },
-        Number(row.value)
+        toNumber(row.value)
       )
       if (status === 'alert' || status === 'watch') {
-        counts.get(row.vivarium_id)![status]++
+        overview.statusCounts[status]++
+      }
+      const { dueStatus } = dueOf(
+        row,
+        row.measured_at ? DateTime.fromJSDate(row.measured_at) : null,
+        now
+      )
+      if (dueStatus === 'stale') {
+        overview.staleTypes.push(row.code)
+      } else if (dueStatus === 'due') {
+        overview.dueTypes.push(row.code)
       }
     }
-    return counts
+    return overviews
   }
 
+  /**
+   * The vivariums of the "To do" list of the home page
+   * (docs/features/14-measure-schedule.md): those with a stale type or a
+   * type to measure, the ones with a stale type first, each group in the
+   * order given, by name.
+   */
+  todo(vivariums: Vivarium[], overviews: Map<string, MeasureOverview>) {
+    const withStale = (vivarium: Vivarium) => overviews.get(vivarium.id)!.staleTypes.length > 0
+    const withDue = (vivarium: Vivarium) => overviews.get(vivarium.id)!.dueTypes.length > 0
+    return [
+      ...vivariums.filter(withStale),
+      ...vivariums.filter((vivarium) => !withStale(vivarium) && withDue(vivarium)),
+    ]
+  }
+
+  /**
+   * Stops tracking a type: its measures are kept, its target range and
+   * its schedule are lost.
+   */
   async remove(vivarium: Vivarium, trackedMeasure: TrackedMeasure) {
     await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)

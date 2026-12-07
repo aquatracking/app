@@ -162,7 +162,8 @@ test.group('Display of the measures of the sensors', (group) => {
     const { device } = await createDevice(vivarium)
     const tracked = await TrackedMeasure.query().where('vivarium_id', vivarium.id).firstOrFail()
     const service = await app.container.make(TrackedMeasureService)
-    await service.setTargetRange(vivarium, tracked, {
+    await service.setRangesAndSchedule(vivarium, tracked, {
+      ...tracked.schedule,
       ...NO_TARGET_RANGE,
       alertMin: 20,
       targetMin: 24,

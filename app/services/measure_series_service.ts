@@ -6,8 +6,13 @@ import MeasureType from '#models/measure_type'
 import { MeasureTypeCatalog } from '#catalog/measure_types'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
 import {
+  NOT_DUE,
+  SCHEDULE_DURATIONS,
   TARGET_BOUNDS,
+  dueOf,
   targetStatus,
+  type DueStatus,
+  type Schedule,
   type TargetRange,
   type TargetStatus,
 } from '#models/tracked_measure'
@@ -109,6 +114,13 @@ export interface MeasureSeries {
    * whatever the range of the chart; null without any bound or value.
    */
   status: TargetStatus | null
+  /**
+   * Level of the tracked measure against its schedule
+   * (docs/features/14-measure-schedule.md), whatever the range of the
+   * chart; null without any duration, for a type no longer tracked and on
+   * an archived vivarium.
+   */
+  dueStatus: DueStatus | null
 }
 
 /**
@@ -119,7 +131,9 @@ export type ValueAxis = [number, number]
 /**
  * A tile of the dashboard (docs/CONTEXT.md): the last value of a tracked
  * measure, its variation from the previous measure, its target range and
- * the status of its last value (docs/features/10-target-ranges.md), and
+ * the status of its last value (docs/features/10-target-ranges.md), its
+ * schedule, its due date and its level, none of both on an archived
+ * vivarium (docs/features/14-measure-schedule.md), and
  * the measures of the last 30 days ("sparkline": the bounds of the 30d
  * range, its time axis, and its points, empty below 2 measures).
  */
@@ -127,6 +141,9 @@ export interface Tile {
   measureType: MeasureType
   targetRange: TargetRange
   status: TargetStatus | null
+  schedule: Schedule
+  dueAt: DateTime | null
+  dueStatus: DueStatus | null
   last: SeriesPoint | null
   lastSource: MeasureSource | null
   /**
@@ -149,6 +166,10 @@ interface Options {
    * are local days.
    */
   timezone: string
+  /**
+   * The instant of the request, taken once by the caller and shared by
+   * all it computes; that of the call by default.
+   */
   now?: DateTime
   /**
    * Measures of a range beyond which its series is aggregated:
@@ -161,6 +182,10 @@ interface Options {
    * the target range.
    */
   targetRange?: TargetRange | null
+  /**
+   * Schedule of the tracked measure of a chart, for its level.
+   */
+  schedule?: Schedule | null
   /**
    * Intervals at most of an aggregated series: "maxPoints" by default.
    */
@@ -280,18 +305,21 @@ export class MeasureSeriesService {
     const sparklineEnd = now.toUTC()
     const sparklineRows = await this.sparklineRows(vivarium, typeIds, sparklineStart, sparklineEnd)
 
-    return tracked.map(({ measureType, targetRange }) => {
+    return tracked.map(({ measureType, targetRange, schedule }) => {
       const ofType = (row: { measure_type_id: string }) => row.measure_type_id === measureType.id
       const [last, previous] = recentRows.filter(ofType)
       const fromDevice = last?.source === 'device'
       const reference = fromDevice ? dayBeforeRows.find(ofType) : previous
       const sparkline = sparklineRows.filter(ofType).map(toPoint)
       const values = sparkline.map(({ value }) => value)
+      const lastPoint = last ? toPoint(last) : null
       return {
         measureType,
         targetRange,
-        status: targetStatus(targetRange, last ? Number(last.value) : null),
-        last: last ? toPoint(last) : null,
+        status: targetStatus(targetRange, lastPoint?.value ?? null),
+        schedule,
+        ...(vivarium.isArchived ? NOT_DUE : dueOf(schedule, lastPoint?.measuredAt ?? null, now)),
+        last: lastPoint,
         lastSource: last ? sourceOf(last) : null,
         variation:
           last && reference
@@ -393,12 +421,14 @@ export class MeasureSeriesService {
       maxPoints = MAX_CHART_POINTS,
       maxIntervals = maxPoints,
       targetRange = null,
+      schedule = null,
     }: Options
   ): Promise<MeasureSeries> {
     const start = await this.seriesStart(vivarium, measureType, range, timezone, now)
-    const status = targetRange
-      ? targetStatus(targetRange, await this.lastValue(vivarium, measureType, targetRange))
-      : null
+    const last = await this.lastMeasure(vivarium, measureType, targetRange, schedule)
+    const status = targetRange ? targetStatus(targetRange, last?.value ?? null) : null
+    const { dueStatus } =
+      schedule && !vivarium.isArchived ? dueOf(schedule, last?.measuredAt ?? null, now) : NOT_DUE
     const empty = {
       range,
       start,
@@ -410,6 +440,7 @@ export class MeasureSeriesService {
       valueAxis: null,
       targetRange,
       status,
+      dueStatus,
     }
     if (!start) {
       return { ...empty, start: now }
@@ -521,11 +552,20 @@ export class MeasureSeriesService {
   }
 
   /**
-   * The last value of a type on the vivarium, read only when the target
-   * range has a bound: without any, there is no status.
+   * The last measure of a type on the vivarium, whatever the range of
+   * the chart, read only when its tracked measure has a bound or a
+   * duration: without any, there is neither status nor level.
    */
-  private async lastValue(vivarium: Vivarium, measureType: MeasureType, range: TargetRange) {
-    if (TARGET_BOUNDS.every((bound) => range[bound] === null)) {
+  private async lastMeasure(
+    vivarium: Vivarium,
+    measureType: MeasureType,
+    range: TargetRange | null,
+    schedule: Schedule | null
+  ): Promise<SeriesPoint | null> {
+    const hasBound = range !== null && TARGET_BOUNDS.some((bound) => range[bound] !== null)
+    const hasDuration =
+      schedule !== null && SCHEDULE_DURATIONS.some((duration) => schedule[duration] !== null)
+    if (!hasBound && !hasDuration) {
       return null
     }
     const row = await db
@@ -533,9 +573,9 @@ export class MeasureSeriesService {
       .where('vivarium_id', vivarium.id)
       .where('measure_type_id', measureType.id)
       .orderBy('measured_at', 'desc')
-      .select('value')
+      .select('value', 'measured_at')
       .first()
-    return row ? Number(row.value) : null
+    return row ? toPoint(row) : null
   }
 
   /**

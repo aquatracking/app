@@ -20,7 +20,7 @@ export function registerGetVivarium(server: McpServer, context: AssistantContext
     {
       title: 'Get a tank',
       description:
-        'Returns a tank, its tracked parameters in display order and its sensors. Each parameter: unit, allowed decimals, bounds of plausibility, last value with its date and source (manual reading, or device with the name of the sensor), variation (from the previous measure, or over 24 hours when variationPeriod is "day" for a value of a sensor), target range and alert limits (null bounds are missing), and status of the last value (on_target, watch, alert, or null without any bound or value). A reading accepts only these parameters. Each sensor: name, whether it is disabled, date and result of its last send with the reasons of its refusals. Sensors are read-only for an assistant.',
+        'Returns a tank, its tracked parameters in display order and its sensors. Each parameter: unit, allowed decimals, bounds of plausibility, last value with its date and source (manual reading, or device with the name of the sensor), variation (from the previous measure, or over 24 hours when variationPeriod is "day" for a value of a sensor), target range and alert limits (null bounds are missing), status of the last value (on_target, watch, alert, or null without any bound or value), and schedule: measureEveryDays (how often it is to be measured again) and staleAfterDays (after how long its last value is too old to tell the state of the tank), null when not set, dueAt (last value plus measureEveryDays, null without one of them) and dueStatus (due: to be measured again; stale: last value too old; null otherwise). dueAt and dueStatus are null on an archived tank. A reading accepts only these parameters. Each sensor: name, whether it is disabled, date and result of its last send with the reasons of its refusals. Sensors are read-only for an assistant.',
       inputSchema: z.object({ vivariumId: z.string().describe('Id from list_vivariums') }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -29,7 +29,10 @@ export function registerGetVivarium(server: McpServer, context: AssistantContext
         const vivarium = await findVivarium(context, vivariumId, 'view')
         await vivarium.load('owner')
         const seriesService = await app.container.make(MeasureSeriesService)
-        const tiles = await seriesService.tiles(vivarium, { timezone: context.timezone })
+        const tiles = await seriesService.tiles(vivarium, {
+          timezone: context.timezone,
+          now: context.now,
+        })
         const catalog = await app.container.make(MeasureTypeCatalog)
         const deviceService = await app.container.make(DeviceService)
         const devices = await deviceService.list(vivarium)

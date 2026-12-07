@@ -103,6 +103,11 @@ test.group('Dashboard tiles', (group) => {
       {
         measureType: { code: 'ph', unit: '', decimals: 2 },
         status: null,
+        /**
+         * Never measured, with the default schedule of its type: to
+         * measure (docs/features/14-measure-schedule.md).
+         */
+        dueStatus: 'due',
         last: null,
         lastSource: null,
         variation: null,
@@ -119,7 +124,7 @@ test.group('Dashboard tiles', (group) => {
     const page = renderedPage(await client.get(`/vivariums/${vivarium.id}`).loginAs(user))
     const tiles = renderedTiles(page)
     assert.deepEqual(Object.keys(tiles), ['temperature', 'ph'])
-    assert.equal(tiles.ph, 'pH No measure')
+    assert.equal(tiles.ph, 'pH Due No measure')
     assert.notInclude(tiles.temperature, 'No measure')
   })
 

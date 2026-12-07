@@ -26,7 +26,18 @@ import { daysAgo } from '#tests/helpers/dates'
 
 type Form = Partial<Record<keyof TargetRange, string>>
 
-const EMPTY_FORM: Form = { alertMin: '', targetMin: '', targetMax: '', alertMax: '' }
+/**
+ * The form always sends the four bounds and the two durations of the
+ * schedule (docs/features/14-measure-schedule.md), left empty here.
+ */
+const EMPTY_FORM = {
+  alertMin: '',
+  targetMin: '',
+  targetMax: '',
+  alertMax: '',
+  measureEveryDays: '',
+  staleAfterDays: '',
+}
 
 function rangesPage(vivarium: Vivarium) {
   return `/vivariums/${vivarium.id}/tracked-measures`
@@ -68,7 +79,11 @@ async function rangeOf(vivarium: Vivarium, code: string) {
 async function setRange(vivarium: Vivarium, code: string, range: Partial<TargetRange>) {
   const trackedMeasure = await trackedMeasureOf(vivarium, code)
   const service = await app.container.make(TrackedMeasureService)
-  await service.setTargetRange(vivarium, trackedMeasure, { ...NO_TARGET_RANGE, ...range })
+  await service.setRangesAndSchedule(vivarium, trackedMeasure, {
+    ...trackedMeasure.schedule,
+    ...NO_TARGET_RANGE,
+    ...range,
+  })
   return trackedMeasure
 }
 
@@ -113,7 +128,7 @@ test.group('Target ranges', (group) => {
     response.assertHeader('location', rangesPage(vivarium))
     response.assertFlashMessage('notification', {
       type: 'success',
-      message: 'Ranges of Temperature saved.',
+      message: 'Ranges and schedule of Temperature saved.',
     })
     assert.deepEqual(await rangeOf(vivarium, 'temperature'), {
       alertMin: 24,
@@ -465,9 +480,72 @@ test.group('Target ranges', (group) => {
 
     const service = await app.container.make(TrackedMeasureService)
     await assert.rejects(
-      () => service.setTargetRange(vivarium, stale, { ...NO_TARGET_RANGE, targetMax: 25 }),
+      () =>
+        service.setRangesAndSchedule(vivarium, stale, {
+          ...stale.schedule,
+          ...NO_TARGET_RANGE,
+          targetMax: 25,
+        }),
       /E_ROW_NOT_FOUND|Row not found/
     )
+  })
+
+  test('SCH-1 saving from a copy read before a concurrent change replaces the six values', async ({
+    assert,
+  }) => {
+    const { vivarium } = await vivariumTracking(['no3'])
+    const service = await app.container.make(TrackedMeasureService)
+    const first = await trackedMeasureOf(vivarium, 'no3')
+    const second = await trackedMeasureOf(vivarium, 'no3')
+
+    await service.setRangesAndSchedule(vivarium, first, {
+      ...NO_TARGET_RANGE,
+      measureEveryDays: 20,
+      staleAfterDays: 30,
+    })
+    /**
+     * Against its old copy (7 and 14), only the staleness differs: saving
+     * that copy would leave a rhythm of 20 above a staleness of 10.
+     */
+    await service.setRangesAndSchedule(vivarium, second, {
+      ...NO_TARGET_RANGE,
+      targetMax: 25,
+      measureEveryDays: 7,
+      staleAfterDays: 10,
+    })
+
+    const saved = await trackedMeasureOf(vivarium, 'no3')
+    assert.deepEqual(saved.schedule, { measureEveryDays: 7, staleAfterDays: 10 })
+    assert.equal(saved.targetRange.targetMax, 25)
+    assert.deepEqual(second.schedule, saved.schedule)
+  })
+
+  test('SCH-28 a change of some values is resolved against the row saved, not against a copy read before', async ({
+    assert,
+  }) => {
+    const { vivarium } = await vivariumTracking(['no3'])
+    const service = await app.container.make(TrackedMeasureService)
+    const first = await trackedMeasureOf(vivarium, 'no3')
+    const second = await trackedMeasureOf(vivarium, 'no3')
+
+    await service.setRangesAndSchedule(vivarium, first, {
+      ...NO_TARGET_RANGE,
+      measureEveryDays: 20,
+      staleAfterDays: 30,
+    })
+    /**
+     * As the tool of the assistants does: only the staleness is sent,
+     * the rest comes from the row.
+     */
+    const seen: unknown[] = []
+    await service.setRangesAndSchedule(vivarium, second, async (saved) => {
+      seen.push(saved.schedule)
+      return { ...saved.targetRange, ...saved.schedule, staleAfterDays: 40 }
+    })
+
+    assert.deepEqual(seen, [{ measureEveryDays: 20, staleAfterDays: 30 }])
+    const saved = await trackedMeasureOf(vivarium, 'no3')
+    assert.deepEqual(saved.schedule, { measureEveryDays: 20, staleAfterDays: 40 })
   })
 
   test('TGT-12 removing a tracked measure loses its ranges', async ({ client, assert }) => {
@@ -754,6 +832,10 @@ test.group('Target ranges', (group) => {
       targetMax: 25,
       alertMax: 40,
       status: null,
+      measureEveryDays: 7,
+      staleAfterDays: 14,
+      dueAt: null,
+      dueStatus: 'due',
     })
 
     await callTool(client, token, 'set_target_range', {
@@ -767,7 +849,7 @@ test.group('Target ranges', (group) => {
       [{ type: 'no3', targetMin: 50 }, 'alertMax: '],
       [{ type: 'no3', targetMin: 600 }, 'targetMin: Saisissez un nombre entre 0 et 500'],
       [{ type: 'ph', targetMin: 7 }, "Ce paramètre n'est pas suivi sur ce bac."],
-      [{ type: 'no3' }, 'Indiquez au moins une borne à modifier.'],
+      [{ type: 'no3' }, 'Indiquez au moins une borne ou une durée à modifier.'],
     ] as const) {
       const refused = await callTool(client, token, 'set_target_range', {
         vivariumId: vivarium.id,

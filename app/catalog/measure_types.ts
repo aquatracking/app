@@ -5,7 +5,12 @@ import {
   type VivariumProfile,
   type WaterType,
 } from '#models/vivarium'
-import { NO_TARGET_RANGE, type TargetRange } from '#models/tracked_measure'
+import {
+  NO_SCHEDULE,
+  NO_TARGET_RANGE,
+  type Schedule,
+  type TargetRange,
+} from '#models/tracked_measure'
 
 /**
  * An entry of the catalog of measure types (ADR 0005,
@@ -51,11 +56,23 @@ export interface MeasureTypeDefinition {
    */
   recommended?: Partial<Record<WaterType, Partial<TargetRange>>>
   /**
+   * Default schedule, set for a mature vivarium, copied into a tracked
+   * measure when it is created (docs/features/14-measure-schedule.md).
+   * One per type, whatever the water type and the climate; none for a
+   * type that is not measured at regular intervals.
+   */
+  schedule?: Schedule
+  /**
    * A type that is no longer offered. An entry is never removed: a
    * retired one keeps its rules for the vivariums and measures that use it.
    */
   retired?: boolean
 }
+
+const DAILY: Schedule = { measureEveryDays: 1, staleAfterDays: 2 }
+const WEEKLY: Schedule = { measureEveryDays: 7, staleAfterDays: 14 }
+const FORTNIGHTLY: Schedule = { measureEveryDays: 14, staleAfterDays: 30 }
+const MONTHLY: Schedule = { measureEveryDays: 30, staleAfterDays: 60 }
 
 /**
  * The catalog, in display order.
@@ -68,6 +85,7 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
     min: -10,
     max: 60,
     minSpan: 2,
+    schedule: DAILY,
     defaultFor: { kinds: VIVARIUM_KINDS },
   },
   {
@@ -77,6 +95,7 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
     min: 0,
     max: 14,
     minSpan: 0.5,
+    schedule: FORTNIGHTLY,
     defaultFor: { waterTypes: WATER_TYPES },
   },
   {
@@ -86,6 +105,7 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
     min: 0,
     max: 50,
     minSpan: 4,
+    schedule: MONTHLY,
     defaultFor: { waterTypes: ['fresh'] },
   },
   {
@@ -95,6 +115,7 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
     min: 0,
     max: 50,
     minSpan: 2,
+    schedule: FORTNIGHTLY,
     defaultFor: { waterTypes: WATER_TYPES },
   },
   {
@@ -108,6 +129,7 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
       fresh: { targetMax: 0, alertMax: 0.1 },
       brackish: { targetMax: 0, alertMax: 0.1 },
     },
+    schedule: MONTHLY,
     defaultFor: { waterTypes: ['fresh', 'brackish'] },
   },
   {
@@ -121,6 +143,7 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
       fresh: { targetMax: 25, alertMax: 50 },
       brackish: { targetMax: 25, alertMax: 50 },
     },
+    schedule: WEEKLY,
     defaultFor: { waterTypes: WATER_TYPES },
   },
   {
@@ -134,6 +157,7 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
       fresh: { targetMax: 0, alertMax: 0.25 },
       brackish: { targetMax: 0, alertMax: 0.25 },
     },
+    schedule: MONTHLY,
     defaultFor: {},
   },
   {
@@ -143,6 +167,7 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
     min: 0,
     max: 50,
     minSpan: 0.1,
+    schedule: FORTNIGHTLY,
     defaultFor: { waterTypes: ['salt'] },
   },
   {
@@ -153,6 +178,7 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
     max: 50,
     minSpan: 2,
     recommended: { salt: { alertMin: 32, targetMin: 34, targetMax: 35, alertMax: 37 } },
+    schedule: WEEKLY,
     defaultFor: { waterTypes: ['brackish', 'salt'] },
   },
   {
@@ -165,6 +191,7 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
     recommended: {
       salt: { alertMin: 1.022, targetMin: 1.025, targetMax: 1.026, alertMax: 1.028 },
     },
+    schedule: WEEKLY,
     defaultFor: {},
   },
   {
@@ -174,6 +201,7 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
     min: 0,
     max: 1000,
     minSpan: 50,
+    schedule: FORTNIGHTLY,
     defaultFor: { waterTypes: ['salt'] },
   },
   {
@@ -183,10 +211,29 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
     min: 0,
     max: 3000,
     minSpan: 100,
+    schedule: FORTNIGHTLY,
     defaultFor: { waterTypes: ['salt'] },
   },
-  { code: 'co2', unit: 'mg/L', decimals: 0, min: 0, max: 200, minSpan: 10, defaultFor: {} },
-  { code: 'fe', unit: 'mg/L', decimals: 2, min: 0, max: 10, minSpan: 0.1, defaultFor: {} },
+  {
+    code: 'co2',
+    unit: 'mg/L',
+    decimals: 0,
+    min: 0,
+    max: 200,
+    minSpan: 10,
+    schedule: MONTHLY,
+    defaultFor: {},
+  },
+  {
+    code: 'fe',
+    unit: 'mg/L',
+    decimals: 2,
+    min: 0,
+    max: 10,
+    minSpan: 0.1,
+    schedule: MONTHLY,
+    defaultFor: {},
+  },
   {
     code: 'conductivity',
     unit: 'µS/cm',
@@ -194,6 +241,7 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
     min: 0,
     max: 100000,
     minSpan: 100,
+    schedule: WEEKLY,
     defaultFor: {},
   },
   {
@@ -203,6 +251,7 @@ export const MEASURE_TYPES: readonly MeasureTypeDefinition[] = [
     min: 0,
     max: 100,
     minSpan: 10,
+    schedule: DAILY,
     defaultFor: { kinds: ['terrarium', 'paludarium'] },
   },
   {
@@ -241,6 +290,14 @@ export class MeasureTypeCatalog {
   recommendedFor(code: string, waterType: WaterType | null): TargetRange {
     const recommended = waterType ? this.find(code)?.recommended?.[waterType] : undefined
     return { ...NO_TARGET_RANGE, ...recommended }
+  }
+
+  /**
+   * The default schedule of a type, without any duration when it has
+   * none.
+   */
+  scheduleFor(code: string): Schedule {
+    return this.find(code)?.schedule ?? NO_SCHEDULE
   }
 
   /**

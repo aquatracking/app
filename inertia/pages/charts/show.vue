@@ -11,6 +11,7 @@ import { useMeasures } from '~/composables/use_measures'
 import { Alert, AlertDescription } from '~/components/ui/alert'
 import VariationLabel from '~/components/charts/variation_label.vue'
 import MeasureSourceIcon from '~/components/charts/measure_source_icon.vue'
+import DueMark from '~/components/charts/due_mark.vue'
 import AddDialog from '~/components/log_entries/add_dialog.vue'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { ChartLine, SlidersHorizontal } from '@lucide/vue'
@@ -45,8 +46,10 @@ defineOptions({ layout: AppLayout })
  * and the statistics of the range. The value axis, computed by the server,
  * spans at least the minimum span of the type and covers the target
  * range, drawn as a band, with the alert limits as dashed lines when they
- * fall within the axis (docs/features/10-target-ranges.md). Also for a
- * type no longer tracked, without any range.
+ * fall within the axis (docs/features/10-target-ranges.md). Beside the
+ * title, the status of the last value then the mark of the level of the
+ * tracked measure (docs/features/14-measure-schedule.md). Also for a
+ * type no longer tracked, without any range nor level.
  */
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forViewer']
@@ -312,11 +315,19 @@ function changeType(event: Event) {
   <!-- On mobile, room for the floating "Add" button at the end of the page -->
   <div class="flex flex-col gap-6" :class="{ 'pb-16 md:pb-0': !props.vivarium.isArchived }">
     <PageHeader :title="typeLabel(props.measureType)">
-      <template v-if="lastStatus" #badge>
-        <Badge :class="STATUS_COLORS[lastStatus].badge" :data-status="lastStatus">
-          <component :is="STATUS_ICONS[lastStatus]" aria-hidden="true" />
-          {{ statusLabel(lastStatus) }}
-        </Badge>
+      <!-- One group: for lack of room, both go below the title together -->
+      <template v-if="lastStatus || props.series.dueStatus" #badge>
+        <span class="inline-flex items-center gap-1">
+          <Badge
+            v-if="lastStatus"
+            :class="STATUS_COLORS[lastStatus].badge"
+            :data-status="lastStatus"
+          >
+            <component :is="STATUS_ICONS[lastStatus]" aria-hidden="true" />
+            {{ statusLabel(lastStatus) }}
+          </Badge>
+          <DueMark v-if="props.series.dueStatus" :status="props.series.dueStatus" />
+        </span>
       </template>
       <template v-if="!props.vivarium.isArchived" #actions>
         <AddDialog

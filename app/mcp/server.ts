@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon'
 import { APP_VERSION } from '#helpers/app_version'
 import type ConnectedApp from '#models/connected_app'
 import i18nManager from '@adonisjs/i18n/services/main'
@@ -18,7 +19,8 @@ import { registerListLogSuggestions } from '#mcp/tools/list_log_suggestions'
 /**
  * The MCP server of a call, for its connected app
  * (docs/features/08-mcp.md): tools only, the writing ones only with the
- * "write" right. The app's user must be preloaded.
+ * "write" right. The app's user must be preloaded. The server is built
+ * for each call: its context carries the instant of the call.
  */
 export function createMcpServer(connectedApp: ConnectedApp) {
   const user = connectedApp.user
@@ -26,12 +28,13 @@ export function createMcpServer(connectedApp: ConnectedApp) {
     app: connectedApp,
     timezone: user.timezone,
     i18n: i18nManager.locale(user.locale),
+    now: DateTime.now(),
   }
   const server = new McpServer(
     { name: 'AquaTracking', version: APP_VERSION },
     {
       instructions:
-        "AquaTracking tracks the water and climate parameters of the user's tanks (aquariums, terrariums, paludariums), and keeps the log of what was done to each tank: water changes, top-offs, products added, maintenance, pruning, notes. Start with list_vivariums to get the tanks, the user's time zone and local time. Dates sent to tools are local times in that zone. Nothing can be deleted through these tools.",
+        "AquaTracking tracks the water and climate parameters of the user's tanks (aquariums, terrariums, paludariums), and keeps the log of what was done to each tank: water changes, top-offs, products added, maintenance, pruning, notes. Start with list_vivariums to get the tanks, the user's time zone and local time, and which parameters of each tank are due to be measured again or stale. Dates sent to tools are local times in that zone. Nothing can be deleted through these tools.",
     }
   )
 

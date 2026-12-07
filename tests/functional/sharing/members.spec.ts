@@ -253,9 +253,14 @@ test.group('Sharing', (group) => {
       untrack: () => send(client.delete(`${base}/tracked-measures/${tracked.id}`)),
       targetRange: () =>
         send(
-          client
-            .put(`${base}/tracked-measures/${tracked.id}`)
-            .form({ alertMin: '6', targetMin: '', targetMax: '', alertMax: '' })
+          client.put(`${base}/tracked-measures/${tracked.id}`).form({
+            alertMin: '6',
+            targetMin: '',
+            targetMax: '',
+            alertMax: '',
+            measureEveryDays: '3',
+            staleAfterDays: '6',
+          })
         ),
       archive: () => send(client.post(`${base}/archive`)),
       unarchive: () => send(client.post(`${base}/unarchive`)),
@@ -272,8 +277,10 @@ test.group('Sharing', (group) => {
     assert.equal(vivarium.name, 'Salon')
     assert.isFalse(vivarium.isArchived)
     assert.lengthOf(await TrackedMeasure.query().where('vivarium_id', vivarium.id), 1)
+    const schedule = tracked.schedule
     await tracked.refresh()
     assert.isNull(tracked.alertMin)
+    assert.deepEqual(tracked.schedule, schedule)
     assert.deepEqual(await memberIdsOf(vivarium), [member.id, other.id].sort())
 
     /**

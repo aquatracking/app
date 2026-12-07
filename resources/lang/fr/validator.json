@@ -48,6 +48,8 @@
       "boundOrder.alertMin": "Saisissez une valeur au moins égale à la limite d'alerte basse ({value})",
       "boundOrder.targetMin": "Saisissez une valeur au moins égale au bas de la plage cible ({value})",
       "boundOrder.targetMax": "Saisissez une valeur au moins égale au haut de la plage cible ({value})",
+      "durationDays": "Saisissez un nombre entier de jours, de {min} à {max}",
+      "scheduleOrder": "Saisissez une durée au moins égale au rythme ({value, plural, one {# jour} other {# jours}})",
       "periodOrder": "La fin ne peut pas être avant le début",
       "name.database.unique": "Ce nom est déjà utilisé"
     }

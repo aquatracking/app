@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import { ListChecks } from '@lucide/vue'
 import AppLayout from '~/layouts/app.vue'
@@ -25,8 +26,11 @@ defineOptions({ layout: AppLayout })
 /**
  * Dashboard of a vivarium: its photo and header, with "Add" (a reading,
  * feature 06, or an entry of the log, feature 13), then one tile per
- * tracked measure (feature 07). The other pages of the vivarium are
- * sections of the sidebar (docs/ui.md).
+ * tracked measure (feature 07), in a grid of one, two then three columns
+ * by its own width, not that of the window, which ignores the sidebar
+ * (container query; the tiles are compact in one column, feature 14).
+ * The other pages of the vivarium are sections of the sidebar
+ * (docs/ui.md).
  */
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forDashboard']
@@ -40,6 +44,27 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const { profileLabel, ageLabel, volumeLabel } = useVivarium()
+
+/**
+ * Whether the "Add" window is open. "?add=reading", from a line of the
+ * "To do" list of the home page (docs/features/14-measure-schedule.md),
+ * opens it on arrival: read once mounted, so that SSR and hydration
+ * match, and ignored on an archived vivarium, which has no window. It is
+ * removed from the URL as soon as it is read, keeping the state of
+ * Inertia: a reload, or going back after the reading is saved (the
+ * redirection adds an entry to the history), does not open the window
+ * again.
+ */
+const adding = ref(false)
+onMounted(() => {
+  const url = new URL(window.location.href)
+  if (!url.searchParams.has('add')) {
+    return
+  }
+  adding.value = url.searchParams.get('add') === 'reading' && !props.vivarium.isArchived
+  url.searchParams.delete('add')
+  window.history.replaceState(window.history.state, '', url)
+})
 </script>
 
 <template>
@@ -65,6 +90,7 @@ const { profileLabel, ageLabel, volumeLabel } = useVivarium()
         </p>
         <template v-if="!props.vivarium.isArchived" #actions>
           <AddDialog
+            v-model:open="adding"
             :vivarium="props.vivarium"
             :reading-fields="props.readingFields"
             :categories="props.logCategories"
@@ -76,16 +102,15 @@ const { profileLabel, ageLabel, volumeLabel } = useVivarium()
       </PageHeader>
     </div>
 
-    <section
-      v-if="props.tiles.length > 0"
-      class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
-    >
-      <MeasureTile
-        v-for="tile in props.tiles"
-        :key="tile.measureType.code"
-        :vivarium-id="props.vivarium.id"
-        :tile="tile"
-      />
+    <section v-if="props.tiles.length > 0" class="@container">
+      <div class="grid grid-cols-1 gap-3 @[31rem]:grid-cols-2 @[46rem]:grid-cols-3">
+        <MeasureTile
+          v-for="tile in props.tiles"
+          :key="tile.measureType.code"
+          :vivarium-id="props.vivarium.id"
+          :tile="tile"
+        />
+      </div>
     </section>
     <Empty v-else class="border border-dashed">
       <EmptyHeader>
