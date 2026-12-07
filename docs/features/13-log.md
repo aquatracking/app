@@ -1,7 +1,7 @@
 # 13 — Journal
 
 ## Objectif
-Noter ce qui a été fait à un bac en dehors des mesures (changement d'eau, compensation d'évaporation, ajout de produit, entretien, taille, note), pour retrouver quand et comment, et préparer ce qui s'appuiera dessus : repères sur les graphes, population, matériel, routine et échéances ([vision](../vision.md#vie-du-bac)).
+Noter ce qui a été fait à un bac en dehors des mesures (changement d'eau, compensation d'évaporation, ajout de produit, entretien, taille, note), pour retrouver quand et comment, et préparer ce qui s'appuiera dessus : repères sur les graphes, population, matériel, routine ([vision](../vision.md#vie-du-bac)).
 
 ## User stories
 - En tant qu'utilisateur, je veux noter en quelques secondes un changement d'eau et son volume, et voir quel pourcentage du bac il représente.

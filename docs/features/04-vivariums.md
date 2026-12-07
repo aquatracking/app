@@ -15,7 +15,8 @@ Permettre à chaque utilisateur de décrire ses bacs (aquariums, terrariums, pal
 - Un vivarium appartient à un seul utilisateur. Toute action passe par `VivariumPolicy` : seul le propriétaire peut voir, modifier, archiver ou voir l'image. Sinon : 404 (on ne révèle pas l'existence du vivarium). Le partage ([11](11-sharing.md)) ouvre la consultation, les relevés et le journal ([13](13-log.md)) aux membres du vivarium ; un membre est refusé avec une notification sur les actions réservées au propriétaire.
 
 ### Accueil
-- Liste des vivariums **en service**, triés par nom (avec ceux dont l'utilisateur est membre, ajoutés par [11](11-sharing.md)), sous forme de cartes : image (ou illustration par défaut selon le type), nom, type et profil (« Aquarium · eau de mer »), volume, âge (« depuis 2 ans »), date du dernier relevé (ajoutée par [06](06-measures.md), qui crée la table `measures`), pastilles des mesures suivies « hors limites » et « à surveiller » (ajoutées par [10](10-target-ranges.md)).
+- Liste des vivariums **en service**, triés par nom (avec ceux dont l'utilisateur est membre, ajoutés par [11](11-sharing.md)), sous forme de cartes : image (ou illustration par défaut selon le type), nom, type et profil (« Aquarium · eau de mer »), volume, âge (« depuis 2 ans »), date du dernier relevé (ajoutée par [06](06-measures.md), qui crée la table `measures`), pastilles des mesures suivies « hors limites » et « à surveiller » (ajoutées par [10](10-target-ranges.md)), nombre des mesures suivies périmées et à mesurer (ajouté par [14](14-measure-schedule.md#accueil-04)).
+- Au-dessus des cartes, la liste « À faire » : une ligne par vivarium en service qui a des mesures suivies à mesurer ou périmées (ajoutée par [14](14-measure-schedule.md#accueil-04)).
 - Lien vers les vivariums archivés s'il y en a, dans le menu `⋯` de l'en-tête (et toujours dans le sélecteur de bac).
 - État vide : explication et bouton « Créer mon premier bac ».
 

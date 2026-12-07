@@ -184,10 +184,14 @@ Le libellé vient de l'i18n (`measure_types.<code>`). Les bornes de plausibilit�
 | `position` | smallint | ordre des tuiles et des champs du relevé |
 | `target_min`, `target_max` | numeric(10,3) | nullable. Plage cible ([10](features/10-target-ranges.md)) ; dans les bornes de plausibilité et les décimales du type (contrôle applicatif) |
 | `alert_min`, `alert_max` | numeric(10,3) | nullable. Limites d'alerte, mêmes contrôles |
+| `measure_every_days` | smallint | nullable. Rythme, en jours ([14](features/14-measure-schedule.md)) ; `CHECK` entre 1 et 365 |
+| `stale_after_days` | smallint | nullable. Péremption, en jours ; `CHECK` entre 1 et 365 |
 
 Unique (`vivarium_id`, `measure_type_id`).
 
 `CHECK` d'ordre sur chaque paire de bornes renseignées : `alert_min ≤ target_min ≤ target_max ≤ alert_max`, égalité comprise (six contraintes de la forme `a IS NULL OR b IS NULL OR a <= b`, pour qu'une borne absente au milieu n'empêche pas de comparer les autres). Les bornes ne sont pas versionnées : seule la plage actuelle existe.
+
+`CHECK (measure_every_days IS NULL OR stale_after_days IS NULL OR measure_every_days <= stale_after_days)` : le rythme ne dépasse pas la péremption. L'échéance et le niveau d'une mesure suivie ne sont pas stockés : ils se calculent à la lecture depuis l'instant de sa dernière mesure. La migration qui crée ces deux colonnes les remplit, pour les lignes existantes, avec les durées par défaut du catalogue telles qu'elles sont à cette date, écrites dans la migration.
 
 ### `measures`
 | Colonne | Type | Règles |
@@ -243,7 +247,7 @@ Index (`vivarium_id`, `occurred_at`) : page Journal et plus ancienne entrée. In
 ## Requêtes clés
 
 - **Dernière et avant-dernière valeur par type** (tuiles du tableau de bord) : `tracked_measures CROSS JOIN LATERAL (… ORDER BY measured_at DESC LIMIT 2)`, qui parcourt l'index unique à rebours. Le coût dépend du nombre de mesures suivies, pas du nombre de mesures du vivarium.
-- **État des mesures suivies de l'accueil** ([10](features/10-target-ranges.md)) : la dernière valeur de chaque mesure suivie des vivariums affichés, en une seule requête (`tracked_measures` des vivariums de la liste `CROSS JOIN LATERAL (… LIMIT 1)` sur l'index unique), comparée aux bornes pour compter les « hors limites » et « à surveiller » par vivarium.
+- **État et niveau des mesures suivies de l'accueil** ([10](features/10-target-ranges.md)) : la dernière valeur de chaque mesure suivie des vivariums affichés, en une seule requête (`tracked_measures` des vivariums de la liste `CROSS JOIN LATERAL (… LIMIT 1)` sur l'index unique), comparée aux bornes pour compter les « hors limites » et « à surveiller » par vivarium. Depuis la [14](features/14-measure-schedule.md), le `CROSS JOIN LATERAL` devient un `LEFT JOIN LATERAL (… LIMIT 1) ON true` et la requête renvoie aussi l'instant de la dernière valeur, le code du type (jointure à `measure_types`) et la position, pour les mesures suivies qui ont une borne ou une durée, y compris sans mesure. Une ligne sans mesure n'a ni valeur ni instant : elle n'est comparée à aucune borne et ne compte dans aucun état. Le niveau n'est pas calculé par la requête mais par l'application, à partir de l'instant renvoyé : elle sert au niveau de chaque mesure suivie, à la liste « À faire » et à `list_vivariums`.
 - **Date du dernier relevé** de chaque vivarium d'une liste (une sous-requête `max(measured_at)` par vivarium, en une seule requête, mesures manuelles seulement) : servie par l'index partiel des mesures manuelles. **Plus ancienne mesure** (`min(measured_at)`, toutes sources) : servi par l'index (`vivarium_id`, `measured_at`). Les deux donnent la valeur sans lire les mesures.
 - **Historique** : les instants distincts des relevés, du plus récent, 20 par page, puis leurs mesures. Seulement les mesures manuelles. Non filtré, la page parcourt l'index partiel des mesures manuelles à rebours et s'arrête à la page ; filtré par type, elle utilise l'index partiel (type) des mesures manuelles. Le nombre total de relevés (pagination) compte encore tous les instants, en lisant l'index seul.
 - **Historique d'un capteur** : les mesures de ce capteur, une par ligne, 50 par page, par l'index (`device_id`, `measured_at`) ; « tous les capteurs » par l'index (`vivarium_id`, `measured_at`) filtré sur `source = 'device'`.
