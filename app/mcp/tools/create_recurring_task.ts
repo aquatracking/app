@@ -29,7 +29,9 @@ export function registerCreateRecurringTask(server: McpServer, context: Assistan
         vivariumId: z.string().describe('Id from list_vivariums'),
         ...templateFieldsSchema,
         recurrence: recurrenceSchema,
-        startsOn: localDateSchema.optional().describe('First day, today or later; today by default'),
+        startsOn: localDateSchema
+          .optional()
+          .describe('First day, today or later; today by default'),
         endsOn: localDateSchema.optional().describe('Last day, optional'),
       }),
       annotations: {

@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon'
 import type User from '#models/user'
 import type Vivarium from '#models/vivarium'
+import LogEntry from '#models/log_entry'
 import PlannedEntry from '#models/planned_entry'
 import RecurringTask from '#models/recurring_task'
 import type { ApiClient, ApiResponse } from '@japa/api-client'
@@ -25,7 +26,7 @@ type Template = {
 type Recurrence = {
   frequency: 'day' | 'week' | 'month'
   interval?: number
-  weekdays?: number[]
+  weekdays?: readonly number[]
   monthDay?: number
   monthWeek?: number
   startsOn: string
@@ -41,7 +42,7 @@ export function storeTask(vivarium: Vivarium, template: Template, recurrence: Re
     ...template,
     frequency: recurrence.frequency,
     interval: recurrence.interval ?? 1,
-    weekdays: recurrence.weekdays ?? null,
+    weekdays: recurrence.weekdays ? [...recurrence.weekdays] : null,
     monthDay: recurrence.monthDay ?? null,
     monthWeek: recurrence.monthWeek ?? null,
     startsOn: DateTime.fromISO(recurrence.startsOn, { zone: 'utc' }),
@@ -102,6 +103,14 @@ export async function todoPage(client: ApiClient, user: User, vivarium: Vivarium
   return response
 }
 
+/**
+ * The props of the page "To do" of the vivarium.
+ */
+export async function todoProps(client: ApiClient, user: User, vivarium: Vivarium, qs = '') {
+  const response = await todoPage(client, user, vivarium, qs)
+  return response.inertiaProps
+}
+
 export interface ItemProps {
   kind: string
   vivarium: { id: string; name: string }
@@ -117,7 +126,8 @@ export interface ItemProps {
 export function itemLabel(item: ItemProps) {
   const template = item.task ?? item.entry
   if (template) {
-    const mark = item.kind === 'projection' ? '' : template.mark ? ` ${markLabel(template.mark)}` : ''
+    const mark =
+      item.kind === 'projection' ? '' : template.mark ? ` ${markLabel(template.mark)}` : ''
     return `${item.kind} ${template.title}${mark}`
   }
   if (item.measure) {
@@ -148,4 +158,88 @@ export function dueOf(props: Record<string, unknown>) {
  */
 export function pageText(response: ApiResponse) {
   return textOf(renderedPage(response))
+}
+
+/**
+ * What a log entry of each category requires.
+ */
+const REQUIRED: Record<LogCategory, Partial<LogEntry>> = {
+  water_change: { volumeLiters: 10 },
+  top_off: {},
+  product: { productName: 'Product' },
+  maintenance: { task: 'Task' },
+  pruning: {},
+  note: { comment: 'Note' },
+}
+
+/**
+ * A log entry linked to a recurring task, stored directly at a UTC
+ * instant, with what its category requires.
+ */
+export function storeLinked(
+  vivarium: Vivarium,
+  task: RecurringTask,
+  occurredAt: string,
+  author: User | null = null
+) {
+  return LogEntry.create({
+    vivariumId: vivarium.id,
+    authorId: author?.id ?? null,
+    category: task.category,
+    occurredAt: DateTime.fromISO(occurredAt, { zone: 'utc' }),
+    recurringTaskId: task.id,
+    ...REQUIRED[task.category],
+  })
+}
+
+export interface TaskProps {
+  id: string
+  title: string
+  summary: string
+  dueOn: string | null
+  mark: { status: string; days: number } | null
+  canComplete: boolean
+  ended: boolean
+  endedOn: string | null
+  lastDoneOn: string | null
+}
+
+/**
+ * The recurring tasks of the "Routine" tab, as the user receives them.
+ */
+export async function tasksOf(client: ApiClient, user: User, vivarium: Vivarium) {
+  const response = await todoPage(client, user, vivarium, '?tab=routine')
+  return response.inertiaProps.recurringTasks as TaskProps[]
+}
+
+/**
+ * Where a task stands for the user: "<due date> <status>:<days>
+ * [done]", "ended <date>" once ended.
+ */
+export async function stateOf(client: ApiClient, user: User, vivarium: Vivarium, id: string) {
+  const tasks = await tasksOf(client, user, vivarium)
+  const task = tasks.find((one) => one.id === id)!
+  if (task.ended) {
+    return `ended ${task.endedOn}`
+  }
+  return `${task.dueOn} ${markLabel(task.mark)}${task.canComplete ? ' done' : ''}`
+}
+
+/**
+ * A slice of the agenda of the "To do" page or of the global agenda, by
+ * partial reload.
+ */
+export async function agendaSlice(
+  client: ApiClient,
+  user: User,
+  page: { url: string; component: 'todo/index' | 'agenda/index' },
+  index: number
+) {
+  const response = await client
+    .get(page.url)
+    .qs({ slice: index })
+    .withInertiaPartialReload(page.component, ['agendaDays', 'agendaNext'])
+    .loginAs(user)
+  response.assertStatus(200)
+  return response
 }

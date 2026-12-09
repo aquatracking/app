@@ -16,14 +16,7 @@ export interface Completing {
   kind: 'recurring' | 'planned'
   template: Pick<
     Data.PlannedEntry,
-    | 'id'
-    | 'category'
-    | 'volumeLiters'
-    | 'productName'
-    | 'dose'
-    | 'doseUnit'
-    | 'task'
-    | 'comment'
+    'id' | 'category' | 'volumeLiters' | 'productName' | 'dose' | 'doseUnit' | 'task' | 'comment'
   >
   vivarium: Pick<Data.Vivarium, 'id' | 'volumeLiters'>
 }

@@ -315,7 +315,11 @@ watch(
             <NativeSelectOption value="" disabled>{{
               t('routine.form.choose_vivarium')
             }}</NativeSelectOption>
-            <NativeSelectOption v-for="option in props.vivariums" :key="option.id" :value="option.id">
+            <NativeSelectOption
+              v-for="option in props.vivariums"
+              :key="option.id"
+              :value="option.id"
+            >
               {{ option.name }}
             </NativeSelectOption>
           </NativeSelect>
@@ -334,7 +338,11 @@ watch(
               <NativeSelectOption value="" disabled>{{
                 t('log.form.choose_category')
               }}</NativeSelectOption>
-              <NativeSelectOption v-for="option in categories" :key="option.code" :value="option.code">
+              <NativeSelectOption
+                v-for="option in categories"
+                :key="option.code"
+                :value="option.code"
+              >
                 {{ categoryLabel(option.code) }}
               </NativeSelectOption>
             </NativeSelect>
@@ -384,7 +392,9 @@ watch(
               <Field :data-invalid="!!formErrors.dose">
                 <FieldLabel for="plan-dose">
                   {{ t('log.form.dose') }}
-                  <span class="font-normal text-muted-foreground">{{ t('log.form.optional') }}</span>
+                  <span class="font-normal text-muted-foreground">{{
+                    t('log.form.optional')
+                  }}</span>
                 </FieldLabel>
                 <Input
                   id="plan-dose"
@@ -509,7 +519,9 @@ watch(
                     :key="frequency"
                     :value="frequency"
                   >
-                    {{ t(`routine.form.units.${frequency}`, { count: Number(form.interval) || 1 }) }}
+                    {{
+                      t(`routine.form.units.${frequency}`, { count: Number(form.interval) || 1 })
+                    }}
                   </NativeSelectOption>
                 </NativeSelect>
               </div>
@@ -537,7 +549,12 @@ watch(
                 <div class="flex flex-wrap items-center gap-2" role="radiogroup">
                   <span class="text-sm">{{ t('routine.form.month_mode') }}</span>
                   <label class="flex items-center gap-1.5 text-sm">
-                    <input v-model="form.monthMode" type="radio" value="day" class="accent-primary" />
+                    <input
+                      v-model="form.monthMode"
+                      type="radio"
+                      value="day"
+                      class="accent-primary"
+                    />
                     <NativeSelect
                       v-model.number="form.monthDay"
                       :aria-label="t('routine.form.month_day')"
@@ -549,7 +566,12 @@ watch(
                     </NativeSelect>
                   </label>
                   <label class="flex items-center gap-1.5 text-sm">
-                    <input v-model="form.monthMode" type="radio" value="rank" class="accent-primary" />
+                    <input
+                      v-model="form.monthMode"
+                      type="radio"
+                      value="rank"
+                      class="accent-primary"
+                    />
                     <NativeSelect
                       v-model.number="form.monthWeek"
                       :aria-label="t('routine.form.month_rank')"
@@ -583,7 +605,9 @@ watch(
                   :value="form.monthDay"
                 />
                 <input v-else type="hidden" name="monthWeek" :value="form.monthWeek" />
-                <FieldError :errors="[formErrors.monthDay, formErrors.monthWeek, formErrors.weekdays]" />
+                <FieldError
+                  :errors="[formErrors.monthDay, formErrors.monthWeek, formErrors.weekdays]"
+                />
               </template>
               <input
                 v-for="weekday in sentWeekdays"

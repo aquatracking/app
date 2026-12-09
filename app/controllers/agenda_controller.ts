@@ -71,7 +71,11 @@ export default class AgendaController {
       },
       today: this.agendaService.today(viewer),
       agendaDue: async () =>
-        AgendaItemTransformer.transform(this.agendaService.due(await routines(), viewer), user, i18n),
+        AgendaItemTransformer.transform(
+          this.agendaService.due(await routines(), viewer),
+          user,
+          i18n
+        ),
       ...(await agendaSliceProps(
         { inertia, request },
         this.agendaService,
@@ -80,19 +84,23 @@ export default class AgendaController {
         viewer,
         sliceIndex(request.qs())
       )),
-      measureTypes: async () =>
-        MeasureTypeDefinitionTransformer.transform(
-          this.readingService.definitions(
-            [...(await fieldCodes()).values()].flat()
-          )
-        ),
+      measureTypes: async () => {
+        const codes = await fieldCodes()
+        return MeasureTypeDefinitionTransformer.transform(
+          this.readingService.definitions([...codes.values()].flat())
+        )
+      },
       logCategories: LogCategoryTransformer.transform([...LOG_CATEGORY_DEFINITIONS]),
       doseUnits: [...DOSE_UNITS],
       recurrenceOptions: recurrenceOptions(),
-      recurringTaskOptions: async () =>
-        RecurringTaskTransformer.transform((await options()).tasks, i18n).useVariant('forOption'),
-      plannedEntryOptions: async () =>
-        PlannedEntryTransformer.transform((await options()).planned).useVariant('forOption'),
+      recurringTaskOptions: async () => {
+        const { tasks } = await options()
+        return RecurringTaskTransformer.transform(tasks, i18n).useVariant('forOption')
+      },
+      plannedEntryOptions: async () => {
+        const { planned } = await options()
+        return PlannedEntryTransformer.transform(planned).useVariant('forOption')
+      },
       suggestionsVivariumId: inertia.optional(() => suggested?.id ?? null),
       productSuggestions: inertia.optional(async () =>
         LogProductSuggestionTransformer.transform(

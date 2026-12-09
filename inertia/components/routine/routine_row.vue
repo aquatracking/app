@@ -131,8 +131,8 @@ const canComplete = computed(
       <RoutineActions
         v-if="!props.readOnly"
         :kind="props.kind === 'planned' ? 'planned' : 'recurring'"
-        :vivarium-id="template.vivariumId"
         :id="template.id"
+        :vivarium-id="template.vivariumId"
         :title="template.title"
         :return-to="props.returnTo"
         @edit="emit('edit')"

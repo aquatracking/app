@@ -126,7 +126,9 @@ const week = computed(() => props.vivarium.taskCounts?.week ?? 0)
               <span v-if="level.srLabel" class="sr-only">{{ level.srLabel }}</span>
             </li>
           </ul>
-          <span v-if="week > 0" data-week>{{ t('routine.home.counts.week', { count: week }) }}</span>
+          <span v-if="week > 0" data-week>{{
+            t('routine.home.counts.week', { count: week })
+          }}</span>
           <span>{{
             props.vivarium.lastMeasuredAt
               ? t('vivariums.last_reading', { date: formatDate(props.vivarium.lastMeasuredAt) })

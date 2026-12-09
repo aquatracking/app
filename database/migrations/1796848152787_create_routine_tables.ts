@@ -54,11 +54,7 @@ function templateColumns(table: TableBuilder, name: string) {
     [],
     `${name}_volume_category_check`
   )
-  table.check(
-    `product_name is null or category = 'product'`,
-    [],
-    `${name}_product_category_check`
-  )
+  table.check(`product_name is null or category = 'product'`, [], `${name}_product_category_check`)
   table.check(
     `(dose is null) = (dose_unit is null) and (dose is null or category = 'product')`,
     [],

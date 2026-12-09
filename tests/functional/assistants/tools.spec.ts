@@ -12,16 +12,23 @@ import { measuresOf, storeMeasures, vivariumTracking } from '#tests/helpers/meas
 
 const ALL_TOOLS = [
   'create_log_entry',
+  'create_planned_entry',
   'create_reading',
+  'create_recurring_task',
   'get_series',
   'get_vivarium',
+  'list_agenda',
   'list_log_entries',
   'list_log_suggestions',
+  'list_planned_entries',
   'list_readings',
+  'list_recurring_tasks',
   'list_vivariums',
   'set_target_range',
   'update_log_entry',
+  'update_planned_entry',
   'update_reading',
+  'update_recurring_task',
 ]
 
 test.group('Assistants: tools', (group) => {

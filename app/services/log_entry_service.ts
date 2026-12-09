@@ -245,7 +245,9 @@ export class LogEntryService {
   ): Promise<InstanceType<Model>> {
     const field = model === RecurringTask ? 'recurringTaskId' : 'plannedEntryId'
     const query = model.query({ client: trx }).where('vivarium_id', vivarium.id).where('id', id)
-    const template = await (field === 'recurringTaskId' ? query.forShare() : query.forUpdate()).first()
+    const template = await (
+      field === 'recurringTaskId' ? query.forShare() : query.forUpdate()
+    ).first()
     if (!template) {
       throw new RoutineLinkException(
         field,

@@ -77,5 +77,4 @@ export default class RecurringTasksController {
     }
     return task
   }
-
 }

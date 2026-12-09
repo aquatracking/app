@@ -189,8 +189,7 @@ export function dueOnOf(recurrence: Recurrence, period: Period, lastDoneOn: stri
   const after = firstOccurrence(recurrence, period, lastDoneOn)
   let done = before ?? after
   if (before !== null && after !== null) {
-    done =
-      daysBetween(before, lastDoneOn) <= daysBetween(lastDoneOn, after) ? before : after
+    done = daysBetween(before, lastDoneOn) <= daysBetween(lastDoneOn, after) ? before : after
   }
   return done === null ? null : firstOccurrence(recurrence, period, addDays(done, 1))
 }
@@ -252,8 +251,11 @@ export function taskStateOf(
     endedOn: null,
     canComplete:
       today >= period.startsOn &&
-      dueOnOf(recurrence, period, lastDoneOn !== null && lastDoneOn > today ? lastDoneOn : today) !==
-        dueOn,
+      dueOnOf(
+        recurrence,
+        period,
+        lastDoneOn !== null && lastDoneOn > today ? lastDoneOn : today
+      ) !== dueOn,
   }
 }
 

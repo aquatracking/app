@@ -44,10 +44,7 @@ export function redirectToRoutine(
  * After a change of the routine or of a planned entry: back to the
  * global agenda ("from=agenda"), else to the "To do" page.
  */
-export function backToRoutine(
-  ctx: Pick<HttpContext, 'request' | 'response'>,
-  vivarium: Vivarium
-) {
+export function backToRoutine(ctx: Pick<HttpContext, 'request' | 'response'>, vivarium: Vivarium) {
   if (!redirectToRoutine(ctx, vivarium)) {
     ctx.response.redirect().withQs(false).toRoute('todo.index', { id: vivarium.id })
   }

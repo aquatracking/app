@@ -35,7 +35,9 @@ export function registerUpdateRecurringTask(server: McpServer, context: Assistan
         vivariumId: z.string().describe('Id from list_vivariums'),
         recurringTaskId: z.string().describe('Id of the task, from list_recurring_tasks'),
         ...templateFieldsSchema,
-        category: templateFieldsSchema.category.optional().describe('The category, which cannot change'),
+        category: templateFieldsSchema.category
+          .optional()
+          .describe('The category, which cannot change'),
         recurrence: recurrenceSchema.optional(),
         startsOn: localDateSchema.optional().describe('First day; a new one is today or later'),
         endsOn: localDateSchema.optional().describe('Last day; a new one is today or later'),

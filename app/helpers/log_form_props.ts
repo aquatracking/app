@@ -54,15 +54,14 @@ export function logFormProps(
   const read =
     routine ??
     (async () => {
-      const [read] = await services.agenda.routines(
+      const [own] = await services.agenda.routines(
         [vivarium],
         { timezone: user.timezone, now: DateTime.now(), i18n },
         { overviews: new Map() }
       )
-      return read
+      return own
     })
-  const loadOptions = () =>
-    (options ??= read().then((read) => routineOptions(read, i18n.locale)))
+  const loadOptions = () => (options ??= read().then((own) => routineOptions(own, i18n.locale)))
 
   return {
     logCategories: LogCategoryTransformer.transform(logCategoriesFor(vivarium.kind)),
@@ -73,11 +72,13 @@ export function logFormProps(
       )
     ),
     taskSuggestions: inertia.optional(() => services.log.taskSuggestions(user)),
-    recurringTaskOptions: async () =>
-      RecurringTaskTransformer.transform((await loadOptions()).tasks, i18n).useVariant(
-        'forOption'
-      ),
-    plannedEntryOptions: async () =>
-      PlannedEntryTransformer.transform((await loadOptions()).planned).useVariant('forOption'),
+    recurringTaskOptions: async () => {
+      const { tasks } = await loadOptions()
+      return RecurringTaskTransformer.transform(tasks, i18n).useVariant('forOption')
+    },
+    plannedEntryOptions: async () => {
+      const { planned } = await loadOptions()
+      return PlannedEntryTransformer.transform(planned).useVariant('forOption')
+    },
   }
 }

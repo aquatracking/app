@@ -185,7 +185,9 @@ const readingOpen = computed({
         :completing="completing"
         :categories="completingVivarium ? categoriesOf(completingVivarium) : []"
         :dose-units="props.doseUnits"
-        :product-suggestions="completing ? productSuggestionsFor(completing.vivarium.id) : undefined"
+        :product-suggestions="
+          completing ? productSuggestionsFor(completing.vivarium.id) : undefined
+        "
         :task-suggestions="props.taskSuggestions"
         :suggestions-query="completing ? { vivarium: completing.vivarium.id } : undefined"
         :return-to="returnTo"
@@ -195,7 +197,9 @@ const readingOpen = computed({
         v-if="readingVivarium"
         v-model:open="readingOpen"
         :vivarium="readingVivarium"
-        :reading-fields="props.measureTypes.filter(({ code }) => readingVivarium!.readingCodes.includes(code))"
+        :reading-fields="
+          props.measureTypes.filter(({ code }) => readingVivarium!.readingCodes.includes(code))
+        "
         :categories="categoriesOf(readingVivarium)"
         :dose-units="props.doseUnits"
         :qs="returnTo"

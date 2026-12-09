@@ -28,7 +28,9 @@ export const templateFieldsSchema = {
   ...logFieldsSchema,
 }
 
-export const localDateSchema = z.string().describe('Local date "YYYY-MM-DD" in the user\'s time zone')
+export const localDateSchema = z
+  .string()
+  .describe('Local date "YYYY-MM-DD" in the user\'s time zone')
 
 /**
  * A recurrence, checked by the application: an unknown frequency or rank
@@ -37,9 +39,7 @@ export const localDateSchema = z.string().describe('Local date "YYYY-MM-DD" in t
 export const recurrenceSchema = z
   .object({
     frequency: z.string().describe(`One of: ${FREQUENCIES.join(', ')}`),
-    interval: z
-      .number()
-      .describe('Every N days (1 to 365), weeks (1 to 52) or months (1 to 12)'),
+    interval: z.number().describe('Every N days (1 to 365), weeks (1 to 52) or months (1 to 12)'),
     weekdays: z
       .array(z.number())
       .optional()
@@ -53,7 +53,9 @@ export const recurrenceSchema = z
     monthWeek: z
       .number()
       .optional()
-      .describe(`Rank of the weekday in the month for "month", one of ${MONTH_WEEKS.join(', ')} (-1 = last), with one weekday`),
+      .describe(
+        `Rank of the weekday in the month for "month", one of ${MONTH_WEEKS.join(', ')} (-1 = last), with one weekday`
+      ),
   })
   .describe(
     'How the task recurs: every N days; every N weeks on some weekdays; every N months on a day of the month or on the first, second, third, fourth or last weekday of the month'
@@ -109,7 +111,10 @@ export function checkChanges(
   }
   const emptied = TEXTS.find((field) => changes[field]?.trim() === '')
   if (emptied) {
-    throw new ToolRefusal('E_EMPTY_TEXT', i18n.t('assistant.errors.log_empty_text', { field: emptied }))
+    throw new ToolRefusal(
+      'E_EMPTY_TEXT',
+      i18n.t('assistant.errors.log_empty_text', { field: emptied })
+    )
   }
 }
 

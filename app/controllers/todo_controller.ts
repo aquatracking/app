@@ -52,24 +52,29 @@ export default class TodoController {
       loaded ??= this.agendaService.routines([vivarium], viewer, {
         overviews: withAgenda ? undefined : new Map(),
       })
-      return (await loaded)[0]
+      const [own] = await loaded
+      return own
     }
 
     return inertia.render('todo/index', {
       vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forDashboard'),
       tab,
       today: this.agendaService.today(viewer),
-      recurringTasks: async () =>
-        RecurringTaskTransformer.transform(
-          this.agendaService.routineOrder((await routine()).tasks, viewer),
+      recurringTasks: async () => {
+        const { tasks } = await routine()
+        return RecurringTaskTransformer.transform(
+          this.agendaService.routineOrder(tasks, viewer),
           i18n,
           archived
-        ),
-      plannedEntries: async () =>
-        PlannedEntryTransformer.transform(
-          this.agendaService.plannedOrder((await routine()).planned, viewer),
+        )
+      },
+      plannedEntries: async () => {
+        const { planned } = await routine()
+        return PlannedEntryTransformer.transform(
+          this.agendaService.plannedOrder(planned, viewer),
           archived
-        ),
+        )
+      },
       agendaDue: async () =>
         withAgenda
           ? AgendaItemTransformer.transform(
@@ -100,5 +105,4 @@ export default class TodoController {
       ),
     })
   }
-
 }

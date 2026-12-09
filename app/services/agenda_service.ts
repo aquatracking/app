@@ -408,7 +408,8 @@ export class AgendaService {
                     kind: item.kind,
                     id: item.kind === 'recurring' ? item.view.task.id : item.view.entry.id,
                     title: item.view.title,
-                    dueOn: item.kind === 'recurring' ? item.view.state.dueOn! : item.view.entry.dueDate!,
+                    dueOn:
+                      item.kind === 'recurring' ? item.view.state.dueOn! : item.view.entry.dueDate!,
                     mark: item.view.mark!,
                   },
                 ]

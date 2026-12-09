@@ -70,7 +70,7 @@ const archived = computed(() => props.vivarium.isArchived)
 const returnTo = computed<RoutineReturn>(() => ({ from: 'todo', tab: props.tab }))
 
 const inProgress = computed(() => props.recurringTasks.filter(({ ended }) => !ended))
-const ended = computed(() => props.recurringTasks.filter(({ ended }) => ended))
+const ended = computed(() => props.recurringTasks.filter((task) => task.ended))
 const dated = computed(() => props.plannedEntries.filter(({ dueOn }) => dueOn !== null))
 const undated = computed(() => props.plannedEntries.filter(({ dueOn }) => dueOn === null))
 

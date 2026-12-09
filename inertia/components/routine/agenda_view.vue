@@ -49,7 +49,10 @@ const sections = computed(() =>
       ['later', (offset: number) => offset > NEXT_WEEK],
     ] as const
   )
-    .map(([key, within]) => ({ key, days: props.days.filter(({ offset }) => within(offset)) }))
+    .map(([group, within]) => ({
+      key: group,
+      days: props.days.filter(({ offset }) => within(offset)),
+    }))
     .filter(({ days }) => days.length > 0)
 )
 
@@ -142,7 +145,12 @@ onBeforeUnmount(() => observer?.disconnect())
       :data-section="section.key"
     >
       <h2 class="text-sm font-semibold">{{ t(`routine.agenda.${section.key}`) }}</h2>
-      <div v-for="day in section.days" :key="day.date" class="flex flex-col gap-2" :data-day="day.date">
+      <div
+        v-for="day in section.days"
+        :key="day.date"
+        class="flex flex-col gap-2"
+        :data-day="day.date"
+      >
         <h3 class="text-sm font-medium text-muted-foreground">{{ heading(day) }}</h3>
         <ul class="divide-y rounded-lg border">
           <template v-for="(item, index) in day.items" :key="key(item, index)">
@@ -172,7 +180,12 @@ onBeforeUnmount(() => observer?.disconnect())
       </div>
     </section>
 
-    <div v-if="props.next !== null" ref="sentinel" class="py-4 text-center text-sm text-muted-foreground" data-more>
+    <div
+      v-if="props.next !== null"
+      ref="sentinel"
+      class="py-4 text-center text-sm text-muted-foreground"
+      data-more
+    >
       <span v-if="offline" role="status">{{ t('routine.agenda.offline') }}</span>
       <span v-else>{{ t('routine.agenda.loading') }}</span>
     </div>

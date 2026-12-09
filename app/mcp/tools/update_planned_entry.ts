@@ -33,7 +33,9 @@ export function registerUpdatePlannedEntry(server: McpServer, context: Assistant
         vivariumId: z.string().describe('Id from list_vivariums'),
         plannedEntryId: z.string().describe('Id of the planned entry, from list_planned_entries'),
         ...templateFieldsSchema,
-        category: templateFieldsSchema.category.optional().describe('The category, which cannot change'),
+        category: templateFieldsSchema.category
+          .optional()
+          .describe('The category, which cannot change'),
         dueOn: localDateSchema.optional().describe('New date, today or later'),
       }),
       annotations: {

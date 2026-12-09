@@ -5,7 +5,11 @@ import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
 import { useRoutine } from '~/composables/use_routine'
 import { Field, FieldDescription, FieldError, FieldLabel } from '~/components/ui/field'
-import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from '~/components/ui/native-select'
+import {
+  NativeSelect,
+  NativeSelectOptGroup,
+  NativeSelectOption,
+} from '~/components/ui/native-select'
 
 type TaskOption = Data.RecurringTask.Variants['forOption']
 type PlannedOption = Data.PlannedEntry.Variants['forOption']
@@ -141,18 +145,20 @@ const error = computed(() => props.errors.recurringTaskId ?? props.errors.planne
       <NativeSelectOption value="">{{ t('routine.completes.none') }}</NativeSelectOption>
       <NativeSelectOptGroup v-if="tasks.length > 0" :label="t('routine.completes.routine')">
         <NativeSelectOption
-          v-for="task in tasks"
-          :key="task.id"
-          :value="value({ kind: 'recurring', id: task.id })"
-          >{{ task.title }}</NativeSelectOption
+          v-for="option in tasks"
+          :key="option.id"
+          :value="value({ kind: 'recurring', id: option.id })"
+          >{{ option.title }}</NativeSelectOption
         >
       </NativeSelectOptGroup>
       <NativeSelectOptGroup v-if="planned.length > 0" :label="t('routine.completes.planned')">
         <NativeSelectOption
-          v-for="entry in planned"
-          :key="entry.id"
-          :value="value({ kind: 'planned', id: entry.id })"
-          >{{ entry.dueOn ? `${entry.title} · ${shortDate(entry.dueOn)}` : entry.title }}</NativeSelectOption
+          v-for="option in planned"
+          :key="option.id"
+          :value="value({ kind: 'planned', id: option.id })"
+          >{{
+            option.dueOn ? `${option.title} · ${shortDate(option.dueOn)}` : option.title
+          }}</NativeSelectOption
         >
       </NativeSelectOptGroup>
     </NativeSelect>

@@ -92,9 +92,7 @@ const recurring = props.kind === 'recurring'
         <AlertDialogFooter>
           <AlertDialogCancel type="button">{{ t('routine.confirm.cancel') }}</AlertDialogCancel>
           <Button type="submit" variant="destructive" :disabled="processing">
-            {{
-              recurring ? t('routine.confirm.delete_submit') : t('routine.confirm.drop_submit')
-            }}
+            {{ recurring ? t('routine.confirm.delete_submit') : t('routine.confirm.drop_submit') }}
           </Button>
         </AlertDialogFooter>
       </Form>

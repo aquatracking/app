@@ -47,7 +47,10 @@ const { formatRelative } = useDates()
         }}</template>
         <template v-else>{{ t('routine.row.no_value') }}</template>
         <template v-if="props.measure.staleInDays !== null">
-          · <span data-stale-in>{{ t('routine.row.stale_in', { days: props.measure.staleInDays }) }}</span>
+          ·
+          <span data-stale-in>{{
+            t('routine.row.stale_in', { days: props.measure.staleInDays })
+          }}</span>
         </template>
       </p>
     </div>
