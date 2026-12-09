@@ -86,10 +86,13 @@ app/
   helpers/app_version.ts         # version de package.json (serveur MCP, cache du service worker)
   helpers/log_qs.ts              # filtre et page du journal dans la query string
   helpers/log_form_props.ts      # props du formulaire d'entrée, partagées par le journal, le tableau de bord et les graphes
+  helpers/routine_labels.ts      # titre d'un modèle et récapitulatif d'une récurrence dans la langue de l'utilisateur
+  helpers/routine_return.ts      # page où revenir après « Prévoir » ou « Fait » (page À faire, accueil, agenda global)
+  helpers/agenda_props.ts        # props de l'agenda (ce qui est dû, tranches de 4 semaines), partagées par la page À faire et l'agenda global
   mails/                         # invitation_notification, password_reset_notification
   mcp/                           # construction du serveur MCP et un fichier par outil (tools/)
   models/                        # user, invitation, password_reset_token, vivarium, measure_type, tracked_measure, measure,
-                                 # connected_app, oauth_authorization_code, device, log_entry
+                                 # connected_app, oauth_authorization_code, device, log_entry, recurring_task, planned_entry
     mixins/                      # with_uuid_v7, with_one_time_token
   policies/                      # vivarium_policy, user_policy, invitation_policy
   transformers/                  # une classe par forme de données exposée
@@ -99,13 +102,13 @@ app/
                                  # setup, login, registration, invitation, password_reset, profile,
                                  # user_administration, vivarium, vivarium_image, tracked_measure,
                                  # reading, measure_series, measure_type_catalog, oauth, client_metadata, connected_app,
-                                 # device, device_measure, log_entry
+                                 # device, device_measure, log_entry, routine, agenda
   middleware/                    # dont setup, admin, last_seen, delete_uploaded_files
 inertia/
   pages/                         # un dossier par ressource, miroir des contrôleurs
   components/ui/                 # shadcn-vue (généré)
   components/                    # composants métier
-  composables/                   # use_dates, use_i18n, use_is_mobile, use_measures, use_now, use_schedule, use_target_ranges, use_vivarium
+  composables/                   # use_dates, use_i18n, use_is_mobile, use_log, use_measures, use_now, use_routine, use_schedule, use_target_ranges, use_vivarium
   service_worker.ts              # enregistrement du service worker (production seulement)
   layouts/                       # app (barre latérale), isolated (pages sans session)
 database/
@@ -129,6 +132,7 @@ tests/helpers/
   - enregistrer l'envoi d'un capteur et supprimer des mesures de capteur (`DeviceMeasureService`), gérer les capteurs et leurs jetons (`DeviceService`) ;
   - calculer les dernières valeurs et les séries de graphes (`MeasureSeriesService`) ;
   - créer les mesures suivies par défaut d'un vivarium ;
+  - créer, modifier et supprimer une tâche récurrente, prévoir, modifier et abandonner une entrée prévue (`RoutineService`) ; calculer les échéances, ce qui est dû et l'agenda d'un ou de plusieurs vivariums (`AgendaService`) ;
   - archiver et désarchiver un vivarium, trouver la date locale de sa plus ancienne mesure ou entrée du journal (`VivariumService`).
 
   Un service reçoit des données déjà validées (validators Vine) et l'utilisateur concerné, et non le `HttpContext`. L'autorisation reste faite par l'appelant avec les policies Bouncer, utilisables hors HTTP. Un simple CRUD sans règle (renommer un vivarium) peut rester dans le contrôleur. Pas de couche *repository* : Lucid en tient lieu.
