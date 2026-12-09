@@ -90,6 +90,10 @@ const ownedByForm = vine.createRule((_, name: 'weekdays' | 'monthDay' | 'monthWe
     )
     return
   }
+  if (name === 'weekdays' && frequency === 'week' && (field.value as unknown[]).length === 0) {
+    field.report('The {{ field }} field must have at least one day', 'required', field)
+    return
+  }
   if (name === 'weekdays' && frequency === 'month' && (field.value as unknown[]).length !== 1) {
     field.report('The {{ field }} field must have one day', 'recurrence.oneWeekday', field)
   }

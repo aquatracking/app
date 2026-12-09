@@ -33,7 +33,10 @@ export function registerListAgenda(server: McpServer, context: AssistantContext)
       title: 'List the agenda',
       description: `Lists what is to do on a tank, or on all the tanks in service without vivariumId, day by day: the planned entries, the recurring tasks at their next due date, their later dates (projected: true) and the parameters due to be measured. When the period starts today, it first lists what is due now (overdue or today, then parameters stale or to measure). The days listed go from tomorrow to "to". from is today by default and cannot be in the past (the past is in list_log_entries); to is from + ${DEFAULT_DAYS - 1} days by default; the period lasts ${MAX_DAYS} days at most. Each item gives the id and name of its tank.`,
       inputSchema: z.object({
-        vivariumId: z.string().optional().describe('Id from list_vivariums; all tanks in service without it'),
+        vivariumId: z
+          .string()
+          .optional()
+          .describe('Id from list_vivariums; all tanks in service without it'),
         from: localDateSchema.optional().describe('First day, today or later; today by default'),
         to: localDateSchema.optional().describe('Last day, included'),
       }),
@@ -74,8 +77,14 @@ export function registerListAgenda(server: McpServer, context: AssistantContext)
               .withScopes((scopes) => scopes.accessibleBy(context.app.user))
               .withScopes((scopes) => scopes.active())
         const routines = await agenda.routines(vivariums, viewer, { until: end })
+        /**
+         * Plain objects: the serializer of the tools does not resolve a
+         * collection nested in the days.
+         */
         const transform = (items: ReturnType<AgendaService['due']>) =>
-          AssistantAgendaItemTransformer.transform(items, context.timezone, i18n)
+          items.map((item) =>
+            new AssistantAgendaItemTransformer(item, context.timezone, i18n).toObject()
+          )
         const first = addDays(today, 1)
         return {
           from: start,
