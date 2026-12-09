@@ -75,8 +75,13 @@ export type AgendaItem =
   | { kind: 'measure'; vivarium: Vivarium; measure: ScheduledMeasure; staleInDays: number | null }
   | { kind: 'measures'; vivarium: Vivarium; codes: string[] }
 
+/**
+ * A day of the agenda, with its number of days after today: 1 for
+ * tomorrow.
+ */
 export interface AgendaDay {
   date: string
+  offset: number
   items: AgendaItem[]
 }
 
@@ -339,7 +344,7 @@ export class AgendaService {
     }
     return [...days.entries()]
       .sort(([one], [other]) => one.localeCompare(other))
-      .map(([date, items]) => ({ date, items }))
+      .map(([date, items]) => ({ date, offset: daysBetween(today, date), items }))
   }
 
   /**

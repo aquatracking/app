@@ -57,6 +57,7 @@ const breadcrumb = computed<Crumb[]>(() => {
     }
     const props = page.props as { measureType?: { code: string } }
     const section = {
+      'todo/index': t('routine.title'),
       'measures/index': t('vivariums.history'),
       'log_entries/index': t('log.title'),
       'tracked_measures/index': t('tracked_measures.link'),
@@ -83,6 +84,7 @@ const breadcrumb = computed<Crumb[]>(() => {
   if (section) return [home, { label: section }]
   if (page.component === 'profile/edit') return [{ label: t('profile.title') }]
   if (page.component === 'vivariums/index') return [{ label: home.label }]
+  if (page.component === 'agenda/index') return [{ label: t('navigation.agenda') }]
   return []
 })
 </script>

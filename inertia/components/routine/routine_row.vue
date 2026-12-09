@@ -1,0 +1,142 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { Check } from '@lucide/vue'
+import type { Data } from '@generated/data'
+import { Badge } from '~/components/ui/badge'
+import { Button } from '~/components/ui/button'
+import { LOG_ICONS } from '~/composables/use_log'
+import { useI18n } from '~/composables/use_i18n'
+import { type RoutineReturn, useRoutine } from '~/composables/use_routine'
+import DueMarkBadge from '~/components/routine/due_mark_badge.vue'
+import RoutineActions from '~/components/routine/routine_actions.vue'
+import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
+
+/**
+ * A line of a recurring task, of one of its projections or of a planned
+ * entry (docs/features/15-routine.md, "Lignes"): the icon of its
+ * category, its title, its comment, the summary of its recurrence or its
+ * date, and its mark; "Done" and the "⋯" menu. A projection is faded,
+ * without mark nor action. Read-only on an archived vivarium. On the
+ * global agenda, with its vivarium.
+ */
+const props = defineProps<{
+  kind: 'recurring' | 'projection' | 'planned'
+  task?: Data.RecurringTask | null
+  entry?: Data.PlannedEntry | null
+  vivarium?: Data.Vivarium.Variants['forNavigation']
+  /**
+   * Shown under its day: a planned entry says "Planned" instead of its
+   * date, already in the heading.
+   */
+  inDay?: boolean
+  /**
+   * On the "Routine" tab: the date of the last linked entry, and when an
+   * ended task ended.
+   */
+  withLastDone?: boolean
+  readOnly?: boolean
+  returnTo: RoutineReturn
+}>()
+const emit = defineEmits<{ done: []; edit: [] }>()
+
+const { t } = useI18n()
+const { dayLabel, dateLabel } = useRoutine()
+
+const template = computed(() => (props.task ?? props.entry)!)
+const projection = computed(() => props.kind === 'projection')
+
+const details = computed(() => {
+  if (props.task) {
+    return props.task.summary
+  }
+  if (props.inDay) {
+    return t('routine.row.planned')
+  }
+  return props.entry!.dueOn ? dayLabel(props.entry!.dueOn) : t('routine.row.no_date')
+})
+
+const mark = computed(() =>
+  props.readOnly || projection.value ? null : (props.task?.mark ?? props.entry?.mark ?? null)
+)
+const canComplete = computed(
+  () =>
+    !props.readOnly &&
+    !projection.value &&
+    (props.kind === 'planned' || (props.task?.canComplete ?? false))
+)
+</script>
+
+<template>
+  <li
+    class="flex items-start gap-3 px-4 py-3"
+    :class="{ 'opacity-60': projection }"
+    :data-line="props.kind"
+    :data-id="template.id"
+  >
+    <div
+      class="flex min-w-0 flex-1 items-start gap-3"
+      :class="{ '-m-1.5 rounded-md border border-dashed p-1.5': projection }"
+    >
+      <component
+        :is="LOG_ICONS[template.category]"
+        class="mt-0.5 size-4 shrink-0 text-muted-foreground"
+        aria-hidden="true"
+      />
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span class="font-medium break-words" data-title>{{ template.title }}</span>
+          <Badge v-if="projection" variant="outline" class="text-muted-foreground">{{
+            t('routine.row.projection')
+          }}</Badge>
+        </p>
+        <p
+          v-if="props.vivarium"
+          class="flex items-center gap-1.5 text-sm text-muted-foreground"
+          data-vivarium
+        >
+          <span class="flex size-4 shrink-0 overflow-hidden rounded-sm">
+            <VivariumPicture :vivarium="props.vivarium" avatar />
+          </span>
+          <span class="truncate">{{ props.vivarium.name }}</span>
+        </p>
+        <p v-if="template.comment" class="text-sm break-words whitespace-pre-line">
+          {{ template.comment }}
+        </p>
+        <p class="text-sm text-muted-foreground" data-details>{{ details }}</p>
+        <p
+          v-if="props.withLastDone && props.task"
+          class="text-sm text-muted-foreground"
+          data-last-done
+        >
+          {{
+            props.task.lastDoneOn
+              ? t('routine.row.last_done', { date: dateLabel(props.task.lastDoneOn) })
+              : t('routine.row.never')
+          }}
+        </p>
+        <p
+          v-if="props.withLastDone && props.task?.ended && props.task.endedOn"
+          class="text-sm text-muted-foreground"
+          data-ended
+        >
+          {{ t('routine.row.ended_on', { date: dateLabel(props.task.endedOn) }) }}
+        </p>
+      </div>
+    </div>
+    <div v-if="!projection" class="flex shrink-0 items-center gap-2">
+      <DueMarkBadge v-if="mark" :mark="mark" />
+      <Button v-if="canComplete" variant="outline" size="sm" data-done @click="emit('done')">
+        <Check />{{ t('routine.row.done') }}
+      </Button>
+      <RoutineActions
+        v-if="!props.readOnly"
+        :kind="props.kind === 'planned' ? 'planned' : 'recurring'"
+        :vivarium-id="template.vivariumId"
+        :id="template.id"
+        :title="template.title"
+        :return-to="props.returnTo"
+        @edit="emit('edit')"
+      />
+    </div>
+  </li>
+</template>

@@ -5,8 +5,9 @@ import type { AgendaDay } from '#services/agenda_service'
 import AgendaItemTransformer from '#transformers/agenda_item_transformer'
 
 /**
- * A day of the agenda, "YYYY-MM-DD", with its lines in their order
- * (docs/features/15-routine.md).
+ * A day of the agenda, "YYYY-MM-DD", with its number of days after today,
+ * which tells under which heading it is shown, and its lines in their
+ * order (docs/features/15-routine.md).
  */
 export default class AgendaDayTransformer extends BaseTransformer<AgendaDay> {
   constructor(
@@ -20,6 +21,7 @@ export default class AgendaDayTransformer extends BaseTransformer<AgendaDay> {
   toObject() {
     return {
       date: this.resource.date,
+      offset: this.resource.offset,
       items: this.resource.items.map((item) =>
         new AgendaItemTransformer(item, this.viewer, this.i18n).toObject()
       ),

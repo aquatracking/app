@@ -58,7 +58,9 @@
     "never": "Last time: Never",
     "ended_on": "Ended on {date}",
     "measures": "To measure: {types}",
-    "stale_in": "{days, plural, =0 {Stale today} one {Stale tomorrow} other {Stale in # days}}"
+    "stale_in": "{days, plural, =0 {Stale today} one {Stale tomorrow} other {Stale in # days}}",
+    "last_value": "Last value {relative}",
+    "no_value": "No value yet"
   },
   "routine": {
     "ended": "Ended",

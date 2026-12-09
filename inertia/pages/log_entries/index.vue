@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { NotebookPen } from '@lucide/vue'
+import { NotebookPen, Repeat } from '@lucide/vue'
 import { Head } from '@inertiajs/vue3'
 import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
@@ -40,6 +40,12 @@ const props = defineProps<{
   doseUnits: string[]
   productSuggestions?: Data.LogProductSuggestion[]
   taskSuggestions?: string[]
+  /**
+   * Options of the "Completes" field of the form of a log entry, read by
+   * it from the page (docs/features/15-routine.md).
+   */
+  recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
+  plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()
@@ -173,6 +179,10 @@ function filter(category: string) {
               <time :datetime="entry.occurredAt" class="text-sm text-muted-foreground">{{
                 timeLabel(entry.occurredAt)
               }}</time>
+              <span v-if="entry.recurringTaskId" class="self-center" data-linked>
+                <Repeat class="size-3.5 text-muted-foreground" aria-hidden="true" />
+                <span class="sr-only">{{ t('routine.completes.linked') }}</span>
+              </span>
             </p>
             <p v-if="entry.comment" class="text-sm break-words whitespace-pre-line">
               {{ entry.comment }}

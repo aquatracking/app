@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { CalendarClock, CalendarX2 } from '@lucide/vue'
 import { Link } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Card } from '~/components/ui/card'
@@ -39,18 +40,42 @@ const statuses = computed(() => {
 })
 
 /**
- * Number of tracked measures of each level, the stale ones first: a
- * level without any is not written (docs/features/14-measure-schedule.md).
+ * Number of tasks and planned entries overdue and due today, then of
+ * tracked measures of each level, the stale ones first: a mark without
+ * any is not written (docs/features/14-measure-schedule.md,
+ * docs/features/15-routine.md).
  */
 const dueLevels = computed(() => {
-  const { dueCounts } = props.vivarium
-  return dueCounts
-    ? DUE_STATUSES.filter((status) => dueCounts[status] > 0).map((status) => ({
-        status,
-        count: dueCounts[status],
+  const { dueCounts, taskCounts } = props.vivarium
+  const tasks = taskCounts
+    ? [
+        { status: 'overdue', icon: CalendarX2, count: taskCounts.overdue },
+        { status: 'today', icon: CalendarClock, count: taskCounts.today },
+      ].map((level) => ({
+        ...level,
+        kind: 'task',
+        label: t(`routine.home.counts.${level.status}`, { count: level.count }),
+        srLabel: null,
       }))
     : []
+  const measures = dueCounts
+    ? DUE_STATUSES.map((status) => ({
+        status,
+        icon: DUE_ICONS[status],
+        count: dueCounts[status],
+        kind: 'measure',
+        label: t(`schedule.counts.${status}`, { count: dueCounts[status] }),
+        srLabel: t(`schedule.counts.${status}_parameters`, { count: dueCounts[status] }),
+      }))
+    : []
+  return [...tasks, ...measures].filter(({ count }) => count > 0)
 })
+
+/**
+ * Number of due dates of the next 7 days, today and projections
+ * excluded: absent at zero.
+ */
+const week = computed(() => props.vivarium.taskCounts?.week ?? 0)
 </script>
 
 <template>
@@ -89,19 +114,19 @@ const dueLevels = computed(() => {
           <VivariumSharing :vivarium="props.vivarium" />
           <ul v-if="dueLevels.length > 0" class="flex flex-wrap items-center gap-x-1.5">
             <li
-              v-for="({ status, count }, index) in dueLevels"
-              :key="status"
+              v-for="(level, index) in dueLevels"
+              :key="`${level.kind}-${level.status}`"
               class="inline-flex items-center gap-1"
-              :data-due-status="status"
+              :data-due-status="level.kind === 'measure' ? level.status : undefined"
+              :data-task-status="level.kind === 'task' ? level.status : undefined"
             >
               <span v-if="index > 0" aria-hidden="true">·</span>
-              <component :is="DUE_ICONS[status]" class="size-3.5 shrink-0" aria-hidden="true" />
-              <span aria-hidden="true">{{ t(`schedule.counts.${status}`, { count }) }}</span>
-              <span class="sr-only">{{
-                t(`schedule.counts.${status}_parameters`, { count })
-              }}</span>
+              <component :is="level.icon" class="size-3.5 shrink-0" aria-hidden="true" />
+              <span :aria-hidden="level.srLabel ? 'true' : undefined">{{ level.label }}</span>
+              <span v-if="level.srLabel" class="sr-only">{{ level.srLabel }}</span>
             </li>
           </ul>
+          <span v-if="week > 0" data-week>{{ t('routine.home.counts.week', { count: week }) }}</span>
           <span>{{
             props.vivarium.lastMeasuredAt
               ? t('vivariums.last_reading', { date: formatDate(props.vivarium.lastMeasuredAt) })

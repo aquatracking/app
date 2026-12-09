@@ -8,9 +8,12 @@ import type { InferData, InferVariants } from '@adonisjs/core/types/transformers
 import type { InferSharedProps, InferFlashData } from '@adonisjs/inertia/types'
 import type AgendaDayTransformer from '#transformers/agenda_day_transformer'
 import type AgendaItemTransformer from '#transformers/agenda_item_transformer'
+import type AssistantAgendaItemTransformer from '#transformers/assistant_agenda_item_transformer'
 import type AssistantDeviceTransformer from '#transformers/assistant_device_transformer'
 import type AssistantLogEntryTransformer from '#transformers/assistant_log_entry_transformer'
+import type AssistantPlannedEntryTransformer from '#transformers/assistant_planned_entry_transformer'
 import type AssistantReadingTransformer from '#transformers/assistant_reading_transformer'
+import type AssistantRecurringTaskTransformer from '#transformers/assistant_recurring_task_transformer'
 import type AssistantSeriesTransformer from '#transformers/assistant_series_transformer'
 import type AssistantTargetRangeTransformer from '#transformers/assistant_target_range_transformer'
 import type AssistantTileTransformer from '#transformers/assistant_tile_transformer'
@@ -46,6 +49,10 @@ export namespace Data {
   export namespace AgendaItem {
     export type Variants = InferVariants<AgendaItemTransformer>
   }
+  export type AssistantAgendaItem = InferData<AssistantAgendaItemTransformer>
+  export namespace AssistantAgendaItem {
+    export type Variants = InferVariants<AssistantAgendaItemTransformer>
+  }
   export type AssistantDevice = InferData<AssistantDeviceTransformer>
   export namespace AssistantDevice {
     export type Variants = InferVariants<AssistantDeviceTransformer>
@@ -54,9 +61,17 @@ export namespace Data {
   export namespace AssistantLogEntry {
     export type Variants = InferVariants<AssistantLogEntryTransformer>
   }
+  export type AssistantPlannedEntry = InferData<AssistantPlannedEntryTransformer>
+  export namespace AssistantPlannedEntry {
+    export type Variants = InferVariants<AssistantPlannedEntryTransformer>
+  }
   export type AssistantReading = InferData<AssistantReadingTransformer>
   export namespace AssistantReading {
     export type Variants = InferVariants<AssistantReadingTransformer>
+  }
+  export type AssistantRecurringTask = InferData<AssistantRecurringTaskTransformer>
+  export namespace AssistantRecurringTask {
+    export type Variants = InferVariants<AssistantRecurringTaskTransformer>
   }
   export type AssistantSeries = InferData<AssistantSeriesTransformer>
   export namespace AssistantSeries {

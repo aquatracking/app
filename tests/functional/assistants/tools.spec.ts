@@ -38,9 +38,12 @@ test.group('Assistants: tools', (group) => {
     assert.deepEqual(await listTools(client, readOnly.token), [
       'get_series',
       'get_vivarium',
+      'list_agenda',
       'list_log_entries',
       'list_log_suggestions',
+      'list_planned_entries',
       'list_readings',
+      'list_recurring_tasks',
       'list_vivariums',
     ])
     await storeMeasures(vivarium, '2026-01-15T17:00:00Z', { ph: 7 })
