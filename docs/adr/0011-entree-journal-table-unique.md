@@ -18,5 +18,5 @@ Une entrée du journal a une catégorie tirée d'une liste fixe et des champs pr
 ## Conséquences
 - La table s'élargit à chaque catégorie qui a des champs propres. Les colonnes restent peu nombreuses : cinq colonnes propres pour six catégories, dont deux partagent le volume et deux n'ont que le commentaire.
 - La base garantit qu'une entrée n'a que les champs de sa catégorie, et tous ceux qu'elle exige. Ce qui dépend d'une autre table (pas de changement d'eau sur un terrarium) reste un contrôle applicatif.
-- Une catégorie ne suffit pas à désigner une tâche récurrente : « rincer le préfiltre » et « nettoyer les vitres » sont deux entretiens. La colonne `task` d'un entretien les distingue, et la routine pourra s'appuyer dessus, ou sur le matériel désigné, ajouté comme les autres références.
-- Chaque nouvelle catégorie touche la migration, le validateur, le transformer et les deux langues.
+- Une catégorie ne suffit pas à désigner une tâche récurrente : « rincer le préfiltre » et « nettoyer les vitres » sont deux entretiens. La routine ne s'appuie pas sur la colonne `task`, du texte libre : une entrée désigne la tâche récurrente qu'elle réalise par une clé étrangère ([ADR 0013](0013-routine-lien-explicite-recurrence-structuree.md)).
+- Chaque nouvelle catégorie touche la migration, le validateur, le transformer et les deux langues, et, depuis la routine, les colonnes du modèle de `recurring_tasks` et `planned_entries` ([ADR 0013](0013-routine-lien-explicite-recurrence-structuree.md)).

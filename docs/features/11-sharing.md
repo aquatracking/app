@@ -23,6 +23,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 | Consulter : tableau de bord, historique, graphes, image | oui | oui |
 | Relevés : saisie, correction, suppression ([06](06-measures.md)) | oui | oui |
 | Journal : consultation, création, modification, suppression ([13](13-log.md)) | oui | oui |
+| Routine et entrées prévues : consultation, création, modification, réalisation, suppression, renoncement ([15](15-routine.md#qui-peut-faire-quoi)) | oui | oui |
 | Voir la page « Partage » | oui | oui |
 | Modifier le vivarium (formulaire, image) | oui | non |
 | Mesures suivies : page, ajout, retrait, ordre ([05](05-tracked-measures.md)), plage cible et limites d'alerte ([10](10-target-ranges.md)), rythme et péremption ([14](14-measure-schedule.md)) | oui | non |
@@ -70,7 +71,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 - Un relevé est validé dans le fuseau de celui qui le saisit (pas dans le futur, pas avant la mise en service), comme aujourd'hui ([06](06-measures.md)). La date de mise en service n'est modifiée que par le propriétaire, dans son fuseau.
 
 ### Assistants ([08](08-mcp.md))
-- L'application connectée d'un membre accède aux vivariums partagés avec lui comme aux siens, dans la limite de ses droits d'accès : lecture, et saisie et correction de relevés et d'entrées du journal ([13](13-log.md#assistants-08)) avec `write`. `set_target_range` lui est refusé avec le message « Réservé au propriétaire du bac », comme les plages cibles dans l'application ([10](10-target-ranges.md)).
+- L'application connectée d'un membre accède aux vivariums partagés avec lui comme aux siens, dans la limite de ses droits d'accès : lecture, et saisie et correction de relevés et d'entrées du journal ([13](13-log.md#assistants-08)), création et modification des tâches récurrentes et des entrées prévues ([15](15-routine.md#assistants-08)) avec `write`. `set_target_range` lui est refusé avec le message « Réservé au propriétaire du bac », comme les plages cibles dans l'application ([10](10-target-ranges.md)).
 - `list_vivariums` et `get_vivarium` indiquent pour chaque vivarium si l'utilisateur en est le propriétaire et, sinon, le nom du propriétaire.
 - Aucun outil ne gère le partage : ajouter ou retirer un membre ne se fait que dans l'interface.
 

@@ -46,11 +46,11 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Mise en service** (`Vivarium.startedOn`) — Date de mise en eau (aquarium, paludarium) ou d'installation (terrarium). Sert à afficher l'âge du bac. Ne peut pas être après la date du jour dans le fuseau de l'utilisateur. Aucun relevé ni aucune entrée du journal ne peut lui être antérieur.
 
-**Archivage** (`Vivarium.archivedAt`) — Un vivarium archivé est un bac démonté ou vendu. Il reste consultable avec tout son historique, mais il est en **lecture seule** : ni modification du vivarium (informations, image), ni relevé ni entrée du journal (création, modification, suppression), ni changement des mesures suivies. Seule action possible : le désarchiver. Un vivarium non archivé est **en service** (`Vivarium.active` dans le code) : c'est lui qu'affiche la page d'accueil. C'est le seul moyen pour un utilisateur de retirer un vivarium : il n'y a pas de suppression (voir [data-model](data-model.md)).
+**Archivage** (`Vivarium.archivedAt`) — Un vivarium archivé est un bac démonté ou vendu. Il reste consultable avec tout son historique, mais il est en **lecture seule** : ni modification du vivarium (informations, image), ni relevé ni entrée du journal (création, modification, suppression), ni tâche récurrente ni entrée prévue (création, modification, réalisation, suppression, renoncement), ni changement des mesures suivies. Seule action possible : le désarchiver. Un vivarium non archivé est **en service** (`Vivarium.active` dans le code) : c'est lui qu'affiche la page d'accueil. C'est le seul moyen pour un utilisateur de retirer un vivarium : il n'y a pas de suppression (voir [data-model](data-model.md)).
 
 **Propriétaire** (`Vivarium.userId`) — Utilisateur qui a créé un vivarium. Un vivarium a toujours un et un seul propriétaire ; lui seul en modifie les informations, l'image et les mesures suivies, l'archive, le désarchive et en gère le partage. Le vivarium est supprimé avec son compte, y compris pour ses membres. Libellés : « propriétaire » (fr), « owner » (en).
 
-**Membre** (`VivariumMember`) — Utilisateur, autre que le propriétaire, avec qui un vivarium est partagé. Il le consulte et en saisit, corrige et supprime les relevés et les entrées du journal, comme le propriétaire ; il ne touche pas au reste du vivarium. Le vivarium apparaît sur son accueil parmi les siens, avec le nom du propriétaire. Un membre peut quitter le vivarium à tout moment. Libellés : « membre » (fr), « member » (en).
+**Membre** (`VivariumMember`) — Utilisateur, autre que le propriétaire, avec qui un vivarium est partagé. Il le consulte et en saisit, corrige et supprime les relevés et les entrées du journal, et en gère la routine et les entrées prévues, comme le propriétaire ; il ne touche pas au reste du vivarium. Le vivarium apparaît sur son accueil parmi les siens, avec le nom du propriétaire. Un membre peut quitter le vivarium à tout moment. Libellés : « membre » (fr), « member » (en).
 
 **Partage** — Fait de donner à d'autres utilisateurs l'accès à un vivarium, et l'ensemble de ses membres. Le propriétaire ajoute un membre par l'email de son compte sur l'instance ; l'accès est immédiat, sans acceptation. Libellés : « partager », « partagé avec », « partagé par » (fr) ; « share », « shared with », « shared by » (en).
 
@@ -98,7 +98,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Durées par défaut** (`schedule`, du catalogue) — Rythme et péremption proposés par le catalogue pour un type de mesure, calés sur un bac rodé. Copiées dans la mesure suivie quand elle est créée, puis propres à l'utilisateur, comme les valeurs recommandées. Libellés : « durées par défaut » (fr), « default schedule » (en). En anglais, « schedule » désigne le rythme et la péremption ensemble : le dialogue « Plages et rythme » est « Ranges and schedule ».
 
-**À faire** (`todo`) — Liste de l'accueil : une ligne par vivarium en service qui a au moins une mesure suivie à mesurer ou périmée, avec ses types ; la carte du vivarium en donne seulement le nombre. Libellés : « à faire » (fr), « to do » (en).
+**À faire** (`todo`) — Ce qui est dû : tâches récurrentes et entrées prévues dues, mesures suivies à mesurer ou périmées. Liste de l'accueil (une ligne par vivarium en service qui a au moins un élément dû ; la carte du vivarium en donne seulement le nombre), et page d'un vivarium à trois onglets : **agenda**, routine et prévu ([15](features/15-routine.md)). Libellés : « à faire » (fr), « to do » (en).
 
 **Historique** (`measures.index`) — Liste des relevés d'un vivarium, du plus récent au plus ancien, filtrable par type de mesure. Un filtre de **source** y montre à la place les mesures d'un capteur ou de tous, une par ligne.
 
@@ -122,11 +122,37 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Auteur** (`LogEntry.authorId`) — Utilisateur qui a créé une entrée du journal, directement ou par un assistant. Ne change jamais, même quand un autre la modifie. Affiché sur un vivarium partagé, et sur l'entrée d'un autre que celui qui regarde (ancien membre). Vide quand son compte est supprimé : l'entrée reste. Libellés : « auteur », « compte supprimé » (fr) ; « author », « deleted account » (en).
 
-**Tâche** (`LogEntry.task`) — Ce qui a été fait lors d'un entretien, en quelques mots (« Rinçage du préfiltre »). Texte libre ; les tâches déjà saisies sont proposées à la saisie, comme les produits. Ce n'est pas une entité, ni une **tâche récurrente** : celle-ci, prévue par la routine, pourra s'appuyer sur les entrées qui portent sa tâche. Libellés : « tâche » (fr), « task » (en).
+**Tâche** (`LogEntry.task`) — Ce qui a été fait lors d'un entretien, en quelques mots (« Rinçage du préfiltre »). Texte libre ; les tâches déjà saisies sont proposées à la saisie, comme les produits. Ce n'est pas une entité, ni une **tâche récurrente** : celle-ci reconnaît les entrées qui la réalisent par un lien, pas par leur texte. Libellés : « tâche » (fr), « task » (en).
 
 **Commentaire** (`LogEntry.comment`) — Texte libre d'une entrée du journal. Facultatif, sauf pour une note, dont il est le contenu. Libellés : « commentaire » (fr), « comment » (en).
 
 **Produit** (`LogEntry.productName`) — Nom libre de ce qui est ajouté au bac dans une entrée « ajout de produit » (engrais, conditionneur, médicament…), avec une **dose** et une **unité** facultatives, tirée d'une liste fixe. Ce n'est pas une entité : les noms déjà saisis sont seulement proposés à la saisie. Libellés : « produit », « dose » (fr) ; « product », « dose » (en).
+
+## Routine
+
+**Routine** — Ensemble des tâches récurrentes d'un vivarium ([15](features/15-routine.md)). Libellé seulement, pas une entité. Libellés : « routine » (fr), « routine » (en).
+
+**Tâche récurrente** (`RecurringTask`) — Action à refaire régulièrement sur un vivarium (« changer 15 L chaque dimanche »), décrite par un **modèle** et une **récurrence**. Elle ne se consomme pas : chaque **réalisation** crée une entrée du journal qui lui est **liée** (`LogEntry.recurringTaskId`), et seule une entrée liée la fait avancer, jamais une entrée qui lui ressemble ([ADR 0013](adr/0013-routine-lien-explicite-recurrence-structuree.md)). Sa catégorie ne change jamais. Ce n'est ni une **tâche** (texte d'un entretien), ni une entrée prévue (qui disparaît une fois réalisée). Libellés : « tâche » (fr), « task » (en), là où le contexte de la routine lève l'ambiguïté.
+
+**Entrée prévue** (`PlannedEntry`) — Entrée du journal qui n'a pas encore eu lieu, décrite par un **modèle** et une **date** facultative (« entretien de la pompe samedi »). Sans date, c'est une intention ; avec, une échéance. La **réaliser** (par « fait », ou en la choisissant dans le formulaire d'une nouvelle entrée du journal) crée l'entrée du journal et supprime la prévision, sans lien entre les deux ; y **renoncer** la supprime sans trace, puisque rien ne s'est passé dans le bac. Une arrivée d'habitants ou l'installation d'un matériel prévus en seront des cas, avec leurs catégories. Libellés : « entrée prévue », « prévu », « prévoir », « renoncer » (fr) ; « planned entry », « planned », « plan », « drop » (en).
+
+**Modèle** — Ce qu'une tâche récurrente ou une entrée prévue produira : une catégorie du journal, ses champs et un commentaire, tous facultatifs sauf la catégorie et le commentaire d'une note. Ce qui manque se saisit à la réalisation. Son **titre** est calculé (« Changement d'eau · 15 L », « Rinçage du préfiltre »). Pas un libellé d'interface.
+
+**Récurrence** (`RecurringTask.frequency`…) — Rythme calendaire d'une tâche récurrente : tous les N jours, toutes les N semaines certains jours, ou tous les N mois un jour du mois ou un rang de jour de semaine (« le premier samedi »). Ses dates sont des dates locales, sans heure, entre la date de début et la date de fin. À ne pas confondre avec le **rythme** d'une mesure suivie, une durée en jours. Libellés : « régulièrement », « une fois » (fr) ; « repeatedly », « once » (en).
+
+**Date de début**, **date de fin** (`RecurringTask.startsOn`, `endsOn`) — Période d'une tâche récurrente : ses dates s'alignent sur la date de début, aujourd'hui par défaut, et s'arrêtent à la date de fin, facultative. Libellés : « à partir du », « jusqu'au » (fr) ; « from », « until » (en).
+
+**Terminée** — Tâche récurrente dont la date de fin est passée, ou qui n'a plus de date avant sa fin. Elle n'a plus d'échéance, même si sa dernière date a été manquée, et reste dans la routine jusqu'à sa suppression. Libellés : « terminée » (fr), « ended » (en).
+
+**Échéance d'une tâche** (`dueOn`) — Date à laquelle une tâche récurrente ou une entrée prévue est à faire : pour une tâche, la date de la récurrence qui suit celle que la dernière entrée liée a faite (la plus proche de cette entrée), ou la première date à partir du début si cette entrée lui est antérieure ; pour une entrée prévue, sa date. Une date, comparée dans le fuseau de celui qui regarde, quand l'**échéance** d'une mesure suivie est un instant. Les échéances manquées ne s'accumulent pas.
+
+**Marque d'échéance** — Situation d'une tâche ou d'une prévision datée par rapport à son échéance : **à venir** (`upcoming`), **aujourd'hui** (`today`) ou **en retard** (`overdue`, de N jours). Aujourd'hui ou en retard, elle est **due**. Distincte du **niveau** d'une mesure suivie. Libellés : « demain », « dans N jours », « aujourd'hui », « en retard de N jours » (fr) ; « tomorrow », « in N days », « today », « N days overdue » (en).
+
+**Agenda** — Onglet de la page « À faire » d'un vivarium, et page globale qui fait de même pour tous les vivariums en service de l'utilisateur (`/agenda`) : ce qui est dû, puis, jour par jour sur 12 mois au plus, les entrées prévues, les tâches récurrentes à leur prochaine échéance, leurs **projections** et les échéances des mesures suivies. Le passé n'y est pas : c'est le journal. Libellés : « agenda » (fr), « agenda » (en).
+
+**Projection** — Occurrence future d'une tâche récurrente, après sa prochaine échéance, calculée pour l'agenda et jamais stockée. Elle ne se fait pas : seule la prochaine échéance se fait. Libellés : « projection » (fr), « projected » (en).
+
+**Réalisation** — Fait de saisir l'entrée du journal d'une tâche récurrente ou d'une entrée prévue, préremplie par son modèle. Libellé : « fait » (fr), « done » (en).
 
 ## Assistants
 
@@ -136,7 +162,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Application connectée** (`ConnectedApp`) — Autorisation qu'un utilisateur a donnée à un client d'assistant (claude.ai, chatgpt.com…) d'accéder à ses vivariums. Une seule par utilisateur et par client : se reconnecter la remplace. Porte des droits d'accès, une date de création et une dernière utilisation ; expire après 90 jours sans usage ; l'utilisateur peut la révoquer. Un administrateur ne voit pas celles des autres utilisateurs. Libellés : « application connectée » (fr), « connected app » (en).
 
-**Droits d'accès** (`ConnectedApp.scopes`) — `read` (lire vivariums, dernières valeurs, historique, séries, journal) ou `read` et `write` (en plus, créer un relevé ou une entrée du journal, modifier l'un ou l'autre sans rien en retirer et, sur les vivariums dont l'utilisateur est propriétaire, régler les plages cibles, les limites d'alerte, le rythme et la péremption). Valent pour tous les vivariums de l'utilisateur, ceux dont il est propriétaire comme ceux dont il est membre, archivés compris en lecture. Libellés : « lecture seule », « lecture et saisie » (fr) ; « read only », « read and write » (en).
+**Droits d'accès** (`ConnectedApp.scopes`) — `read` (lire vivariums, dernières valeurs, historique, séries, journal, routine et entrées prévues) ou `read` et `write` (en plus, créer un relevé, une entrée du journal, une tâche récurrente ou une entrée prévue, modifier chacun sans rien en retirer et, sur les vivariums dont l'utilisateur est propriétaire, régler les plages cibles, les limites d'alerte, le rythme et la péremption). Valent pour tous les vivariums de l'utilisateur, ceux dont il est propriétaire comme ceux dont il est membre, archivés compris en lecture. Libellés : « lecture seule », « lecture et saisie » (fr) ; « read only », « read and write » (en).
 
 ## Feuille de route
 
@@ -148,15 +174,13 @@ Termes réservés aux features prévues dans la [feuille de route](vision.md#feu
 
 **Méthode** (`Measure.method`) — Façon dont une mesure manuelle a été prise : bandelette (`strip`), test en gouttes ou réactif (`reagent`), appareil électronique (`meter`). Facultative ; une mesure suivie peut avoir une méthode par défaut. Une mesure de capteur n'en a pas : sa source suffit.
 
-**Habitant** (`Inhabitant`) — Espèce animale (faune) ou végétale (flore) présente dans un vivarium. Son nombre d'individus se calcule à partir des entrées du journal (ajout, mort, retrait) et des comptages. Un habitant **non compté** (colonie) n'a qu'un nombre estimé. Un habitant est **présent** ou **prévu** : un habitant prévu a un nombre prévu, ne compte pas dans la population et devient présent à son **arrivée** (entrée « ajout » du journal), dans un bac en projet comme en service. Libellés : « prévu » (fr), « planned » (en). **Population** — Ensemble des habitants d'un vivarium. Libellés : « habitants », « population » (fr) ; « inhabitants », « population » (en).
+**Habitant** (`Inhabitant`) — Espèce animale (faune) ou végétale (flore) présente dans un vivarium. Son nombre d'individus se calcule à partir des entrées du journal (ajout, mort, retrait) et des comptages. Un habitant **non compté** (colonie) n'a qu'un nombre estimé. Un habitant n'existe qu'une fois arrivé : un arrivage prévu est une **entrée prévue** « ajout » (espèce, nombre), qui ne compte pas dans la population et dont la réalisation, l'**arrivée**, crée l'habitant, dans un bac en projet comme en service. **Population** — Ensemble des habitants d'un vivarium. Libellés : « habitants », « population » (fr) ; « inhabitants », « population » (en).
 
 **Comptage** (`census`) — Entrée du journal qui constate le nombre d'individus d'un habitant et remplace le nombre calculé. L'**écart** avec le nombre calculé est affiché ; ce n'est ni une mort ni un ajout, mais un constat (naissances, disparitions, cause inconnue).
 
-**Matériel** (`Equipment`) — Équipement d'un vivarium (filtre, éclairage, chauffage…), désigné par son modèle. Ses entretiens sont des entrées du journal. Il peut être **prévu**, comme un habitant, jusqu'à son installation.
+**Matériel** (`Equipment`) — Équipement d'un vivarium (filtre, éclairage, chauffage…), désigné par son modèle. Ses entretiens sont des entrées du journal. Il n'existe qu'une fois installé : une installation prévue est une **entrée prévue**, comme un arrivage d'habitants.
 
 **Capteur silencieux** — Capteur actif qui n'a rien envoyé depuis plus longtemps que son délai. Signale une panne d'appareil ; ce n'est pas une mesure suivie à mesurer.
-
-**Tâche récurrente** — Action à refaire à intervalle régulier sur un vivarium (« changer 15 L chaque semaine »), liée à une catégorie d'entrée du journal et, pour un entretien, à sa tâche. Elle aura un rythme et une **échéance**, comme une mesure suivie : l'instant auquel elle est à refaire, calculé depuis la dernière entrée qui lui correspond.
 
 **Conseiller** (`Advisor`) — IA intégrée à l'instance qui analyse d'elle-même les données d'un vivarium et donne des conseils. Lecture seule. Facultatif, désactivé par défaut pour chaque utilisateur. À ne pas confondre avec un **assistant**, IA externe branchée par une application connectée. Libellés : « conseiller » (fr), « advisor » (en).
 
