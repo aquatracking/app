@@ -29,5 +29,8 @@
   "E_VIVARIUM_MEMBER_ALREADY_EXISTS": "Cette personne est déjà membre de ce bac.",
   "E_DEVICE_HAS_MEASURES": "Ce capteur a des mesures : désactivez-le plutôt, pour qu'elles continuent de le désigner.",
   "E_DEVICE_NAME_TAKEN": "Ce nom est déjà utilisé",
-  "E_DEVICE_DISABLED": "Ce capteur est désactivé : réactivez-le pour obtenir un nouveau jeton."
+  "E_DEVICE_DISABLED": "Ce capteur est désactivé : réactivez-le pour obtenir un nouveau jeton.",
+  "E_RECURRING_TASK_NOT_FOUND": "Cette tâche n'existe plus.",
+  "E_PLANNED_ENTRY_NOT_FOUND": "Cette entrée prévue n'existe plus.",
+  "E_ROUTINE_CATEGORY": "Choisissez une tâche ou une entrée prévue de la catégorie de l'entrée."
 }

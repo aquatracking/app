@@ -385,6 +385,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/vivariums_controller').default['index']>>>
     }
   }
+  'agenda.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/agenda'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/agenda_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/agenda_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/agenda_controller').default['index']>>>
+    }
+  }
   'vivariums.archived': {
     methods: ["GET","HEAD"]
     pattern: '/vivariums/archived'
@@ -708,6 +721,97 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['destroy']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['destroy']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['destroy']>>>
+    }
+  }
+  'todo.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/vivariums/:id/todo'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/todo_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/todo_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/todo_controller').default['index']>>>
+    }
+  }
+  'recurring_tasks.store': {
+    methods: ["POST"]
+    pattern: '/vivariums/:id/recurring-tasks'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/recurring_task').recurringTaskValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/recurring_task').recurringTaskValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/recurring_tasks_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/recurring_tasks_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/recurring_tasks_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'recurring_tasks.update': {
+    methods: ["PUT"]
+    pattern: '/vivariums/:id/recurring-tasks/:taskId'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/recurring_task').recurringTaskValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; taskId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/recurring_task').recurringTaskValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/recurring_tasks_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/recurring_tasks_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/recurring_tasks_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'recurring_tasks.destroy': {
+    methods: ["DELETE"]
+    pattern: '/vivariums/:id/recurring-tasks/:taskId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; taskId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/recurring_tasks_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/recurring_tasks_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/recurring_tasks_controller').default['destroy']>>>
+    }
+  }
+  'planned_entries.store': {
+    methods: ["POST"]
+    pattern: '/vivariums/:id/planned-entries'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/planned_entry').plannedEntryValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/planned_entry').plannedEntryValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/planned_entries_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/planned_entries_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/planned_entries_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'planned_entries.update': {
+    methods: ["PUT"]
+    pattern: '/vivariums/:id/planned-entries/:plannedEntryId'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/planned_entry').plannedEntryValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; plannedEntryId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/planned_entry').plannedEntryValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/planned_entries_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/planned_entries_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/planned_entries_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'planned_entries.destroy': {
+    methods: ["DELETE"]
+    pattern: '/vivariums/:id/planned-entries/:plannedEntryId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; plannedEntryId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/planned_entries_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/planned_entries_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/planned_entries_controller').default['destroy']>>>
     }
   }
   'charts.show': {

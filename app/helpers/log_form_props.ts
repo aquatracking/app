@@ -1,30 +1,83 @@
+import { DateTime } from 'luxon'
 import type User from '#models/user'
 import type Vivarium from '#models/vivarium'
 import type { HttpContext } from '@adonisjs/core/http'
 import type { LogEntryService } from '#services/log_entry_service'
+import type { AgendaService, VivariumRoutine } from '#services/agenda_service'
 import { DOSE_UNITS, logCategoriesFor } from '#catalog/log_categories'
 import LogCategoryTransformer from '#transformers/log_category_transformer'
 import LogProductSuggestionTransformer from '#transformers/log_product_suggestion_transformer'
+import PlannedEntryTransformer from '#transformers/planned_entry_transformer'
+import RecurringTaskTransformer from '#transformers/recurring_task_transformer'
+
+/**
+ * The options of the "Completes" field of the form of a log entry, from
+ * the routine of a vivarium (docs/features/15-routine.md): its recurring
+ * tasks by title, and its planned entries, the due ones first, then by
+ * date, then those without date. None on an archived vivarium, which has
+ * no form.
+ */
+export function routineOptions(routine: VivariumRoutine | undefined, locale: string) {
+  const tasks = [...(routine?.tasks ?? [])].sort((one, other) =>
+    one.title.localeCompare(other.title, locale)
+  )
+  const due = (dueOn: string | null, status?: string) =>
+    dueOn === null ? 2 : status === 'upcoming' ? 1 : 0
+  const planned = [...(routine?.planned ?? [])].sort(
+    (one, other) =>
+      due(one.entry.dueDate, one.mark?.status) - due(other.entry.dueDate, other.mark?.status) ||
+      (one.entry.dueDate ?? '').localeCompare(other.entry.dueDate ?? '') ||
+      one.title.localeCompare(other.title, locale)
+  )
+  return { tasks, planned }
+}
 
 /**
  * Props of the form of a log entry, on the pages that open it: the log,
  * the dashboard and the charts (docs/features/13-log.md). The categories
  * that apply to the vivarium and the units of a dose; the suggestions of
  * products and of tasks are absent from the first render, each loaded by
- * a partial reload once its category is chosen.
+ * a partial reload once its category is chosen. The recurring tasks and
+ * the planned entries of the vivarium, for the "Completes" field
+ * (docs/features/15-routine.md), read once, and not again by the partial
+ * reload of the suggestions; by "routine" when the page already reads
+ * it.
  */
 export function logFormProps(
-  inertia: HttpContext['inertia'],
-  service: LogEntryService,
+  { inertia, i18n }: Pick<HttpContext, 'inertia' | 'i18n'>,
+  services: { log: LogEntryService; agenda: AgendaService },
   user: User,
-  vivarium: Vivarium
+  vivarium: Vivarium,
+  routine?: () => Promise<VivariumRoutine | undefined>
 ) {
+  let options: Promise<ReturnType<typeof routineOptions>> | undefined
+  const read =
+    routine ??
+    (async () => {
+      const [read] = await services.agenda.routines(
+        [vivarium],
+        { timezone: user.timezone, now: DateTime.now(), i18n },
+        { overviews: new Map() }
+      )
+      return read
+    })
+  const loadOptions = () =>
+    (options ??= read().then((read) => routineOptions(read, i18n.locale)))
+
   return {
     logCategories: LogCategoryTransformer.transform(logCategoriesFor(vivarium.kind)),
     doseUnits: [...DOSE_UNITS],
     productSuggestions: inertia.optional(async () =>
-      LogProductSuggestionTransformer.transform(await service.productSuggestions(user, vivarium))
+      LogProductSuggestionTransformer.transform(
+        await services.log.productSuggestions(user, vivarium)
+      )
     ),
-    taskSuggestions: inertia.optional(() => service.taskSuggestions(user)),
+    taskSuggestions: inertia.optional(() => services.log.taskSuggestions(user)),
+    recurringTaskOptions: async () =>
+      RecurringTaskTransformer.transform((await loadOptions()).tasks, i18n).useVariant(
+        'forOption'
+      ),
+    plannedEntryOptions: async () =>
+      PlannedEntryTransformer.transform((await loadOptions()).planned).useVariant('forOption'),
   }
 }

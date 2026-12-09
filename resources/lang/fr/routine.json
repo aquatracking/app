@@ -1,0 +1,138 @@
+{
+  "title": "À faire",
+  "plan": "Prévoir",
+  "tabs": {
+    "label": "Vues de la page",
+    "agenda": "Agenda",
+    "routine": "Routine",
+    "planned": "Prévu"
+  },
+  "routine_hint": "Une tâche avance quand une entrée du journal la réalise : « Fait », ou le champ « Réalise » du journal.",
+  "summary": {
+    "day": "{interval, plural, one {Tous les jours} other {Tous les # jours}}",
+    "week": "{interval, plural, one {Chaque {days}} other {Toutes les # semaines, le {days}}}",
+    "month": "{interval, plural, one {Chaque mois, le {day}} other {Tous les # mois, le {day}}}",
+    "month_day": "{day, plural, =1 {1er} other {#}}",
+    "month_rank": "{rank} {weekday}",
+    "period": "{summary}, du {from} au {to}",
+    "period_same_month": "{summary}, du {fromDay} au {to}"
+  },
+  "ranks": {
+    "1": "premier",
+    "2": "deuxième",
+    "3": "troisième",
+    "4": "quatrième",
+    "-1": "dernier"
+  },
+  "marks": {
+    "today": "Aujourd'hui",
+    "upcoming": "{days, plural, one {Demain} other {Dans # jours}}",
+    "overdue": "{days, plural, one {En retard d'un jour} other {En retard de # jours}}"
+  },
+  "agenda": {
+    "due": "À faire",
+    "nothing_due": "Rien à faire pour l'instant",
+    "this_week": "Cette semaine",
+    "next_week": "Semaine prochaine",
+    "later": "Plus tard",
+    "tomorrow": "Demain · {date}",
+    "limit": "Rien au-delà du {date}",
+    "loading": "Chargement…",
+    "offline": "Pas de connexion",
+    "archived": "Bac archivé : pas d'échéance",
+    "empty_title": "Rien à faire ni à venir",
+    "empty_description": "Décrivez la routine du bac, ce qui revient régulièrement, et prévoyez les actions à faire une fois, avec ou sans date. Les paramètres à mesurer apparaissent aussi ici.",
+    "global_empty_description": "Décrivez la routine d'un bac depuis sa page « À faire » : ce qui est à faire sur vos bacs apparaîtra ici."
+  },
+  "row": {
+    "no_date": "Sans date",
+    "planned": "Prévu",
+    "projection": "Projection",
+    "done": "Fait",
+    "reading": "Relevé",
+    "actions": "Actions de « {title} »",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "drop": "Renoncer",
+    "last_done": "Dernière fois : {date}",
+    "never": "Dernière fois : Jamais",
+    "ended_on": "Terminée le {date}",
+    "measures": "À mesurer : {types}",
+    "stale_in": "{days, plural, =0 {Périmée aujourd'hui} one {Périmée demain} other {Périmée dans # jours}}"
+  },
+  "routine": {
+    "ended": "Terminées",
+    "empty": "Aucune tâche récurrente"
+  },
+  "planned": {
+    "dated": "Avec une date",
+    "undated": "Sans date",
+    "empty": "Aucune entrée prévue"
+  },
+  "confirm": {
+    "delete_title": "Supprimer cette tâche ?",
+    "delete_description": "« {title} » sera retirée de la routine. Les entrées du journal qui l'ont réalisée sont gardées.",
+    "delete_submit": "Supprimer",
+    "drop_title": "Renoncer à cette entrée prévue ?",
+    "drop_description": "« {title} » sera supprimée, sans rien ajouter au journal.",
+    "drop_submit": "Renoncer",
+    "cancel": "Annuler"
+  },
+  "form": {
+    "title": "Prévoir",
+    "edit_task": "Modifier la tâche",
+    "edit_planned": "Modifier l'entrée prévue",
+    "vivarium": "Bac",
+    "choose_vivarium": "Choisir un bac",
+    "when": "Quand",
+    "once": "Une fois",
+    "regularly": "Régulièrement",
+    "date": "Date",
+    "date_hint": "Laissez vide pour une entrée sans date.",
+    "every": "Tous les",
+    "units": {
+      "day": "{count, plural, one {jour} other {jours}}",
+      "week": "{count, plural, one {semaine} other {semaines}}",
+      "month": "{count, plural, one {mois} other {mois}}"
+    },
+    "weekdays": "Jours",
+    "month_mode": "Le",
+    "month_day": "Jour du mois",
+    "month_rank": "Rang",
+    "weekday": "Jour de la semaine",
+    "by_day": "un jour du mois",
+    "by_rank": "un jour de la semaine",
+    "starts_on": "À partir du",
+    "ends_on": "Jusqu'au",
+    "ends_on_hint": "Facultatif.",
+    "submit": "Enregistrer",
+    "cancel": "Annuler"
+  },
+  "completes": {
+    "label": "Réalise",
+    "none": "Aucune",
+    "routine": "Routine",
+    "planned": "Prévu",
+    "preselected": "Présélectionnée d'après la saisie",
+    "linked": "Réalise une tâche de la routine"
+  },
+  "home": {
+    "overdue": "en retard : {titles}",
+    "today": "aujourd'hui : {titles}",
+    "see": "Voir",
+    "agenda": "Agenda",
+    "counts": {
+      "overdue": "{count} en retard",
+      "today": "{count} aujourd'hui",
+      "week": "{count} cette semaine"
+    }
+  },
+  "notifications": {
+    "task_created": "Tâche ajoutée à la routine.",
+    "task_updated": "Tâche modifiée.",
+    "task_deleted": "Tâche supprimée.",
+    "planned_created": "Entrée prévue.",
+    "planned_updated": "Entrée prévue modifiée.",
+    "planned_dropped": "Entrée prévue abandonnée."
+  }
+}

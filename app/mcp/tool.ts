@@ -9,6 +9,7 @@ import type { AssistantContext } from '#mcp/context'
 import { BaseSerializer } from '@adonisjs/core/transformers'
 import ArchivedVivariumException from '#exceptions/archived_vivarium_exception'
 import ReadingConflictException from '#exceptions/reading_conflict_exception'
+import RoutineLinkException from '#exceptions/routine_link_exception'
 import type { CallToolResult } from '@modelcontextprotocol/server'
 
 /**
@@ -94,6 +95,24 @@ function refusalOf(error: unknown, context: AssistantContext): ToolRefusal | nul
       error.codes.map((code) => i18n.t(`measure_types.${code}.label`))
     )
     return new ToolRefusal(error.code!, i18n.t(`errors.${error.code}`, { types }))
+  }
+  /**
+   * The task or the planned entry a log entry completes: not found (of
+   * another vivarium, or deleted meanwhile) or of another category
+   * (docs/features/15-routine.md).
+   */
+  if (error instanceof RoutineLinkException) {
+    if (!error.isNotFound) {
+      return new ToolRefusal(error.code!, `${error.field}: ${i18n.t(`errors.${error.code}`)}`)
+    }
+    return new ToolRefusal(
+      error.code!,
+      i18n.t(
+        error.field === 'recurringTaskId'
+          ? 'assistant.errors.recurring_task_not_found'
+          : 'assistant.errors.planned_entry_not_found'
+      )
+    )
   }
   if (error instanceof ArchivedVivariumException) {
     return new ToolRefusal(error.code!, i18n.t(`errors.${error.code}`))

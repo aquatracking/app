@@ -1,0 +1,138 @@
+{
+  "title": "To do",
+  "plan": "Plan",
+  "tabs": {
+    "label": "Views of the page",
+    "agenda": "Agenda",
+    "routine": "Routine",
+    "planned": "Planned"
+  },
+  "routine_hint": "A task moves on when a log entry completes it: \"Done\", or the \"Completes\" field of the log.",
+  "summary": {
+    "day": "{interval, plural, one {Every day} other {Every # days}}",
+    "week": "{interval, plural, one {Every {days}} other {Every # weeks, on {days}}}",
+    "month": "{interval, plural, one {Every month, on the {day}} other {Every # months, on the {day}}}",
+    "month_day": "{day, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+    "month_rank": "{rank} {weekday}",
+    "period": "{summary}, from {from} to {to}",
+    "period_same_month": "{summary}, from {from} to {toDay}"
+  },
+  "ranks": {
+    "1": "first",
+    "2": "second",
+    "3": "third",
+    "4": "fourth",
+    "-1": "last"
+  },
+  "marks": {
+    "today": "Today",
+    "upcoming": "{days, plural, one {Tomorrow} other {In # days}}",
+    "overdue": "{days, plural, one {One day overdue} other {# days overdue}}"
+  },
+  "agenda": {
+    "due": "To do",
+    "nothing_due": "Nothing to do for now",
+    "this_week": "This week",
+    "next_week": "Next week",
+    "later": "Later",
+    "tomorrow": "Tomorrow · {date}",
+    "limit": "Nothing after {date}",
+    "loading": "Loading…",
+    "offline": "No connection",
+    "archived": "Archived tank: no due date",
+    "empty_title": "Nothing to do or coming up",
+    "empty_description": "Describe the routine of the tank, what comes back regularly, and plan the actions to do once, with or without a date. The parameters to measure show up here too.",
+    "global_empty_description": "Describe the routine of a tank from its \"To do\" page: what is to do on your tanks will show up here."
+  },
+  "row": {
+    "no_date": "No date",
+    "planned": "Planned",
+    "projection": "Projected",
+    "done": "Done",
+    "reading": "Reading",
+    "actions": "Actions of \"{title}\"",
+    "edit": "Edit",
+    "delete": "Delete",
+    "drop": "Drop",
+    "last_done": "Last time: {date}",
+    "never": "Last time: Never",
+    "ended_on": "Ended on {date}",
+    "measures": "To measure: {types}",
+    "stale_in": "{days, plural, =0 {Stale today} one {Stale tomorrow} other {Stale in # days}}"
+  },
+  "routine": {
+    "ended": "Ended",
+    "empty": "No recurring task"
+  },
+  "planned": {
+    "dated": "With a date",
+    "undated": "No date",
+    "empty": "No planned entry"
+  },
+  "confirm": {
+    "delete_title": "Delete this task?",
+    "delete_description": "\"{title}\" will be removed from the routine. The log entries that completed it are kept.",
+    "delete_submit": "Delete",
+    "drop_title": "Drop this planned entry?",
+    "drop_description": "\"{title}\" will be deleted, without adding anything to the log.",
+    "drop_submit": "Drop",
+    "cancel": "Cancel"
+  },
+  "form": {
+    "title": "Plan",
+    "edit_task": "Edit the task",
+    "edit_planned": "Edit the planned entry",
+    "vivarium": "Tank",
+    "choose_vivarium": "Choose a tank",
+    "when": "When",
+    "once": "Once",
+    "regularly": "Regularly",
+    "date": "Date",
+    "date_hint": "Leave empty for an entry without a date.",
+    "every": "Every",
+    "units": {
+      "day": "{count, plural, one {day} other {days}}",
+      "week": "{count, plural, one {week} other {weeks}}",
+      "month": "{count, plural, one {month} other {months}}"
+    },
+    "weekdays": "Days",
+    "month_mode": "On",
+    "month_day": "Day of the month",
+    "month_rank": "Rank",
+    "weekday": "Day of the week",
+    "by_day": "a day of the month",
+    "by_rank": "a day of the week",
+    "starts_on": "From",
+    "ends_on": "Until",
+    "ends_on_hint": "Optional.",
+    "submit": "Save",
+    "cancel": "Cancel"
+  },
+  "completes": {
+    "label": "Completes",
+    "none": "None",
+    "routine": "Routine",
+    "planned": "Planned",
+    "preselected": "Preselected from what you entered",
+    "linked": "Completes a task of the routine"
+  },
+  "home": {
+    "overdue": "overdue: {titles}",
+    "today": "today: {titles}",
+    "see": "See",
+    "agenda": "Agenda",
+    "counts": {
+      "overdue": "{count} overdue",
+      "today": "{count} today",
+      "week": "{count} this week"
+    }
+  },
+  "notifications": {
+    "task_created": "Task added to the routine.",
+    "task_updated": "Task updated.",
+    "task_deleted": "Task deleted.",
+    "planned_created": "Entry planned.",
+    "planned_updated": "Planned entry updated.",
+    "planned_dropped": "Planned entry dropped."
+  }
+}

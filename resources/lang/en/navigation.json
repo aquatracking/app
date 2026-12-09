@@ -3,12 +3,14 @@
   "breadcrumb": "Breadcrumb",
   "vivariums": "Tanks",
   "choose_vivarium": "Choose a tank",
-  "all_vivariums": "All tanks",
   "archived": "Archived",
   "sections": {
     "dashboard": "Dashboard",
+    "todo": "To do",
     "settings": "Settings"
   },
   "menu": "Navigation menu",
-  "more_actions": "More actions"
+  "more_actions": "More actions",
+  "home": "Home",
+  "agenda": "Agenda"
 }

@@ -69,6 +69,9 @@ export interface ApiDefinition {
     archive: typeof routes['vivariums.archive']
     unarchive: typeof routes['vivariums.unarchive']
   }
+  agenda: {
+    index: typeof routes['agenda.index']
+  }
   vivariumImages: {
     update: typeof routes['vivarium_images.update']
     destroy: typeof routes['vivarium_images.destroy']
@@ -93,6 +96,19 @@ export interface ApiDefinition {
     store: typeof routes['log_entries.store']
     update: typeof routes['log_entries.update']
     destroy: typeof routes['log_entries.destroy']
+  }
+  todo: {
+    index: typeof routes['todo.index']
+  }
+  recurringTasks: {
+    store: typeof routes['recurring_tasks.store']
+    update: typeof routes['recurring_tasks.update']
+    destroy: typeof routes['recurring_tasks.destroy']
+  }
+  plannedEntries: {
+    store: typeof routes['planned_entries.store']
+    update: typeof routes['planned_entries.update']
+    destroy: typeof routes['planned_entries.destroy']
   }
   charts: {
     show: typeof routes['charts.show']

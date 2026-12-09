@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon'
+import TrackedMeasure from '#models/tracked_measure'
 import { inject } from '@adonisjs/core'
 import Measure from '#models/measure'
 import type Vivarium from '#models/vivarium'
@@ -73,6 +74,41 @@ export class ReadingService {
       }
     }
     return codes.map((code) => this.catalog.find(code)!)
+  }
+
+  /**
+   * Codes of the fields of a reading of each vivarium, its tracked
+   * measures in their order, in one query whatever their number: the
+   * "Reading" of the lines of the global agenda
+   * (docs/features/15-routine.md).
+   */
+  async fieldCodesOf(vivariums: Vivarium[]) {
+    const tracked =
+      vivariums.length === 0
+        ? []
+        : await TrackedMeasure.query()
+            .whereIn(
+              'tracked_measures.vivarium_id',
+              vivariums.map(({ id }) => id)
+            )
+            .join('measure_types', 'measure_types.id', 'tracked_measures.measure_type_id')
+            .select('tracked_measures.vivarium_id', 'measure_types.code')
+            .orderBy('tracked_measures.position', 'asc')
+    return new Map(
+      vivariums.map((vivarium) => [
+        vivarium.id,
+        tracked
+          .filter((row) => row.vivariumId === vivarium.id)
+          .map((row) => row.$extras.code as string),
+      ])
+    )
+  }
+
+  /**
+   * The catalog entries of codes of measure types.
+   */
+  definitions(codes: Iterable<string>) {
+    return [...new Set(codes)].map((code) => this.catalog.find(code)!)
   }
 
   /**

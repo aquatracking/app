@@ -51,7 +51,19 @@
       "durationDays": "Enter a whole number of days, from {min} to {max}",
       "scheduleOrder": "Enter a duration at least equal to \"Measure every\" ({value, plural, one {# day} other {# days}})",
       "periodOrder": "The end cannot be before the start",
-      "name.database.unique": "This name is already used"
+      "name.database.unique": "This name is already used",
+      "localDate.past": "The date cannot be in the past",
+      "number.in": "Choose one of the values offered",
+      "distinct": "Each value can be chosen only once",
+      "weekdays.required": "Choose at least one day",
+      "monthWeek.required": "Choose a day of the month or a rank",
+      "recurrence.foreign": "This field does not apply to this rhythm",
+      "recurrence.dayAndRank": "Choose a day of the month or a rank, not both",
+      "recurrence.oneWeekday": "Choose a single day of the week",
+      "recurrence.noDate": "No date of the recurrence falls in this period",
+      "recurringTask.category": "The category of a recurring task cannot change",
+      "plannedEntry.edited": "A planned entry is completed by creating an entry",
+      "plannedEntry.withTask": "Choose a task or a planned entry, not both"
     }
   }
 }

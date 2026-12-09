@@ -15,6 +15,13 @@ import { registerListLogEntries } from '#mcp/tools/list_log_entries'
 import { registerCreateLogEntry } from '#mcp/tools/create_log_entry'
 import { registerUpdateLogEntry } from '#mcp/tools/update_log_entry'
 import { registerListLogSuggestions } from '#mcp/tools/list_log_suggestions'
+import { registerListAgenda } from '#mcp/tools/list_agenda'
+import { registerListRecurringTasks } from '#mcp/tools/list_recurring_tasks'
+import { registerListPlannedEntries } from '#mcp/tools/list_planned_entries'
+import { registerCreateRecurringTask } from '#mcp/tools/create_recurring_task'
+import { registerUpdateRecurringTask } from '#mcp/tools/update_recurring_task'
+import { registerCreatePlannedEntry } from '#mcp/tools/create_planned_entry'
+import { registerUpdatePlannedEntry } from '#mcp/tools/update_planned_entry'
 
 /**
  * The MCP server of a call, for its connected app
@@ -34,7 +41,7 @@ export function createMcpServer(connectedApp: ConnectedApp) {
     { name: 'AquaTracking', version: APP_VERSION },
     {
       instructions:
-        "AquaTracking tracks the water and climate parameters of the user's tanks (aquariums, terrariums, paludariums), and keeps the log of what was done to each tank: water changes, top-offs, products added, maintenance, pruning, notes. Start with list_vivariums to get the tanks, the user's time zone and local time, and which parameters of each tank are due to be measured again or stale. Dates sent to tools are local times in that zone. Nothing can be deleted through these tools.",
+        "AquaTracking tracks the water and climate parameters of the user's tanks (aquariums, terrariums, paludariums), and keeps the log of what was done to each tank: water changes, top-offs, products added, maintenance, pruning, notes. Start with list_vivariums to get the tanks, the user's time zone and local time, and which parameters of each tank are due to be measured again or stale. Each tank has a routine of recurring tasks (list_recurring_tasks) and planned entries to do once, with or without a date (list_planned_entries); list_agenda tells what is due and what is coming up, on a tank or on all of them. A recurring task or a planned entry is done by creating its log entry with create_log_entry and its recurringTaskId or plannedEntryId. Dates sent to tools are local times in that zone. Nothing can be deleted through these tools.",
     }
   )
 
@@ -44,12 +51,19 @@ export function createMcpServer(connectedApp: ConnectedApp) {
   registerGetSeries(server, context)
   registerListLogEntries(server, context)
   registerListLogSuggestions(server, context)
+  registerListRecurringTasks(server, context)
+  registerListPlannedEntries(server, context)
+  registerListAgenda(server, context)
   if (connectedApp.canWrite) {
     registerCreateReading(server, context)
     registerUpdateReading(server, context)
     registerSetTargetRange(server, context)
     registerCreateLogEntry(server, context)
     registerUpdateLogEntry(server, context)
+    registerCreateRecurringTask(server, context)
+    registerUpdateRecurringTask(server, context)
+    registerCreatePlannedEntry(server, context)
+    registerUpdatePlannedEntry(server, context)
   }
   return server
 }

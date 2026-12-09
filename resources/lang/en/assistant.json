@@ -12,6 +12,11 @@
     "log_entry_not_found": "Log entry not found.",
     "log_nothing_to_update": "Give at least one field to change.",
     "log_dose_with_unit": "Give the dose and its unit together.",
-    "log_empty_text": "{field}: this field cannot be emptied by an assistant."
+    "log_empty_text": "{field}: this field cannot be emptied by an assistant.",
+    "recurring_task_not_found": "Task not found.",
+    "planned_entry_not_found": "Planned entry not found.",
+    "routine_category": "The category cannot change: create another task or planned entry.",
+    "agenda_past": "The period cannot start before today: the past is in the log (list_log_entries).",
+    "agenda_too_long": "The period cannot last more than {days} days."
   }
 }

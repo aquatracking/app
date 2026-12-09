@@ -11,6 +11,7 @@ import MeasureSeriesTransformer from '#transformers/measure_series_transformer'
 import { CHART_RANGES, MeasureSeriesService } from '#services/measure_series_service'
 import MeasureTypeDefinitionTransformer from '#transformers/measure_type_definition_transformer'
 import { LogEntryService } from '#services/log_entry_service'
+import { AgendaService } from '#services/agenda_service'
 import { logFormProps } from '#helpers/log_form_props'
 
 /**
@@ -23,10 +24,11 @@ export default class ChartsController {
   constructor(
     protected measureSeriesService: MeasureSeriesService,
     protected readingService: ReadingService,
-    protected logEntryService: LogEntryService
+    protected logEntryService: LogEntryService,
+    protected agendaService: AgendaService
   ) {}
 
-  async show({ params, auth, bouncer, request, inertia }: HttpContext) {
+  async show({ params, auth, bouncer, request, inertia, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
     const user = auth.getUserOrFail()
@@ -57,7 +59,12 @@ export default class ChartsController {
           })
         ),
       readingFields: MeasureTypeDefinitionTransformer.transform(fields),
-      ...logFormProps(inertia, this.logEntryService, user, vivarium),
+      ...logFormProps(
+        { inertia, i18n },
+        { log: this.logEntryService, agenda: this.agendaService },
+        user,
+        vivarium
+      ),
     })
   }
 }

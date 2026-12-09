@@ -2,6 +2,7 @@ import { DateTime } from 'luxon'
 import { inject } from '@adonisjs/core'
 import Device from '#models/device'
 import Vivarium from '#models/vivarium'
+import { redirectToRoutine } from '#helpers/routine_return'
 import type User from '#models/user'
 import { errors as lucidErrors } from '@adonisjs/lucid'
 import { readingValidator } from '#validators/reading'
@@ -44,6 +45,9 @@ export default class MeasuresController {
     const count = await this.readingService.create(vivarium, data)
 
     session.notify('success', i18n.t('measures.reading.created', { count }))
+    if (redirectToRoutine({ request, response }, vivarium)) {
+      return
+    }
     return response.redirect().toRoute('vivariums.show', { id: vivarium.id })
   }
 

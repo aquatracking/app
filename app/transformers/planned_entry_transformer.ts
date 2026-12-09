@@ -1,0 +1,37 @@
+import { BaseTransformer } from '@adonisjs/core/transformers'
+import type { PlannedView } from '#services/agenda_service'
+
+/**
+ * A planned entry (docs/features/15-routine.md): its template and its
+ * title, its date ("YYYY-MM-DD", null without one) and its mark for the
+ * viewer, none on an archived vivarium.
+ */
+export default class PlannedEntryTransformer extends BaseTransformer<PlannedView> {
+  constructor(
+    resource: PlannedView,
+    protected archived = false
+  ) {
+    super(resource)
+  }
+
+  toObject() {
+    return {
+      ...this.forOption(),
+      ...this.pick(this.resource.entry, ['volumeLiters', 'dose', 'doseUnit', 'comment']),
+    }
+  }
+
+  /**
+   * A planned entry as an option of the "Completes" field of a log entry:
+   * what its preselection compares, its date and its mark.
+   */
+  forOption() {
+    const { entry, mark, title } = this.resource
+    return {
+      ...this.pick(entry, ['id', 'vivariumId', 'category', 'productName', 'task']),
+      title,
+      dueOn: entry.dueDate,
+      mark: this.archived ? null : mark,
+    }
+  }
+}

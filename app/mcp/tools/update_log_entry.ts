@@ -13,6 +13,7 @@ import {
   reuseNames,
   validateLogEntry,
 } from '#mcp/tools/log_entry_input'
+import { recurringTaskNotFound } from '#mcp/tools/routine_input'
 
 /**
  * Texts an assistant may replace, never empty: nothing is removed.
@@ -30,12 +31,16 @@ export function registerUpdateLogEntry(server: McpServer, context: AssistantCont
     'update_log_entry',
     {
       title: 'Update a log entry',
-      description: `Changes an existing entry of the log of a tank: the fields sent replace those of the entry, the others are kept. Its category cannot be changed, no field can be emptied and nothing can be deleted. dose and doseUnit always go together. ${reuseNames}`,
+      description: `Changes an existing entry of the log of a tank: the fields sent replace those of the entry, the others are kept. Its category cannot be changed, no field can be emptied and nothing can be deleted. dose and doseUnit always go together. recurringTaskId links the entry to a recurring task of its category, which counts it as done; a link cannot be removed. ${reuseNames}`,
       inputSchema: z.object({
         vivariumId: z.string().describe('Id from list_vivariums'),
         entryId: z.string().describe('Id of the entry, from list_log_entries'),
         occurredAt: localDateTimeSchema.optional(),
         ...logFieldsSchema,
+        recurringTaskId: z
+          .string()
+          .optional()
+          .describe('Id of the recurring task this entry completes, from list_recurring_tasks'),
       }),
       annotations: {
         readOnlyHint: false,
@@ -65,6 +70,10 @@ export function registerUpdateLogEntry(server: McpServer, context: AssistantCont
           )
         }
 
+        if (changes.recurringTaskId !== undefined && !UUID.test(changes.recurringTaskId)) {
+          throw recurringTaskNotFound(context)
+        }
+
         const service = await app.container.make(LogEntryService)
         const entry = UUID.test(entryId) ? await service.find(vivarium, entryId) : null
         if (!entry) {
@@ -82,6 +91,7 @@ export function registerUpdateLogEntry(server: McpServer, context: AssistantCont
             doseUnit: changes.doseUnit ?? entry.doseUnit ?? undefined,
             task: changes.task ?? entry.task ?? undefined,
             comment: changes.comment ?? entry.comment ?? undefined,
+            recurringTaskId: changes.recurringTaskId,
           },
           entry
         )

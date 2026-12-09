@@ -6,6 +6,8 @@
 /// <reference path="./manifest.d.ts" />
 import type { InferData, InferVariants } from '@adonisjs/core/types/transformers'
 import type { InferSharedProps, InferFlashData } from '@adonisjs/inertia/types'
+import type AgendaDayTransformer from '#transformers/agenda_day_transformer'
+import type AgendaItemTransformer from '#transformers/agenda_item_transformer'
 import type AssistantDeviceTransformer from '#transformers/assistant_device_transformer'
 import type AssistantLogEntryTransformer from '#transformers/assistant_log_entry_transformer'
 import type AssistantReadingTransformer from '#transformers/assistant_reading_transformer'
@@ -24,7 +26,9 @@ import type MeasureSeriesTransformer from '#transformers/measure_series_transfor
 import type MeasureTransformer from '#transformers/measure_transformer'
 import type MeasureTypeDefinitionTransformer from '#transformers/measure_type_definition_transformer'
 import type MeasureTypeTransformer from '#transformers/measure_type_transformer'
+import type PlannedEntryTransformer from '#transformers/planned_entry_transformer'
 import type ReadingTransformer from '#transformers/reading_transformer'
+import type RecurringTaskTransformer from '#transformers/recurring_task_transformer'
 import type TileTransformer from '#transformers/tile_transformer'
 import type TrackedMeasureTransformer from '#transformers/tracked_measure_transformer'
 import type UserTransformer from '#transformers/user_transformer'
@@ -34,6 +38,14 @@ import type VivariumTransformer from '#transformers/vivarium_transformer'
 import type InertiaMiddleware from '#middleware/inertia_middleware'
 
 export namespace Data {
+  export type AgendaDay = InferData<AgendaDayTransformer>
+  export namespace AgendaDay {
+    export type Variants = InferVariants<AgendaDayTransformer>
+  }
+  export type AgendaItem = InferData<AgendaItemTransformer>
+  export namespace AgendaItem {
+    export type Variants = InferVariants<AgendaItemTransformer>
+  }
   export type AssistantDevice = InferData<AssistantDeviceTransformer>
   export namespace AssistantDevice {
     export type Variants = InferVariants<AssistantDeviceTransformer>
@@ -106,9 +118,17 @@ export namespace Data {
   export namespace MeasureType {
     export type Variants = InferVariants<MeasureTypeTransformer>
   }
+  export type PlannedEntry = InferData<PlannedEntryTransformer>
+  export namespace PlannedEntry {
+    export type Variants = InferVariants<PlannedEntryTransformer>
+  }
   export type Reading = InferData<ReadingTransformer>
   export namespace Reading {
     export type Variants = InferVariants<ReadingTransformer>
+  }
+  export type RecurringTask = InferData<RecurringTaskTransformer>
+  export namespace RecurringTask {
+    export type Variants = InferVariants<RecurringTaskTransformer>
   }
   export type Tile = InferData<TileTransformer>
   export namespace Tile {
