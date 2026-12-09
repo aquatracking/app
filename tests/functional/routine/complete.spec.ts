@@ -460,4 +460,46 @@ test.group('Routine: completing on several connections', (group) => {
     assert.deepEqual(fieldErrors(response, 'recurringTaskId'), ['This task no longer exists.'])
     assert.deepEqual(await linksOf(vivarium), [])
   })
+
+  test('RTN-19 an entry linked to a task, edited while the task is deleted, gives no server error', async ({
+    client,
+    assert,
+  }) => {
+    const user = await UserFactory.create()
+    const { vivarium } = await vivariumWithLog({}, user)
+    const task = await storeTask(
+      vivarium,
+      { category: 'pruning' },
+      { frequency: 'day', startsOn: '2026-12-01' }
+    )
+    const entry = await storeLinked(vivarium, task, '2026-12-08T09:00:00Z', user)
+
+    const blocker = await db.transaction()
+    let responses
+    try {
+      await blocker.rawQuery('select id from recurring_tasks where id = ? for update', [task.id])
+      const sent = Promise.all([
+        Promise.resolve(sendForm(client, user, 'delete', tasksUrl(vivarium, task))),
+        Promise.resolve(
+          putEntry(client, user, vivarium, entry.id, {
+            category: 'pruning',
+            occurredAt: OCCURRED_AT,
+            recurringTaskId: task.id,
+          })
+        ),
+      ])
+      await waitForLockWaiters(2)
+      await blocker.commit()
+      responses = await sent
+    } finally {
+      if (!blocker.isCompleted) await blocker.rollback()
+    }
+
+    assert.deepEqual(
+      responses.map((response) => response.status() < 500),
+      [true, true]
+    )
+    assert.isNull(await RecurringTask.find(task.id))
+    assert.deepEqual(await linksOf(vivarium), ['pruning none'])
+  })
 })

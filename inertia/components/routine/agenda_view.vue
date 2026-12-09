@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { router } from '@inertiajs/vue3'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
@@ -89,6 +89,18 @@ function loadNext() {
     onNetworkError: () => {
       offline.value = true
       return false
+    },
+    onSuccess: () => {
+      /**
+       * The marker may still be visible after a short slice: observed
+       * again, it is reported at once and loads the next one.
+       */
+      nextTick(() => {
+        if (observer && sentinel.value) {
+          observer.unobserve(sentinel.value)
+          observer.observe(sentinel.value)
+        }
+      })
     },
     onFinish: () => {
       loading.value = false

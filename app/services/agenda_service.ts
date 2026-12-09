@@ -166,11 +166,10 @@ export class AgendaService {
       return []
     }
     const ids = vivariums.map(({ id }) => id)
-    const [tasks, planned, overviews] = await Promise.all([
-      this.routineService.recurringTasks(ids),
-      this.routineService.plannedEntries(ids, { until: options.until }),
-      options.overviews ?? this.trackedMeasureService.overviews(vivariums, viewer.now),
-    ])
+    const tasks = await this.routineService.recurringTasks(ids)
+    const planned = await this.routineService.plannedEntries(ids, { until: options.until })
+    const overviews =
+      options.overviews ?? (await this.trackedMeasureService.overviews(vivariums, viewer.now))
     const today = this.today(viewer)
     return vivariums.map((vivarium) => ({
       vivarium,

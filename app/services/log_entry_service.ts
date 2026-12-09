@@ -197,17 +197,29 @@ export class LogEntryService {
   ) {
     return db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
+      /**
+       * The task is locked before the entry, in the order of its deletion,
+       * which locks the task then sets the link of its entries to null:
+       * otherwise each would wait for the other.
+       */
+      const linked =
+        data.recurringTaskId === undefined
+          ? undefined
+          : await this.linkedTask(trx, vivarium, data, data.recurringTaskId)
+      if (linked === undefined && entry.recurringTaskId) {
+        await RecurringTask.query({ client: trx }).where('id', entry.recurringTaskId).forShare()
+      }
       const locked = await LogEntry.query({ client: trx })
         .where('vivarium_id', vivarium.id)
         .where('id', entry.id)
         .forUpdate()
         .firstOrFail()
       const recurringTaskId =
-        data.recurringTaskId === undefined
-          ? locked.category === data.category
+        linked !== undefined
+          ? linked
+          : locked.category === data.category
             ? locked.recurringTaskId
             : null
-          : await this.linkedTask(trx, vivarium, data, data.recurringTaskId)
       await locked.merge({ ...this.attributes(data), recurringTaskId }).save()
       return locked
     })

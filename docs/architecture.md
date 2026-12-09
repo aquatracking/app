@@ -88,6 +88,7 @@ app/
   helpers/log_form_props.ts      # props du formulaire d'entrée, partagées par le journal, le tableau de bord et les graphes
   helpers/routine_labels.ts      # titre d'un modèle et récapitulatif d'une récurrence dans la langue de l'utilisateur
   helpers/routine_return.ts      # page où revenir après « Prévoir » ou « Fait » (page À faire, accueil, agenda global)
+  helpers/completion.ts          # présélection du champ « Réalise », calculée par la page pendant la saisie : seul helper importé par les pages (option `allowed` de la règle ESLint)
   helpers/agenda_props.ts        # props de l'agenda (ce qui est dû, tranches de 4 semaines), partagées par la page À faire et l'agenda global
   mails/                         # invitation_notification, password_reset_notification
   mcp/                           # construction du serveur MCP et un fichier par outil (tools/)

@@ -4,6 +4,7 @@ import { usePage } from '@inertiajs/vue3'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
 import { useRoutine } from '~/composables/use_routine'
+import { preselectCompletion, type Completion } from '#helpers/completion'
 import { Field, FieldDescription, FieldError, FieldLabel } from '~/components/ui/field'
 import {
   NativeSelect,
@@ -13,14 +14,6 @@ import {
 
 type TaskOption = Data.RecurringTask.Variants['forOption']
 type PlannedOption = Data.PlannedEntry.Variants['forOption']
-
-/**
- * A recurring task or a planned entry a log entry completes.
- */
-export interface Completion {
-  kind: 'recurring' | 'planned'
-  id: string
-}
 
 /**
  * The "Completes" field of the form of a log entry
@@ -80,33 +73,22 @@ const value = (completion: Completion | null) =>
   completion ? `${completion.kind}:${completion.id}` : ''
 
 /**
- * The candidate that what is entered designates: the one with the same
- * task or product, case ignored; failing that, the only one, when it has
- * none. Several, or none: "None".
+ * The candidate that what is entered designates (app/helpers/completion.ts, shared with the tests).
  */
-const preselected = computed((): Completion | null => {
-  if (props.entry || props.fixed) return null
-  const candidates = [
-    ...tasks.value
-      .filter(({ ended }) => !ended)
-      .map((task) => ({ kind: 'recurring' as const, option: task })),
-    ...planned.value
-      .filter(({ mark }) => mark !== null && mark.status !== 'upcoming')
-      .map((entry) => ({ kind: 'planned' as const, option: entry })),
-  ]
-  const field =
-    props.category === 'maintenance' ? 'task' : props.category === 'product' ? 'productName' : null
-  let matching = candidates
-  if (field) {
-    const entered = props[field].trim().toLocaleLowerCase()
-    const same = candidates.filter(
-      ({ option }) => entered !== '' && option[field]?.toLocaleLowerCase() === entered
-    )
-    const onlyWithout = candidates.length === 1 && candidates[0].option[field] === null
-    matching = same.length > 0 ? same : onlyWithout ? candidates : []
-  }
-  return matching.length === 1 ? { kind: matching[0].kind, id: matching[0].option.id } : null
-})
+const preselected = computed((): Completion | null =>
+  props.entry || props.fixed
+    ? null
+    : preselectCompletion({
+        category: props.category,
+        tasks: tasks.value,
+        planned: planned.value.map((entry) => ({
+          ...entry,
+          due: entry.mark !== null && entry.mark.status !== 'upcoming',
+        })),
+        task: props.task,
+        productName: props.productName,
+      })
+)
 
 const touched = ref(false)
 const chosen = ref(
