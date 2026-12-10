@@ -291,6 +291,14 @@ Sur certains systèmes (iOS notamment), fermer l'app installée efface la sessio
 
 Le service worker est servi sur `/sw.js` et la page hors ligne sur `/offline` : le reverse proxy doit les transmettre à l'application, comme le reste. Il se met à jour de lui-même à chaque nouvelle version de l'image.
 
+## Mise à jour en direct
+
+Le tableau de bord, les graphes, l'accueil, la page « À faire » et l'agenda se mettent à jour tout seuls quand un bac change ailleurs ([16](features/16-live-updates.md)). Chaque onglet visible garde une connexion `GET /__transmit/events` (Server-Sent Events) ; le serveur y envoie un ping toutes les 30 secondes.
+
+- **Le reverse proxy ne doit pas retenir le flux.** Caddy et Traefik le transmettent tel quel. Nginx aussi : l'application envoie l'en-tête `X-Accel-Buffering: no`, et le ping de 30 secondes reste sous son délai de lecture par défaut (60 s). Un proxy qui retient malgré tout le flux ne casse rien : les pages ne se mettent simplement pas à jour toutes seules.
+- **HTTP/2 conseillé** entre le navigateur et le proxy (Caddy et Traefik l'activent d'office en HTTPS ; Nginx avec `http2 on;`). En HTTP/1.1, un navigateur n'ouvre que six connexions par site, et chaque onglet **visible** en garde une (un onglet caché ferme la sienne) : au-delà de cinq onglets visibles à la fois, les pages attendent qu'une connexion se libère.
+- **Un seul processus.** Les abonnés sont gardés en mémoire : ne lancez pas plusieurs conteneurs de l'application derrière un même domaine, ils ne se transmettraient pas les mises à jour ([ADR 0014](adr/0014-events-metier-signal-sans-donnees.md)).
+
 ## Sessions
 
 La session est gardée dans un cookie chiffré, sans trace côté serveur : elle ne peut pas être révoquée, et une copie du cookie reste valide tant que `APP_KEY` ne change pas, même après une déconnexion ou un changement de mot de passe. Voir la **limite connue** dans la [spec 02](features/02-auth-profile.md#connexion) et l'[architecture](architecture.md). Pour invalider toutes les sessions (cookie volé, appareil perdu), changez `APP_KEY` et redémarrez : tout le monde devra se reconnecter.
