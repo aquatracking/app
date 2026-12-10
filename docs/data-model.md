@@ -258,6 +258,7 @@ Tâches récurrentes de la routine ([15](features/15-routine.md), [ADR 0013](adr
 | `vivarium_id` | uuid | FK `vivariums` cascade |
 | `category` | text | requis, même `CHECK` que `log_entries.category`. Jamais modifiée |
 | `volume_liters`, `product_name`, `task`, `dose`, `dose_unit`, `comment` | | mêmes types et mêmes `CHECK` de valeur que dans `log_entries` |
+| `instructions` | text | nullable, `CHECK` 1 à 2000 caractères, sans espace de début ni de fin, comme `comment`. Consignes, jamais copiées dans l'entrée du journal |
 | `frequency` | text | requis, `CHECK in ('day','week','month')` |
 | `interval` | smallint | requis, `CHECK` ≥ 1, et ≤ 365 pour `day`, ≤ 52 pour `week`, ≤ 12 pour `month` |
 | `weekdays` | smallint[] | nullable. Jours ISO (1 = lundi … 7 = dimanche), `CHECK weekdays <@ '{1,2,3,4,5,6,7}'`. Au moins un jour pour `week` ; exactement un avec `month_week` ; `NULL` sinon |
@@ -286,6 +287,7 @@ Entrées prévues ([15](features/15-routine.md)).
 | `vivarium_id` | uuid | FK `vivariums` cascade |
 | `category` | text | requis, même `CHECK` que `log_entries.category` |
 | `volume_liters`, `product_name`, `task`, `dose`, `dose_unit`, `comment` | | mêmes types et mêmes `CHECK` de valeur que dans `log_entries` |
+| `instructions` | text | nullable, comme `recurring_tasks.instructions` |
 | `due_on` | date | nullable. Date prévue, dans le fuseau de l'utilisateur ; vide = sans date |
 
 Contraintes `CHECK` de cohérence avec la catégorie : celles de `recurring_tasks`. Qu'une date nouvelle ne soit pas passée est un contrôle applicatif (il dépend du fuseau). Index (`vivarium_id`, `due_on`).
