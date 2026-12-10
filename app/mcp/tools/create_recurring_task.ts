@@ -24,7 +24,7 @@ export function registerCreateRecurringTask(server: McpServer, context: Assistan
     'create_recurring_task',
     {
       title: 'Create a recurring task',
-      description: `Adds a task to the routine of a tank: a log entry to make again and again, on a recurrence (e.g. a water change of 15 L every Sunday, a maintenance of the pump on the first Saturday of the month). The fields of its category are all optional: what is missing is entered when the task is done. Without startsOn, it starts today; endsOn is optional. ${reuseNames}`,
+      description: `Adds a task to the routine of a tank: a log entry to make again and again, on a recurrence (e.g. a water change of 15 L every Sunday, a maintenance of the pump on the first Saturday of the month). The fields of its category are all optional: what is missing is entered when the task is done. Without startsOn, it starts today; endsOn is optional. The comment is copied into the log entry when it is done; the instructions are only shown with it, never copied. ${reuseNames}`,
       inputSchema: z.object({
         vivariumId: z.string().describe('Id from list_vivariums'),
         ...templateFieldsSchema,

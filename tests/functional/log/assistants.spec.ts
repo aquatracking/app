@@ -725,4 +725,38 @@ test.group('Assistants: log', (group) => {
       '2026-01-15T18:00:00Z maintenance task=Rinse the prefilter',
     ])
   })
+
+  test('LOG-43 update_log_entry removes the comment with null and keeps the other fields, but not the comment of a note', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const { token } = await connectApp(user)
+    const product = await storeEntry(vivarium, user, 'product', '2026-01-15T18:00:00Z', {
+      productName: 'Seachem Prime',
+      comment: 'After the water change',
+    })
+    await storeEntry(vivarium, user, 'note', '2026-01-15T19:00:00Z', { comment: 'Cloudy' })
+    const note = await LogEntry.query()
+      .where('vivarium_id', vivarium.id)
+      .where('category', 'note')
+      .firstOrFail()
+
+    const cleared = await callTool(client, token, 'update_log_entry', {
+      vivariumId: vivarium.id,
+      entryId: product.id,
+      comment: null,
+    })
+    assert.isFalse(cleared.isError, cleared.text)
+    const refused = await callTool(client, token, 'update_log_entry', {
+      vivariumId: vivarium.id,
+      entryId: note.id,
+      comment: null,
+    })
+    assert.isTrue(refused.isError)
+    assert.deepEqual(await entriesOf(vivarium), [
+      '2026-01-15T18:00:00Z product productName=Seachem Prime',
+      '2026-01-15T19:00:00Z note comment=Cloudy',
+    ])
+  })
 })

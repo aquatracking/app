@@ -21,7 +21,7 @@ export function registerCreatePlannedEntry(server: McpServer, context: Assistant
     'create_planned_entry',
     {
       title: 'Create a planned entry',
-      description: `Plans a log entry to make once on a tank, with or without a date (e.g. an extra maintenance of the pump next Saturday, add 6 neon tetras). The fields of its category are all optional: what is missing is entered when it is done. Without dueOn, it has no date. ${reuseNames}`,
+      description: `Plans a log entry to make once on a tank, with or without a date (e.g. an extra maintenance of the pump next Saturday, add 6 neon tetras). The fields of its category are all optional: what is missing is entered when it is done. Without dueOn, it has no date. The comment is copied into the log entry when it is done; the instructions are only shown with it, never copied. ${reuseNames}`,
       inputSchema: z.object({
         vivariumId: z.string().describe('Id from list_vivariums'),
         ...templateFieldsSchema,

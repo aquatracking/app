@@ -21,6 +21,7 @@ type Template = {
   doseUnit?: DoseUnit
   task?: string
   comment?: string
+  instructions?: string
 }
 
 type Recurrence = {

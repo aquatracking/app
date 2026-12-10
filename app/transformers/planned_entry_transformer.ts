@@ -2,8 +2,8 @@ import { BaseTransformer } from '@adonisjs/core/transformers'
 import type { PlannedView } from '#services/agenda_service'
 
 /**
- * A planned entry (docs/features/15-routine.md): its template and its
- * title, its date ("YYYY-MM-DD", null without one) and its mark for the
+ * A planned entry (docs/features/15-routine.md): its template, its
+ * instructions and its title, its date ("YYYY-MM-DD", null without one) and its mark for the
  * viewer, none on an archived vivarium.
  */
 export default class PlannedEntryTransformer extends BaseTransformer<PlannedView> {
@@ -17,7 +17,13 @@ export default class PlannedEntryTransformer extends BaseTransformer<PlannedView
   toObject() {
     return {
       ...this.forOption(),
-      ...this.pick(this.resource.entry, ['volumeLiters', 'dose', 'doseUnit', 'comment']),
+      ...this.pick(this.resource.entry, [
+        'volumeLiters',
+        'dose',
+        'doseUnit',
+        'comment',
+        'instructions',
+      ]),
     }
   }
 

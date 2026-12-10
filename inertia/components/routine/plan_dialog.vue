@@ -42,7 +42,8 @@ export interface PlanVivarium {
 /**
  * The "Plan" window (docs/features/15-routine.md, "Fenêtre « Prévoir »"):
  * the category, its fields and the comment, all optional but the
- * comment of a note, with the suggestions of the log; then "When":
+ * comment of a note, with the suggestions of the log, and the
+ * instructions, never copied to the log entry; then "When":
  * "Once", with an optional date, or "Regularly", with its recurrence, a
  * start and an optional end, and its summary written as it is entered.
  * Neither the next date nor the number of dates: they are the server's.
@@ -101,6 +102,7 @@ const defaults = () => ({
   doseUnit: '',
   task: '',
   comment: '',
+  instructions: '',
   when: 'once' as 'once' | 'regularly',
   dueOn: '',
   frequency: 'week',
@@ -152,6 +154,7 @@ watch(
       doseUnit: template.doseUnit ?? '',
       task: template.task ?? '',
       comment: template.comment ?? '',
+      instructions: template.instructions ?? '',
     })
     if (editing.kind === 'planned') {
       form.dueOn = editing.template.dueOn ?? ''
@@ -460,7 +463,25 @@ watch(
                 :required="category.comment === 'required'"
                 :aria-invalid="!!formErrors.comment"
               />
+              <FieldDescription>{{ t('routine.form.comment_hint') }}</FieldDescription>
               <FieldError :errors="[formErrors.comment]" />
+            </Field>
+
+            <Field :data-invalid="!!formErrors.instructions">
+              <FieldLabel for="plan-instructions">
+                {{ t('routine.form.instructions') }}
+                <span class="font-normal text-muted-foreground">{{ t('log.form.optional') }}</span>
+              </FieldLabel>
+              <Textarea
+                id="plan-instructions"
+                v-model="form.instructions"
+                name="instructions"
+                rows="4"
+                maxlength="2000"
+                :aria-invalid="!!formErrors.instructions"
+              />
+              <FieldDescription>{{ t('routine.form.instructions_hint') }}</FieldDescription>
+              <FieldError :errors="[formErrors.instructions]" />
             </Field>
           </template>
 

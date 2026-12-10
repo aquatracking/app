@@ -6,7 +6,8 @@ import { assistantMark } from '#transformers/assistant_recurring_task_transforme
 
 /**
  * A planned entry as sent to an assistant (docs/features/15-routine.md,
- * "Assistants"): its template, its title, its date ("YYYY-MM-DD", null
+ * "Assistants"): its template, its instructions, its title, its date
+ * ("YYYY-MM-DD", null
  * without one) and its mark, none on an archived vivarium.
  */
 export default class AssistantPlannedEntryTransformer extends BaseTransformer<PlannedView> {
@@ -29,6 +30,7 @@ export default class AssistantPlannedEntryTransformer extends BaseTransformer<Pl
         LOG_FIELDS.filter((field) => field in own)
       ),
       comment: entry.comment,
+      instructions: entry.instructions,
       title,
       dueOn: entry.dueDate,
       ...assistantMark(this.archived ? null : mark),

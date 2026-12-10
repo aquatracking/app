@@ -19,7 +19,7 @@ export function assistantMark(mark: DueMark | null) {
 
 /**
  * A recurring task as sent to an assistant (docs/features/15-routine.md,
- * "Assistants"): its template, its title, its recurrence and its
+ * "Assistants"): its template, its instructions, its title, its recurrence and its
  * summary, its dates and whether it has ended, the instant of its last
  * linked entry, its due date ("YYYY-MM-DD" in the time zone of the user)
  * and its mark, none on an archived vivarium.
@@ -46,6 +46,7 @@ export default class AssistantRecurringTaskTransformer extends BaseTransformer<T
         LOG_FIELDS.filter((field) => field in own)
       ),
       comment: task.comment,
+      instructions: task.instructions,
       title,
       recurrence: this.pick(task, ['frequency', 'interval', 'weekdays', 'monthDay', 'monthWeek']),
       summary: recurrenceSummary(task.recurrence, period, this.i18n),
