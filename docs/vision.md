@@ -37,6 +37,8 @@ AquaTracking permet de **noter ses relevés en quelques secondes et de visualise
 | 11 | Partage d'un vivarium | [11-sharing](features/11-sharing.md) | 2.2.0 |
 | 12 | Capteurs | [12-sensors](features/12-sensors.md) | 2.3.0 |
 | 13 | Journal : entrées, suggestions, outils MCP | [13-log](features/13-log.md) | 2.4.0 |
+| 14 | Rythme et péremption des mesures | [14-measure-schedule](features/14-measure-schedule.md) | 2.5.0 |
+| 15 | Routine, entrées prévues et agenda | [15-routine](features/15-routine.md) | 2.5.0 |
 
 Les features 1 à 7 forment le périmètre 2.0, implémenté dans cet ordre : chaque feature est livrable et testable seule.
 
@@ -49,6 +51,8 @@ Chaque paramètre suivi a une plage cible et des limites d'alerte : les tuiles, 
 Un capteur (thermomètre, sonde pH…) envoie ses valeurs à un bac, par exemple depuis Home Assistant, sans saisie à la main : elles s'ajoutent aux tuiles et aux graphes, et une sonde défectueuse se repère et se corrige.
 
 Chaque bac a un journal de ce qui lui a été fait, en dehors des mesures : changements d'eau, compensations d'évaporation, ajouts de produit, entretiens, tailles et notes, saisis depuis la même fenêtre que les relevés ou par un assistant, et relus par jour.
+
+Chaque paramètre suivi a un rythme de mesure et une péremption : l'accueil, les tuiles et les graphes montrent ce qui est à mesurer et les valeurs trop anciennes pour dire quelque chose du bac. La routine d'un bac (tâches récurrentes) et ses entrées prévues, à faire une fois, rejoignent les paramètres à mesurer sur sa page « À faire » et dans l'agenda de tous les bacs ; une tâche se fait en saisissant une entrée du journal préremplie.
 
 ## Feuille de route
 
@@ -81,8 +85,6 @@ Chaque feature livre aussi ses outils MCP ([08](features/08-mcp.md)), au même t
 
 ### Suivi
 
-- **Rythme et péremption des mesures** : spécifié dans [14](features/14-measure-schedule.md).
-- **Routine et entrées prévues** : spécifié dans [15](features/15-routine.md).
 - **Notifications** : prévenir l'utilisateur d'une échéance atteinte (mesure à refaire, puis tâche récurrente) ou d'une mesure hors des limites d'alerte (push de l'app installée, email si SMTP). Nécessite des tâches de fond : `@adonisjs/queue` avec son adaptateur base de données (PostgreSQL, sans Redis) et son scheduler, plus `@adonisjs/lock` pour qu'une tâche ne tourne pas deux fois. Le package est expérimental et demande un processus worker à côté du serveur web : impact sur l'image Docker et le [déploiement](deployment.md). Les bilans du conseiller et les échéances s'appuieront sur la même mécanique. Aucune brique Adonis pour le push (Web Push) : à écrire avec une bibliothèque dédiée. Dépend de : [Plages cibles](features/10-target-ranges.md), [Rythme et péremption des mesures](features/14-measure-schedule.md) ; [Routine et entrées prévues](features/15-routine.md) pour les tâches récurrentes et les entrées prévues.
 
 ### Conseiller IA
