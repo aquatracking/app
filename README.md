@@ -2,7 +2,7 @@
 
 Suivi des paramètres de vos aquariums, terrariums et paludariums : relevés rapides, historique et graphes. Application auto-hébergée.
 
-La version **2.4** est livrée. La v2 est une réécriture complète (AdonisJS 7, Vue, PostgreSQL), qui succède à la 1.x.
+La version **2.5** est livrée. La v2 est une réécriture complète (AdonisJS 7, Vue, PostgreSQL), qui succède à la 1.x.
 
 ## Fonctionnalités
 
@@ -16,6 +16,8 @@ La version **2.4** est livrée. La v2 est une réécriture complète (AdonisJS 7
 - **Partage d'un bac** avec d'autres utilisateurs de l'instance, qui y saisissent leurs relevés.
 - **Capteurs** : un appareil (thermomètre, sonde pH…), par exemple depuis Home Assistant, envoie ses valeurs à un bac sans saisie à la main.
 - **Journal** de chaque bac : changements d'eau, compensations d'évaporation, ajouts de produit, entretiens, tailles et notes, saisis depuis la même fenêtre que les relevés et relus par jour.
+- **Rythme et péremption** de chaque paramètre : l'accueil, les tuiles et les graphes montrent ce qui est à mesurer et les valeurs trop anciennes pour s'y fier.
+- **Routine et entrées prévues** : tâches récurrentes (« changer 15 L chaque dimanche ») et actions ponctuelles, réunies avec les paramètres à mesurer sur la page « À faire » de chaque bac et dans l'agenda de tous les bacs.
 - **Assistants IA** (Claude, ChatGPT…) branchés par un serveur MCP intégré : consulter ses bacs et saisir des relevés en conversation.
 - **Application installable** sur l'écran d'accueil du téléphone.
 - Interface en français et en anglais, affichage dans le fuseau horaire de chaque utilisateur.
