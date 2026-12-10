@@ -269,6 +269,7 @@ Mêmes validators, policy et services que l'interface. Les dates d'échéance so
 - **RTN-13** « Tous les jours » : une dernière entrée liée stockée le samedi 6 mars 2027 à `23:30Z` donne, pour un utilisateur en `Europe/Paris`, l'échéance du lundi 8 mars (l'entrée est du dimanche) ; pour un utilisateur en `America/Toronto`, celle du dimanche 7 mars.
 - **RTN-14** Une entrée prévue datée d'hier est « En retard d'un jour », d'aujourd'hui « Aujourd'hui », de demain « Demain » ; sans date, elle n'a ni échéance ni marque.
 - **RTN-15** Une entrée prévue ne peut être créée ni déplacée à une date passée ; une prévision en retard dont on ne modifie que le commentaire garde sa date.
+- **RTN-58** Une tâche « chaque mois, le 1er » qui commence le 31 décembre 9999 n'a ni échéance ni marque, et sa page « À faire » répond.
 
 ### Réaliser et lier
 - **RTN-16** « Fait » sur une tâche récurrente crée une entrée du journal de sa catégorie, préremplie depuis le modèle, liée à la tâche, avec l'utilisateur comme auteur, même quand deux tâches d'entretien sans tâche saisie laisseraient la présélection à « Aucune » ; l'échéance passe à la date suivante.
@@ -311,11 +312,10 @@ Mêmes validators, policy et services que l'interface. Les dates d'échéance so
 ### Assistants
 - **RTN-33** `create_recurring_task` puis `list_recurring_tasks` renvoient la tâche avec sa récurrence, son récapitulatif, son échéance et sa marque ; `create_planned_entry` sans `dueOn` crée une prévision sans date.
 - **RTN-34** `update_recurring_task` et `update_planned_entry` refusent un changement de catégorie, un texte vide, un argument étranger à la catégorie et l'absence d'argument autre que la catégorie ; `update_planned_entry` refuse une date passée.
-- **RTN-35** `create_log_entry` avec `recurringTaskId` crée une entrée liée ; avec `plannedEntryId`, il crée l'entrée et supprime la prévision ; avec les deux, ou avec une catégorie différente de celle de la tâche ou de la prévision, il est refusé.
+- **RTN-35** `create_log_entry` avec `recurringTaskId` crée une entrée liée ; avec `plannedEntryId`, il crée l'entrée et supprime la prévision ; avec les deux, ou avec une catégorie différente de celle de la tâche ou de la prévision, il est refusé. `update_log_entry` avec `recurringTaskId` lie une entrée existante et garde le lien quand il est omis ; une tâche d'une autre catégorie est refusée, une tâche d'un autre vivarium ou un identifiant invalide donne « tâche introuvable ».
 - **RTN-36** `list_vivariums` renvoie `dueTasks` dans l'ordre de la ligne « À faire », vide pour un vivarium archivé ; le nombre de requêtes de l'outil est le même avec 1 et 10 vivariums.
 - **RTN-37** Aucun outil ne supprime une tâche récurrente ni ne renonce à une entrée prévue.
 - **RTN-57** Une application connectée en lecture seule ne voit pas `create_recurring_task`, `update_recurring_task`, `create_planned_entry` ni `update_planned_entry`. Les sept outils de la routine renvoient « bac introuvable » pour un vivarium que l'utilisateur ne voit pas ; les quatre outils d'écriture, et `create_log_entry` avec `recurringTaskId` ou `plannedEntryId`, sont refusés sur un vivarium archivé sans rien modifier ; un `recurringTaskId` ou `plannedEntryId` qui n'est pas un UUID, d'un autre vivarium ou supprimé donne « tâche introuvable » ou « prévision introuvable ».
-- **RTN-58** Une tâche « chaque mois, le 1er » qui commence le 31 décembre 9999 n'a ni échéance ni marque, et sa page « À faire » répond.
 - **RTN-45** `list_agenda` sans `vivariumId` renvoie l'agenda de tous les vivariums en service de l'utilisateur, chaque élément avec son vivarium, et aucun d'un vivarium archivé ; sans période, il renvoie ce qui est dû puis les jours de demain à aujourd'hui + 13, projections marquées `projected` ; une période de 93 jours, une période inversée ou qui commence hier est refusée dans la langue de l'utilisateur ; 92 jours sont acceptés, et une période qui finit le 31 décembre 9999 aussi. Un paramètre dû plus tard aujourd'hui est dans ce qui est dû, avec `status: null` et son `dueAt`.
 
 ### Langues
