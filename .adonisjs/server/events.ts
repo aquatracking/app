@@ -3,4 +3,36 @@
  * DO NOT EDIT manually
  */
 
-export const events = {}
+import DeviceMeasureDeleted from '#events/device_measure_deleted'
+import DeviceMeasuresPurged from '#events/device_measures_purged'
+import DeviceMeasuresReceived from '#events/device_measures_received'
+import LogEntryCorrected from '#events/log_entry_corrected'
+import LogEntryDeleted from '#events/log_entry_deleted'
+import LogEntryRecorded from '#events/log_entry_recorded'
+import PlannedEntryCreated from '#events/planned_entry_created'
+import PlannedEntryDropped from '#events/planned_entry_dropped'
+import PlannedEntryUpdated from '#events/planned_entry_updated'
+import ReadingCorrected from '#events/reading_corrected'
+import ReadingDeleted from '#events/reading_deleted'
+import ReadingRecorded from '#events/reading_recorded'
+import RecurringTaskCreated from '#events/recurring_task_created'
+import RecurringTaskDeleted from '#events/recurring_task_deleted'
+import RecurringTaskUpdated from '#events/recurring_task_updated'
+
+export const events = {
+  DeviceMeasureDeleted: DeviceMeasureDeleted,
+  DeviceMeasuresPurged: DeviceMeasuresPurged,
+  DeviceMeasuresReceived: DeviceMeasuresReceived,
+  LogEntryCorrected: LogEntryCorrected,
+  LogEntryDeleted: LogEntryDeleted,
+  LogEntryRecorded: LogEntryRecorded,
+  PlannedEntryCreated: PlannedEntryCreated,
+  PlannedEntryDropped: PlannedEntryDropped,
+  PlannedEntryUpdated: PlannedEntryUpdated,
+  ReadingCorrected: ReadingCorrected,
+  ReadingDeleted: ReadingDeleted,
+  ReadingRecorded: ReadingRecorded,
+  RecurringTaskCreated: RecurringTaskCreated,
+  RecurringTaskDeleted: RecurringTaskDeleted,
+  RecurringTaskUpdated: RecurringTaskUpdated,
+}

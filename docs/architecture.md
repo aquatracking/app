@@ -43,7 +43,7 @@ On n'écrit pas ce que le framework fournit. Avant d'ajouter une abstraction, v�
 | Santé | Route `/health/live` seulement, servie par un contrôleur simple (`HealthChecksController`) qui répond 200 | Sonde de vivacité pour Docker et les orchestrateurs : elle dit seulement que le serveur HTTP répond, il n'y a rien à vérifier. La classe `HealthChecks` d'Adonis sert aux rapports de disponibilité (base, mémoire, disque), qu'on n'expose pas : pas de `/health/ready` public, son rapport expose des détails du serveur (versions, mémoire, disque) |
 | Variables d'environnement | `start/env.ts`, `Env.schema` | Secrets en `Env.schema.secret()`. Le préfixe `file:` (Docker secrets) n'est résolu que dans un fichier `.env`, pas dans l'environnement du processus ([déploiement](deployment.md#secrets-dans-des-fichiers)) |
 | Données de référence | Seeder idempotent du catalogue | Lancé à chaque démarrage, comme les migrations |
-| Mise à jour en direct | Events de l'emitter d'Adonis (`app/events/`, `app/listeners/`, `start/events.ts`) + `@adonisjs/transmit` (SSE) + `router.reload({ only })` d'Inertia | Les services émettent un event métier après la validation de leur transaction ; l'échec d'un listener est journalisé (`emitter.onError`) sans faire échouer l'écriture. Un listener le traduit en signal `{ vivariumId, topic }`, sans autre donnée, sur le canal `users/:id` du propriétaire et des membres ; la page recharge ses props, le serveur recalcule ([16](features/16-live-updates.md), [ADR 0014](adr/0014-events-metier-signal-sans-donnees.md)). Routes `/__transmit/*` derrière `auth`, 401 sans redirection. Transport en mémoire : un seul processus |
+| Mise à jour en direct | Events de l'emitter d'Adonis (`app/events/`, `app/listeners/`, `start/events.ts`) + `@adonisjs/transmit` (SSE) + `router.reload({ only })` d'Inertia | Les services émettent un event métier après la validation de leur transaction ; l'échec d'un listener est journalisé (`emitter.onError`) sans faire échouer l'écriture. Un listener le traduit en signal `{ vivariumId, topic }`, sans autre donnée, sur le canal `users/:id` du propriétaire et des membres ; la page recharge ses props, le serveur recalcule ([16](features/16-live-updates.md), [ADR 0014](adr/0014-events-metier-signal-sans-donnees.md)). Routes `/__transmit/*` derrière `auth` (`start/transmit.ts`), 401 sans session et 403 sans jeton CSRF, sans redirection. Transport en mémoire : un seul processus |
 
 **Limite des sessions.** Le store `cookie` garde la session dans le navigateur, sans trace côté serveur : le serveur ne peut donc pas la révoquer. Avec `clearWithBrowser`, `@adonisjs/session` ne pose ni `Max-Age` ni `Expires` sur le cookie, et le cookie chiffré n'a aucune durée de validité. Seule la copie du navigateur disparaît à sa fermeture. Une copie du cookie, rejouée hors du navigateur ou gardée par la restauration de session du navigateur, reste valide **sans limite de durée**, tant que `APP_KEY` ne change pas. C'est vrai même après une déconnexion, une réinitialisation ou un changement de mot de passe : ces actions ne suppriment que des remember me tokens, qui sont en base. La déconnexion supprime celui de l'appareil courant, la réinitialisation tous, le changement de mot de passe ceux des autres appareils ([02](features/02-auth-profile.md)). L'option `age` de `config/session.ts` est sans effet avec `clearWithBrowser` et le store `cookie` : elle n'est donc pas renseignée. Choix assumé pour une instance auto-hébergée servie en HTTPS (cookie `HttpOnly`, `Secure`, `SameSite=Lax`) ; révoquer les sessions demanderait le store `database`.
 
@@ -91,7 +91,7 @@ app/
   helpers/completion.ts          # présélection du champ « Réalise », calculée par la page pendant la saisie : seul helper importé par les pages (option `allowed` de la règle ESLint)
   helpers/agenda_props.ts        # props de l'agenda (ce qui est dû, tranches de 4 semaines), partagées par la page À faire et l'agenda global
   events/                        # events métier émis par les services après commit (ReadingRecorded, LogEntryCorrected…)
-  listeners/                     # live_update_listener : event → signal Transmit sur le canal de chaque utilisateur qui voit le bac
+  listeners/                     # live_update : event → signal Transmit sur le canal de chaque utilisateur qui voit le bac
   mails/                         # invitation_notification, password_reset_notification
   mcp/                           # construction du serveur MCP et un fichier par outil (tools/)
   models/                        # user, invitation, password_reset_token, vivarium, measure_type, tracked_measure, measure,
@@ -120,7 +120,7 @@ database/
 resources/lang/{fr,en}/
 resources/views/                 # inertia_layout, offline (page hors ligne autonome), emails/
 public/                          # favicon, manifest.webmanifest, icons/ ; assets/ produit par Vite
-start/                           # routes, kernel (middleware), env, limiter, session, validator, events, transmit (autorisation des canaux)
+start/                           # routes, kernel (middleware), env, limiter, session, validator, events, transmit (routes de Transmit et autorisation des canaux)
 tests/functional/<feature>/…
 tests/helpers/
 ```

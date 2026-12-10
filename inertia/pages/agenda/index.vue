@@ -7,6 +7,7 @@ import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
+import { agendaSlicesShown, logFormLiveProps, useLiveUpdates } from '~/composables/use_live_updates'
 import PageHeader from '~/components/page_header.vue'
 import AddDialog from '~/components/log_entries/add_dialog.vue'
 import AgendaView from '~/components/routine/agenda_view.vue'
@@ -62,6 +63,30 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const returnTo = { from: 'agenda' } as const
+
+/**
+ * What is due and the slices of the agenda shown, read again at once,
+ * follow every change of the vivariums, the "Completes" field their log
+ * and routine (docs/features/16-live-updates.md). The product
+ * suggestions are those of the vivarium they were read for.
+ */
+useLiveUpdates({
+  props: (topics) => {
+    const form = logFormLiveProps(topics, props)
+    return [
+      'agendaDue',
+      'agendaDays',
+      'agendaNext',
+      'agendaEmpty',
+      ...form,
+      ...(form.includes('productSuggestions') ? ['suggestionsVivariumId'] : []),
+    ]
+  },
+  data: () => ({
+    slices: agendaSlicesShown(props),
+    ...(props.suggestionsVivariumId ? { vivarium: props.suggestionsVivariumId } : {}),
+  }),
+})
 
 const vivariumOf = (id: string) => props.vivariums.find((vivarium) => vivarium.id === id)!
 const categoriesOf = (vivarium: Data.Vivarium.Variants['forAgenda']) =>

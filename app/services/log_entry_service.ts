@@ -8,6 +8,9 @@ import type { LogEntryData } from '#validators/log_entry'
 import RecurringTask from '#models/recurring_task'
 import PlannedEntry from '#models/planned_entry'
 import RoutineLinkException from '#exceptions/routine_link_exception'
+import LogEntryRecorded from '#events/log_entry_recorded'
+import LogEntryCorrected from '#events/log_entry_corrected'
+import LogEntryDeleted from '#events/log_entry_deleted'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import { logCategoriesFor, type DoseUnit, type LogCategory } from '#catalog/log_categories'
 
@@ -158,7 +161,7 @@ export class LogEntryService {
    * exists: nothing is created
    */
   async create(vivarium: Vivarium, author: User, data: LogEntryData) {
-    return db.transaction(async (trx) => {
+    const created = await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
       const recurringTaskId = await this.linkedTask(trx, vivarium, data, data.recurringTaskId)
       const planned = data.plannedEntryId
@@ -176,6 +179,8 @@ export class LogEntryService {
       await planned?.delete()
       return entry
     })
+    await LogEntryRecorded.dispatch(vivarium)
+    return created
   }
 
   /**
@@ -195,7 +200,7 @@ export class LogEntryService {
     entry: LogEntry,
     data: Omit<LogEntryData, 'recurringTaskId'> & { recurringTaskId?: string | null }
   ) {
-    return db.transaction(async (trx) => {
+    const updated = await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
       /**
        * The task is locked before the entry, in the order of its deletion,
@@ -223,6 +228,8 @@ export class LogEntryService {
       await locked.merge({ ...this.attributes(data), recurringTaskId }).save()
       return locked
     })
+    await LogEntryCorrected.dispatch(vivarium)
+    return updated
   }
 
   /**
@@ -288,6 +295,7 @@ export class LogEntryService {
         throw new lucidErrors.E_ROW_NOT_FOUND()
       }
     })
+    await LogEntryDeleted.dispatch(vivarium)
   }
 
   /**

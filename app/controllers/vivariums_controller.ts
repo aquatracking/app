@@ -103,9 +103,10 @@ export default class VivariumsController {
    * Dashboard of the vivarium: its header, one tile per tracked measure
    * and the "Add" window: the reading form, whose fields are the tracked
    * measures (none when archived), and the form of a log entry
-   * (docs/features/13-log.md). The tiles are evaluated on demand: a
-   * partial reload of the suggestions of the log does not compute them
-   * again.
+   * (docs/features/13-log.md). The tiles and the window are evaluated on
+   * demand: a partial reload of the suggestions of the log does not
+   * compute the tiles again, nor a live update of the tiles the window
+   * (docs/features/16-live-updates.md).
    */
   @inject()
   async show(
@@ -119,7 +120,6 @@ export default class VivariumsController {
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
     const user = auth.getUserOrFail()
     const now = DateTime.now()
-    const fields = vivarium.isArchived ? [] : await this.readingService.fieldTypes(vivarium)
 
     return inertia.render('vivariums/show', {
       vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forDashboard'),
@@ -127,7 +127,10 @@ export default class VivariumsController {
         TileTransformer.transform(
           await measureSeriesService.tiles(vivarium, { timezone: user.timezone, now })
         ),
-      readingFields: MeasureTypeDefinitionTransformer.transform(fields),
+      readingFields: async () =>
+        MeasureTypeDefinitionTransformer.transform(
+          vivarium.isArchived ? [] : await this.readingService.fieldTypes(vivarium)
+        ),
       ...logFormProps(
         { inertia, i18n },
         { log: this.logEntryService, agenda: this.agendaService },

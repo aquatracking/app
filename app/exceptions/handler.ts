@@ -2,6 +2,7 @@ import app from '@adonisjs/core/services/app'
 import { errors as authErrors } from '@adonisjs/auth'
 import { errors as bouncerErrors } from '@adonisjs/bouncer'
 import { errors as limiterErrors } from '@adonisjs/limiter'
+import { errors as shieldErrors } from '@adonisjs/shield'
 import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
 import type { StatusPageRange, StatusPageRenderer } from '@adonisjs/core/types/http'
 
@@ -49,6 +50,26 @@ export default class HttpExceptionHandler extends ExceptionHandler {
     if (error instanceof authErrors.E_INVALID_CREDENTIALS) {
       ctx.session.notify('error', error.getResponseMessage(error, ctx))
       return ctx.response.redirect().back()
+    }
+
+    /**
+     * The routes of Transmit (docs/features/16-live-updates.md) are not
+     * pages: without session, they answer 401, without redirection nor
+     * intended URL, so that signing in never leads to the stream; with a
+     * session but without valid CSRF token, 403, rather than a
+     * redirection its client would take for a subscription. Their URLs
+     * are those of the package, not declared in start/routes.ts.
+     */
+    if (ctx.route?.pattern.startsWith('/__transmit/')) {
+      if (
+        error instanceof authErrors.E_UNAUTHORIZED_ACCESS ||
+        (error instanceof shieldErrors.E_BAD_CSRF_TOKEN && !ctx.auth.user)
+      ) {
+        return ctx.response.unauthorized()
+      }
+      if (error instanceof shieldErrors.E_BAD_CSRF_TOKEN) {
+        return ctx.response.forbidden()
+      }
     }
 
     /**

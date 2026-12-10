@@ -4,6 +4,9 @@ type ParamValue = string | number | bigint | boolean
 
 export type ScannedRoutes = {
   ALL: {
+    'event_stream': { paramsTuple?: []; params?: {} }
+    'subscribe': { paramsTuple?: []; params?: {} }
+    'unsubscribe': { paramsTuple?: []; params?: {} }
     'health_checks.live': { paramsTuple?: []; params?: {} }
     'service_worker.show': { paramsTuple?: []; params?: {} }
     'offline.show': { paramsTuple?: []; params?: {} }
@@ -90,6 +93,7 @@ export type ScannedRoutes = {
     'admin.invitations.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   GET: {
+    'event_stream': { paramsTuple?: []; params?: {} }
     'health_checks.live': { paramsTuple?: []; params?: {} }
     'service_worker.show': { paramsTuple?: []; params?: {} }
     'offline.show': { paramsTuple?: []; params?: {} }
@@ -123,6 +127,7 @@ export type ScannedRoutes = {
     'admin.invitations.index': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
+    'event_stream': { paramsTuple?: []; params?: {} }
     'health_checks.live': { paramsTuple?: []; params?: {} }
     'service_worker.show': { paramsTuple?: []; params?: {} }
     'offline.show': { paramsTuple?: []; params?: {} }
@@ -156,6 +161,8 @@ export type ScannedRoutes = {
     'admin.invitations.index': { paramsTuple?: []; params?: {} }
   }
   POST: {
+    'subscribe': { paramsTuple?: []; params?: {} }
+    'unsubscribe': { paramsTuple?: []; params?: {} }
     'oauth_tokens.store': { paramsTuple?: []; params?: {} }
     'mcp.handle': { paramsTuple?: []; params?: {} }
     'device_api.store': { paramsTuple?: []; params?: {} }

@@ -45,7 +45,7 @@ Une page ouverte se met à jour toute seule quand un bac change ailleurs : une m
 ### Abonnement
 - Chaque onglet ouvre au plus **un flux**, abonné au seul canal `users/<id>` de l'utilisateur connecté. S'abonner au canal d'un autre utilisateur, ou à un canal inconnu, est refusé. Le refus est la réponse de Transmit (400) : ce n'est pas une route d'un vivarium, la règle du 404 ([11](11-sharing.md)) ne s'y applique pas.
 - Les routes de Transmit (`/__transmit/*`) demandent une session. Sans session, elles répondent **401**, sans redirection vers la connexion et sans mémoriser l'URL demandée : après s'être connecté, on n'est jamais renvoyé vers le flux.
-- L'abonnement et le désabonnement sont des `POST` de la session : ils portent le jeton CSRF, que le client de Transmit lit dans le cookie `XSRF-TOKEN`.
+- L'abonnement et le désabonnement sont des `POST` de la session : ils portent le jeton CSRF, que le client de Transmit lit dans le cookie `XSRF-TOKEN`. Sans jeton valide, ils répondent 403 (401 sans session), sans redirection : le client de Transmit prendrait une redirection suivie pour un abonnement réussi.
 - Les URLs `/__transmit/*` sont celles du paquet, construites par son client. C'est une exception à `urlFor`, car ces routes ne sont pas déclarées dans `start/routes.ts`.
 
 ### Pages qui se mettent à jour
@@ -118,8 +118,8 @@ Ces routes sont enregistrées par Transmit (`transmit.registerRoutes`), derrièr
 
 ### Abonnement
 - **LIV-13** Avec un flux ouvert, un utilisateur s'abonne à son propre canal (204). S'abonner au canal d'un autre utilisateur ou à `vivariums/<id>` est refusé (400) et ne crée aucun abonnement.
-- **LIV-14** Sans session, `/__transmit/events` et `/__transmit/subscribe` répondent 401 et ne mémorisent aucune URL de retour : se connecter ensuite mène à l'accueil.
-- **LIV-15** Un abonnement ou un désabonnement sans jeton CSRF n'est pas pris en compte.
+- **LIV-14** Sans session, `/__transmit/events` et `/__transmit/subscribe` répondent 401, avec ou sans jeton CSRF, et ne mémorisent aucune URL de retour : se connecter ensuite mène à l'accueil.
+- **LIV-15** Un abonnement ou un désabonnement sans jeton CSRF répond 403 et n'est pas pris en compte.
 
 ### Rechargements partiels
 - **LIV-16** Un rechargement partiel limité aux tuiles du tableau de bord ne calcule pas la fenêtre « Ajouter » ; un rechargement limité à la série du graphe ne calcule pas les options de « Réalise ».

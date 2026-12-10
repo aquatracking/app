@@ -7,6 +7,12 @@ import PlannedEntry from '#models/planned_entry'
 import type { Template } from '#helpers/routine_labels'
 import type { RecurringTaskData } from '#validators/recurring_task'
 import type { PlannedEntryData } from '#validators/planned_entry'
+import RecurringTaskCreated from '#events/recurring_task_created'
+import RecurringTaskUpdated from '#events/recurring_task_updated'
+import RecurringTaskDeleted from '#events/recurring_task_deleted'
+import PlannedEntryCreated from '#events/planned_entry_created'
+import PlannedEntryUpdated from '#events/planned_entry_updated'
+import PlannedEntryDropped from '#events/planned_entry_dropped'
 
 /**
  * A local date ("YYYY-MM-DD") as the value of a "date" column.
@@ -55,7 +61,8 @@ function recurrenceAttributes(data: RecurringTaskData) {
  * caller authorizes with VivariumPolicy ("record") and validates the data
  * with "recurringTaskValidator" or "plannedEntryValidator". Each change
  * checks again under lock that the vivarium is not archived, against a
- * concurrent archiving.
+ * concurrent archiving, and emits its event once committed
+ * (docs/features/16-live-updates.md).
  */
 export class RoutineService {
   /**
@@ -102,13 +109,15 @@ export class RoutineService {
   }
 
   async createRecurringTask(vivarium: Vivarium, data: RecurringTaskData) {
-    return db.transaction(async (trx) => {
+    const task = await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
       return RecurringTask.create(
         { vivariumId: vivarium.id, ...templateAttributes(data), ...recurrenceAttributes(data) },
         { client: trx }
       )
     })
+    await RecurringTaskCreated.dispatch(vivarium)
+    return task
   }
 
   /**
@@ -132,6 +141,7 @@ export class RoutineService {
         })
         .save()
     })
+    await RecurringTaskUpdated.dispatch(vivarium)
   }
 
   /**
@@ -141,10 +151,11 @@ export class RoutineService {
    */
   async destroyRecurringTask(vivarium: Vivarium, task: RecurringTask) {
     await this.destroy(vivarium, RecurringTask, task.id)
+    await RecurringTaskDeleted.dispatch(vivarium)
   }
 
   async createPlannedEntry(vivarium: Vivarium, data: PlannedEntryData) {
-    return db.transaction(async (trx) => {
+    const entry = await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
       return PlannedEntry.create(
         {
@@ -155,6 +166,8 @@ export class RoutineService {
         { client: trx }
       )
     })
+    await PlannedEntryCreated.dispatch(vivarium)
+    return entry
   }
 
   /**
@@ -176,6 +189,7 @@ export class RoutineService {
         .merge({ ...templateAttributes(data), dueOn: data.dueOn ? dateColumn(data.dueOn) : null })
         .save()
     })
+    await PlannedEntryUpdated.dispatch(vivarium)
   }
 
   /**
@@ -185,6 +199,7 @@ export class RoutineService {
    */
   async dropPlannedEntry(vivarium: Vivarium, entry: PlannedEntry) {
     await this.destroy(vivarium, PlannedEntry, entry.id)
+    await PlannedEntryDropped.dispatch(vivarium)
   }
 
   private async destroy(

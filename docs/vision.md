@@ -39,6 +39,7 @@ AquaTracking permet de **noter ses relevés en quelques secondes et de visualise
 | 13 | Journal : entrées, suggestions, outils MCP | [13-log](features/13-log.md) | 2.4.0 |
 | 14 | Rythme et péremption des mesures | [14-measure-schedule](features/14-measure-schedule.md) | 2.5.0 |
 | 15 | Routine, entrées prévues et agenda | [15-routine](features/15-routine.md) | 2.5.0 |
+| 16 | Mise à jour en direct | [16-live-updates](features/16-live-updates.md) | non publiée |
 
 Les features 1 à 7 forment le périmètre 2.0, implémenté dans cet ordre : chaque feature est livrable et testable seule.
 
@@ -53,6 +54,8 @@ Un capteur (thermomètre, sonde pH…) envoie ses valeurs à un bac, par exemple
 Chaque bac a un journal de ce qui lui a été fait, en dehors des mesures : changements d'eau, compensations d'évaporation, ajouts de produit, entretiens, tailles et notes, saisis depuis la même fenêtre que les relevés ou par un assistant, et relus par jour.
 
 Chaque paramètre suivi a un rythme de mesure et une péremption : l'accueil, les tuiles et les graphes montrent ce qui est à mesurer et les valeurs trop anciennes pour dire quelque chose du bac. La routine d'un bac (tâches récurrentes) et ses entrées prévues, à faire une fois, rejoignent les paramètres à mesurer sur sa page « À faire » et dans l'agenda de tous les bacs ; une tâche se fait en saisissant une entrée du journal préremplie.
+
+Une page ouverte se met à jour toute seule quand un bac change ailleurs : la tuile suit les envois d'un capteur, et le relevé d'un membre ou d'un assistant, ou la tâche cochée depuis un autre appareil, apparaît sur l'accueil, le tableau de bord, les graphes, la page « À faire » et l'agenda, sans recharger la page.
 
 ## Feuille de route
 
@@ -81,7 +84,6 @@ Chaque feature livre aussi ses outils MCP ([08](features/08-mcp.md)), au même t
 - **Silence d'un capteur** : signaler un capteur actif qui n'envoie plus rien depuis plus longtemps que son délai, en heures (un thermomètre muet depuis 2 heures). C'est une panne d'appareil, pas un test à refaire : le délai appartient au capteur, pas à la mesure suivie, et se règle sur la page Capteurs. Le capteur silencieux rejoint la liste « À faire » de l'accueil ([14](features/14-measure-schedule.md)). Dépend de : [Capteurs](features/12-sensors.md), [Rythme et péremption des mesures](features/14-measure-schedule.md).
 - **Envoi différé** : un appareil qui garde ses mesures en mémoire pendant une coupure les envoie avec leur instant ; demande de revoir l'[ADR 0010](adr/0010-mesures-capteur-minute.md). Dépend de : [Capteurs](features/12-sensors.md).
 - **Intégration Home Assistant** : composant HACS, **projet à part** (dépôt et publication propres), qui pousse les valeurs des entités choisies vers l'instance sans automatisation à écrire. Il se connecte par OAuth comme une application connectée ([ADR 0008](adr/0008-serveur-oauth-integre-cimd.md) : document CIMD publié par le projet, retour par `my.home-assistant.io`), ce qui lui permet de lister les vivariums à la configuration au lieu de demander un jeton et des identifiants. Il demande un droit d'accès propre, « envoyer des mesures de capteur » (mesures en `source = device`, sans toucher aux relevés manuels). Pourrait aussi exposer dans Home Assistant les dernières valeurs et les échéances. L'ADR 0008 sera précisée : la route générique garde ses jetons sans OAuth, l'intégration passe par OAuth. Dépend de : [Capteurs](features/12-sensors.md).
-- **Mise à jour en direct** : spécifié dans [16](features/16-live-updates.md).
 
 ### Suivi
 

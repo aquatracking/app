@@ -7,7 +7,7 @@ import { ReadingService } from '#services/reading_service'
 import { LogEntryService } from '#services/log_entry_service'
 import { AgendaService, type Viewer } from '#services/agenda_service'
 import { DOSE_UNITS, LOG_CATEGORY_DEFINITIONS } from '#catalog/log_categories'
-import { agendaSliceProps, recurrenceOptions, sliceIndex } from '#helpers/agenda_props'
+import { agendaSlices, agendaSliceProps, recurrenceOptions } from '#helpers/agenda_props'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import LogCategoryTransformer from '#transformers/log_category_transformer'
 import AgendaItemTransformer from '#transformers/agenda_item_transformer'
@@ -83,7 +83,7 @@ export default class AgendaController {
         vivariums,
         user,
         viewer,
-        sliceIndex(request.qs())
+        agendaSlices({ request })
       )),
       measureTypes: async () => {
         const codes = await fieldCodes()
