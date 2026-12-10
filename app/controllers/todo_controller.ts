@@ -75,6 +75,8 @@ export default class TodoController {
           archived
         )
       },
+      agendaEmpty: async () =>
+        withAgenda ? this.agendaService.isEmpty([await routine()], viewer) : true,
       agendaDue: async () =>
         withAgenda
           ? AgendaItemTransformer.transform(

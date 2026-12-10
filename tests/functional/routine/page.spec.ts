@@ -5,7 +5,7 @@ import RecurringTask from '#models/recurring_task'
 import limiter from '@adonisjs/limiter/services/main'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { renderedPage } from '#tests/helpers/responses'
-import { countQueries } from '#tests/helpers/schedule'
+import { countQueries, setSchedule } from '#tests/helpers/schedule'
 import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { postEntry, vivariumWithLog } from '#tests/helpers/log'
 import { storeMeasures, vivariumTracking } from '#tests/helpers/measures'
@@ -126,6 +126,20 @@ test.group('Routine: the "To do" page', (group) => {
     const upcoming = pageText(await client.get(todoUrl(vivarium)).loginAs(user))
     assert.include(upcoming, 'Nothing to do for now')
     assert.include(upcoming, 'Tomorrow · Thursday, December 10')
+  })
+
+  test('RTN-25 a tracked measure due only after the first 4 weeks keeps the agenda from being empty', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumTracking(['ph'])
+    await storeMeasures(vivarium, '2026-12-08T10:00:00Z', { ph: 7 })
+    await setSchedule(vivarium, 'ph', { measureEveryDays: 60 })
+
+    const response = await client.get(todoUrl(vivarium)).loginAs(user)
+    assert.notInclude(pageText(response), 'Nothing to do or coming up')
+    const props = await todoProps(client, user, vivarium)
+    assert.isFalse(props.agendaEmpty)
   })
 
   test('RTN-26 an archived vivarium shows its routine without due date nor action, and refuses every change', async ({
@@ -253,6 +267,9 @@ test.group('Routine: the "To do" page', (group) => {
     const after = await agendaSlice(client, user, page, 14)
     assert.deepEqual(after.inertiaProps.agendaDays, [])
     assert.isNull(after.inertiaProps.agendaNext)
+    const far = await agendaSlice(client, user, page, 1_000_000)
+    assert.deepEqual(far.inertiaProps.agendaDays, [])
+    assert.isNull(far.inertiaProps.agendaNext)
   })
 
   test('RTN-42 the partial reload of a slice sends only its days, in a number of queries independent of the number of tasks', async ({
@@ -338,7 +355,7 @@ test.group('Routine: the "To do" page', (group) => {
 
     const routine = pageText(await client.get(todoUrl(vivarium, '?tab=routine')).loginAs(user))
     assert.include(routine, 'Last time: Saturday, November 7')
-    assert.include(routine, 'Last time: Never')
+    assert.include(routine, 'Last time: never')
 
     const planned = await todoPage(client, user, vivarium, '?tab=planned')
     assert.deepEqual(

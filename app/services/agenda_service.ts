@@ -250,6 +250,24 @@ export class AgendaService {
    * tracked measures. A due one that will be stale has the number of
    * days until then.
    */
+  /**
+   * Whether the agenda of the vivariums is empty (docs/features/15-routine.md,
+   * "États"): nothing due, and nothing it will ever show, whatever slice is
+   * loaded: no task in progress, no dated planned entry, no tracked measure
+   * with a due date.
+   */
+  isEmpty(routines: VivariumRoutine[], viewer: Viewer) {
+    return (
+      this.due(routines, viewer).length === 0 &&
+      !routines.some(
+        ({ tasks, planned, measures }) =>
+          tasks.some(({ state }) => !state.ended) ||
+          planned.some(({ entry }) => entry.dueOn !== null) ||
+          measures.some(({ dueAt }) => dueAt !== null)
+      )
+    )
+  }
+
   due(routines: VivariumRoutine[], viewer: Viewer): AgendaItem[] {
     const byName = this.byName(routines)
     const dated = byName
@@ -352,7 +370,15 @@ export class AgendaService {
    */
   sliceRange(viewer: Viewer, index: number) {
     const limit = this.limit(viewer)
-    const from = addDays(this.today(viewer), 1 + SLICE_DAYS * index)
+    const today = this.today(viewer)
+    /**
+     * Compared in days before any date is built: a huge index would give
+     * a year after 9999, written "+078688-…", which sorts before the limit.
+     */
+    if (1 + SLICE_DAYS * index > daysBetween(today, limit)) {
+      return null
+    }
+    const from = addDays(today, 1 + SLICE_DAYS * index)
     if (from > limit) {
       return null
     }

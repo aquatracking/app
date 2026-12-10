@@ -44,6 +44,7 @@ const props = defineProps<{
   agendaDue: Data.AgendaItem[]
   agendaDays: Data.AgendaDay[]
   agendaNext: number | null
+  agendaEmpty: boolean
   agendaLimit: string
   readingFields: Data.MeasureTypeDefinition[]
   recurrenceOptions: {
@@ -79,11 +80,7 @@ const undated = computed(() => props.plannedEntries.filter(({ dueOn }) => dueOn 
  * due or coming up.
  */
 const emptyAgenda = computed(
-  () =>
-    props.recurringTasks.length === 0 &&
-    props.plannedEntries.length === 0 &&
-    props.agendaDue.length === 0 &&
-    props.agendaDays.length === 0
+  () => props.recurringTasks.length === 0 && props.plannedEntries.length === 0 && props.agendaEmpty
 )
 
 const planVivariums = computed(() => [

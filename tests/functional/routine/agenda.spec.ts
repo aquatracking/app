@@ -75,6 +75,24 @@ test.group('Routine: global agenda', (group) => {
   group.each.setup(() => freezeNow(NOW))
   group.each.teardown(() => unfreezeNow())
 
+  test('RTN-46 the global agenda is empty only without anything to do or coming up, even beyond its first 4 weeks', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+
+    const empty = await client.get('/agenda').loginAs(user)
+    assert.include(pageText(empty), 'Nothing to do or coming up')
+    const emptyProps = await agendaProps(client, user)
+    assert.isTrue(emptyProps.agendaEmpty)
+
+    await storePlanned(vivarium, { category: 'pruning' }, '2027-02-15')
+    const later = await client.get('/agenda').loginAs(user)
+    assert.notInclude(pageText(later), 'Nothing to do or coming up')
+    const laterProps = await agendaProps(client, user)
+    assert.isFalse(laterProps.agendaEmpty)
+  })
+
   test('RTN-46 the global agenda has the lines of the vivariums in service of the user, shared ones included, each with its vivarium', async ({
     client,
     assert,

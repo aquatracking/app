@@ -73,6 +73,14 @@ export function useRoutine() {
   }
 
   /**
+   * "jeudi 10 décembre 2027": a date a year away, such as the last day
+   * of the agenda, which would otherwise read as today.
+   */
+  function yearDateLabel(date: string) {
+    return format(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  }
+
+  /**
    * "12 déc.", after the title of a planned entry in a list of options.
    */
   function shortDate(date: string) {
@@ -137,5 +145,13 @@ export function useRoutine() {
     })
   }
 
-  return { dayLabel, dateLabel, shortDate, weekdayName, markLabel, recurrenceSummary }
+  return {
+    dayLabel,
+    dateLabel,
+    yearDateLabel,
+    shortDate,
+    weekdayName,
+    markLabel,
+    recurrenceSummary,
+  }
 }

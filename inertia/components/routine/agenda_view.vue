@@ -33,7 +33,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { dayLabel, dateLabel } = useRoutine()
+const { dayLabel, dateLabel, yearDateLabel } = useRoutine()
 
 /**
  * Days after today of the end of "This week" and of "Next week".
@@ -202,7 +202,7 @@ onBeforeUnmount(() => observer?.disconnect())
       <span v-else>{{ t('routine.agenda.loading') }}</span>
     </div>
     <p v-else class="text-center text-sm text-muted-foreground" data-limit>
-      {{ t('routine.agenda.limit', { date: dateLabel(props.limit) }) }}
+      {{ t('routine.agenda.limit', { date: yearDateLabel(props.limit) }) }}
     </p>
   </div>
 </template>

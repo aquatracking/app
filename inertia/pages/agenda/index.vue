@@ -38,6 +38,7 @@ const props = defineProps<{
   agendaDue: Data.AgendaItem[]
   agendaDays: Data.AgendaDay[]
   agendaNext: number | null
+  agendaEmpty: boolean
   agendaLimit: string
   measureTypes: Data.MeasureTypeDefinition[]
   logCategories: Data.LogCategory[]
@@ -74,9 +75,7 @@ function productSuggestionsFor(vivariumId: string) {
   return props.suggestionsVivariumId === vivariumId ? props.productSuggestions : undefined
 }
 
-const empty = computed(
-  () => props.agendaDue.length === 0 && props.agendaDays.length === 0 && props.agendaNext === null
-)
+const empty = computed(() => props.agendaEmpty)
 
 const planning = ref(false)
 const editing = ref<PlanEditing | null>(null)

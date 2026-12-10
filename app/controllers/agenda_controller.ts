@@ -70,6 +70,7 @@ export default class AgendaController {
         return VivariumTransformer.transform(vivariums, user).useVariant('forAgenda')
       },
       today: this.agendaService.today(viewer),
+      agendaEmpty: async () => this.agendaService.isEmpty(await routines(), viewer),
       agendaDue: async () =>
         AgendaItemTransformer.transform(
           this.agendaService.due(await routines(), viewer),

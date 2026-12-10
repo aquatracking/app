@@ -96,7 +96,7 @@ test.group('Routine: languages', (group) => {
       ['routine.home.counts.week', { count: 5 }, ['5 cette semaine', '5 this week']],
       ['routine.row.stale_in', { days: 1 }, ['Périmée demain', 'Stale tomorrow']],
       ['routine.row.stale_in', { days: 3 }, ['Périmée dans 3 jours', 'Stale in 3 days']],
-      ['routine.row.never', {}, ['Dernière fois : Jamais', 'Last time: Never']],
+      ['routine.row.never', {}, ['Dernière fois : jamais', 'Last time: never']],
       ['routine.form.starts_on', {}, ['À partir du', 'From']],
       ['routine.form.ends_on', {}, ["Jusqu'au", 'Until']],
       ['routine.routine.ended', {}, ['Terminées', 'Ended']],

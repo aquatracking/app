@@ -82,10 +82,9 @@ export class RoutineService {
    * The planned entries of the vivariums, those dated up to a local date
    * included when given (the dated ones only), all of them otherwise.
    */
-  plannedEntries(vivariumIds: string[], options: { from?: string; until?: string } = {}) {
+  plannedEntries(vivariumIds: string[], options: { until?: string } = {}) {
     return PlannedEntry.query()
       .whereIn('vivarium_id', vivariumIds)
-      .if(options.from, (query) => query.where('due_on', '>=', options.from!))
       .if(options.until, (query) => query.where('due_on', '<=', options.until!))
       .orderBy('id', 'asc')
   }
