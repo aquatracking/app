@@ -166,6 +166,14 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Droits d'accès** (`ConnectedApp.scopes`) — `read` (lire vivariums, dernières valeurs, historique, séries, journal, routine et entrées prévues) ou `read` et `write` (en plus, créer un relevé, une entrée du journal, une tâche récurrente ou une entrée prévue, modifier chacun sans rien en retirer et, sur les vivariums dont l'utilisateur est propriétaire, régler les plages cibles, les limites d'alerte, le rythme et la péremption). Valent pour tous les vivariums de l'utilisateur, ceux dont il est propriétaire comme ceux dont il est membre, archivés compris en lecture. Libellés : « lecture seule », « lecture et saisie » (fr) ; « read only », « read and write » (en).
 
+## Mise à jour en direct
+
+**Changement** — Écriture qui modifie les mesures, le journal ou la routine d'un vivarium, quelle que soit son origine (interface, assistant, capteur), une fois sa transaction validée ([16](features/16-live-updates.md)). Une écriture qui ne change rien n'en est pas un. La configuration du bac (mesures suivies, plages, partage, capteurs) n'en est pas un non plus. Terme technique, jamais affiché.
+
+**Sujet** (`topic`) — Ce qu'un changement touche : `measures`, `log` ou `routine`. Une page ne recharge que les données de ses sujets.
+
+**Signal** — Message envoyé sur le canal d'un utilisateur (`users/<id>`) pour un changement d'un vivarium qu'il voit : l'identifiant du vivarium et le sujet, rien d'autre ([ADR 0014](adr/0014-events-metier-signal-sans-donnees.md)). Terme technique, jamais affiché : la page qui le reçoit recharge ses données sans rien signaler à l'écran.
+
 ## Feuille de route
 
 Termes réservés aux features prévues dans la [feuille de route](vision.md#feuille-de-route), à ne pas utiliser dans le code avant la feature qui les introduit :

@@ -28,6 +28,11 @@ type PlannedOption = Data.PlannedEntry.Variants['forOption']
  * progress and the planned entries due, as long as the user has not
  * chosen; the preselection is shown under the field. For an edited
  * entry, it shows its link, without preselection.
+ *
+ * The options are those of the opening of the window: a live update of
+ * the page (docs/features/16-live-updates.md) changes neither the
+ * options, nor the preselection, nor the choice. A task or a planned
+ * entry completed or deleted elsewhere meanwhile is refused on sending.
  */
 const props = defineProps<{
   vivariumId: string
@@ -49,12 +54,15 @@ const page = usePage<{
   plannedEntryOptions?: PlannedOption[]
 }>()
 
+const taskOptions = page.props.recurringTaskOptions ?? []
+const plannedOptions = page.props.plannedEntryOptions ?? []
+
 const linkedId = computed(() =>
   props.entry && props.entry.category === props.category ? props.entry.recurringTaskId : null
 )
 
 const tasks = computed(() =>
-  (page.props.recurringTaskOptions ?? []).filter(
+  taskOptions.filter(
     (task) =>
       task.vivariumId === props.vivariumId &&
       task.category === props.category &&
@@ -64,7 +72,7 @@ const tasks = computed(() =>
 const planned = computed(() =>
   props.entry
     ? []
-    : (page.props.plannedEntryOptions ?? []).filter(
+    : plannedOptions.filter(
         (entry) => entry.vivariumId === props.vivariumId && entry.category === props.category
       )
 )

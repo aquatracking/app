@@ -13,6 +13,9 @@ import { TrackedMeasureService } from '#services/tracked_measure_service'
 import { MeasureTypeCatalog, type MeasureTypeDefinition } from '#catalog/measure_types'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import ReadingConflictException from '#exceptions/reading_conflict_exception'
+import ReadingRecorded from '#events/reading_recorded'
+import ReadingCorrected from '#events/reading_corrected'
+import ReadingDeleted from '#events/reading_deleted'
 
 /**
  * A reading (docs/CONTEXT.md): the manual measures of a vivarium at one
@@ -51,7 +54,8 @@ const READINGS_PER_PAGE = 20
  * of "fieldTypes".
  *
  * A reading is created, edited and deleted as a whole: there is no
- * operation on one measure.
+ * operation on one measure. Each change emits its event once committed
+ * (docs/features/16-live-updates.md).
  */
 @inject()
 export class ReadingService {
@@ -135,12 +139,14 @@ export class ReadingService {
     const values = this.filledValues(data)
     const types = await this.typesByCode(Object.keys(values))
 
-    return this.inTransaction(Object.keys(values), async (trx) => {
+    const count = await this.inTransaction(Object.keys(values), async (trx) => {
       await vivarium.lockUnarchived(trx)
       await this.assertFree(trx, vivarium, measuredAt, types)
       await this.write(trx, vivarium, measuredAt, values, types)
       return Object.keys(values).length
     })
+    await ReadingRecorded.dispatch(vivarium)
+    return count
   }
 
   /**
@@ -206,6 +212,7 @@ export class ReadingService {
       }
       await this.write(trx, vivarium, measuredAt, written, types, kept)
     })
+    await ReadingCorrected.dispatch(vivarium)
   }
 
   /**
@@ -213,7 +220,7 @@ export class ReadingService {
    * sensors at the same instant. Returns their number.
    */
   async destroy(vivarium: Vivarium, reading: Reading) {
-    return db.transaction(async (trx) => {
+    const count = await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
       const deleted = await Measure.query({ client: trx })
         .where('vivarium_id', vivarium.id)
@@ -222,6 +229,10 @@ export class ReadingService {
         .delete()
       return Number(deleted[0])
     })
+    if (count > 0) {
+      await ReadingDeleted.dispatch(vivarium)
+    }
+    return count
   }
 
   /**

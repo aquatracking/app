@@ -38,7 +38,6 @@ export default class ChartsController {
       throw new lucidErrors.E_ROW_NOT_FOUND()
     }
     const range = MeasureSeriesService.parseRange(request.qs().range)
-    const fields = vivarium.isArchived ? [] : await this.readingService.fieldTypes(vivarium)
 
     return inertia.render('charts/show', {
       vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forViewer'),
@@ -47,7 +46,9 @@ export default class ChartsController {
       ranges: [...CHART_RANGES],
       /**
        * Evaluated on demand: a partial reload of the suggestions of the
-       * log does not compute the series again (docs/features/13-log.md).
+       * log does not compute the series again (docs/features/13-log.md),
+       * nor a live update of the series the "Add" window
+       * (docs/features/16-live-updates.md).
        */
       series: async () =>
         MeasureSeriesTransformer.transform(
@@ -58,7 +59,10 @@ export default class ChartsController {
             schedule: types.trackedMeasure?.schedule ?? null,
           })
         ),
-      readingFields: MeasureTypeDefinitionTransformer.transform(fields),
+      readingFields: async () =>
+        MeasureTypeDefinitionTransformer.transform(
+          vivarium.isArchived ? [] : await this.readingService.fieldTypes(vivarium)
+        ),
       ...logFormProps(
         { inertia, i18n },
         { log: this.logEntryService, agenda: this.agendaService },

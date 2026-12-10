@@ -65,6 +65,7 @@ export default defineConfig({
     () => import('@adonisjs/drive/drive_provider'),
     () => import('@adonisjs/mail/mail_provider'),
     () => import('@adonisjs/bouncer/bouncer_provider'),
+    () => import('@adonisjs/transmit/transmit_provider'),
   ],
 
   /*
@@ -81,6 +82,11 @@ export default defineConfig({
     () => import('#start/validator'),
     () => import('#start/image_decoders'),
     () => import('#start/session'),
+    () => import('#start/events'),
+    {
+      file: () => import('#start/transmit'),
+      environment: ['web', 'test'],
+    },
   ],
 
   /*

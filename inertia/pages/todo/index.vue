@@ -7,6 +7,7 @@ import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
+import { agendaSlicesShown, logFormLiveProps, useLiveUpdates } from '~/composables/use_live_updates'
 import PageHeader from '~/components/page_header.vue'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import AddDialog from '~/components/log_entries/add_dialog.vue'
@@ -68,6 +69,24 @@ const props = defineProps<{
 const { t } = useI18n()
 
 const archived = computed(() => props.vivarium.isArchived)
+
+/**
+ * The tab shown follows every change of the vivarium: what is due and
+ * the slices of the agenda shown, read again at once, or the list of
+ * the tab; the "Completes" field follows its log and routine
+ * (docs/features/16-live-updates.md). Not on an archived vivarium.
+ */
+useLiveUpdates({
+  vivariumId: () => props.vivarium.id,
+  enabled: () => !archived.value,
+  props: (topics) => [
+    ...(props.tab === 'agenda'
+      ? ['agendaDue', 'agendaDays', 'agendaNext', 'agendaEmpty', 'recurringTasks', 'plannedEntries']
+      : [props.tab === 'routine' ? 'recurringTasks' : 'plannedEntries']),
+    ...logFormLiveProps(topics, props),
+  ],
+  data: () => (props.tab === 'agenda' ? { slices: agendaSlicesShown(props) } : {}),
+})
 const returnTo = computed<RoutineReturn>(() => ({ from: 'todo', tab: props.tab }))
 
 const inProgress = computed(() => props.recurringTasks.filter(({ ended }) => !ended))

@@ -8,7 +8,7 @@ import { logFormProps } from '#helpers/log_form_props'
 import { ReadingService } from '#services/reading_service'
 import { LogEntryService } from '#services/log_entry_service'
 import { AgendaService, type Viewer } from '#services/agenda_service'
-import { agendaSliceProps, recurrenceOptions, sliceIndex } from '#helpers/agenda_props'
+import { agendaSlices, agendaSliceProps, recurrenceOptions } from '#helpers/agenda_props'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import AgendaItemTransformer from '#transformers/agenda_item_transformer'
 import PlannedEntryTransformer from '#transformers/planned_entry_transformer'
@@ -20,7 +20,8 @@ import MeasureTypeDefinitionTransformer from '#transformers/measure_type_definit
  * agenda, its routine and its planned entries, one tab each
  * ("?tab="), for its owner and its members, archived vivarium included,
  * without due date then. The days of the agenda come 4 weeks at a time,
- * the next ones by a partial reload that adds them ("?slice=").
+ * the next ones by a partial reload that adds them ("?slice="); a live
+ * update reads again all those shown at once ("?slices=N").
  */
 @inject()
 export default class TodoController {
@@ -91,7 +92,7 @@ export default class TodoController {
         [vivarium],
         user,
         viewer,
-        withAgenda ? sliceIndex(request.qs()) : null
+        withAgenda ? agendaSlices({ request }) : null
       )),
       readingFields: async () =>
         MeasureTypeDefinitionTransformer.transform(

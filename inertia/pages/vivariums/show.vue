@@ -8,6 +8,7 @@ import { Link } from '@adonisjs/inertia/vue'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
 import { useVivarium } from '~/composables/use_vivarium'
+import { logFormLiveProps, useLiveUpdates } from '~/composables/use_live_updates'
 import PageHeader from '~/components/page_header.vue'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
 import VivariumSharing from '~/components/vivariums/vivarium_sharing.vue'
@@ -50,6 +51,20 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const { profileLabel, ageLabel, volumeLabel } = useVivarium()
+
+/**
+ * The tiles follow the measures of the vivarium, the "Completes" field
+ * its log and routine (docs/features/16-live-updates.md). Not on an
+ * archived vivarium, read-only.
+ */
+useLiveUpdates({
+  vivariumId: () => props.vivarium.id,
+  enabled: () => !props.vivarium.isArchived,
+  props: (topics) => [
+    ...(topics.has('measures') ? ['tiles'] : []),
+    ...logFormLiveProps(topics, props),
+  ],
+})
 
 /**
  * Whether the "Add" window is open. "?add=reading", from a line of the

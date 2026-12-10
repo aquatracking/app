@@ -12,6 +12,9 @@ import { errors as lucidErrors } from '@adonisjs/lucid'
 import { MeasureTypeCatalog } from '#catalog/measure_types'
 import type { deviceSendValidator } from '#validators/device'
 import ArchivedVivariumException from '#exceptions/archived_vivarium_exception'
+import DeviceMeasuresReceived from '#events/device_measures_received'
+import DeviceMeasureDeleted from '#events/device_measure_deleted'
+import DeviceMeasuresPurged from '#events/device_measures_purged'
 
 export type DeviceSendData = Infer<typeof deviceSendValidator>
 
@@ -31,7 +34,9 @@ const DEVICE_MEASURES_PER_PAGE = 50
 /**
  * Measures sent by the sensors, callable outside HTTP
  * (docs/features/12-sensors.md, ADR 0010). The caller authenticates the
- * sensor, or authorizes the user with VivariumPolicy.
+ * sensor, or authorizes the user with VivariumPolicy. A change that
+ * writes or deletes at least one measure emits its event once committed
+ * (docs/features/16-live-updates.md).
  */
 @inject()
 export class DeviceMeasureService {
@@ -134,6 +139,9 @@ export class DeviceMeasureService {
       rejections.length === 0 ? 'accepted' : kept > 0 ? 'partial' : 'rejected',
       rejections
     )
+    if (results.some(({ status }) => status === 'stored')) {
+      await DeviceMeasuresReceived.dispatch(vivarium)
+    }
     return { measuredAt, results, owner: vivarium.owner }
   }
 
@@ -187,6 +195,7 @@ export class DeviceMeasureService {
         throw new lucidErrors.E_ROW_NOT_FOUND()
       }
     })
+    await DeviceMeasureDeleted.dispatch(vivarium)
   }
 
   /**
@@ -209,11 +218,15 @@ export class DeviceMeasureService {
    */
   async destroyPeriod(vivarium: Vivarium, device: Device, period: DevicePeriod) {
     const typeId = await this.periodTypeId(period)
-    return db.transaction(async (trx) => {
+    const count = await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
       const deleted = await this.periodQuery(trx, device, period, typeId).delete()
       return Number(deleted[0])
     })
+    if (count > 0) {
+      await DeviceMeasuresPurged.dispatch(vivarium)
+    }
+    return count
   }
 
   /**

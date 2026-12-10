@@ -7,6 +7,7 @@ import type { Data } from '@generated/data'
 import { cn } from 'cn'
 import { Button, buttonVariants } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
+import { useLiveUpdates } from '~/composables/use_live_updates'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
 import VivariumCard from '~/components/vivariums/vivarium_card.vue'
 import PageHeader from '~/components/page_header.vue'
@@ -40,6 +41,12 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
+
+/**
+ * The cards and the "To do" list follow every change of the vivariums
+ * (docs/features/16-live-updates.md).
+ */
+useLiveUpdates({ props: () => ['vivariums', 'todo'] })
 
 /**
  * The tasks and planned entries of a line by their title, then its types

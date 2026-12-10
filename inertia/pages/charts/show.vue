@@ -8,6 +8,7 @@ import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { Link, useRouter } from '@adonisjs/inertia/vue'
 import { useMeasures } from '~/composables/use_measures'
+import { logFormLiveProps, useLiveUpdates } from '~/composables/use_live_updates'
 import { Alert, AlertDescription } from '~/components/ui/alert'
 import VariationLabel from '~/components/charts/variation_label.vue'
 import MeasureSourceIcon from '~/components/charts/measure_source_icon.vue'
@@ -76,6 +77,20 @@ const router = useRouter()
 const { formatDateTime } = useDates()
 const { typeLabel, formatValue } = useMeasures()
 const { boundsLabel, statusLabel } = useTargetRanges()
+
+/**
+ * The series follows the measures of the vivarium, in the range shown,
+ * the "Completes" field its log and routine
+ * (docs/features/16-live-updates.md). Not on an archived vivarium.
+ */
+useLiveUpdates({
+  vivariumId: () => props.vivarium.id,
+  enabled: () => !props.vivarium.isArchived,
+  props: (topics) => [
+    ...(topics.has('measures') ? ['series'] : []),
+    ...logFormLiveProps(topics, props),
+  ],
+})
 
 /**
  * Status of the last value of the type, whatever the range, beside the

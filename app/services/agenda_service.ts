@@ -409,6 +409,27 @@ export class AgendaService {
   }
 
   /**
+   * The slices 0 to count - 1 of the agenda as one, in the same queries
+   * as one slice whatever their number, the count bounded by the limit
+   * of 12 months: the slices a page has loaded, read again by a live
+   * update (docs/features/16-live-updates.md).
+   */
+  async slices(vivariums: Vivarium[], viewer: Viewer, count: number): Promise<AgendaSlice> {
+    const total = daysBetween(this.today(viewer), this.limit(viewer))
+    const last = Math.min(count, Math.ceil(total / SLICE_DAYS)) - 1
+    const first = this.sliceRange(viewer, 0)
+    const range = this.sliceRange(viewer, last)
+    if (!first || !range) {
+      return { days: [], next: null }
+    }
+    const routines = await this.routines(vivariums, viewer, { until: range.to })
+    return {
+      days: this.days(routines, viewer, first.from, range.to),
+      next: range.to < range.limit ? last + 1 : null,
+    }
+  }
+
+  /**
    * The overview of the routine of each vivarium in service, from the
    * overviews of its tracked measures: two more queries whatever the
    * number of vivariums. The planned entries read are those dated up to
