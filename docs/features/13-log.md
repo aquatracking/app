@@ -105,7 +105,8 @@ Liste fixe, définie dans le code (`app/catalog/log_categories.ts`) ; libellés 
 - Par « Nouvelle entrée » sur la page Journal, ou par « Ajouter » sur le tableau de bord et les graphes, en choisissant une catégorie.
 - Après enregistrement, notification « Entrée ajoutée au journal » et :
   - depuis le tableau de bord ou un graphe : retour au **tableau de bord**, comme un relevé ([06](06-measures.md)) ;
-  - depuis la page Journal (le formulaire l'indique par un champ `from=log`) : retour au journal, **page 1**, avec le filtre si la catégorie créée est celle du filtre, sans filtre sinon.
+  - depuis la page Journal (le formulaire l'indique par un champ `from=log`) : retour au journal, **page 1**, avec le filtre si la catégorie créée est celle du filtre, sans filtre sinon ;
+  - depuis la page « À faire » d'un vivarium (`from=todo`) ou l'agenda global (`from=agenda`) : retour sur cette page ([15](15-routine.md#ajouts-à-la-feature-13)).
 - Deux envois du même formulaire créent deux entrées (pas d'unicité) : le bouton est désactivé pendant l'envoi.
 
 ### Modifier une entrée
