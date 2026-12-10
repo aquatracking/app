@@ -10,8 +10,9 @@ import RecurringTaskTransformer from '#transformers/recurring_task_transformer'
 /**
  * A line of the agenda (docs/features/15-routine.md), with its vivarium
  * as the sidebar shows it: a recurring task at its due date or projected,
- * a planned entry, a tracked measure due or stale with the instant of its
- * last value and the days until it is stale, or the tracked measures of
+ * a planned entry, a tracked measure due, stale or due later today with
+ * the instants of its last value and of its due date and the days until
+ * it is stale, or the tracked measures of
  * a vivarium due on a day. Transformed here rather than by nesting
  * transformers: the lines of a day would be deeper than transformers
  * resolve.
@@ -58,6 +59,7 @@ export default class AgendaItemTransformer extends BaseTransformer<AgendaItem> {
             code: item.measure.code,
             dueStatus: item.measure.dueStatus,
             lastMeasuredAt: item.measure.lastMeasuredAt && iso(item.measure.lastMeasuredAt),
+            dueAt: item.measure.dueAt && iso(item.measure.dueAt),
             staleInDays: item.staleInDays,
           },
           codes: null,

@@ -58,6 +58,7 @@
     "never": "Last time: never",
     "ended_on": "Ended on {date}",
     "measures": "To measure: {types}",
+    "due_at": "To measure from {time}",
     "stale_in": "{days, plural, =0 {Stale today} one {Stale tomorrow} other {Stale in # days}}",
     "last_value": "Last value {relative}",
     "no_value": "No value yet"

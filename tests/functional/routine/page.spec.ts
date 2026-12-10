@@ -312,7 +312,7 @@ test.group('Routine: the "To do" page', (group) => {
     assert.equal(ten, one)
   })
 
-  test('RTN-43 a tracked measure without level is on the "To measure" line of its due day, then in "To do" once due', async ({
+  test('RTN-43 a tracked measure without level is on the "To measure" line of its due day, in "To do" when due later today, then once due', async ({
     client,
     assert,
   }) => {
@@ -334,6 +334,20 @@ test.group('Routine: the "To do" page', (group) => {
     assert.deepEqual(daysOf(due.inertiaProps), [])
     assert.equal((due.inertiaProps.agendaDue as ItemProps[])[0].measure!.staleInDays, 10)
     assert.include(pageText(await client.get(todoUrl(vivarium)).loginAs(user)), 'Stale in 10 days')
+
+    const later = await vivariumTracking(['ph'], user)
+    await storeMeasures(later.vivarium, '2026-11-25T19:00:00Z', { ph: 7 })
+    const today = await todoPage(client, user, later.vivarium)
+    assert.deepEqual(dueOf(today.inertiaProps), ['measure ph null'])
+    assert.equal(
+      (today.inertiaProps.agendaDue as ItemProps[])[0].measure!.dueAt,
+      '2026-12-09T19:00:00Z'
+    )
+    assert.deepEqual(daysOf(today.inertiaProps), [])
+    assert.include(
+      pageText(await client.get(todoUrl(later.vivarium)).loginAs(user)),
+      'To measure from 7:00 PM'
+    )
   })
 
   test('RTN-44 the "Routine" tab lists the tasks with their last time, the "Planned" tab the dated ones by date then the others; an unknown tab shows the agenda', async ({

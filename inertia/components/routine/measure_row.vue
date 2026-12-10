@@ -9,7 +9,8 @@ import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
 
 /**
  * A line of a tracked measure due or stale (docs/features/15-routine.md,
- * "Lignes"): its label, its mark, the age of its last value and, when it
+ * "Lignes"): its label, its mark (the time from which it is to measure
+ * when it is due later today), the age of its last value and, when it
  * is due and has a staleness, the time left before it is stale. "Reading"
  * opens the "Add" window on a reading, without leaving the page. On the
  * global agenda, with its vivarium.
@@ -21,7 +22,7 @@ const props = defineProps<{
 const emit = defineEmits<{ reading: [] }>()
 
 const { t } = useI18n()
-const { formatRelative } = useDates()
+const { formatRelative, formatTime } = useDates()
 </script>
 
 <template>
@@ -30,6 +31,9 @@ const { formatRelative } = useDates()
       <p class="flex flex-wrap items-center gap-2">
         <span class="font-medium">{{ t(`measure_types.${props.measure.code}.label`) }}</span>
         <DueMark v-if="props.measure.dueStatus" :status="props.measure.dueStatus" />
+        <span v-else-if="props.measure.dueAt" class="text-sm text-muted-foreground" data-due-at>{{
+          t('routine.row.due_at', { time: formatTime(props.measure.dueAt) })
+        }}</span>
       </p>
       <p
         v-if="props.vivarium"

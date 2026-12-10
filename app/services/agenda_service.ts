@@ -266,8 +266,10 @@ export class AgendaService {
    * What is due ("To do"): the tasks and planned entries overdue, the
    * most overdue first, then those of today, by title; then the tracked
    * measures stale, then due, each vivarium by name, in the order of its
-   * tracked measures. A due one that will be stale has the number of
-   * days until then.
+   * tracked measures, then those due later today, at the instant of their
+   * due date: they would be on no line until then, the days of the agenda
+   * starting tomorrow. A due one that will be stale has the number of days
+   * until then.
    */
   due(routines: VivariumRoutine[], viewer: Viewer): AgendaItem[] {
     const byName = this.byName(routines)
@@ -279,10 +281,16 @@ export class AgendaService {
       .filter(({ view }) => view.mark !== null && view.mark.status !== 'upcoming')
       .sort((one, other) => this.compareDue(one, other, viewer))
     const today = this.today(viewer)
-    const measures = (status: 'stale' | 'due') =>
+    const measures = (status: 'stale' | 'due' | null) =>
       byName.flatMap(({ vivarium, measures: scheduled }) =>
         scheduled
-          .filter((measure) => measure.dueStatus === status)
+          .filter(
+            (measure) =>
+              measure.dueStatus === status &&
+              (status !== null ||
+                (measure.dueAt !== null &&
+                  measure.dueAt.setZone(viewer.timezone).toISODate() === today))
+          )
           .map((measure) => ({
             kind: 'measure' as const,
             vivarium,
@@ -293,7 +301,7 @@ export class AgendaService {
                 : null,
           }))
       )
-    return [...dated, ...measures('stale'), ...measures('due')]
+    return [...dated, ...measures('stale'), ...measures('due'), ...measures(null)]
   }
 
   /**

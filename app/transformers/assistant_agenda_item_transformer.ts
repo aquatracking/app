@@ -1,3 +1,4 @@
+import { assistantInstant } from '#mcp/context'
 import type { I18n } from '@adonisjs/i18n'
 import { BaseTransformer } from '@adonisjs/core/transformers'
 import type { AgendaItem } from '#services/agenda_service'
@@ -8,7 +9,8 @@ import AssistantRecurringTaskTransformer from '#transformers/assistant_recurring
  * A line of the agenda as sent to an assistant
  * (docs/features/15-routine.md, "list_agenda"), with the id and the name
  * of its vivarium: a recurring task at its next due date, or projected
- * ("projected": true), a planned entry, a tracked measure due or stale,
+ * ("projected": true), a planned entry, a tracked measure due, stale or
+ * due later today (status null, with its due date),
  * or the codes of the tracked measures of a vivarium due on a day.
  */
 export default class AssistantAgendaItemTransformer extends BaseTransformer<AgendaItem> {
@@ -48,6 +50,8 @@ export default class AssistantAgendaItemTransformer extends BaseTransformer<Agen
           ...vivarium,
           code: item.measure.code,
           status: item.measure.dueStatus,
+          ...(item.measure.dueStatus === null &&
+            item.measure.dueAt && { dueAt: assistantInstant(item.measure.dueAt, this.timezone) }),
           ...(item.staleInDays !== null && { staleInDays: item.staleInDays }),
         }
       case 'measures':
