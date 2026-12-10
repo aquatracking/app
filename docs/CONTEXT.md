@@ -138,7 +138,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Modèle** — Ce qu'une tâche récurrente ou une entrée prévue produira : une catégorie du journal, ses champs et un commentaire, tous facultatifs sauf la catégorie et le commentaire d'une note. Ce qui manque se saisit à la réalisation. Son **titre** est calculé (« Changement d'eau · 15 L », « Rinçage du préfiltre »). Pas un libellé d'interface.
 
-**Récurrence** (`RecurringTask.frequency`…) — Rythme calendaire d'une tâche récurrente : tous les N jours, toutes les N semaines certains jours, ou tous les N mois un jour du mois ou un rang de jour de semaine (« le premier samedi »). Ses dates sont des dates locales, sans heure, entre la date de début et la date de fin. À ne pas confondre avec le **rythme** d'une mesure suivie, une durée en jours. Libellés : « régulièrement », « une fois » (fr) ; « repeatedly », « once » (en).
+**Récurrence** (`RecurringTask.frequency`…) — Rythme calendaire d'une tâche récurrente : tous les N jours, toutes les N semaines certains jours, ou tous les N mois un jour du mois ou un rang de jour de semaine (« le premier samedi »). Ses dates sont des dates locales, sans heure, entre la date de début et la date de fin. À ne pas confondre avec le **rythme** d'une mesure suivie, une durée en jours. Libellés : « régulièrement », « une fois » (fr) ; « regularly », « once » (en).
 
 **Date de début**, **date de fin** (`RecurringTask.startsOn`, `endsOn`) — Période d'une tâche récurrente : ses dates s'alignent sur la date de début, aujourd'hui par défaut, et s'arrêtent à la date de fin, facultative. Libellés : « à partir du », « jusqu'au » (fr) ; « from », « until » (en).
 

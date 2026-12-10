@@ -59,7 +59,8 @@ Une tâche récurrente a l'une de ces formes :
   - sans entrée liée, la première date de la récurrence à partir de la date de début, comprise ;
   - sinon, avec L la date locale de la **dernière entrée liée** (la plus récente par instant) : la date de la récurrence **la plus proche** de L, avant ou après, la plus ancienne des deux en cas d'égalité, est considérée comme faite ; l'échéance est la date suivante ;
   - une dernière entrée liée **antérieure à la date de début** ne compte pour aucune date : l'échéance est la première date à partir du début. Modifier la récurrence d'une tâche faite avant aujourd'hui, avec « À partir du » prérempli à aujourd'hui, ne saute donc pas la première nouvelle date ; faite aujourd'hui, l'entrée compte et peut la sauter ;
-  - une échéance qui tomberait après la date de fin n'existe pas : la tâche est terminée.
+  - une échéance qui tomberait après la date de fin n'existe pas : la tâche est terminée ;
+  - les dates d'une récurrence s'arrêtent au 31 décembre 9999, dernière date locale : une tâche dont aucune date ne tombe avant n'a pas d'échéance.
 - Exemples, avec « le premier samedi du mois » et le samedi 6 mars :
   - faite le vendredi 5 mars (absent le 6) : le 6 mars est fait, l'échéance est le samedi 3 avril ;
   - faite le lundi 8 mars : le 6 mars est fait, en retard, l'échéance est le 3 avril ;
@@ -276,7 +277,7 @@ Mêmes validators, policy et services que l'interface. Les dates d'échéance so
 - **RTN-19** Une entrée du journal saisie avec `recurringTaskId` d'une tâche d'un autre vivarium, d'une autre catégorie, inexistante ou supprimée pendant l'enregistrement est refusée avec un message sur le champ, sans erreur serveur ; la base refuse aussi une entrée liée à une tâche d'une autre catégorie ou d'un autre vivarium.
 - **RTN-20** Changer la catégorie d'une entrée liée retire son lien ; supprimer une tâche récurrente garde ses entrées, sans lien.
 - **RTN-21** Une entrée « entretien » saisie sans lien, dont la tâche est exactement celle d'une tâche récurrente, ne fait pas avancer la tâche.
-- **RTN-22** Les pages qui ont le formulaire d'entrée, rendues par le serveur (SSR), reçoivent les tâches récurrentes et les entrées prévues du vivarium, et seulement les siennes, chaque prévision avec sa marque.
+- **RTN-22** Les pages qui ont le formulaire d'entrée, rendues par le serveur (SSR), reçoivent les tâches récurrentes et les entrées prévues du vivarium, et seulement les siennes, chaque prévision avec sa marque ; sur un vivarium archivé, aucune.
 - **RTN-39** Une entrée du journal créée depuis la page Journal avec `plannedEntryId` crée l'entrée et supprime la prévision ; une prévision d'un autre vivarium, d'une autre catégorie ou supprimée entre-temps est refusée et rien n'est créé ; `recurringTaskId` et `plannedEntryId` ensemble sont refusés ; `plannedEntryId` à la modification d'une entrée est refusé.
 - **RTN-23** Le journal affiche l'icône de répétition sur une entrée liée, et pas sur une autre.
 
@@ -303,18 +304,19 @@ Mêmes validators, policy et services que l'interface. Les dates d'échéance so
 ### Agenda global et navigation
 - **RTN-46** L'agenda global, rendu par le serveur (SSR), contient les tâches, prévisions, projections et paramètres des vivariums en service de l'utilisateur, dont ceux dont il est membre, chacun avec son vivarium ; aucun élément d'un vivarium archivé, ni d'un vivarium d'un autre utilisateur dont il n'est pas membre.
 - **RTN-47** Dans un jour de l'agenda global, les lignes sont regroupées par vivarium, par nom ; les paramètres à mesurer d'un vivarium sont sur une ligne.
-- **RTN-48** « Prévoir » depuis l'agenda global avec un vivarium dont l'utilisateur n'est ni propriétaire ni membre répond 404 ; avec un terrarium et un changement d'eau, est refusé ; réaliser une tâche depuis l'agenda global revient à l'agenda global.
+- **RTN-48** « Prévoir » depuis l'agenda global avec un vivarium dont l'utilisateur n'est ni propriétaire ni membre répond 404 ; avec un terrarium et un changement d'eau, est refusé ; réaliser une tâche ou faire un relevé depuis l'agenda global revient à l'agenda global, un relevé depuis la page « À faire » revient à cette page, et sans `from` au tableau de bord.
 - **RTN-49** Le nombre de requêtes de l'agenda global et d'une de ses tranches est le même avec 1 et 10 vivariums.
 - **RTN-50** Toute page connectée, rendue par le serveur (SSR), a dans sa barre latérale le groupe global (Accueil, Agenda), avec l'entrée active sur l'accueil et l'agenda ; le menu du sélecteur n'a plus « Tous les bacs ».
 
 ### Assistants
 - **RTN-33** `create_recurring_task` puis `list_recurring_tasks` renvoient la tâche avec sa récurrence, son récapitulatif, son échéance et sa marque ; `create_planned_entry` sans `dueOn` crée une prévision sans date.
-- **RTN-34** `update_recurring_task` et `update_planned_entry` refusent un changement de catégorie, un texte vide, un argument étranger à la catégorie et l'absence d'argument ; `update_planned_entry` refuse une date passée.
+- **RTN-34** `update_recurring_task` et `update_planned_entry` refusent un changement de catégorie, un texte vide, un argument étranger à la catégorie et l'absence d'argument autre que la catégorie ; `update_planned_entry` refuse une date passée.
 - **RTN-35** `create_log_entry` avec `recurringTaskId` crée une entrée liée ; avec `plannedEntryId`, il crée l'entrée et supprime la prévision ; avec les deux, ou avec une catégorie différente de celle de la tâche ou de la prévision, il est refusé.
 - **RTN-36** `list_vivariums` renvoie `dueTasks` dans l'ordre de la ligne « À faire », vide pour un vivarium archivé ; le nombre de requêtes de l'outil est le même avec 1 et 10 vivariums.
 - **RTN-37** Aucun outil ne supprime une tâche récurrente ni ne renonce à une entrée prévue.
 - **RTN-57** Une application connectée en lecture seule ne voit pas `create_recurring_task`, `update_recurring_task`, `create_planned_entry` ni `update_planned_entry`. Les sept outils de la routine renvoient « bac introuvable » pour un vivarium que l'utilisateur ne voit pas ; les quatre outils d'écriture, et `create_log_entry` avec `recurringTaskId` ou `plannedEntryId`, sont refusés sur un vivarium archivé sans rien modifier ; un `recurringTaskId` ou `plannedEntryId` qui n'est pas un UUID, d'un autre vivarium ou supprimé donne « tâche introuvable » ou « prévision introuvable ».
-- **RTN-45** `list_agenda` sans `vivariumId` renvoie l'agenda de tous les vivariums en service de l'utilisateur, chaque élément avec son vivarium, et aucun d'un vivarium archivé ; sans période, il renvoie ce qui est dû puis les jours de demain à aujourd'hui + 13, projections marquées `projected` ; une période de 93 jours, une période inversée ou qui commence hier est refusée dans la langue de l'utilisateur ; 92 jours sont acceptés.
+- **RTN-58** Une tâche « chaque mois, le 1er » qui commence le 31 décembre 9999 n'a ni échéance ni marque, et sa page « À faire » répond.
+- **RTN-45** `list_agenda` sans `vivariumId` renvoie l'agenda de tous les vivariums en service de l'utilisateur, chaque élément avec son vivarium, et aucun d'un vivarium archivé ; sans période, il renvoie ce qui est dû puis les jours de demain à aujourd'hui + 13, projections marquées `projected` ; une période de 93 jours, une période inversée ou qui commence hier est refusée dans la langue de l'utilisateur ; 92 jours sont acceptés, et une période qui finit le 31 décembre 9999 aussi. Un paramètre dû plus tard aujourd'hui est dans ce qui est dû, avec `status: null` et son `dueAt`.
 
 ### Langues
 - **RTN-38** Les libellés « À faire », « Prévoir », « Prévu », « Routine », « Une fois », « Régulièrement », « Fait », « Renoncer », « Sans date », « Aujourd'hui », « Demain », « Dans N jours », « En retard de N jours », « Voir », « Réalise », « Agenda », « Accueil », « Choisir un bac », « Bac », « Projection », « Cette semaine », « Semaine prochaine », « Plus tard », « N cette semaine », « Périmée dans N jours », « Dernière fois », « Jamais », « À partir du », « Jusqu'au », « Terminées », « Terminée le {date} », les rangs, les récapitulatifs, les confirmations et les notifications existent en `fr` et en `en`, accordés au nombre.

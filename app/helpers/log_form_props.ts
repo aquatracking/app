@@ -41,7 +41,7 @@ export function routineOptions(routine: VivariumRoutine | undefined, locale: str
  * the planned entries of the vivarium, for the "Completes" field
  * (docs/features/15-routine.md), read once, and not again by the partial
  * reload of the suggestions; by "routine" when the page already reads
- * it.
+ * it. None on an archived vivarium, which has no form.
  */
 export function logFormProps(
   { inertia, i18n }: Pick<HttpContext, 'inertia' | 'i18n'>,
@@ -51,16 +51,17 @@ export function logFormProps(
   routine?: () => Promise<VivariumRoutine | undefined>
 ) {
   let options: Promise<ReturnType<typeof routineOptions>> | undefined
-  const read =
-    routine ??
-    (async () => {
-      const [own] = await services.agenda.routines(
-        [vivarium],
-        { timezone: user.timezone, now: DateTime.now(), i18n },
-        { overviews: new Map() }
-      )
-      return own
-    })
+  const read = vivarium.isArchived
+    ? async () => undefined
+    : (routine ??
+      (async () => {
+        const [own] = await services.agenda.routines(
+          [vivarium],
+          { timezone: user.timezone, now: DateTime.now(), i18n },
+          { overviews: new Map() }
+        )
+        return own
+      }))
   const loadOptions = () => (options ??= read().then((own) => routineOptions(own, i18n.locale)))
 
   return {

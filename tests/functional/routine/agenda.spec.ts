@@ -10,7 +10,7 @@ import { fieldErrors, renderedPage } from '#tests/helpers/responses'
 import { countQueries } from '#tests/helpers/schedule'
 import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { postEntry, terrarium, vivariumWithLog } from '#tests/helpers/log'
-import { storeMeasures, vivariumTracking } from '#tests/helpers/measures'
+import { postReading, storeMeasures, vivariumTracking } from '#tests/helpers/measures'
 import {
   blocksInParagraphs,
   agendaSlice,
@@ -21,6 +21,7 @@ import {
   storeTask,
   tasksUrl,
   type ItemProps,
+  todoUrl,
 } from '#tests/helpers/routine'
 
 /**
@@ -160,7 +161,7 @@ test.group('Routine: global agenda', (group) => {
     assert.include(pageText(rendered), 'To measure Alpha pH, KH')
   })
 
-  test('RTN-48 planning from the global agenda follows the vivarium chosen, and completing comes back to it', async ({
+  test('RTN-48 planning from the global agenda follows the vivarium chosen, and completing or a reading comes back to it', async ({
     client,
     assert,
   }) => {
@@ -220,6 +221,24 @@ test.group('Routine: global agenda', (group) => {
       { from: 'agenda' }
     )
     done.assertHeader('location', '/agenda')
+
+    const { vivarium: tracked } = await vivariumTracking(['ph'], user)
+    const reading = { measuredAt: '2026-12-09T09:00', values: { ph: '7' } }
+    const fromAgenda = await postReading(client, user, tracked, reading, 'agenda')
+    fromAgenda.assertHeader('location', '/agenda')
+    const fromTodo = await postReading(
+      client,
+      user,
+      tracked,
+      { ...reading, measuredAt: '2026-12-09T10:00' },
+      'todo'
+    )
+    fromTodo.assertHeader('location', todoUrl(tracked))
+    const fromDashboard = await postReading(client, user, tracked, {
+      ...reading,
+      measuredAt: '2026-12-09T11:00',
+    })
+    fromDashboard.assertHeader('location', `/vivariums/${tracked.id}`)
   })
 
   test('RTN-49 the global agenda and a slice of it make the same number of queries with 1 and 10 vivariums', async ({

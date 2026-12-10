@@ -93,10 +93,11 @@ export function postReading(
   client: ApiClient,
   user: User,
   vivarium: Vivarium,
-  data: { measuredAt: string; values: Record<string, string | null> }
+  data: { measuredAt: string; values: Record<string, string | null> },
+  from?: 'todo' | 'agenda'
 ) {
   return client
-    .post(`/vivariums/${vivarium.id}/readings`)
+    .post(`/vivariums/${vivarium.id}/readings${from ? `?from=${from}` : ''}`)
     .withInertia()
     .header('referer', `/vivariums/${vivarium.id}`)
     .json(data)

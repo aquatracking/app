@@ -1,5 +1,7 @@
 import { DateTime } from 'luxon'
 import { test } from '@japa/runner'
+import { UserFactory } from '#database/factories/user_factory'
+import LogEntry from '#models/log_entry'
 import PlannedEntry from '#models/planned_entry'
 import RecurringTask from '#models/recurring_task'
 import limiter from '@adonisjs/limiter/services/main'
@@ -196,6 +198,13 @@ test.group('Routine: the "To do" page', (group) => {
         { category: 'pruning', occurredAt: '2026-12-09T09:00', recurringTaskId: task.id },
         { from: 'todo' }
       ),
+      await postEntry(
+        client,
+        user,
+        vivarium,
+        { category: 'pruning', occurredAt: '2026-12-09T09:00', plannedEntryId: planned.id },
+        { from: 'todo' }
+      ),
     ]) {
       response.assertFlashMessage('notification', {
         type: 'error',
@@ -204,8 +213,11 @@ test.group('Routine: the "To do" page', (group) => {
     }
     assert.lengthOf(await RecurringTask.query().where('vivarium_id', vivarium.id), 1)
     assert.lengthOf(await PlannedEntry.query().where('vivarium_id', vivarium.id), 1)
+    assert.lengthOf(await LogEntry.query().where('vivarium_id', vivarium.id), 0)
     await task.refresh()
     assert.isNull(task.comment)
+    await planned.refresh()
+    assert.isNull(planned.comment)
   })
 
   test('RTN-40 a task done shows on its due date, with "Done" once a linked entry would count, then its projections', async ({
@@ -237,7 +249,6 @@ test.group('Routine: the "To do" page', (group) => {
     assert.isTrue(lineOf(props, '2026-12-13')!.task!.canComplete)
 
     await storeLinked(vivarium, task, '2026-11-29T10:00:00Z')
-    const { default: LogEntry } = await import('#models/log_entry')
     await LogEntry.query()
       .where('recurring_task_id', task.id)
       .where('occurred_at', '>', '2026-12-01')
@@ -338,18 +349,20 @@ test.group('Routine: the "To do" page', (group) => {
     assert.equal((due.inertiaProps.agendaDue as ItemProps[])[0].measure!.staleInDays, 10)
     assert.include(pageText(await client.get(todoUrl(vivarium)).loginAs(user)), 'Stale in 10 days')
 
-    const later = await vivariumTracking(['ph'], user)
+    const paris = await UserFactory.merge({ timezone: 'Europe/Paris' }).create()
+    const later = await vivariumTracking(['ph', 'kh'], paris)
     await storeMeasures(later.vivarium, '2026-11-25T19:00:00Z', { ph: 7 })
-    const today = await todoPage(client, user, later.vivarium)
-    assert.deepEqual(dueOf(today.inertiaProps), ['measure ph null'])
+    await storeMeasures(later.vivarium, before(20), { kh: 6 })
+    const today = await todoPage(client, paris, later.vivarium)
+    assert.deepEqual(dueOf(today.inertiaProps), ['measure kh due', 'measure ph null'])
     assert.equal(
-      (today.inertiaProps.agendaDue as ItemProps[])[0].measure!.dueAt,
+      (today.inertiaProps.agendaDue as ItemProps[])[1].measure!.dueAt,
       '2026-12-09T19:00:00Z'
     )
     assert.deepEqual(daysOf(today.inertiaProps), [])
     assert.include(
-      pageText(await client.get(todoUrl(later.vivarium)).loginAs(user)),
-      'To measure from 7:00 PM'
+      pageText(await client.get(todoUrl(later.vivarium)).loginAs(paris)),
+      'To measure from 8:00 PM'
     )
   })
 

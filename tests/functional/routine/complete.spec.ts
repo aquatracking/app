@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon'
 import { test } from '@japa/runner'
 import db from '@adonisjs/lucid/services/db'
 import LogEntry from '#models/log_entry'
@@ -253,7 +254,7 @@ test.group('Routine: completing', (group) => {
     assert.equal(await stateOf(client, user, vivarium, task.id), before)
   })
 
-  test('RTN-22 the pages with the form of a log entry receive the tasks and planned entries of the vivarium only, each planned entry with its mark', async ({
+  test('RTN-22 the pages with the form of a log entry receive the tasks and planned entries of the vivarium only, each planned entry with its mark, none when archived', async ({
     client,
     assert,
   }) => {
@@ -305,6 +306,18 @@ test.group('Routine: completing', (group) => {
         ],
         url
       )
+    }
+
+    await vivarium.merge({ archivedAt: DateTime.now() }).save()
+    for (const url of [
+      logUrl(vivarium),
+      `/vivariums/${vivarium.id}`,
+      `/vivariums/${vivarium.id}/charts/ph`,
+      `/vivariums/${vivarium.id}/todo`,
+    ]) {
+      const response = await client.get(url).withInertia().loginAs(user)
+      assert.deepEqual(response.inertiaProps.recurringTaskOptions, [], url)
+      assert.deepEqual(response.inertiaProps.plannedEntryOptions, [], url)
     }
   })
 

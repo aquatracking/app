@@ -69,13 +69,14 @@ export function registerListAgenda(server: McpServer, context: AssistantContext)
           )
         }
 
-        const vivariums = vivariumId
-          ? [await findVivarium(context, vivariumId, 'view')].filter(
-              (vivarium) => !vivarium.isArchived
-            )
-          : await Vivarium.query()
-              .withScopes((scopes) => scopes.accessibleBy(context.app.user))
-              .withScopes((scopes) => scopes.active())
+        const vivariums =
+          vivariumId !== undefined
+            ? [await findVivarium(context, vivariumId, 'view')].filter(
+                (vivarium) => !vivarium.isArchived
+              )
+            : await Vivarium.query()
+                .withScopes((scopes) => scopes.accessibleBy(context.app.user))
+                .withScopes((scopes) => scopes.active())
         const routines = await agenda.routines(vivariums, viewer, { until: end })
         /**
          * Plain objects: the serializer of the tools does not resolve a

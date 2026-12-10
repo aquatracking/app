@@ -91,8 +91,9 @@ export function plannedEntryNotFound(context: AssistantContext) {
 
 /**
  * The checks of an update shared with update_log_entry
- * (docs/features/13-log.md): at least one argument, a dose with its
- * unit, no text emptied, and the category kept.
+ * (docs/features/13-log.md): at least one argument besides the category,
+ * which cannot change, a dose with its unit, no text emptied, and the
+ * category kept.
  */
 export function checkChanges(
   context: AssistantContext,
@@ -100,11 +101,13 @@ export function checkChanges(
   category: string
 ) {
   const { i18n } = context
-  if (Object.values(changes).every((value) => value === undefined)) {
-    throw new ToolRefusal('E_NOTHING_TO_UPDATE', i18n.t('assistant.errors.log_nothing_to_update'))
-  }
   if (changes.category !== undefined && changes.category !== category) {
     throw new ToolRefusal('E_ROUTINE_CATEGORY', i18n.t('assistant.errors.routine_category'))
+  }
+  if (
+    Object.entries(changes).every(([field, value]) => field === 'category' || value === undefined)
+  ) {
+    throw new ToolRefusal('E_NOTHING_TO_UPDATE', i18n.t('assistant.errors.log_nothing_to_update'))
   }
   if ((changes.dose === undefined) !== (changes.doseUnit === undefined)) {
     throw new ToolRefusal('E_DOSE_WITH_UNIT', i18n.t('assistant.errors.log_dose_with_unit'))

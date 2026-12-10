@@ -220,6 +220,27 @@ test.group('Routine: due dates and marks', (group) => {
     assert.equal(await stateOf(client, user, vivarium, task.id), '2027-01-01 upcoming:23')
   })
 
+  test('RTN-58 a task whose dates all fall after 9999 has no due date, and its pages answer', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    freezeNow('2026-12-09T12:00:00Z')
+    await storeTask(
+      vivarium,
+      { category: 'top_off' },
+      { frequency: 'month', monthDay: 1, startsOn: '9999-12-31' }
+    )
+
+    const response = await todoPage(client, user, vivarium)
+
+    assert.deepEqual(dueOf(response.inertiaProps), [])
+    assert.deepEqual(daysOf(response.inertiaProps), [])
+    const [task] = await tasksOf(client, user, vivarium)
+    assert.isNull(task.mark)
+    assert.isFalse(task.canComplete)
+  })
+
   test('RTN-53 the agenda projects no date after the end of a task', async ({ client, assert }) => {
     const { user, vivarium } = await vivariumWithLog()
     freezeNow('2026-12-09T12:00:00Z')

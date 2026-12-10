@@ -66,6 +66,12 @@ const returnTo = { from: 'agenda' } as const
 const vivariumOf = (id: string) => props.vivariums.find((vivarium) => vivarium.id === id)!
 const categoriesOf = (vivarium: Data.Vivarium.Variants['forAgenda']) =>
   props.logCategories.filter(({ code }) => vivarium.categoryCodes.includes(code))
+/**
+ * The fields of a reading of a vivarium, in the order of its tracked
+ * measures: the types are those of all the vivariums, in another order.
+ */
+const readingFieldsOf = (vivarium: Data.Vivarium.Variants['forAgenda']) =>
+  vivarium.readingCodes.flatMap((code) => props.measureTypes.filter((type) => type.code === code))
 
 /**
  * The suggestions of products, when read for this vivarium: otherwise
@@ -198,9 +204,7 @@ const readingOpen = computed({
         v-if="readingVivarium"
         v-model:open="readingOpen"
         :vivarium="readingVivarium"
-        :reading-fields="
-          props.measureTypes.filter(({ code }) => readingVivarium!.readingCodes.includes(code))
-        "
+        :reading-fields="readingFieldsOf(readingVivarium)"
         :categories="categoriesOf(readingVivarium)"
         :dose-units="props.doseUnits"
         :qs="returnTo"

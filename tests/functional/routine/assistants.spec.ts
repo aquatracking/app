@@ -147,12 +147,14 @@ test.group('Routine: assistants', (group) => {
         await update({ task: '  ' }),
         await update({ volumeLiters: 10 }),
         await update({}),
+        await update({ category: 'maintenance' }),
       ]
       assert.deepEqual(
         refusals.map(({ isError }) => isError),
-        [true, true, true, true],
+        [true, true, true, true, true],
         name
       )
+      assert.equal(refusals[4].text, 'Indiquez au moins un champ à modifier.')
       assert.equal(
         refusals[0].text,
         'La catégorie ne change pas : créez une autre tâche ou une autre prévision.'
@@ -183,7 +185,7 @@ test.group('Routine: assistants', (group) => {
     )
   })
 
-  test('RTN-35 create_log_entry with recurringTaskId links the entry, with plannedEntryId replaces the planned entry, and refuses both or another category', async ({
+  test('RTN-35 create_log_entry with recurringTaskId links the entry, with plannedEntryId replaces the planned entry, and refuses both or another category; update_log_entry links an entry', async ({
     client,
     assert,
   }) => {
@@ -233,6 +235,44 @@ test.group('Routine: assistants', (group) => {
     assert.isFalse(replaced.isError, replaced.text)
     assert.isNull(await PlannedEntry.find(entry.id))
     assert.lengthOf(await LogEntry.all(), 2)
+
+    /**
+     * update_log_entry links an entry and keeps the link when omitted; it
+     * refuses a task of another category, and finds none of another
+     * vivarium or with an id that is not one.
+     */
+    const unlinked = await create({ category: 'water_change', volumeLiters: 10 })
+    const update = (args: Record<string, unknown>) =>
+      callTool(client, token, 'update_log_entry', {
+        vivariumId: vivarium.id,
+        entryId: unlinked.data.id,
+        ...args,
+      })
+    const pruning = await storeTask(
+      vivarium,
+      { category: 'pruning' },
+      { frequency: 'week', weekdays: [3], startsOn: '2026-12-01' }
+    )
+    const { vivarium: other } = await vivariumWithLog({}, user)
+    const foreign = await storeTask(
+      other,
+      { category: 'water_change' },
+      { frequency: 'week', weekdays: [3], startsOn: '2026-12-01' }
+    )
+    const otherCategory = await update({ recurringTaskId: pruning.id })
+    assert.isTrue(otherCategory.isError)
+    for (const recurringTaskId of [foreign.id, 'not-an-id']) {
+      const refused = await update({ recurringTaskId })
+      assert.equal(refused.text, 'Task not found.', recurringTaskId)
+    }
+    const before = await LogEntry.findOrFail(unlinked.data.id)
+    assert.isNull(before.recurringTaskId)
+    const link = await update({ recurringTaskId: task.id })
+    assert.isFalse(link.isError, link.text)
+    const kept = await update({ volumeLiters: 12 })
+    assert.isFalse(kept.isError, kept.text)
+    const after = await LogEntry.findOrFail(unlinked.data.id)
+    assert.equal(after.recurringTaskId, task.id)
   })
 
   test('RTN-36 list_vivariums returns dueTasks in the order of the "To do" line, empty when archived, with a constant number of queries', async ({
@@ -311,7 +351,7 @@ test.group('Routine: assistants', (group) => {
     )
   })
 
-  test('RTN-45 list_agenda without vivariumId lists the vivariums in service, what is due then the days to today + 13, and checks its period in the language of the user', async ({
+  test('RTN-45 list_agenda without vivariumId lists the vivariums in service, what is due then the days to today + 13, up to the last day of 9999, and checks its period in the language of the user', async ({
     client,
     assert,
   }) => {
@@ -334,6 +374,9 @@ test.group('Routine: assistants', (group) => {
     const { vivarium: measured } = await vivariumTracking(['ph'], user)
     await measured.merge({ name: 'Measured' }).save()
     await storeMeasures(measured, '2026-11-29T12:00:00Z', { ph: 7 })
+    const { vivarium: dueLater } = await vivariumTracking(['kh'], user)
+    await dueLater.merge({ name: 'Later' }).save()
+    await storeMeasures(dueLater, '2026-11-25T19:00:00Z', { kh: 6 })
     const agenda = (args: Record<string, unknown> = {}) =>
       callTool(client, token, 'list_agenda', args)
     type Item = {
@@ -343,17 +386,26 @@ test.group('Routine: assistants', (group) => {
       recurringTask?: { title: string }
       plannedEntry?: { title: string }
       codes?: string[]
+      code?: string
+      status?: string | null
+      dueAt?: { utc: string; local: string }
     }
     const label = (item: Item) =>
       `${item.vivariumName} ${item.kind}${item.projected ? ' projected' : ''} ${
-        item.recurringTask?.title ?? item.plannedEntry?.title ?? item.codes?.join(',')
+        item.recurringTask?.title ??
+        item.plannedEntry?.title ??
+        item.codes?.join(',') ??
+        `${item.code} ${item.status} ${item.dueAt?.local}`
       }`
 
     const { data } = await agenda()
 
     assert.equal(data.from, '2026-12-09')
     assert.equal(data.to, '2026-12-22')
-    assert.deepEqual((data.due as Item[]).map(label), ['Own planned Taille'])
+    assert.deepEqual((data.due as Item[]).map(label), [
+      'Own planned Taille',
+      'Later measure kh null 2026-12-09T19:00',
+    ])
     assert.deepEqual(
       (data.days as { date: string; items: Item[] }[]).map(
         ({ date, items }) => `${date}: ${items.map(label).join(' | ')}`
@@ -378,6 +430,11 @@ test.group('Routine: assistants', (group) => {
     assert.isFalse(quarter.isError, quarter.text)
     const inverted = await agenda({ from: '2026-12-12', to: '2026-12-10' })
     assert.isTrue(inverted.isError)
+    const lastDays = await agenda({ from: '9999-12-25', to: '9999-12-31' })
+    assert.deepEqual(
+      lastDays.data.days.map(({ date }: { date: string }) => date),
+      ['9999-12-26']
+    )
     const yesterday = await agenda({ from: '2026-12-08' })
     assert.equal(
       yesterday.text,
@@ -417,6 +474,8 @@ test.group('Routine: assistants', (group) => {
       const result = await callTool(client, token, name, { vivariumId: foreign.id, ...args })
       assert.equal(result.text, 'Tank not found.', name)
     }
+    const empty = await callTool(client, token, 'list_agenda', { vivariumId: '' })
+    assert.equal(empty.text, 'Tank not found.')
 
     const { vivarium: archived } = await vivariumWithLog({}, user)
     const task = await storeTask(

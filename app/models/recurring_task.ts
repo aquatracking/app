@@ -125,15 +125,23 @@ function* candidates(recurrence: Recurrence, start: DateTime, lower: DateTime) {
 }
 
 /**
+ * Last year of a local date: after it, a date is written "+010000-…",
+ * which sorts before "9999-…" as a text, so a loop bounded by a text
+ * comparison would never end.
+ */
+const LAST_YEAR = 9999
+
+/**
  * The dates of the recurrence from a local date on, included, within the
- * period, in order: endless without an end date.
+ * period, in order: endless without an end date, up to the last year of
+ * a local date.
  */
 export function* occurrences(recurrence: Recurrence, period: Period, from: string) {
   const start = calendar(period.startsOn)
   const end = period.endsOn === null ? null : calendar(period.endsOn)
   const lower = DateTime.max(calendar(from), start)
   for (const date of candidates(recurrence, start, lower)) {
-    if (end && date > end) {
+    if ((end && date > end) || date.year > LAST_YEAR) {
       return
     }
     if (date >= lower) {
