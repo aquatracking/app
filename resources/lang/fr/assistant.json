@@ -12,6 +12,11 @@
     "log_entry_not_found": "Entrée du journal introuvable.",
     "log_nothing_to_update": "Indiquez au moins un champ à modifier.",
     "log_dose_with_unit": "Indiquez la dose et son unité ensemble.",
-    "log_empty_text": "{field} : ce champ ne peut pas être vidé par un assistant."
+    "log_empty_text": "{field} : ce champ ne peut pas être vidé par un assistant.",
+    "recurring_task_not_found": "Tâche introuvable.",
+    "planned_entry_not_found": "Prévision introuvable.",
+    "routine_category": "La catégorie ne change pas : créez une autre tâche ou une autre prévision.",
+    "agenda_past": "La période ne peut pas commencer avant aujourd'hui : le passé est dans le journal (list_log_entries).",
+    "agenda_too_long": "La période ne peut pas dépasser {days} jours."
   }
 }

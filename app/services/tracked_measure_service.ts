@@ -6,6 +6,7 @@ import type Vivarium from '#models/vivarium'
 import MeasureType from '#models/measure_type'
 import TrackedMeasure, {
   dueOf,
+  type DueStatus,
   targetStatus,
   type Schedule,
   type TargetRange,
@@ -26,6 +27,23 @@ export interface MeasureOverview {
   statusCounts: { alert: number; watch: number }
   staleTypes: string[]
   dueTypes: string[]
+  /**
+   * The tracked measures that have a duration, in their order, with their
+   * level and when they are to be measured again and become stale: the
+   * agenda and its days (docs/features/15-routine.md).
+   */
+  scheduled: ScheduledMeasure[]
+}
+
+/**
+ * A tracked measure with a duration, at the instant of the overview.
+ */
+export interface ScheduledMeasure {
+  code: string
+  dueStatus: DueStatus | null
+  dueAt: DateTime | null
+  staleAt: DateTime | null
+  lastMeasuredAt: DateTime | null
 }
 
 type RangesAndSchedule = TargetRange & Schedule
@@ -193,7 +211,7 @@ export class TrackedMeasureService {
     const overviews = new Map<string, MeasureOverview>(
       vivariums.map(({ id }) => [
         id,
-        { statusCounts: { alert: 0, watch: 0 }, staleTypes: [], dueTypes: [] },
+        { statusCounts: { alert: 0, watch: 0 }, staleTypes: [], dueTypes: [], scheduled: [] },
       ])
     )
     const inService = vivariums.filter((vivarium) => !vivarium.isArchived)
@@ -258,11 +276,20 @@ export class TrackedMeasureService {
       if (status === 'alert' || status === 'watch') {
         overview.statusCounts[status]++
       }
-      const { dueStatus } = dueOf(
-        row,
-        row.measured_at ? DateTime.fromJSDate(row.measured_at) : null,
-        now
-      )
+      const lastMeasuredAt = row.measured_at ? DateTime.fromJSDate(row.measured_at).toUTC() : null
+      const { dueStatus, dueAt } = dueOf(row, lastMeasuredAt, now)
+      if (row.measureEveryDays !== null || row.staleAfterDays !== null) {
+        overview.scheduled.push({
+          code: row.code,
+          dueStatus,
+          dueAt,
+          staleAt:
+            lastMeasuredAt && row.staleAfterDays !== null
+              ? lastMeasuredAt.plus({ hours: 24 * row.staleAfterDays })
+              : null,
+          lastMeasuredAt,
+        })
+      }
       if (dueStatus === 'stale') {
         overview.staleTypes.push(row.code)
       } else if (dueStatus === 'due') {
@@ -270,21 +297,6 @@ export class TrackedMeasureService {
       }
     }
     return overviews
-  }
-
-  /**
-   * The vivariums of the "To do" list of the home page
-   * (docs/features/14-measure-schedule.md): those with a stale type or a
-   * type to measure, the ones with a stale type first, each group in the
-   * order given, by name.
-   */
-  todo(vivariums: Vivarium[], overviews: Map<string, MeasureOverview>) {
-    const withStale = (vivarium: Vivarium) => overviews.get(vivarium.id)!.staleTypes.length > 0
-    const withDue = (vivarium: Vivarium) => overviews.get(vivarium.id)!.dueTypes.length > 0
-    return [
-      ...vivariums.filter(withStale),
-      ...vivariums.filter((vivarium) => !withStale(vivarium) && withDue(vivarium)),
-    ]
   }
 
   /**

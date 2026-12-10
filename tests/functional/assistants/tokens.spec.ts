@@ -98,9 +98,12 @@ test.group('Assistants: tokens', (group) => {
     assert.deepEqual(await listTools(client, body.access_token), [
       'get_series',
       'get_vivarium',
+      'list_agenda',
       'list_log_entries',
       'list_log_suggestions',
+      'list_planned_entries',
       'list_readings',
+      'list_recurring_tasks',
       'list_vivariums',
     ])
   })

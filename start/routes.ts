@@ -107,6 +107,11 @@ router
      * There is no route to delete a vivarium.
      */
     router.get('/', [controllers.Vivariums, 'index'])
+    /**
+     * The global agenda (docs/features/15-routine.md): "?slice=" for the
+     * next 4 weeks.
+     */
+    router.get('/agenda', [controllers.Agenda, 'index'])
     router.get('/vivariums/archived', [controllers.Vivariums, 'archived'])
     router.get('/vivariums/create', [controllers.Vivariums, 'create'])
     router.post('/vivariums', [controllers.Vivariums, 'store'])
@@ -175,6 +180,28 @@ router
         router
           .delete('/log/:entryId', [controllers.LogEntries, 'destroy'])
           .where('entryId', router.matchers.uuid())
+
+        /**
+         * Routine and planned entries (docs/features/15-routine.md): the
+         * "To do" page, "?tab=" among its tabs and "?slice=" for the next
+         * 4 weeks of its agenda, the recurring tasks and the planned
+         * entries. Completing one is creating a log entry.
+         */
+        router.get('/todo', [controllers.Todo, 'index'])
+        router.post('/recurring-tasks', [controllers.RecurringTasks, 'store'])
+        router
+          .put('/recurring-tasks/:taskId', [controllers.RecurringTasks, 'update'])
+          .where('taskId', router.matchers.uuid())
+        router
+          .delete('/recurring-tasks/:taskId', [controllers.RecurringTasks, 'destroy'])
+          .where('taskId', router.matchers.uuid())
+        router.post('/planned-entries', [controllers.PlannedEntries, 'store'])
+        router
+          .put('/planned-entries/:plannedEntryId', [controllers.PlannedEntries, 'update'])
+          .where('plannedEntryId', router.matchers.uuid())
+        router
+          .delete('/planned-entries/:plannedEntryId', [controllers.PlannedEntries, 'destroy'])
+          .where('plannedEntryId', router.matchers.uuid())
 
         /**
          * Charts (docs/features/07-charts.md), "?range=" among the

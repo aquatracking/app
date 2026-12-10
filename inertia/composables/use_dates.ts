@@ -37,6 +37,13 @@ export function useDates() {
     }).format(new Date(iso))
   }
 
+  function formatTime(iso: string): string {
+    return new Intl.DateTimeFormat(page.props.locale, {
+      timeStyle: 'short',
+      timeZone: page.props.timezone,
+    }).format(new Date(iso))
+  }
+
   /**
    * "3 days ago", "in 2 hours": the largest unit that fits, from now
    * (useNow): the server rendering and the hydration agree, then it
@@ -53,5 +60,5 @@ export function useDates() {
     return format.format(0, 'minute')
   }
 
-  return { formatDate, formatDateTime, formatRelative }
+  return { formatDate, formatDateTime, formatTime, formatRelative }
 }

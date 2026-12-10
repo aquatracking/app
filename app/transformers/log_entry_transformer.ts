@@ -29,7 +29,8 @@ export default class LogEntryTransformer extends BaseTransformer<LogEntry> {
    * time of the viewer as a "datetime-local" field expects it. The page
    * groups the entries by the day of the latter.
    *
-   * "waterChangePercent": LogEntry.waterChangePercent. "author" is null
+   * "waterChangePercent": LogEntry.waterChangePercent. "recurringTaskId":
+   * the recurring task it completes (docs/features/15-routine.md). "author" is null
    * when it is not shown: on a vivarium without member, the entries of the
    * viewer. Its name is null once the account is deleted.
    */
@@ -46,6 +47,7 @@ export default class LogEntryTransformer extends BaseTransformer<LogEntry> {
         'doseUnit',
         'task',
         'comment',
+        'recurringTaskId',
       ]),
       occurredAt: iso(occurredAt),
       localOccurredAt: occurredAt.setZone(this.viewer.timezone).toFormat("yyyy-MM-dd'T'HH:mm"),

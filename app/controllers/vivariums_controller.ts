@@ -7,6 +7,7 @@ import { VivariumService } from '#services/vivarium_service'
 import { ReadingService } from '#services/reading_service'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
 import { LogEntryService } from '#services/log_entry_service'
+import { AgendaService } from '#services/agenda_service'
 import { logFormProps } from '#helpers/log_form_props'
 import TileTransformer from '#transformers/tile_transformer'
 import { MeasureSeriesService } from '#services/measure_series_service'
@@ -28,24 +29,30 @@ export default class VivariumsController {
     protected readingService: ReadingService,
     protected vivariumService: VivariumService,
     protected trackedMeasureService: TrackedMeasureService,
-    protected logEntryService: LogEntryService
+    protected logEntryService: LogEntryService,
+    protected agendaService: AgendaService
   ) {}
 
   /**
    * Home page: the vivariums in service the user owns or is a member of,
    * by name, each with the number of its tracked measures out of limits
    * and to watch (docs/features/10-target-ranges.md,
-   * docs/features/11-sharing.md), stale and to measure, and above them
-   * the "To do" list of those that have some
-   * (docs/features/14-measure-schedule.md). The levels of the list and of
-   * the cards are computed at the same instant.
+   * docs/features/11-sharing.md), stale and to measure, and its tasks
+   * and planned entries due, and above them the "To do" list of those
+   * that have some (docs/features/14-measure-schedule.md,
+   * docs/features/15-routine.md). The levels and the due dates of the
+   * list and of the cards are computed at the same instant, in a
+   * constant number of queries.
    */
-  async index({ auth, inertia }: HttpContext) {
+  async index({ auth, inertia, i18n }: HttpContext) {
     const user = auth.getUserOrFail()
+    const viewer = { timezone: user.timezone, now: DateTime.now(), i18n }
     const vivariums = await this.forCards(user).withScopes((scopes) => scopes.active())
-    const overviews = await this.trackedMeasureService.overviews(vivariums, DateTime.now())
+    const overviews = await this.trackedMeasureService.overviews(vivariums, viewer.now)
+    const routines = await this.agendaService.overviews(vivariums, viewer, overviews)
     for (const vivarium of vivariums) {
       vivarium.$extras.measureOverview = overviews.get(vivarium.id)
+      vivarium.$extras.routineOverview = routines.get(vivarium.id)
     }
     const archived = await Vivarium.query()
       .withScopes((scopes) => scopes.accessibleBy(user))
@@ -55,7 +62,7 @@ export default class VivariumsController {
     return inertia.render('vivariums/index', {
       vivariums: VivariumTransformer.transform(vivariums, user).useVariant('forCard'),
       todo: VivariumTransformer.transform(
-        this.trackedMeasureService.todo(vivariums, overviews),
+        this.agendaService.todo(vivariums, overviews, routines),
         user
       ).useVariant('forTodo'),
       hasArchived: archived !== null,
@@ -102,7 +109,7 @@ export default class VivariumsController {
    */
   @inject()
   async show(
-    { params, auth, bouncer, inertia }: HttpContext,
+    { params, auth, bouncer, inertia, i18n }: HttpContext,
     measureSeriesService: MeasureSeriesService
   ) {
     const vivarium = await Vivarium.query()
@@ -121,7 +128,12 @@ export default class VivariumsController {
           await measureSeriesService.tiles(vivarium, { timezone: user.timezone, now })
         ),
       readingFields: MeasureTypeDefinitionTransformer.transform(fields),
-      ...logFormProps(inertia, this.logEntryService, user, vivarium),
+      ...logFormProps(
+        { inertia, i18n },
+        { log: this.logEntryService, agenda: this.agendaService },
+        user,
+        vivarium
+      ),
     })
   }
 

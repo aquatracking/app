@@ -41,7 +41,7 @@ function categoryOf(field: FieldContext) {
  */
 const allowedForKind = vine.createRule((value, _, field) => {
   const category = findLogCategory(value)
-  if (category && !category.kinds.includes((field.meta as Meta).kind)) {
+  if (category && !category.kinds.includes((field.meta as { kind: VivariumKind }).kind)) {
     field.report(
       'The {{ field }} field does not apply to this kind of vivarium',
       'logCategory.kind',
@@ -95,15 +95,76 @@ const nameField = (name: LogField) =>
   vine.string().trim().use(ownedByCategory(name)).minLength(1).maxLength(100)
 
 /**
+ * The fields of a category and the comment, with the rules of the log
+ * (docs/features/13-log.md): a field of another category is refused when
+ * filled, an empty field is absent, a dose goes with its unit, and the
+ * comment of a note is required. "required" adds the fields a category
+ * requires: an entry has them, a template may not
+ * (docs/features/15-routine.md).
+ */
+export function entryFields(required: boolean) {
+  const byCategory = (name: LogField) => (field: FieldContext) =>
+    required && requiredByCategory(name)(field)
+  return {
+    category: vine.enum(LOG_CATEGORIES).use(allowedForKind()),
+    volumeLiters: quantityField('volumeLiters', VOLUME_MAX)
+      .optional()
+      .requiredWhen(byCategory('volumeLiters')),
+    productName: nameField('productName').optional().requiredWhen(byCategory('productName')),
+    /**
+     * Dose and unit go together: both or none.
+     */
+    dose: quantityField('dose', DOSE_MAX).optional().requiredWhen(requiredWith('dose', 'doseUnit')),
+    doseUnit: vine
+      .enum(DOSE_UNITS)
+      .use(ownedByCategory('doseUnit'))
+      .optional()
+      .requiredWhen(requiredWith('doseUnit', 'dose')),
+    task: nameField('task').optional().requiredWhen(byCategory('task')),
+    comment: vine
+      .string()
+      .trim()
+      .minLength(1)
+      .maxLength(2000)
+      .optional()
+      .requiredWhen((field) => categoryOf(field)?.comment === 'required'),
+  }
+}
+
+/**
+ * Refuses a planned entry chosen when an entry is edited, which only
+ * completes a recurring task, and a planned entry chosen with a recurring
+ * task (docs/features/15-routine.md).
+ */
+const plannedEntryAllowed = vine.createRule((_, __, field) => {
+  if ((field.meta as Meta).editedOccurredAt !== null) {
+    field.report('The {{ field }} field is only for a new entry', 'plannedEntry.edited', field)
+    return
+  }
+  const task = field.parent.recurringTaskId
+  if (task !== undefined && task !== null && task !== '') {
+    field.report(
+      'The {{ field }} field cannot be sent with a recurring task',
+      'plannedEntry.withTask',
+      field
+    )
+  }
+})
+
+/**
  * An entry of the log, new or edited (docs/features/13-log.md): its
  * category, its local date and time, turned into an instant, the fields
  * of its category and its comment. A field of another category is
  * refused when filled; an empty field is absent. Truncating to the minute
  * is left to LogEntryService. An edited entry whose local date and time
  * are unchanged keeps its instant, which is not checked again.
+ *
+ * The recurring task it completes, or, for a new entry, the planned entry
+ * it completes (docs/features/15-routine.md): LogEntryService checks
+ * under lock that they exist on the vivarium, in the category.
  */
 export const logEntryValidator = vine.withMetaData<Meta>().create({
-  category: vine.enum(LOG_CATEGORIES).use(allowedForKind()),
+  ...entryFields(true),
   occurredAt: vine
     .string()
     .trim()
@@ -119,27 +180,8 @@ export const logEntryValidator = vine.withMetaData<Meta>().create({
       const meta = field.meta as Meta
       return resolveLocalDateTime(value, meta.timezone, meta.editedOccurredAt)!
     }),
-  volumeLiters: quantityField('volumeLiters', VOLUME_MAX)
-    .optional()
-    .requiredWhen(requiredByCategory('volumeLiters')),
-  productName: nameField('productName').optional().requiredWhen(requiredByCategory('productName')),
-  /**
-   * Dose and unit go together: both or none.
-   */
-  dose: quantityField('dose', DOSE_MAX).optional().requiredWhen(requiredWith('dose', 'doseUnit')),
-  doseUnit: vine
-    .enum(DOSE_UNITS)
-    .use(ownedByCategory('doseUnit'))
-    .optional()
-    .requiredWhen(requiredWith('doseUnit', 'dose')),
-  task: nameField('task').optional().requiredWhen(requiredByCategory('task')),
-  comment: vine
-    .string()
-    .trim()
-    .minLength(1)
-    .maxLength(2000)
-    .optional()
-    .requiredWhen((field) => categoryOf(field)?.comment === 'required'),
+  recurringTaskId: vine.string().uuid().optional(),
+  plannedEntryId: vine.string().uuid().use(plannedEntryAllowed()).optional(),
 })
 
 export type LogEntryData = Infer<typeof logEntryValidator>

@@ -40,6 +40,12 @@ const props = defineProps<{
   doseUnits: string[]
   productSuggestions?: Data.LogProductSuggestion[]
   taskSuggestions?: string[]
+  /**
+   * Options of the "Completes" field of the form of a log entry, read by
+   * it from the page (docs/features/15-routine.md).
+   */
+  recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
+  plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()

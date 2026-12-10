@@ -134,11 +134,11 @@ test.group('Measure schedule: languages', (group) => {
     }
 
     assert.include(seen.fr.home, 'À faire')
-    assert.include(seen.fr.home, 'périmées : Température, NO₃ · à mesurer : pH Relevé')
+    assert.include(seen.fr.home, 'périmées : Température, NO₃ à mesurer : pH Relevé')
     assert.include(seen.fr.home, '2 périmées')
     assert.include(seen.fr.home, '1 à mesurer')
     assert.include(seen.en.home, 'To do')
-    assert.include(seen.en.home, 'stale: Temperature, NO₃ · due: pH Reading')
+    assert.include(seen.en.home, 'stale: Temperature, NO₃ due: pH Reading')
     assert.include(seen.en.home, '2 stale')
     assert.include(seen.en.home, '1 due')
 

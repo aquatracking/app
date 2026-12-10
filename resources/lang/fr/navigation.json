@@ -3,12 +3,14 @@
   "breadcrumb": "Fil d'Ariane",
   "vivariums": "Bacs",
   "choose_vivarium": "Choisir un bac",
-  "all_vivariums": "Tous les bacs",
   "archived": "Archivé",
   "sections": {
     "dashboard": "Tableau de bord",
+    "todo": "À faire",
     "settings": "Réglages"
   },
   "menu": "Menu de navigation",
-  "more_actions": "Plus d'actions"
+  "more_actions": "Plus d'actions",
+  "home": "Accueil",
+  "agenda": "Agenda"
 }

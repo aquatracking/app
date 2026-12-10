@@ -43,6 +43,8 @@ export interface LogEntryInput {
   doseUnit?: string
   task?: string
   comment?: string
+  recurringTaskId?: string
+  plannedEntryId?: string
 }
 
 /**

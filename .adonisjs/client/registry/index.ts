@@ -182,6 +182,12 @@ const routes = {
     tokens: [[0,"/"]],
     types: placeholder as Registry['vivariums.index']['types'],
   },
+  'agenda.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/agenda',
+    tokens: [[0,"agenda"]],
+    types: placeholder as Registry['agenda.index']['types'],
+  },
   'vivariums.archived': {
     methods: ["GET","HEAD"],
     pattern: '/vivariums/archived',
@@ -331,6 +337,48 @@ const routes = {
     pattern: '/vivariums/:id/log/:entryId',
     tokens: [[0,"vivariums"],[1,"id"],[0,"log"],[1,"entryId"]],
     types: placeholder as Registry['log_entries.destroy']['types'],
+  },
+  'todo.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/vivariums/:id/todo',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"todo"]],
+    types: placeholder as Registry['todo.index']['types'],
+  },
+  'recurring_tasks.store': {
+    methods: ["POST"],
+    pattern: '/vivariums/:id/recurring-tasks',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"recurring-tasks"]],
+    types: placeholder as Registry['recurring_tasks.store']['types'],
+  },
+  'recurring_tasks.update': {
+    methods: ["PUT"],
+    pattern: '/vivariums/:id/recurring-tasks/:taskId',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"recurring-tasks"],[1,"taskId"]],
+    types: placeholder as Registry['recurring_tasks.update']['types'],
+  },
+  'recurring_tasks.destroy': {
+    methods: ["DELETE"],
+    pattern: '/vivariums/:id/recurring-tasks/:taskId',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"recurring-tasks"],[1,"taskId"]],
+    types: placeholder as Registry['recurring_tasks.destroy']['types'],
+  },
+  'planned_entries.store': {
+    methods: ["POST"],
+    pattern: '/vivariums/:id/planned-entries',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"planned-entries"]],
+    types: placeholder as Registry['planned_entries.store']['types'],
+  },
+  'planned_entries.update': {
+    methods: ["PUT"],
+    pattern: '/vivariums/:id/planned-entries/:plannedEntryId',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"planned-entries"],[1,"plannedEntryId"]],
+    types: placeholder as Registry['planned_entries.update']['types'],
+  },
+  'planned_entries.destroy': {
+    methods: ["DELETE"],
+    pattern: '/vivariums/:id/planned-entries/:plannedEntryId',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"planned-entries"],[1,"plannedEntryId"]],
+    types: placeholder as Registry['planned_entries.destroy']['types'],
   },
   'charts.show': {
     methods: ["GET","HEAD"],

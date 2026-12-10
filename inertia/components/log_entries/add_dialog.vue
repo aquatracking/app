@@ -35,11 +35,18 @@ const props = defineProps<{
    */
   initialCategory?: string | null
   /**
-   * Filter of the log to go back to.
+   * Filter of the log, or page of the routine (docs/features/15-routine.md),
+   * to go back to.
    */
   qs?: Record<string, string | number>
   productSuggestions?: Data.LogProductSuggestion[]
   taskSuggestions?: string[]
+  suggestionsQuery?: Record<string, string>
+  /**
+   * Opened by the page ("Reading" of a line of the "To do" page), without
+   * a button of its own.
+   */
+  withoutTrigger?: boolean
 }>()
 const open = defineModel<boolean>('open', { default: false })
 
@@ -73,7 +80,7 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
 
 <template>
   <ResponsiveDialog v-model:open="open" :title="label">
-    <template #trigger>
+    <template v-if="!props.withoutTrigger" #trigger>
       <Button
         class="fixed right-4 bottom-4 z-40 h-12 rounded-full px-5 shadow-lg md:static md:h-8 md:rounded-lg md:px-2.5 md:shadow-none"
       >
@@ -89,6 +96,7 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
           v-model:measured-at="occurredAt"
           :vivarium="props.vivarium"
           :fields="props.readingFields"
+          :qs="props.qs"
           @success="open = false"
           @cancel="open = false"
         />
@@ -118,6 +126,7 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
         :qs="props.qs"
         :product-suggestions="props.productSuggestions"
         :task-suggestions="props.taskSuggestions"
+        :suggestions-query="props.suggestionsQuery"
         @success="open = false"
         @cancel="open = false"
       />

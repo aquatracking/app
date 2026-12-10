@@ -73,7 +73,7 @@ export class InvitationSchema extends BaseModel {
 }
 
 export class LogEntrySchema extends BaseModel {
-  static $columns = ['authorId', 'category', 'comment', 'createdAt', 'dose', 'doseUnit', 'id', 'occurredAt', 'productName', 'task', 'updatedAt', 'vivariumId', 'volumeLiters'] as const
+  static $columns = ['authorId', 'category', 'comment', 'createdAt', 'dose', 'doseUnit', 'id', 'occurredAt', 'productName', 'recurringTaskId', 'task', 'updatedAt', 'vivariumId', 'volumeLiters'] as const
   $columns = LogEntrySchema.$columns
   @column()
   declare authorId: string | null
@@ -93,6 +93,8 @@ export class LogEntrySchema extends BaseModel {
   declare occurredAt: DateTime
   @column()
   declare productName: string | null
+  @column()
+  declare recurringTaskId: string | null
   @column()
   declare task: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
@@ -183,6 +185,76 @@ export class PasswordResetTokenSchema extends BaseModel {
   declare updatedAt: DateTime
   @column()
   declare userId: string
+}
+
+export class PlannedEntrySchema extends BaseModel {
+  static $columns = ['category', 'comment', 'createdAt', 'dose', 'doseUnit', 'dueOn', 'id', 'productName', 'task', 'updatedAt', 'vivariumId', 'volumeLiters'] as const
+  $columns = PlannedEntrySchema.$columns
+  @column()
+  declare category: string
+  @column()
+  declare comment: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ consume: (value)=>value === null ? null : Number(value) })
+  declare dose: number | null
+  @column()
+  declare doseUnit: string | null
+  @column.date()
+  declare dueOn: DateTime | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare productName: string | null
+  @column()
+  declare task: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare vivariumId: string
+  @column({ consume: (value)=>value === null ? null : Number(value) })
+  declare volumeLiters: number | null
+}
+
+export class RecurringTaskSchema extends BaseModel {
+  static $columns = ['category', 'comment', 'createdAt', 'dose', 'doseUnit', 'endsOn', 'frequency', 'id', 'interval', 'monthDay', 'monthWeek', 'productName', 'startsOn', 'task', 'updatedAt', 'vivariumId', 'volumeLiters', 'weekdays'] as const
+  $columns = RecurringTaskSchema.$columns
+  @column()
+  declare category: string
+  @column()
+  declare comment: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ consume: (value)=>value === null ? null : Number(value) })
+  declare dose: number | null
+  @column()
+  declare doseUnit: string | null
+  @column.date()
+  declare endsOn: DateTime | null
+  @column()
+  declare frequency: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare interval: number
+  @column()
+  declare monthDay: number | null
+  @column()
+  declare monthWeek: number | null
+  @column()
+  declare productName: string | null
+  @column.date()
+  declare startsOn: DateTime
+  @column()
+  declare task: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare vivariumId: string
+  @column({ consume: (value)=>value === null ? null : Number(value) })
+  declare volumeLiters: number | null
+  @column()
+  declare weekdays: number[] | null
 }
 
 export class TrackedMeasureSchema extends BaseModel {

@@ -5,6 +5,10 @@ import type Vivarium from '#models/vivarium'
 import db from '@adonisjs/lucid/services/db'
 import { errors as lucidErrors } from '@adonisjs/lucid'
 import type { LogEntryData } from '#validators/log_entry'
+import RecurringTask from '#models/recurring_task'
+import PlannedEntry from '#models/planned_entry'
+import RoutineLinkException from '#exceptions/routine_link_exception'
+import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import { logCategoriesFor, type DoseUnit, type LogCategory } from '#catalog/log_categories'
 
 /**
@@ -143,35 +147,129 @@ export class LogEntryService {
    * Creates an entry at its instant truncated to the minute, with the
    * user as its author. Nothing is unique: two entries may share an
    * instant and a category.
+   *
+   * Linked to the recurring task it completes, or completing a planned
+   * entry, which is deleted in the same transaction
+   * (docs/features/15-routine.md): both are read under lock, after the
+   * vivarium.
+   *
+   * @throws RoutineLinkException when the task or the planned entry is
+   * not of the vivarium, not of the category of the entry, or no longer
+   * exists: nothing is created
    */
   async create(vivarium: Vivarium, author: User, data: LogEntryData) {
     return db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
-      return LogEntry.create(
-        { vivariumId: vivarium.id, authorId: author.id, ...this.attributes(data) },
+      const recurringTaskId = await this.linkedTask(trx, vivarium, data, data.recurringTaskId)
+      const planned = data.plannedEntryId
+        ? await this.lockedTemplate(trx, PlannedEntry, vivarium, data, data.plannedEntryId)
+        : null
+      const entry = await LogEntry.create(
+        {
+          vivariumId: vivarium.id,
+          authorId: author.id,
+          ...this.attributes(data),
+          recurringTaskId,
+        },
         { client: trx }
       )
+      await planned?.delete()
+      return entry
     })
   }
 
   /**
    * Saves the edited form of an entry: its category may change, and the
    * columns the new one does not have are emptied. Its author is kept.
+   * The recurring task it completes is replaced when "recurringTaskId" is
+   * given, null removing the link; undefined keeps it, unless the
+   * category changes, which removes it (docs/features/15-routine.md).
    *
    * @throws E_ROW_NOT_FOUND when the entry no longer exists, deleted
    * since it was read: it is not created again
+   * @throws RoutineLinkException when the given task is not one of the
+   * vivarium in the category, or no longer exists
    */
-  async update(vivarium: Vivarium, entry: LogEntry, data: LogEntryData) {
+  async update(
+    vivarium: Vivarium,
+    entry: LogEntry,
+    data: Omit<LogEntryData, 'recurringTaskId'> & { recurringTaskId?: string | null }
+  ) {
     return db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
+      /**
+       * The task is locked before the entry, in the order of its deletion,
+       * which locks the task then sets the link of its entries to null:
+       * otherwise each would wait for the other.
+       */
+      const linked =
+        data.recurringTaskId === undefined
+          ? undefined
+          : await this.linkedTask(trx, vivarium, data, data.recurringTaskId)
+      if (linked === undefined && entry.recurringTaskId) {
+        await RecurringTask.query({ client: trx }).where('id', entry.recurringTaskId).forShare()
+      }
       const locked = await LogEntry.query({ client: trx })
         .where('vivarium_id', vivarium.id)
         .where('id', entry.id)
         .forUpdate()
         .firstOrFail()
-      await locked.merge(this.attributes(data)).save()
+      const recurringTaskId =
+        linked !== undefined
+          ? linked
+          : locked.category === data.category
+            ? locked.recurringTaskId
+            : null
+      await locked.merge({ ...this.attributes(data), recurringTaskId }).save()
       return locked
     })
+  }
+
+  /**
+   * The id of the recurring task an entry is linked to, read under a
+   * shared lock: a concurrent deletion waits for the entry, or the entry
+   * is refused. Null without a task.
+   */
+  private async linkedTask(
+    trx: TransactionClientContract,
+    vivarium: Vivarium,
+    data: Pick<LogEntryData, 'category'>,
+    id: string | null | undefined
+  ) {
+    if (!id) {
+      return null
+    }
+    const task = await this.lockedTemplate(trx, RecurringTask, vivarium, data, id)
+    return task.id
+  }
+
+  /**
+   * The recurring task or the planned entry of the vivarium with this id,
+   * read under lock (shared for a task, which stays; for update for a
+   * planned entry, which is deleted), in the category of the entry.
+   */
+  private async lockedTemplate<Model extends typeof RecurringTask | typeof PlannedEntry>(
+    trx: TransactionClientContract,
+    model: Model,
+    vivarium: Vivarium,
+    data: Pick<LogEntryData, 'category'>,
+    id: string
+  ): Promise<InstanceType<Model>> {
+    const field = model === RecurringTask ? 'recurringTaskId' : 'plannedEntryId'
+    const query = model.query({ client: trx }).where('vivarium_id', vivarium.id).where('id', id)
+    const template = await (
+      field === 'recurringTaskId' ? query.forShare() : query.forUpdate()
+    ).first()
+    if (!template) {
+      throw new RoutineLinkException(
+        field,
+        field === 'recurringTaskId' ? 'E_RECURRING_TASK_NOT_FOUND' : 'E_PLANNED_ENTRY_NOT_FOUND'
+      )
+    }
+    if (template.category !== data.category) {
+      throw new RoutineLinkException(field, 'E_ROUTINE_CATEGORY')
+    }
+    return template as InstanceType<Model>
   }
 
   /**
@@ -274,7 +372,7 @@ export class LogEntryService {
    * filled field of another category: the columns the category does not
    * have are empty.
    */
-  private attributes(data: LogEntryData) {
+  private attributes(data: Omit<LogEntryData, 'recurringTaskId' | 'plannedEntryId'>) {
     return {
       category: data.category,
       occurredAt: data.occurredAt.startOf('minute'),

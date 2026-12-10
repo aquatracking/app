@@ -7,6 +7,8 @@ import { Input } from '~/components/ui/input'
 import { Button } from '~/components/ui/button'
 import { Textarea } from '~/components/ui/textarea'
 import SuggestionInput from '~/components/suggestion_input.vue'
+import CompletesField from '~/components/log_entries/completes_field.vue'
+import type { Completion } from '#helpers/completion'
 import { useI18n } from '~/composables/use_i18n'
 import { type LogEntryDraft, parseVolume, useLog } from '~/composables/use_log'
 import { useMeasures } from '~/composables/use_measures'
@@ -42,6 +44,17 @@ const props = defineProps<{
    * empty.
    */
   draft?: LogEntryDraft
+  /**
+   * The recurring task or the planned entry the new entry completes, set
+   * by "Done" (docs/features/15-routine.md).
+   */
+  completes?: Completion
+  /**
+   * Query of the partial reload of the suggestions, on a page of several
+   * vivariums (global agenda): the vivarium they are read for, sent back
+   * as "suggestionsVivariumId".
+   */
+  suggestionsQuery?: Record<string, string>
 }>()
 
 /**
@@ -140,7 +153,12 @@ function loadSuggestions() {
     ...(has('task') && props.taskSuggestions === undefined ? ['taskSuggestions'] : []),
   ]
   if (missing.length > 0) {
-    router.reload({ only: missing, onNetworkError: () => false })
+    router.reload({
+      only: props.suggestionsQuery ? [...missing, 'suggestionsVivariumId'] : missing,
+      data: props.suggestionsQuery,
+      preserveUrl: props.suggestionsQuery !== undefined,
+      onNetworkError: () => false,
+    })
   }
 }
 onMounted(loadSuggestions)
@@ -302,6 +320,16 @@ watch(
         />
         <FieldError :errors="[errors.comment]" />
       </Field>
+
+      <CompletesField
+        :vivarium-id="props.vivarium.id"
+        :category="props.category.code"
+        :entry="props.entry"
+        :fixed="props.completes"
+        :product-name="fields.productName"
+        :task="fields.task"
+        :errors="errors"
+      />
 
       <p v-if="props.entry && clearsFields" class="text-sm text-muted-foreground">
         {{ t('log.form.category_change', { category: categoryLabel(props.entry.category) }) }}

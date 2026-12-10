@@ -51,7 +51,19 @@
       "durationDays": "Saisissez un nombre entier de jours, de {min} à {max}",
       "scheduleOrder": "Saisissez une durée au moins égale au rythme ({value, plural, one {# jour} other {# jours}})",
       "periodOrder": "La fin ne peut pas être avant le début",
-      "name.database.unique": "Ce nom est déjà utilisé"
+      "name.database.unique": "Ce nom est déjà utilisé",
+      "localDate.past": "La date ne peut pas être dans le passé",
+      "number.in": "Choisissez une des valeurs proposées",
+      "distinct": "Chaque valeur ne peut être choisie qu'une fois",
+      "weekdays.required": "Choisissez au moins un jour",
+      "monthWeek.required": "Choisissez un jour du mois ou un rang",
+      "recurrence.foreign": "Ce champ ne s'applique pas à ce rythme",
+      "recurrence.dayAndRank": "Choisissez un jour du mois ou un rang, pas les deux",
+      "recurrence.oneWeekday": "Choisissez un seul jour de la semaine",
+      "recurrence.noDate": "Aucune date de la récurrence ne tombe dans cette période",
+      "recurringTask.category": "La catégorie d'une tâche récurrente ne se change pas",
+      "plannedEntry.edited": "Une entrée prévue se réalise en créant une entrée",
+      "plannedEntry.withTask": "Choisissez une tâche ou une entrée prévue, pas les deux"
     }
   }
 }

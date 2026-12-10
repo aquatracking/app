@@ -2,6 +2,8 @@ import { basename } from 'node:path'
 import type User from '#models/user'
 import type Vivarium from '#models/vivarium'
 import type { MeasureOverview } from '#services/tracked_measure_service'
+import type { RoutineOverview } from '#services/agenda_service'
+import { logCategoriesFor } from '#catalog/log_categories'
 import { BaseTransformer } from '@adonisjs/core/transformers'
 import { urlFor } from '@adonisjs/core/services/url_builder'
 
@@ -52,11 +54,14 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
    * to watch ("statusCounts", docs/features/10-target-ranges.md), and of
    * those stale and to measure ("dueCounts",
    * docs/features/14-measure-schedule.md), from its overview
-   * (TrackedMeasureService.overviews); null on the archived ones.
+   * (TrackedMeasureService.overviews), and of its tasks and planned
+   * entries overdue, due today and due in the next 7 days ("taskCounts",
+   * docs/features/15-routine.md); null on the archived ones.
    */
   forCard() {
     const lastMeasuredAt: Date | null = this.resource.$extras.lastMeasuredAt ?? null
     const overview = this.overview
+    const routine = this.routine
     return {
       ...this.forDashboard(),
       lastMeasuredAt: lastMeasuredAt ? lastMeasuredAt.toISOString() : null,
@@ -64,18 +69,31 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
       dueCounts: overview
         ? { stale: overview.staleTypes.length, due: overview.dueTypes.length }
         : null,
+      taskCounts: routine
+        ? {
+            overdue: routine.dueTasks.filter(({ mark }) => mark.status === 'overdue').length,
+            today: routine.dueTasks.filter(({ mark }) => mark.status === 'today').length,
+            week: routine.weekCount,
+          }
+        : null,
     }
   }
 
   /**
    * A vivarium on its line of the "To do" list of the home page
-   * (docs/features/14-measure-schedule.md): what its picture needs, and
-   * the codes of its stale types and of its types to measure, from its
-   * overview.
+   * (docs/features/14-measure-schedule.md): what its picture needs, the
+   * codes of its stale types and of its types to measure, from its
+   * overview, and its tasks and planned entries due, by their title, the
+   * most overdue first (docs/features/15-routine.md).
    */
   forTodo() {
     const { staleTypes, dueTypes } = this.overview!
-    return { ...this.forNavigation(), staleTypes, dueTypes }
+    return {
+      ...this.forNavigation(),
+      staleTypes,
+      dueTypes,
+      dueTasks: (this.routine?.dueTasks ?? []).map(({ title, mark }) => ({ title, mark })),
+    }
   }
 
   /**
@@ -89,6 +107,19 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
       ...forViewer,
       ownerName: forViewer.isOwner ? null : this.resource.owner.displayName,
       membersCount: Number(this.resource.$extras.membersCount),
+    }
+  }
+
+  /**
+   * A vivarium of the global agenda (docs/features/15-routine.md): what
+   * its windows need, the codes of the categories of its log and those of
+   * the fields of its reading ("$extras.readingCodes").
+   */
+  forAgenda() {
+    return {
+      ...this.forViewer(),
+      categoryCodes: logCategoriesFor(this.resource.kind).map(({ code }) => code),
+      readingCodes: (this.resource.$extras.readingCodes ?? []) as string[],
     }
   }
 
@@ -107,6 +138,14 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
    */
   private get overview(): MeasureOverview | undefined {
     return this.resource.$extras.measureOverview
+  }
+
+  /**
+   * The overview of its routine, when the controller computed it
+   * ("$extras.routineOverview", docs/features/15-routine.md).
+   */
+  private get routine(): RoutineOverview | undefined {
+    return this.resource.$extras.routineOverview
   }
 
   /**

@@ -16,6 +16,7 @@ const { dueLabel } = useSchedule()
 
 <template>
   <Badge
+    as="span"
     :variant="props.status === 'stale' ? 'secondary' : 'outline'"
     :class="props.status === 'stale' ? 'text-foreground' : 'text-muted-foreground'"
     :data-due-status="props.status"

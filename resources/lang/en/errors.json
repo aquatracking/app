@@ -29,5 +29,8 @@
   "E_VIVARIUM_MEMBER_ALREADY_EXISTS": "This person is already a member of this tank.",
   "E_DEVICE_HAS_MEASURES": "This sensor has measures: disable it instead, so that they keep naming it.",
   "E_DEVICE_NAME_TAKEN": "This name is already used",
-  "E_DEVICE_DISABLED": "This sensor is disabled: re-enable it to get a new token."
+  "E_DEVICE_DISABLED": "This sensor is disabled: re-enable it to get a new token.",
+  "E_RECURRING_TASK_NOT_FOUND": "This task no longer exists.",
+  "E_PLANNED_ENTRY_NOT_FOUND": "This planned entry no longer exists.",
+  "E_ROUTINE_CATEGORY": "Choose a task or a planned entry of the category of the entry."
 }

@@ -548,6 +548,8 @@ test.group('Vivariums', (group) => {
       '/vivariums/:id/tracked-measures/:trackedMeasureId',
       '/vivariums/:id/readings/:measuredAt',
       '/vivariums/:id/log/:entryId',
+      '/vivariums/:id/recurring-tasks/:taskId',
+      '/vivariums/:id/planned-entries/:plannedEntryId',
       '/vivariums/:id/members/:memberId',
       '/vivariums/:id/membership',
       '/vivariums/:id/devices/:deviceId',

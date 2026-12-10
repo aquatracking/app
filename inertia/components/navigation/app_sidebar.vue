@@ -2,8 +2,10 @@
 import { computed, onMounted, onUnmounted, type Component } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import {
+  CalendarDays,
   ChevronsUpDown,
   History,
+  House,
   LayoutDashboard,
   ListChecks,
   LogOut,
@@ -12,6 +14,7 @@ import {
   Radio,
   Settings,
   Shield,
+  SquareCheckBig,
   UserRound,
   Users,
 } from '@lucide/vue'
@@ -46,7 +49,7 @@ import VivariumSwitcher from '~/components/navigation/vivarium_switcher.vue'
 /**
  * Sidebar of the pages of a signed-in user (docs/ui.md,
  * docs/adr/0009-navigation-sidebar.md): the vivarium selector, the
- * sections of the context (a vivarium or the administration), then the
+ * global group (home, agenda), the sections of the context (a vivarium or the administration), then the
  * administration and the menu of the user.
  */
 const props = defineProps<{ vivarium: Data.Vivarium.Variants['forViewer'] | null }>()
@@ -63,6 +66,24 @@ type Section = {
   pages: string[]
 }
 
+/**
+ * The pages of all the vivariums, always shown.
+ */
+const globalItems = computed<Section[]>(() => [
+  {
+    label: t('navigation.home'),
+    icon: House,
+    href: urlFor('vivariums.index'),
+    pages: ['vivariums/index'],
+  },
+  {
+    label: t('navigation.agenda'),
+    icon: CalendarDays,
+    href: urlFor('agenda.index'),
+    pages: ['agenda/index'],
+  },
+])
+
 const sections = computed<{ label: string; items: Section[] } | null>(() => {
   if (props.vivarium) {
     const params = { id: props.vivarium.id }
@@ -75,6 +96,12 @@ const sections = computed<{ label: string; items: Section[] } | null>(() => {
           icon: LayoutDashboard,
           href: urlFor('vivariums.show', params),
           pages: ['vivariums/show', 'charts/show'],
+        },
+        {
+          label: t('navigation.sections.todo'),
+          icon: SquareCheckBig,
+          href: urlFor('todo.index', params),
+          pages: ['todo/index'],
         },
         {
           label: t('vivariums.history'),
@@ -167,6 +194,28 @@ onUnmounted(() => removeListener?.())
     </SidebarHeader>
 
     <SidebarContent>
+      <SidebarGroup>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <SidebarMenuItem v-for="item in globalItems" :key="item.href">
+              <SidebarMenuButton
+                as-child
+                :is-active="item.pages.includes(page.component)"
+                :tooltip="item.label"
+              >
+                <Link
+                  :href="item.href"
+                  :aria-current="item.pages.includes(page.component) ? 'page' : undefined"
+                  data-global
+                >
+                  <component :is="item.icon" />
+                  <span>{{ item.label }}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
       <SidebarGroup v-if="sections">
         <SidebarGroupLabel class="truncate">{{ sections.label }}</SidebarGroupLabel>
         <SidebarGroupContent>

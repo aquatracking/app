@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { usePage } from '@inertiajs/vue3'
-import { Archive, Check, ChevronsUpDown, Fish, LayoutGrid, Plus } from '@lucide/vue'
+import { Archive, Check, ChevronsUpDown, Fish, Plus } from '@lucide/vue'
 import { Link } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Badge } from '~/components/ui/badge'
@@ -26,8 +26,9 @@ import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
 
 /**
  * Selector of the sidebar (docs/ui.md): the open vivarium, archived or
- * not, and in its menu the vivariums in service of the user, then the
- * home page, the archived vivariums and the creation of a vivarium.
+ * not, else "Choose a tank", and in its menu the vivariums in service of
+ * the user, then the archived vivariums and the creation of a vivarium.
+ * The home page is in the global group of the sidebar.
  */
 const props = defineProps<{ current: Data.Vivarium | null }>()
 
@@ -57,12 +58,11 @@ const vivariums = computed(() => page.props.navigationVivariums ?? [])
             </span>
             <span class="grid flex-1 text-left text-sm leading-tight">
               <span class="truncate font-medium">{{
-                props.current ? props.current.name : t('navigation.all_vivariums')
+                props.current ? props.current.name : t('navigation.choose_vivarium')
               }}</span>
-              <span class="truncate text-xs text-muted-foreground">
-                <template v-if="props.current?.isArchived">{{ t('navigation.archived') }}</template>
-                <template v-else-if="props.current">{{ profileLabel(props.current) }}</template>
-                <template v-else>{{ t('navigation.choose_vivarium') }}</template>
+              <span v-if="props.current" class="truncate text-xs text-muted-foreground">
+                <template v-if="props.current.isArchived">{{ t('navigation.archived') }}</template>
+                <template v-else>{{ profileLabel(props.current) }}</template>
               </span>
             </span>
             <ChevronsUpDown class="ml-auto" />
@@ -103,9 +103,6 @@ const vivariums = computed(() => page.props.navigationVivariums ?? [])
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator v-if="vivariums.length > 0 || props.current?.isArchived" />
-          <DropdownMenuItem as-child class="gap-2 p-2">
-            <Link route="vivariums.index"><LayoutGrid />{{ t('navigation.all_vivariums') }}</Link>
-          </DropdownMenuItem>
           <DropdownMenuItem as-child class="gap-2 p-2">
             <Link route="vivariums.archived"><Archive />{{ t('vivariums.archived_title') }}</Link>
           </DropdownMenuItem>

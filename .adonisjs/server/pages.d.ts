@@ -11,6 +11,7 @@ declare module '@adonisjs/inertia/types' {
   export interface InertiaPages {
     'admin/invitations/index': ExtractProps<(typeof import('../../inertia/pages/admin/invitations/index.vue'))['default']>
     'admin/users/index': ExtractProps<(typeof import('../../inertia/pages/admin/users/index.vue'))['default']>
+    'agenda/index': ExtractProps<(typeof import('../../inertia/pages/agenda/index.vue'))['default']>
     'auth/forgot_password': ExtractProps<(typeof import('../../inertia/pages/auth/forgot_password.vue'))['default']>
     'auth/login': ExtractProps<(typeof import('../../inertia/pages/auth/login.vue'))['default']>
     'auth/register': ExtractProps<(typeof import('../../inertia/pages/auth/register.vue'))['default']>
@@ -26,6 +27,7 @@ declare module '@adonisjs/inertia/types' {
     'oauth/error': ExtractProps<(typeof import('../../inertia/pages/oauth/error.vue'))['default']>
     'profile/edit': ExtractProps<(typeof import('../../inertia/pages/profile/edit.vue'))['default']>
     'setup/show': ExtractProps<(typeof import('../../inertia/pages/setup/show.vue'))['default']>
+    'todo/index': ExtractProps<(typeof import('../../inertia/pages/todo/index.vue'))['default']>
     'tracked_measures/index': ExtractProps<(typeof import('../../inertia/pages/tracked_measures/index.vue'))['default']>
     'vivarium_members/index': ExtractProps<(typeof import('../../inertia/pages/vivarium_members/index.vue'))['default']>
     'vivariums/archived': ExtractProps<(typeof import('../../inertia/pages/vivariums/archived.vue'))['default']>

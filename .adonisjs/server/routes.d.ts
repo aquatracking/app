@@ -33,6 +33,7 @@ export type ScannedRoutes = {
     'oauth_authorizations.show': { paramsTuple?: []; params?: {} }
     'oauth_authorizations.store': { paramsTuple?: []; params?: {} }
     'vivariums.index': { paramsTuple?: []; params?: {} }
+    'agenda.index': { paramsTuple?: []; params?: {} }
     'vivariums.archived': { paramsTuple?: []; params?: {} }
     'vivariums.create': { paramsTuple?: []; params?: {} }
     'vivariums.store': { paramsTuple?: []; params?: {} }
@@ -58,6 +59,13 @@ export type ScannedRoutes = {
     'log_entries.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'log_entries.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'entryId': ParamValue} }
     'log_entries.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'entryId': ParamValue} }
+    'todo.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'recurring_tasks.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'recurring_tasks.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'taskId': ParamValue} }
+    'recurring_tasks.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'taskId': ParamValue} }
+    'planned_entries.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'planned_entries.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'plannedEntryId': ParamValue} }
+    'planned_entries.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'plannedEntryId': ParamValue} }
     'charts.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'code': ParamValue} }
     'vivarium_members.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vivarium_members.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -97,6 +105,7 @@ export type ScannedRoutes = {
     'profile.edit': { paramsTuple?: []; params?: {} }
     'oauth_authorizations.show': { paramsTuple?: []; params?: {} }
     'vivariums.index': { paramsTuple?: []; params?: {} }
+    'agenda.index': { paramsTuple?: []; params?: {} }
     'vivariums.archived': { paramsTuple?: []; params?: {} }
     'vivariums.create': { paramsTuple?: []; params?: {} }
     'vivariums.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -106,6 +115,7 @@ export type ScannedRoutes = {
     'measures.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.edit_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'log_entries.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'todo.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'charts.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'code': ParamValue} }
     'vivarium_members.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'devices.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -128,6 +138,7 @@ export type ScannedRoutes = {
     'profile.edit': { paramsTuple?: []; params?: {} }
     'oauth_authorizations.show': { paramsTuple?: []; params?: {} }
     'vivariums.index': { paramsTuple?: []; params?: {} }
+    'agenda.index': { paramsTuple?: []; params?: {} }
     'vivariums.archived': { paramsTuple?: []; params?: {} }
     'vivariums.create': { paramsTuple?: []; params?: {} }
     'vivariums.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -137,6 +148,7 @@ export type ScannedRoutes = {
     'measures.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.edit_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'log_entries.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'todo.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'charts.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'code': ParamValue} }
     'vivarium_members.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'devices.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -160,6 +172,8 @@ export type ScannedRoutes = {
     'tracked_measures.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.store_reading': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'log_entries.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'recurring_tasks.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'planned_entries.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vivarium_members.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'devices.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'devices.regenerate_token': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'deviceId': ParamValue} }
@@ -176,6 +190,8 @@ export type ScannedRoutes = {
     'tracked_measures.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'trackedMeasureId': ParamValue} }
     'measures.destroy_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'log_entries.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'entryId': ParamValue} }
+    'recurring_tasks.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'taskId': ParamValue} }
+    'planned_entries.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'plannedEntryId': ParamValue} }
     'vivarium_members.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'memberId': ParamValue} }
     'vivarium_members.leave': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'devices.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'deviceId': ParamValue} }
@@ -193,6 +209,8 @@ export type ScannedRoutes = {
     'tracked_measures.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'trackedMeasureId': ParamValue} }
     'measures.update_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'log_entries.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'entryId': ParamValue} }
+    'recurring_tasks.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'taskId': ParamValue} }
+    'planned_entries.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'plannedEntryId': ParamValue} }
     'admin.users.toggle_admin': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   PATCH: {

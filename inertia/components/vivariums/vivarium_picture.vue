@@ -8,6 +8,8 @@ import { useI18n } from '~/composables/use_i18n'
  * The photo of a vivarium, or an illustration of its kind when it has
  * none or its file cannot be loaded (e.g. missing from the disk). As an
  * avatar ("avatar"), it fills its container, square, with a smaller icon.
+ * The illustration is a span: rendered by the server inside a paragraph,
+ * a div would close it.
  */
 const props = defineProps<{
   vivarium: Pick<Data.Vivarium, 'kind' | 'name' | 'imageUrl'>
@@ -56,12 +58,12 @@ const illustration = computed(
     :class="props.avatar ? 'size-full' : 'aspect-video'"
     @error="failed = true"
   />
-  <div
+  <span
     v-else
     class="flex w-full items-center justify-center"
     :class="[illustration.class, props.avatar ? 'size-full' : 'aspect-video']"
     aria-hidden="true"
   >
     <component :is="illustration.icon" :class="props.avatar ? 'size-4' : 'size-12'" />
-  </div>
+  </span>
 </template>
