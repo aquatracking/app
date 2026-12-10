@@ -58,7 +58,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Réglages** (`vivariums.edit`) — Section d'un vivarium réservée au propriétaire : ses informations, son image et, en zone sensible, l'archivage. Libellés : « réglages » (fr), « settings » (en). Le code garde `edit` : ce n'est pas une entité.
 
-**Tuile** (`Tile`) — Carré du tableau de bord pour une mesure suivie : dernière valeur, ancienneté, variation, mini-courbe et, si la mesure suivie en a, pastille de l'état et marque du niveau (à mesurer, périmée), sur une même ligne. Quand la grille n'a qu'une colonne, la tuile est compacte : mêmes informations, sans la mini-courbe.
+**Tuile** (`Tile`) — Carré du tableau de bord pour une mesure suivie : dernière valeur, ancienneté, variation, mini-courbe et, si la mesure suivie en a, pastille de l'état et marque du niveau (à mesurer, périmée), sur une même ligne. Quand la grille n'a qu'une colonne, la tuile est compacte : les informations sur une ligne (nom et marques à gauche, valeur à droite), puis la mini-courbe pleine largeur dessous (à partir de 2 mesures).
 
 **Mini-courbe** (`Tile.sparkline`) — Petite courbe sans axes d'une tuile : les mesures des 30 derniers jours, sur un axe temporel qui couvre toute la plage `30d`, affichée à partir de 2 mesures. Au-delà de 100 mesures (capteur), des moyennes de 12 heures.
 

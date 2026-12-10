@@ -21,7 +21,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 - Cliquer sur une tuile ouvre le graphe du type.
 - « Ajouter » en action principale de l'en-tête ([06](06-measures.md), [13](13-log.md#fenêtre--ajouter-)), sauf si archivé. `?add=reading` ouvre la fenêtre à l'arrivée sur la page, depuis la liste « À faire » de l'accueil ([14](14-measure-schedule.md#accueil-04)).
 - Les couleurs d'état d'une tuile dépendent seulement de l'état de sa mesure suivie, ajouté par les plages cibles ([10](10-target-ranges.md)) ; sans plage, la tuile reste neutre. Une valeur périmée est atténuée, sans couleur d'état ([14](14-measure-schedule.md#tableau-de-bord-07)).
-- Les tuiles sont en grille d'une, deux puis trois colonnes selon la largeur de la grille ; en une colonne, la tuile est compacte, sans mini-courbe ([14](14-measure-schedule.md#tableau-de-bord-07)).
+- Les tuiles sont en grille d'une, deux puis trois colonnes selon la largeur de la grille ; en une colonne, la tuile est compacte, avec sa mini-courbe pleine largeur dessous ([14](14-measure-schedule.md#tableau-de-bord-07)).
 
 ### Graphe d'un type (`/vivariums/:id/charts/:code`)
 - Plages : 24 heures, 7 jours, 30 jours (défaut), 3 mois, 6 mois, 1 an, tout. La plage choisie est dans l'URL : `?range=` parmi `24h`, `7d`, `30d`, `3m`, `6m`, `1y`, `all`. La plage 24 heures sert surtout aux capteurs ([12](12-sensors.md)), qui envoient jusqu'à une mesure par minute.

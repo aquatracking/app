@@ -78,7 +78,7 @@ test.group('Display of the measures of the sensors', (group) => {
     assert.equal(tile.variation, 1.5)
     assert.equal(tile.variationPeriod, 'day')
     const page = await client.get(`/vivariums/${vivarium.id}`).loginAs(user)
-    assert.include(page.text(), 'over 24 h')
+    assert.match(page.text(), /<\/span><\/span>(?:<!--[^>]*-->)* over 24 h/)
 
     const { token } = await connectApp(user)
     const { data } = await callTool(client, token, 'get_vivarium', { vivariumId: vivarium.id })
