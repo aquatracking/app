@@ -88,6 +88,7 @@ const canComplete = computed(
           <Badge v-if="projection" variant="outline" class="text-muted-foreground">{{
             t('routine.row.projection')
           }}</Badge>
+          <DueMarkBadge v-if="mark" :mark="mark" />
         </p>
         <p
           v-if="props.vivarium"
@@ -123,8 +124,10 @@ const canComplete = computed(
         </p>
       </div>
     </div>
-    <div v-if="!projection" class="flex shrink-0 items-center gap-2">
-      <DueMarkBadge v-if="mark" :mark="mark" />
+    <div
+      v-if="!projection && (canComplete || !props.readOnly)"
+      class="flex shrink-0 items-center gap-2"
+    >
       <Button v-if="canComplete" variant="outline" size="sm" data-done @click="emit('done')">
         <Check />{{ t('routine.row.done') }}
       </Button>
