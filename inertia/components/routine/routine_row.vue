@@ -110,7 +110,7 @@ const canComplete = computed(
           {{ template.comment }}
         </p>
         <p
-          v-if="template.instructions"
+          v-if="!projection && template.instructions"
           class="text-sm break-words whitespace-pre-line text-muted-foreground"
           :class="{ 'line-clamp-2': !props.fullInstructions }"
           data-instructions

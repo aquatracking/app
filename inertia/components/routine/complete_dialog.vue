@@ -94,16 +94,6 @@ const category = computed(() =>
     @update:open="(open) => open || emit('close')"
   >
     <div v-if="props.completing && category" class="flex min-h-0 flex-1 flex-col gap-4">
-      <section
-        v-if="props.completing.template.instructions"
-        class="rounded-md bg-muted px-3 py-2 text-sm"
-        data-instructions
-      >
-        <h3 class="font-medium">{{ t('routine.form.instructions') }}</h3>
-        <p class="break-words whitespace-pre-line text-muted-foreground">
-          {{ props.completing.template.instructions }}
-        </p>
-      </section>
       <LogEntryForm
         :key="props.completing.template.id"
         v-model:occurred-at="occurredAt"
@@ -118,7 +108,22 @@ const category = computed(() =>
         :suggestions-query="props.suggestionsQuery"
         @success="emit('close')"
         @cancel="emit('close')"
-      />
+      >
+        <template v-if="props.completing.template.instructions" #before>
+          <section
+            class="shrink-0 rounded-md bg-muted px-3 py-2 text-sm"
+            aria-labelledby="complete-instructions"
+            data-instructions
+          >
+            <h3 id="complete-instructions" class="font-medium">
+              {{ t('routine.form.instructions') }}
+            </h3>
+            <p class="break-words whitespace-pre-line text-muted-foreground">
+              {{ props.completing.template.instructions }}
+            </p>
+          </section>
+        </template>
+      </LogEntryForm>
     </div>
   </ResponsiveDialog>
 </template>

@@ -31,7 +31,7 @@ export function registerUpdateRecurringTask(server: McpServer, context: Assistan
     'update_recurring_task',
     {
       title: 'Update a recurring task',
-      description: `Changes a recurring task of the routine of a tank: the fields sent replace those of the task, the others are kept; recurrence is replaced as a whole. Its category cannot be changed, no field or date can be emptied and nothing can be deleted; only comment and instructions are removed, with null. dose and doseUnit always go together. ${reuseNames}`,
+      description: `Changes a recurring task of the routine of a tank: the fields sent replace those of the task, the others are kept; recurrence is replaced as a whole. Its category cannot be changed, no field or date can be emptied and nothing can be deleted; only comment and instructions are removed, with null (not the comment of a "note"). The comment is copied into the log entry when the task is done; the instructions are only shown with it. dose and doseUnit always go together. ${reuseNames}`,
       inputSchema: z.object({
         vivariumId: z.string().describe('Id from list_vivariums'),
         recurringTaskId: z.string().describe('Id of the task, from list_recurring_tasks'),

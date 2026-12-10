@@ -605,6 +605,7 @@ test.group('Routine: assistants', (group) => {
   }) => {
     const { user, vivarium } = await vivariumWithLog()
     const { token } = await connectApp(user)
+    const daily = { frequency: 'day', startsOn: '2026-12-09' } as const
     const task = await storeTask(
       vivarium,
       {
@@ -613,7 +614,7 @@ test.group('Routine: assistants', (group) => {
         comment: 'In the tank',
         instructions: 'Syringe',
       },
-      { frequency: 'day', startsOn: '2026-12-09' }
+      daily
     )
     const entry = await storePlanned(vivarium, {
       category: 'maintenance',
@@ -621,44 +622,53 @@ test.group('Routine: assistants', (group) => {
       comment: 'Impeller',
       instructions: 'Unplug it',
     })
+    const noteTask = await storeTask(vivarium, { category: 'note', comment: 'Look' }, daily)
     const note = await storePlanned(vivarium, { category: 'note', comment: 'Look' })
+    const rows = [task, entry, noteTask, note]
     const texts = async () => {
-      await task.refresh()
-      await entry.refresh()
-      await note.refresh()
-      return [task, entry, note].map((row) => `${row.comment} ${row.instructions}`)
+      await Promise.all(rows.map((row) => row.refresh()))
+      return rows.map((row) => `${row.comment} ${row.instructions}`)
     }
+    const update = (row: RecurringTask | PlannedEntry, args: Record<string, unknown>) =>
+      row instanceof RecurringTask
+        ? callTool(client, token, 'update_recurring_task', {
+            vivariumId: vivarium.id,
+            recurringTaskId: row.id,
+            ...args,
+          })
+        : callTool(client, token, 'update_planned_entry', {
+            vivariumId: vivarium.id,
+            plannedEntryId: row.id,
+            ...args,
+          })
 
-    for (const args of [{ comment: '' }, { instructions: '  ' }]) {
-      const refused = await callTool(client, token, 'update_recurring_task', {
-        vivariumId: vivarium.id,
-        recurringTaskId: task.id,
-        ...args,
-      })
-      assert.isTrue(refused.isError, JSON.stringify(args))
+    for (const row of [task, entry]) {
+      for (const [field, text] of [
+        ['comment', ''],
+        ['instructions', '  '],
+      ] as const) {
+        const refused = await update(row, { [field]: text })
+        assert.equal(refused.text, `${field}: send null to remove it, not an empty text.`)
+      }
     }
-    const refusedNote = await callTool(client, token, 'update_planned_entry', {
-      vivariumId: vivarium.id,
-      plannedEntryId: note.id,
-      comment: null,
-    })
-    assert.isTrue(refusedNote.isError)
-    assert.deepEqual(await texts(), ['In the tank Syringe', 'Impeller Unplug it', 'Look null'])
+    for (const row of [noteTask, note]) {
+      const refused = await update(row, { comment: null })
+      assert.isTrue(refused.isError)
+    }
+    const unchanged = ['In the tank Syringe', 'Impeller Unplug it', 'Look null', 'Look null']
+    assert.deepEqual(await texts(), unchanged)
 
-    const cleared = await callTool(client, token, 'update_recurring_task', {
-      vivariumId: vivarium.id,
-      recurringTaskId: task.id,
-      instructions: null,
-    })
-    assert.isFalse(cleared.isError, cleared.text)
-    assert.include(cleared.data, { comment: 'In the tank', instructions: null })
-    const uncommented = await callTool(client, token, 'update_planned_entry', {
-      vivariumId: vivarium.id,
-      plannedEntryId: entry.id,
-      comment: null,
-    })
-    assert.isFalse(uncommented.isError, uncommented.text)
-    assert.deepEqual(await texts(), ['In the tank null', 'null Unplug it', 'Look null'])
+    for (const row of [task, entry]) {
+      const cleared = await update(row, { instructions: null })
+      assert.isFalse(cleared.isError, cleared.text)
+      assert.isNull(cleared.data.instructions)
+    }
+    assert.deepEqual(await texts(), ['In the tank null', 'Impeller null', 'Look null', 'Look null'])
+    for (const row of [task, entry]) {
+      const cleared = await update(row, { comment: null })
+      assert.isFalse(cleared.isError, cleared.text)
+    }
+    assert.deepEqual(await texts(), ['null null', 'null null', 'Look null', 'Look null'])
     assert.equal(task.productName, 'Excel')
     assert.equal(entry.task, 'Pump')
   })

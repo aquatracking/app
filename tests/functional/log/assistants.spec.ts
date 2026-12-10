@@ -315,7 +315,7 @@ test.group('Assistants: log', (group) => {
       {
         title: 'an empty comment',
         args: { comment: '  ' },
-        message: 'comment: this field cannot be emptied by an assistant.',
+        message: 'comment: send null to remove it, not an empty text.',
       },
       {
         title: 'no argument to change',

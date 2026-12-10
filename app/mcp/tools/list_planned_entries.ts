@@ -18,7 +18,7 @@ export function registerListPlannedEntries(server: McpServer, context: Assistant
     {
       title: 'List planned entries',
       description:
-        'Lists the planned entries of a tank: actions to do once, with or without a date (e.g. add 6 neon tetras), each with its template (category, fields, comment), its title, its date ("YYYY-MM-DD" or null) and its mark: upcoming, today or overdue, with the days overdue. A planned entry is completed by create_log_entry with plannedEntryId, which replaces it by the log entry.',
+        'Lists the planned entries of a tank: actions to do once, with or without a date (e.g. add 6 neon tetras), each with its template (category, fields, comment copied into the log entry), its instructions (shown only, never copied), its title, its date ("YYYY-MM-DD" or null) and its mark: upcoming, today or overdue, with the days overdue. A planned entry is completed by create_log_entry with plannedEntryId, which replaces it by the log entry.',
       inputSchema: z.object({ vivariumId: z.string().describe('Id from list_vivariums') }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },

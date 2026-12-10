@@ -29,7 +29,7 @@ export function registerUpdatePlannedEntry(server: McpServer, context: Assistant
     'update_planned_entry',
     {
       title: 'Update a planned entry',
-      description: `Changes a planned entry of a tank: the fields sent replace those of the entry, the others are kept. Its category cannot be changed, no field or date can be emptied and nothing can be deleted; only comment and instructions are removed, with null. dose and doseUnit always go together. ${reuseNames}`,
+      description: `Changes a planned entry of a tank: the fields sent replace those of the entry, the others are kept. Its category cannot be changed, no field or date can be emptied and nothing can be deleted; only comment and instructions are removed, with null (not the comment of a "note"). The comment is copied into the log entry when it is done; the instructions are only shown with it. dose and doseUnit always go together. ${reuseNames}`,
       inputSchema: z.object({
         vivariumId: z.string().describe('Id from list_vivariums'),
         plannedEntryId: z.string().describe('Id of the planned entry, from list_planned_entries'),

@@ -475,6 +475,22 @@ test.group('Routine: completing', (group) => {
     const planned = await todoPage(client, user, vivarium, '?tab=planned')
     assert.equal((planned.inertiaProps.plannedEntries as any[])[0].instructions, 'Unplug it first')
 
+    /**
+     * Rendered by the server: once on the due task, never on its
+     * projections; cut to two lines in the agenda, whole on the tabs.
+     */
+    const lines = async (url: string) => {
+      const html = renderedPage(await client.get(url).loginAs(user))
+      return [...html.matchAll(/<p[^>]*data-instructions[^>]*>([^<]*)<\/p>/g)].map(
+        ([tag, text]) => `${tag.includes('line-clamp-2') ? 'cut' : 'whole'} ${text.trim()}`
+      )
+    }
+    const todoUrl = `/vivariums/${vivarium.id}/todo`
+    assert.sameMembers(await lines(todoUrl), ['cut Reserved syringe', 'cut Unplug it first'])
+    assert.sameMembers(await lines('/agenda'), ['cut Reserved syringe', 'cut Unplug it first'])
+    assert.deepEqual(await lines(`${todoUrl}?tab=routine`), ['whole Reserved syringe'])
+    assert.deepEqual(await lines(`${todoUrl}?tab=planned`), ['whole Unplug it first'])
+
     const response = await postFromTodo(client, user, vivarium, {
       category: 'product',
       productName: 'Flourish Excel',

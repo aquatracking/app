@@ -458,5 +458,21 @@ test.group('Routine: template and recurrence', (group) => {
       'absent',
       'absent',
     ])
+
+    const edited = tasks.find(({ category }) => category === 'pruning')!
+    const editedPlanned = planned.find(({ category }) => category === 'pruning')!
+    await sendForm(client, user, 'put', tasksUrl(vivarium, edited), {
+      category: edited.category,
+      ...SUNDAYS,
+      instructions: '',
+    })
+    await sendForm(client, user, 'put', plannedUrl(vivarium, editedPlanned), {
+      category: editedPlanned.category,
+      instructions: '',
+    })
+    await edited.refresh()
+    await editedPlanned.refresh()
+    assert.isNull(edited.instructions)
+    assert.isNull(editedPlanned.instructions)
   })
 })

@@ -152,7 +152,12 @@ export function checkChanges(
   if (emptied) {
     throw new ToolRefusal(
       'E_EMPTY_TEXT',
-      i18n.t('assistant.errors.log_empty_text', { field: emptied })
+      i18n.t(
+        emptied === 'comment' || emptied === 'instructions'
+          ? 'assistant.errors.log_empty_clearable'
+          : 'assistant.errors.log_empty_text',
+        { field: emptied }
+      )
     )
   }
 }
