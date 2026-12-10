@@ -16,6 +16,7 @@ const { markLabel } = useRoutine()
 <template>
   <Badge
     v-if="props.mark.status === 'overdue'"
+    as="span"
     variant="secondary"
     class="text-foreground"
     :data-mark="props.mark.status"
@@ -23,6 +24,7 @@ const { markLabel } = useRoutine()
   >
   <Badge
     v-else-if="props.mark.status === 'today'"
+    as="span"
     variant="outline"
     :data-mark="props.mark.status"
     >{{ markLabel(props.mark) }}</Badge

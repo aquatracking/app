@@ -85,7 +85,7 @@ const canComplete = computed(
       <div class="flex min-w-0 flex-1 flex-col gap-0.5">
         <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span class="font-medium break-words" data-title>{{ template.title }}</span>
-          <Badge v-if="projection" variant="outline" class="text-muted-foreground">{{
+          <Badge v-if="projection" as="span" variant="outline" class="text-muted-foreground">{{
             t('routine.row.projection')
           }}</Badge>
           <DueMarkBadge v-if="mark" :mark="mark" />

@@ -154,6 +154,17 @@ export function dueOf(props: Record<string, unknown>) {
 }
 
 /**
+ * The paragraphs of the page rendered by the server (SSR) that hold a
+ * div: the browser closes a paragraph before a div, so the page moves
+ * once hydrated.
+ */
+export function blocksInParagraphs(response: ApiResponse) {
+  return [...renderedPage(response).matchAll(/<p\b[^>]*>(?:(?!<\/p>)[\s\S])*?<div\b/g)].map(
+    ([match]) => match.slice(0, 120)
+  )
+}
+
+/**
  * Text of the page rendered by the server (SSR).
  */
 export function pageText(response: ApiResponse) {

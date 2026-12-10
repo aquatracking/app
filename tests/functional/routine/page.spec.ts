@@ -10,6 +10,7 @@ import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { postEntry, vivariumWithLog } from '#tests/helpers/log'
 import { storeMeasures, vivariumTracking } from '#tests/helpers/measures'
 import {
+  blocksInParagraphs,
   agendaSlice,
   daysOf,
   dueOf,
@@ -88,7 +89,9 @@ test.group('Routine: the "To do" page', (group) => {
       '2027-01-05: projection Overdue one',
     ])
 
-    const text = pageText(await client.get(todoUrl(vivarium)).loginAs(user))
+    const rendered = await client.get(todoUrl(vivarium)).loginAs(user)
+    assert.deepEqual(blocksInParagraphs(rendered), [])
+    const text = pageText(rendered)
     const order = [
       'To do',
       'Overdue three',

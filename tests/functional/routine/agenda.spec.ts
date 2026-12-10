@@ -12,6 +12,7 @@ import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { postEntry, terrarium, vivariumWithLog } from '#tests/helpers/log'
 import { storeMeasures, vivariumTracking } from '#tests/helpers/measures'
 import {
+  blocksInParagraphs,
   agendaSlice,
   pageText,
   sendForm,
@@ -154,7 +155,9 @@ test.group('Routine: global agenda', (group) => {
     assert.deepEqual(globalDays(props), [
       '2026-12-13: Alpha planned Eta | Alpha planned Zeta | Alpha measures ph,kh | Beta planned Eta | Beta planned Zeta | Beta measures ph,kh',
     ])
-    assert.include(pageText(await client.get('/agenda').loginAs(user)), 'To measure Alpha pH, KH')
+    const rendered = await client.get('/agenda').loginAs(user)
+    assert.deepEqual(blocksInParagraphs(rendered), [])
+    assert.include(pageText(rendered), 'To measure Alpha pH, KH')
   })
 
   test('RTN-48 planning from the global agenda follows the vivarium chosen, and completing comes back to it', async ({
