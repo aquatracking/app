@@ -232,6 +232,7 @@ test.group('Live updates: events', (group) => {
     )
 
     assert.lengthOf(await LogEntry.query().where('vivarium_id', vivarium.id), 1)
+    assert.isNull(await PlannedEntry.find(planned.id))
     assert.deepEqual(events.emitted(), [
       'LogEntryRecorded Reef',
       'LogEntryCorrected Reef',

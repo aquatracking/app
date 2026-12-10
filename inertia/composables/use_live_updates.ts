@@ -1,4 +1,4 @@
-import { onMounted, onUnmounted } from 'vue'
+import { onMounted, onUnmounted, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import type { RequestPayload } from '@inertiajs/core'
 import { Transmit } from '@adonisjs/transmit-client'
@@ -60,7 +60,8 @@ function open() {
   const opened = new Transmit({
     baseUrl: window.location.origin,
     /**
-     * The page opens the stream again itself, with its own delays.
+     * No reconnection by the client: the page opens the stream again
+     * itself, with its own delays (cut).
      */
     maxReconnectAttempts: 0,
     onSubscription: () => {
@@ -147,6 +148,7 @@ function stopListening(listener: Listener) {
     if (listeners.size > 0) return
     close()
     resyncOnOpen = false
+    retryDelay = FIRST_RETRY_MS
   })
 }
 
@@ -174,8 +176,11 @@ export interface LiveUpdatesOptions {
  * vivarium, or of all of them (docs/features/16-live-updates.md, ADR
  * 0014): the signals received are grouped for 2 seconds, then the props
  * of their topics are reloaded by one partial reload, never two at a
- * time. Browser only, once mounted. A reload without network shows no
- * notification: the page stays as it is until the next signal.
+ * time. Browser only, once mounted, and only while enabled: the stream
+ * opens or closes when the vivarium is unarchived or archived on the page.
+ * A reload without network shows no notification: the page stays as it
+ * is until the next signal. A visit of the page cancels the reload in
+ * progress, which starts again after it with the new query string.
  */
 export function useLiveUpdates(options: LiveUpdatesOptions) {
   const page = usePage()
@@ -183,16 +188,24 @@ export function useLiveUpdates(options: LiveUpdatesOptions) {
   let timer: ReturnType<typeof setTimeout> | undefined
   let reloading = false
   let active = false
+  let cancelReload: (() => void) | undefined
+  /**
+   * The start event that follows the cancel token is the one of the
+   * reload itself.
+   */
+  let ownStart = false
+  let stopWatchingVisits: (() => void) | undefined
 
   function schedule() {
-    if (timer || reloading || pending.size === 0) return
+    if (!active || timer || reloading || pending.size === 0) return
     timer = setTimeout(reload, GROUPING_MS)
   }
 
   function reload() {
     timer = undefined
     if (reloading || !active) return
-    const only = [...new Set(options.props(new Set(pending)))]
+    const topics = new Set(pending)
+    const only = [...new Set(options.props(topics))]
     pending.clear()
     if (only.length === 0) return
     reloading = true
@@ -200,8 +213,20 @@ export function useLiveUpdates(options: LiveUpdatesOptions) {
       only,
       data: options.data?.(),
       preserveUrl: true,
+      /**
+       * The errors of a window open stay shown.
+       */
+      preserveErrors: true,
+      onCancelToken: (token) => {
+        cancelReload = token.cancel
+        ownStart = true
+      },
+      onCancel: () => {
+        if (active) for (const topic of topics) pending.add(topic)
+      },
       onNetworkError: () => false,
       onFinish: () => {
+        cancelReload = undefined
         reloading = false
         schedule()
       },
@@ -224,19 +249,42 @@ export function useLiveUpdates(options: LiveUpdatesOptions) {
     },
   }
 
-  onMounted(() => {
-    const user = page.props.user
-    if (options.enabled?.() === false || !user) return
+  function start(user: string) {
     active = true
-    listen(listener, user.id)
-  })
+    listen(listener, user)
+    stopWatchingVisits = router.on('start', (event) => {
+      if (ownStart) {
+        ownStart = false
+        return
+      }
+      if (!event.detail.visit.prefetch) cancelReload?.()
+    })
+  }
 
-  onUnmounted(() => {
+  function stop() {
     if (!active) return
     active = false
     clearTimeout(timer)
+    timer = undefined
+    pending.clear()
+    cancelReload?.()
+    stopWatchingVisits?.()
+    stopWatchingVisits = undefined
     stopListening(listener)
+  }
+
+  onMounted(() => {
+    watch(
+      () => (options.enabled?.() === false ? null : (page.props.user?.id ?? null)),
+      (user) => {
+        stop()
+        if (user) start(user)
+      },
+      { immediate: true }
+    )
   })
+
+  onUnmounted(stop)
 }
 
 /**

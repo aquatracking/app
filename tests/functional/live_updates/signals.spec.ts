@@ -16,15 +16,17 @@ import { openStream, recordBroadcasts, sendSubscription, settle } from '#tests/h
  */
 
 /**
- * A vivarium of an owner shared with a member, and a user who sees it
+ * A vivarium of an owner shared with two members, and a user who sees it
  * not.
  */
 async function sharedVivarium() {
   const { user: owner, vivarium } = await vivariumTracking(['ph'])
   const member = await UserFactory.create()
+  const secondMember = await UserFactory.create()
   const stranger = await UserFactory.create()
   const membership = await VivariumMember.create({ vivariumId: vivarium.id, userId: member.id })
-  return { owner, member, stranger, vivarium, membership }
+  await VivariumMember.create({ vivariumId: vivarium.id, userId: secondMember.id })
+  return { owner, member, secondMember, stranger, vivarium, membership }
 }
 
 test.group('Live updates: signals', (group) => {
@@ -35,7 +37,7 @@ test.group('Live updates: signals', (group) => {
     client,
     assert,
   }) => {
-    const { owner, member, stranger, vivarium } = await sharedVivarium()
+    const { owner, member, secondMember, stranger, vivarium } = await sharedVivarium()
     const { broadcasts, stop } = recordBroadcasts()
 
     await postReading(client, member, vivarium, {
@@ -58,7 +60,7 @@ test.group('Live updates: signals', (group) => {
         .filter(({ payload }) => (payload as { topic: string }).topic === topic)
         .map(({ channel, payload }) => ({ channel, payload }))
         .sort((one, other) => one.channel.localeCompare(other.channel))
-    const channels = [`users/${owner.id}`, `users/${member.id}`].sort()
+    const channels = [`users/${owner.id}`, `users/${member.id}`, `users/${secondMember.id}`].sort()
     for (const topic of ['measures', 'log', 'routine']) {
       assert.deepEqual(
         signals(topic),
@@ -70,14 +72,14 @@ test.group('Live updates: signals', (group) => {
       broadcasts.map(({ channel }) => channel),
       `users/${stranger.id}`
     )
-    assert.lengthOf(broadcasts, 6)
+    assert.lengthOf(broadcasts, 9)
   })
 
   test('LIV-11 a member removed from the sharing no longer receives the signals of the vivarium', async ({
     client,
     assert,
   }) => {
-    const { owner, member, vivarium, membership } = await sharedVivarium()
+    const { owner, member, secondMember, vivarium, membership } = await sharedVivarium()
     const removed = await client
       .delete(`/vivariums/${vivarium.id}/members/${membership.id}`)
       .withInertia()
@@ -95,9 +97,9 @@ test.group('Live updates: signals', (group) => {
     await settle()
     stop()
 
-    assert.deepEqual(
+    assert.sameMembers(
       broadcasts.map(({ channel }) => channel),
-      [`users/${owner.id}`]
+      [`users/${owner.id}`, `users/${secondMember.id}`]
     )
     assert.notInclude(
       broadcasts.map(({ channel }) => channel),
@@ -145,12 +147,12 @@ test.group('Live updates: subscriptions', (group) => {
     assert,
   }) => {
     const user = await UserFactory.create()
-    const other = await UserFactory.create()
+    const secondMember = await UserFactory.create()
     const { vivarium } = await vivariumTracking(['ph'], user)
     const stream = openStream()
     try {
       for (const channel of [
-        `users/${other.id}`,
+        `users/${secondMember.id}`,
         `vivariums/${vivarium.id}`,
         `users/${user.id}/other`,
         'anything',

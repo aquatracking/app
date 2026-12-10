@@ -54,18 +54,19 @@ export default class VivariumsController {
       vivarium.$extras.measureOverview = overviews.get(vivarium.id)
       vivarium.$extras.routineOverview = routines.get(vivarium.id)
     }
-    const archived = await Vivarium.query()
-      .withScopes((scopes) => scopes.accessibleBy(user))
-      .withScopes((scopes) => scopes.archived())
-      .first()
-
     return inertia.render('vivariums/index', {
       vivariums: VivariumTransformer.transform(vivariums, user).useVariant('forCard'),
       todo: VivariumTransformer.transform(
         this.agendaService.todo(vivariums, overviews, routines),
         user
       ).useVariant('forTodo'),
-      hasArchived: archived !== null,
+      hasArchived: async () => {
+        const archived = await Vivarium.query()
+          .withScopes((scopes) => scopes.accessibleBy(user))
+          .withScopes((scopes) => scopes.archived())
+          .first()
+        return archived !== null
+      },
     })
   }
 

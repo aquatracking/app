@@ -62,7 +62,7 @@ Une page ouverte se met à jour toute seule quand un bac change ailleurs : une m
 - Seules les props listées sont rechargées. Un graphe ne recalcule pas sa série quand on coche une tâche, et le tableau de bord ne recalcule pas ses tuiles pour une entrée du journal. Les suggestions de produits et de tâches du journal ne sont rechargées que si la fenêtre les a déjà chargées.
 - **Semaines affichées de l'agenda** : la page redemande toutes les tranches de 4 semaines déjà chargées, en une seule réponse (`?slices=N`, les tranches 0 à N−1). Ces tranches **remplacent** les jours affichés au lieu de s'y ajouter : un jour vidé disparaît, aucun jour n'est en double, et le défilement et la suite du défilement infini sont conservés ([15](15-routine.md)).
 - La période d'un graphe et l'onglet de « À faire » sont conservés.
-- Une fenêtre ouverte (« Ajouter », « Prévoir », confirmation) reste ouverte et garde sa saisie, y compris ce qui est choisi dans « Réalise ». La présélection de « Réalise » n'est pas recalculée. Si la tâche ou la prévision choisie a été réalisée ou supprimée ailleurs, l'envoi est refusé avec le message de la [15](15-routine.md) sur le champ.
+- Une fenêtre ouverte (« Ajouter », « Prévoir », confirmation) reste ouverte et garde sa saisie, y compris ce qui est choisi dans « Réalise ». Les options de « Réalise » restent celles de l'ouverture de la fenêtre et sa présélection n'est pas recalculée. Si la tâche ou la prévision choisie a été réalisée ou supprimée ailleurs, l'envoi est refusé avec le message de la [15](15-routine.md) sur le champ.
 
 ### Flux et rechargements dans le navigateur
 - Le flux est ouvert seulement côté navigateur, une fois la page montée, jamais pendant le rendu SSR.
