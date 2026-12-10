@@ -223,6 +223,7 @@ const reading = ref(false)
           kind="recurring"
           :task="task"
           with-last-done
+          full-instructions
           :read-only="archived"
           :return-to="returnTo"
           @done="complete('recurring', task)"
@@ -238,6 +239,7 @@ const reading = ref(false)
             kind="recurring"
             :task="task"
             with-last-done
+            full-instructions
             :read-only="archived"
             :return-to="returnTo"
             @edit="edit({ kind: 'recurring', template: task })"
@@ -273,6 +275,7 @@ const reading = ref(false)
             :key="entry.id"
             kind="planned"
             :entry="entry"
+            full-instructions
             :read-only="archived"
             :return-to="returnTo"
             @done="complete('planned', entry)"

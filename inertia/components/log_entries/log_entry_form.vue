@@ -189,6 +189,8 @@ watch(
     </p>
 
     <FieldGroup class="min-h-0 flex-1 overflow-y-auto px-1">
+      <!-- Shown above the fields, in the scrolling area: the instructions of "Done". -->
+      <slot name="before" />
       <Field :data-invalid="!!errors.occurredAt">
         <FieldLabel for="log-occurred-at">{{ t('log.form.occurred_at') }}</FieldLabel>
         <Input

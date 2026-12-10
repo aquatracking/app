@@ -5,7 +5,7 @@ import type { TaskView } from '#services/agenda_service'
 
 /**
  * A recurring task of the routine (docs/features/15-routine.md): its
- * template and its title, its recurrence and its summary, its dates
+ * template, its instructions and its title, its recurrence and its summary, its dates
  * ("YYYY-MM-DD"), the local date of its last linked entry and where it
  * stands for the viewer. On an archived vivarium, neither due date, nor
  * mark, nor "Done".
@@ -29,6 +29,7 @@ export default class RecurringTaskTransformer extends BaseTransformer<TaskView> 
         'dose',
         'doseUnit',
         'comment',
+        'instructions',
         'frequency',
         'interval',
         'weekdays',

@@ -16,7 +16,15 @@ export interface Completing {
   kind: 'recurring' | 'planned'
   template: Pick<
     Data.PlannedEntry,
-    'id' | 'category' | 'volumeLiters' | 'productName' | 'dose' | 'doseUnit' | 'task' | 'comment'
+    | 'id'
+    | 'category'
+    | 'volumeLiters'
+    | 'productName'
+    | 'dose'
+    | 'doseUnit'
+    | 'task'
+    | 'comment'
+    | 'instructions'
   >
   vivarium: Pick<Data.Vivarium, 'id' | 'volumeLiters'>
 }
@@ -29,7 +37,8 @@ export interface Completing {
  * changed but the category, with the rules of the log. Its "Completes"
  * field is set on the task or the planned entry, and does not change. A
  * dose or a unit from the template counts as entered: the suggestions of
- * products do not replace them.
+ * products do not replace them. The instructions of the template are
+ * shown above, read-only: they are not copied to the entry.
  */
 const props = defineProps<{
   completing: Completing | null
@@ -99,7 +108,22 @@ const category = computed(() =>
         :suggestions-query="props.suggestionsQuery"
         @success="emit('close')"
         @cancel="emit('close')"
-      />
+      >
+        <template v-if="props.completing.template.instructions" #before>
+          <section
+            class="shrink-0 rounded-md bg-muted px-3 py-2 text-sm"
+            aria-labelledby="complete-instructions"
+            data-instructions
+          >
+            <h3 id="complete-instructions" class="font-medium">
+              {{ t('routine.form.instructions') }}
+            </h3>
+            <p class="break-words whitespace-pre-line text-muted-foreground">
+              {{ props.completing.template.instructions }}
+            </p>
+          </section>
+        </template>
+      </LogEntryForm>
     </div>
   </ResponsiveDialog>
 </template>

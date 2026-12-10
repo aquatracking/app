@@ -14,8 +14,9 @@ import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
 /**
  * A line of a recurring task, of one of its projections or of a planned
  * entry (docs/features/15-routine.md, "Lignes"): the icon of its
- * category, its title, its comment, the summary of its recurrence or its
- * date, and its mark; "Done" and the "⋯" menu. A projection is faded,
+ * category, its title, its comment, its instructions (cut to two lines
+ * but on the "Routine" and "Planned" tabs), the summary of its
+ * recurrence or its date, and its mark; "Done" and the "⋯" menu. A projection is faded,
  * without mark nor action. Read-only on an archived vivarium. On the
  * global agenda, with its vivarium.
  */
@@ -34,6 +35,11 @@ const props = defineProps<{
    * ended task ended.
    */
   withLastDone?: boolean
+  /**
+   * On the "Routine" and "Planned" tabs: the instructions as a whole,
+   * else cut to two lines, for the line to stay short.
+   */
+  fullInstructions?: boolean
   readOnly?: boolean
   returnTo: RoutineReturn
 }>()
@@ -102,6 +108,14 @@ const canComplete = computed(
         </p>
         <p v-if="template.comment" class="text-sm break-words whitespace-pre-line">
           {{ template.comment }}
+        </p>
+        <p
+          v-if="!projection && template.instructions"
+          class="text-sm break-words whitespace-pre-line text-muted-foreground"
+          :class="{ 'line-clamp-2': !props.fullInstructions }"
+          data-instructions
+        >
+          {{ template.instructions }}
         </p>
         <p class="text-sm text-muted-foreground" data-details>{{ details }}</p>
         <p

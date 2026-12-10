@@ -12,6 +12,7 @@
     "log_entry_not_found": "Log entry not found.",
     "log_nothing_to_update": "Give at least one field to change.",
     "log_dose_with_unit": "Give the dose and its unit together.",
+    "log_empty_clearable": "{field}: send null to remove it, not an empty text.",
     "log_empty_text": "{field}: this field cannot be emptied by an assistant.",
     "recurring_task_not_found": "Task not found.",
     "planned_entry_not_found": "Planned entry not found.",

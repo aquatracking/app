@@ -23,10 +23,13 @@ function dateColumn(date: string) {
 
 /**
  * The columns of the template of a recurring task or a planned entry,
- * from its validated form. The validator refuses a filled field of
- * another category: the columns the category does not have are empty.
+ * and of its instructions, from its validated form. The validator
+ * refuses a filled field of another category: the columns the category
+ * does not have are empty.
  */
-function templateAttributes(data: Partial<Template> & Pick<Template, 'category'>) {
+function templateAttributes(
+  data: Partial<Template> & Pick<Template, 'category'> & { instructions?: string }
+) {
   return {
     category: data.category,
     volumeLiters: data.volumeLiters ?? null,
@@ -35,6 +38,7 @@ function templateAttributes(data: Partial<Template> & Pick<Template, 'category'>
     doseUnit: data.doseUnit ?? null,
     task: data.task ?? null,
     comment: data.comment ?? null,
+    instructions: data.instructions ?? null,
   }
 }
 

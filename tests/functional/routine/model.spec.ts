@@ -384,4 +384,95 @@ test.group('Routine: template and recurrence', (group) => {
     assert.equal(overdue.dueDate, '2026-12-01')
     assert.equal(overdue.comment, 'Stems')
   })
+
+  test('RTN-59 a recurring task and a planned entry are saved with instructions on every category; too long ones are refused, blank ones are absent', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const instructions = 'Reserved syringe.\nOn water change days: on the roots, water lowered.'
+    const urls = [
+      [tasksUrl(vivarium), SUNDAYS],
+      [plannedUrl(vivarium), {}],
+    ] as const
+    const count = async () => {
+      const tasks = await RecurringTask.query().where('vivarium_id', vivarium.id)
+      const planned = await PlannedEntry.query().where('vivarium_id', vivarium.id)
+      return tasks.length + planned.length
+    }
+
+    for (const template of [
+      { category: 'water_change' },
+      { category: 'top_off' },
+      { category: 'product' },
+      { category: 'maintenance' },
+      { category: 'pruning' },
+      { category: 'note', comment: 'Check the plants' },
+    ]) {
+      for (const [url, extra] of urls) {
+        const response = await sendForm(client, user, 'post', url, {
+          ...template,
+          ...extra,
+          instructions,
+        })
+        response.assertHeader('location', `/vivariums/${vivarium.id}/todo`)
+      }
+    }
+    const tasks = await RecurringTask.query().where('vivarium_id', vivarium.id)
+    const planned = await PlannedEntry.query().where('vivarium_id', vivarium.id)
+    assert.lengthOf(tasks, 6)
+    assert.lengthOf(planned, 6)
+    assert.deepEqual(
+      [...new Set([...tasks, ...planned].map((row) => row.instructions))],
+      [instructions]
+    )
+
+    for (const [url, extra] of urls) {
+      const refused = await sendForm(client, user, 'post', url, {
+        category: 'pruning',
+        ...extra,
+        instructions: 'x'.repeat(2001),
+      })
+      assert.isNotEmpty(fieldErrors(refused, 'instructions'), url)
+    }
+    assert.equal(await count(), 12)
+
+    for (const [url, extra] of urls) {
+      await sendForm(client, user, 'post', url, {
+        category: 'top_off',
+        ...extra,
+        instructions: '   ',
+      })
+    }
+    const blank = [
+      ...(await RecurringTask.query()
+        .where('vivarium_id', vivarium.id)
+        .where('category', 'top_off')),
+      ...(await PlannedEntry.query()
+        .where('vivarium_id', vivarium.id)
+        .where('category', 'top_off')),
+    ]
+    assert.deepEqual(blank.map((row) => row.instructions ?? 'absent').sort(), [
+      instructions,
+      instructions,
+      'absent',
+      'absent',
+    ])
+
+    const edited = tasks.find(({ category }) => category === 'pruning')!
+    const editedPlanned = planned.find(({ category }) => category === 'pruning')!
+    await sendForm(client, user, 'put', tasksUrl(vivarium, edited), {
+      category: edited.category,
+      ...SUNDAYS,
+      instructions: '',
+    })
+    await sendForm(client, user, 'put', plannedUrl(vivarium, editedPlanned), {
+      category: editedPlanned.category,
+      instructions: '',
+    })
+    await edited.refresh()
+    await editedPlanned.refresh()
+    assert.isNull(edited.instructions)
+    assert.isNull(editedPlanned.instructions)
+  })
 })

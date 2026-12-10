@@ -162,6 +162,13 @@ const periodWithDate = vine.createRule((value, _, field) => {
   }
 })
 
+/**
+ * The instructions of a recurring task or a planned entry
+ * (docs/features/15-routine.md, "Modèle"): optional free text, with the
+ * rules of a comment, never copied to the log entry.
+ */
+export const instructionsField = () => vine.string().trim().minLength(1).maxLength(2000).optional()
+
 const day = (name: 'startsOn' | 'endsOn') =>
   vine
     .string()
@@ -184,6 +191,7 @@ const day = (name: 'startsOn' | 'endsOn') =>
 export const recurringTaskValidator = vine.withMetaData<Meta>().create({
   ...entryFields(false),
   category: entryFields(false).category.use(unchangedCategory()),
+  instructions: instructionsField(),
   frequency: vine.enum(FREQUENCIES),
   interval: vine.number().withoutDecimals().use(intervalRange()),
   weekdays: vine

@@ -26,6 +26,39 @@ import AssistantRecurringTaskTransformer from '#transformers/assistant_recurring
 export const templateFieldsSchema = {
   category: z.string().describe(categoryDescription),
   ...logFieldsSchema,
+  comment: z
+    .string()
+    .optional()
+    .describe(
+      'Comment of the log entry, copied as is into it when the task is done: keep it short. Required for "note"'
+    ),
+  instructions: z
+    .string()
+    .optional()
+    .describe(
+      'Instructions on how to do it (dose, timing, precautions), shown with the task, never copied into the log entry'
+    ),
+}
+
+/**
+ * The texts an update may remove with an explicit null, never with an
+ * empty text (docs/features/15-routine.md, "Assistants").
+ */
+export const clearableTextsSchema = {
+  comment: templateFieldsSchema.comment
+    .unwrap()
+    .nullable()
+    .optional()
+    .describe(
+      'Comment of the log entry, copied as is into it when the task is done; null removes it, except for "note"'
+    ),
+  instructions: templateFieldsSchema.instructions
+    .unwrap()
+    .nullable()
+    .optional()
+    .describe(
+      'Instructions on how to do it, shown with the task, never copied into the log entry; null removes them'
+    ),
 }
 
 export const localDateSchema = z
@@ -62,13 +95,15 @@ export const recurrenceSchema = z
   )
 
 /**
- * Texts an assistant may replace, never empty: nothing is removed.
+ * Texts an assistant may replace, never empty: only the comment and the
+ * instructions are removed, with an explicit null.
  */
-export const TEXTS = ['productName', 'task', 'comment'] as const
+const TEXTS = ['productName', 'task', 'comment', 'instructions'] as const
 
 export type TemplateChanges = Partial<
   Record<'volumeLiters' | 'dose', number> &
-    Record<'category' | 'productName' | 'doseUnit' | 'task' | 'comment', string>
+    Record<'category' | 'productName' | 'doseUnit' | 'task', string> &
+    Record<'comment' | 'instructions', string | null>
 >
 
 export function viewerOf(context: AssistantContext): Viewer {
@@ -93,7 +128,8 @@ export function plannedEntryNotFound(context: AssistantContext) {
  * The checks of an update shared with update_log_entry
  * (docs/features/13-log.md): at least one argument besides the category,
  * which cannot change, a dose with its unit, no text emptied, and the
- * category kept.
+ * category kept. A null comment or null instructions are a change: they
+ * remove them.
  */
 export function checkChanges(
   context: AssistantContext,
@@ -116,7 +152,12 @@ export function checkChanges(
   if (emptied) {
     throw new ToolRefusal(
       'E_EMPTY_TEXT',
-      i18n.t('assistant.errors.log_empty_text', { field: emptied })
+      i18n.t(
+        emptied === 'comment' || emptied === 'instructions'
+          ? 'assistant.errors.log_empty_clearable'
+          : 'assistant.errors.log_empty_text',
+        { field: emptied }
+      )
     )
   }
 }
@@ -138,12 +179,14 @@ function templateInput(input: TemplateChanges) {
     doseUnit: filled(input.doseUnit),
     task: filled(input.task),
     comment: filled(input.comment),
+    instructions: filled(input.instructions),
   }
 }
 
 /**
- * The template of a recurring task or a planned entry, with the changes
- * sent replacing its values.
+ * The template of a recurring task or a planned entry and its
+ * instructions, with the changes sent replacing its values: a null
+ * comment or null instructions remove them.
  */
 export function mergedTemplate(template: RecurringTask | PlannedEntry, changes: TemplateChanges) {
   return {
@@ -153,7 +196,12 @@ export function mergedTemplate(template: RecurringTask | PlannedEntry, changes: 
     dose: changes.dose ?? template.dose ?? undefined,
     doseUnit: changes.doseUnit ?? template.doseUnit ?? undefined,
     task: changes.task ?? template.task ?? undefined,
-    comment: changes.comment ?? template.comment ?? undefined,
+    comment:
+      changes.comment === null ? undefined : (changes.comment ?? template.comment ?? undefined),
+    instructions:
+      changes.instructions === null
+        ? undefined
+        : (changes.instructions ?? template.instructions ?? undefined),
   }
 }
 

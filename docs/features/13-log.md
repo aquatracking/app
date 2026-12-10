@@ -128,17 +128,18 @@ Mêmes validators, policy et services que l'interface. Instants renvoyés en ISO
 |---|---|---|---|
 | `list_log_entries` | `read` | `vivariumId`, `category` (facultatif), `from` et `to` (facultatifs, dates locales `YYYY-MM-DD` incluses), `page` (facultatif, défaut 1) | Les entrées, de la plus récente à la plus ancienne, 20 jours par page comme la page Journal : identifiant, catégorie (code et libellé), instant, champs propres, pourcentage du changement d'eau s'il se calcule, commentaire, nom de l'auteur ; nombre de pages |
 | `create_log_entry` | `write` | `vivariumId`, `category`, `occurredAt` (facultatif, défaut maintenant), `volumeLiters`, `productName`, `dose`, `doseUnit`, `task`, `comment` selon la catégorie | L'entrée créée |
-| `update_log_entry` | `write` | `vivariumId`, `entryId`, au moins un de `occurredAt`, `volumeLiters`, `productName`, `dose` avec `doseUnit`, `task`, `comment` | L'entrée modifiée |
+| `update_log_entry` | `write` | `vivariumId`, `entryId`, au moins un de `occurredAt`, `volumeLiters`, `productName`, `dose` avec `doseUnit`, `task`, `comment` (`null` pour l'effacer) | L'entrée modifiée |
 | `list_log_suggestions` | `read` | `vivariumId` | Les produits et les tâches déjà saisis, comme les suggestions du formulaire : pour chaque produit son nom, et la dose et l'unité que le formulaire préremplirait sur ce vivarium ; pour chaque tâche son nom |
 
 - `category` et `doseUnit` sont des chaînes dans le schéma des outils, validées par l'application : une valeur inconnue est refusée dans la langue de l'utilisateur, pas par le SDK en anglais.
 - `list_log_entries` : filtre par dates comme `list_readings` ; une catégorie inconnue ou non valable pour le vivarium renvoie une liste vide, comme la page. Le nom de l'auteur est toujours renvoyé, `null` si son compte est supprimé.
 - `create_log_entry` suit les règles de la création, sans préremplissage : l'assistant fournit la dose. Un texte vide ou fait d'espaces (`comment`, `productName`, `task`, `doseUnit`) vaut un argument absent, comme un champ vide du formulaire. L'auteur est l'utilisateur de l'application connectée.
-- `update_log_entry` **ne retire rien** et ne change pas la catégorie ; ces corrections passent par l'interface :
+- `update_log_entry` **ne retire rien**, sauf le commentaire, et ne change pas la catégorie ; ces corrections passent par l'interface :
   - un argument fourni remplace la valeur, un argument absent la laisse inchangée ;
   - `dose` et `doseUnit` sont toujours fournis ensemble : l'un sans l'autre est refusé ;
   - un argument étranger à la catégorie de l'entrée est refusé ;
-  - un `comment`, un `productName` ou une `task` vide ou fait d'espaces est refusé : rien ne se vide ;
+  - un `comment`, un `productName` ou une `task` vide ou fait d'espaces est refusé : rien ne se vide, sauf le commentaire ;
+  - `comment: null` efface le commentaire, sauf sur une note, où il est refusé : un `null` explicite ne se confond ni avec un argument absent ni avec un texte vide envoyé par erreur ;
   - sans aucun argument à modifier : refusé ;
   - `occurredAt` suit les règles de date de la création, et un `occurredAt` égal à l'heure locale de l'entrée la laisse inchangée, sans revalidation ;
   - refus sur un vivarium archivé.
@@ -228,6 +229,7 @@ Les trois pages reçoivent les catégories valables pour le vivarium et les unit
 - **LOG-35** Une application connectée en lecture seule ne voit ni `create_log_entry` ni `update_log_entry` ; aucun outil ne supprime une entrée. Sur un vivarium archivé, `list_log_entries` et `list_log_suggestions` fonctionnent et les deux outils d'écriture sont refusés (« bac archivé »).
 - **LOG-36** Les quatre outils du journal renvoient « bac introuvable » pour un vivarium dont l'utilisateur n'est ni propriétaire ni membre, et fonctionnent pour l'application connectée d'un membre.
 - **LOG-37** L'écran de consentement décrit les droits `read` et `write` avec le journal, et la section « Applications connectées » du profil le cite, en `fr` et en `en`. Les instructions renvoyées par le serveur MCP mentionnent le journal. Les logs d'un appel d'outil du journal ne contiennent ni commentaire, ni nom de produit, ni tâche, ni volume, ni dose.
+- **LOG-43** `update_log_entry` avec `comment: null` efface le commentaire d'une entrée et garde ses autres champs ; sur une note, il est refusé et l'entrée reste inchangée.
 
 ### Compensation d'évaporation et tâche
 - **LOG-39** Une compensation d'évaporation est acceptée sans volume, et avec un volume de `1,5` L ; le journal l'affiche avec « 1,5 L », sans pourcentage, même sur un bac qui a un volume net. Elle est refusée sur un terrarium, et avec un volume de 0 ou de `1,555`. `create_log_entry` la crée sans `volumeLiters`.

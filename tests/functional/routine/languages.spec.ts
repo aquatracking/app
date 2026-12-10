@@ -99,6 +99,20 @@ test.group('Routine: languages', (group) => {
       ['routine.row.never', {}, ['Dernière fois : jamais', 'Last time: never']],
       ['routine.form.starts_on', {}, ['À partir du', 'From']],
       ['routine.form.ends_on', {}, ["Jusqu'au", 'Until']],
+      ['routine.form.instructions', {}, ['Consignes', 'Instructions']],
+      [
+        'routine.form.comment_hint',
+        {},
+        ["Repris dans l'entrée du journal.", 'Copied into the log entry.'],
+      ],
+      [
+        'routine.form.instructions_hint',
+        {},
+        [
+          'Affichées sur la tâche, jamais copiées dans le journal.',
+          'Shown with the task, never copied into the log.',
+        ],
+      ],
       ['routine.routine.ended', {}, ['Terminées', 'Ended']],
       ['routine.row.ended_on', { date: '1' }, ['Terminée le 1', 'Ended on 1']],
       ['routine.ranks.1', {}, ['premier', 'first']],

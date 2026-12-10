@@ -80,6 +80,7 @@ test.group('Routine: assistants', (group) => {
       category: { code: 'water_change', label: 'Water change' },
       volumeLiters: 15,
       comment: null,
+      instructions: null,
       title: 'Water change · 15 L',
       recurrence: {
         frequency: 'week',
@@ -534,5 +535,141 @@ test.group('Routine: assistants', (group) => {
       }
     }
     assert.lengthOf(await LogEntry.query().where('vivarium_id', vivarium.id), 0)
+  })
+
+  test('RTN-61 the routine tools save and return the instructions, but on a projection, and create_log_entry does not copy them', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const { token } = await connectApp(user)
+    const instructions = 'Reserved syringe. On water change days: on the roots.'
+
+    const task = await callTool(client, token, 'create_recurring_task', {
+      vivariumId: vivarium.id,
+      category: 'product',
+      productName: 'Flourish Excel',
+      comment: 'In the tank',
+      instructions,
+      recurrence: { frequency: 'day', interval: 1 },
+    })
+    assert.isFalse(task.isError, task.text)
+    assert.include(task.data, { comment: 'In the tank', instructions })
+    const planned = await callTool(client, token, 'create_planned_entry', {
+      vivariumId: vivarium.id,
+      category: 'maintenance',
+      instructions: 'Unplug it first',
+      dueOn: '2026-12-10',
+    })
+    assert.isFalse(planned.isError, planned.text)
+    assert.equal(planned.data.instructions, 'Unplug it first')
+
+    const tasks = await callTool(client, token, 'list_recurring_tasks', { vivariumId: vivarium.id })
+    assert.equal(tasks.data.recurringTasks[0].instructions, instructions)
+    const entries = await callTool(client, token, 'list_planned_entries', {
+      vivariumId: vivarium.id,
+    })
+    assert.equal(entries.data.plannedEntries[0].instructions, 'Unplug it first')
+
+    const agenda = await callTool(client, token, 'list_agenda', { vivariumId: vivarium.id })
+    const items = [
+      ...agenda.data.due,
+      ...agenda.data.days.flatMap(({ items: dayItems }: { items: unknown[] }) => dayItems),
+    ]
+    const lines = items
+      .filter(({ kind }: { kind: string }) => kind !== 'measure' && kind !== 'measures')
+      .map(
+        (item: any) =>
+          `${item.projected ? 'projection' : item.kind} ${(item.recurringTask ?? item.plannedEntry).instructions}`
+      )
+    assert.sameMembers(
+      [...new Set(lines)],
+      [`recurring ${instructions}`, 'planned Unplug it first', 'projection null']
+    )
+
+    const done = await callTool(client, token, 'create_log_entry', {
+      vivariumId: vivarium.id,
+      category: 'product',
+      productName: 'Flourish Excel',
+      recurringTaskId: task.data.id,
+    })
+    assert.isFalse(done.isError, done.text)
+    const entry = await LogEntry.findByOrFail('vivarium_id', vivarium.id)
+    assert.isNull(entry.comment)
+    assert.notInclude(JSON.stringify(entry.$attributes), instructions)
+  })
+
+  test('RTN-62 update_recurring_task and update_planned_entry remove the comment or the instructions with null, never with an empty text, and not the comment of a note', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const { token } = await connectApp(user)
+    const daily = { frequency: 'day', startsOn: '2026-12-09' } as const
+    const task = await storeTask(
+      vivarium,
+      {
+        category: 'product',
+        productName: 'Excel',
+        comment: 'In the tank',
+        instructions: 'Syringe',
+      },
+      daily
+    )
+    const entry = await storePlanned(vivarium, {
+      category: 'maintenance',
+      task: 'Pump',
+      comment: 'Impeller',
+      instructions: 'Unplug it',
+    })
+    const noteTask = await storeTask(vivarium, { category: 'note', comment: 'Look' }, daily)
+    const note = await storePlanned(vivarium, { category: 'note', comment: 'Look' })
+    const rows = [task, entry, noteTask, note]
+    const texts = async () => {
+      await Promise.all(rows.map((row) => row.refresh()))
+      return rows.map((row) => `${row.comment} ${row.instructions}`)
+    }
+    const update = (row: RecurringTask | PlannedEntry, args: Record<string, unknown>) =>
+      row instanceof RecurringTask
+        ? callTool(client, token, 'update_recurring_task', {
+            vivariumId: vivarium.id,
+            recurringTaskId: row.id,
+            ...args,
+          })
+        : callTool(client, token, 'update_planned_entry', {
+            vivariumId: vivarium.id,
+            plannedEntryId: row.id,
+            ...args,
+          })
+
+    for (const row of [task, entry]) {
+      for (const [field, text] of [
+        ['comment', ''],
+        ['instructions', '  '],
+      ] as const) {
+        const refused = await update(row, { [field]: text })
+        assert.equal(refused.text, `${field}: send null to remove it, not an empty text.`)
+      }
+    }
+    for (const row of [noteTask, note]) {
+      const refused = await update(row, { comment: null })
+      assert.isTrue(refused.isError)
+    }
+    const unchanged = ['In the tank Syringe', 'Impeller Unplug it', 'Look null', 'Look null']
+    assert.deepEqual(await texts(), unchanged)
+
+    for (const row of [task, entry]) {
+      const cleared = await update(row, { instructions: null })
+      assert.isFalse(cleared.isError, cleared.text)
+      assert.isNull(cleared.data.instructions)
+    }
+    assert.deepEqual(await texts(), ['In the tank null', 'Impeller null', 'Look null', 'Look null'])
+    for (const row of [task, entry]) {
+      const cleared = await update(row, { comment: null })
+      assert.isFalse(cleared.isError, cleared.text)
+    }
+    assert.deepEqual(await texts(), ['null null', 'null null', 'Look null', 'Look null'])
+    assert.equal(task.productName, 'Excel')
+    assert.equal(entry.task, 'Pump')
   })
 })

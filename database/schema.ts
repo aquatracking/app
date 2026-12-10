@@ -188,7 +188,7 @@ export class PasswordResetTokenSchema extends BaseModel {
 }
 
 export class PlannedEntrySchema extends BaseModel {
-  static $columns = ['category', 'comment', 'createdAt', 'dose', 'doseUnit', 'dueOn', 'id', 'productName', 'task', 'updatedAt', 'vivariumId', 'volumeLiters'] as const
+  static $columns = ['category', 'comment', 'createdAt', 'dose', 'doseUnit', 'dueOn', 'id', 'instructions', 'productName', 'task', 'updatedAt', 'vivariumId', 'volumeLiters'] as const
   $columns = PlannedEntrySchema.$columns
   @column()
   declare category: string
@@ -205,6 +205,8 @@ export class PlannedEntrySchema extends BaseModel {
   @column({ isPrimary: true })
   declare id: string
   @column()
+  declare instructions: string | null
+  @column()
   declare productName: string | null
   @column()
   declare task: string | null
@@ -217,7 +219,7 @@ export class PlannedEntrySchema extends BaseModel {
 }
 
 export class RecurringTaskSchema extends BaseModel {
-  static $columns = ['category', 'comment', 'createdAt', 'dose', 'doseUnit', 'endsOn', 'frequency', 'id', 'interval', 'monthDay', 'monthWeek', 'productName', 'startsOn', 'task', 'updatedAt', 'vivariumId', 'volumeLiters', 'weekdays'] as const
+  static $columns = ['category', 'comment', 'createdAt', 'dose', 'doseUnit', 'endsOn', 'frequency', 'id', 'instructions', 'interval', 'monthDay', 'monthWeek', 'productName', 'startsOn', 'task', 'updatedAt', 'vivariumId', 'volumeLiters', 'weekdays'] as const
   $columns = RecurringTaskSchema.$columns
   @column()
   declare category: string
@@ -235,6 +237,8 @@ export class RecurringTaskSchema extends BaseModel {
   declare frequency: string
   @column({ isPrimary: true })
   declare id: string
+  @column()
+  declare instructions: string | null
   @column()
   declare interval: number
   @column()

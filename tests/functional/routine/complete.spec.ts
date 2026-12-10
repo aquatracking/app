@@ -432,6 +432,76 @@ test.group('Routine: completing', (group) => {
     const rendered = await client.get(`/vivariums/${vivarium.id}/todo?tab=routine`).loginAs(user)
     assert.include(renderedPage(rendered), 'Ended on Saturday, December 5')
   })
+
+  test('RTN-60 the "To do" page and the global agenda get the instructions of tasks and planned entries, none for a projection, and "Done" does not copy them', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const task = await storeTask(
+      vivarium,
+      {
+        category: 'product',
+        productName: 'Flourish Excel',
+        comment: 'In the tank',
+        instructions: 'Reserved syringe',
+      },
+      { frequency: 'day', startsOn: '2026-12-13' }
+    )
+    await storePlanned(
+      vivarium,
+      { category: 'maintenance', task: 'Pump', instructions: 'Unplug it first' },
+      '2026-12-14'
+    )
+
+    type Item = { kind: string; task: any; entry: any }
+    const instructionsOf = (props: Record<string, unknown>) => {
+      const lines = [
+        ...(props.agendaDue as Item[]),
+        ...(props.agendaDays as { items: Item[] }[]).flatMap((day) => day.items),
+      ]
+        .filter((item) => item.task ?? item.entry)
+        .map((item) => `${item.kind} ${(item.task ?? item.entry).instructions}`)
+      return [...new Set(lines)]
+    }
+    const expected = ['recurring Reserved syringe', 'planned Unplug it first', 'projection null']
+
+    const todo = await todoPage(client, user, vivarium)
+    assert.sameMembers(instructionsOf(todo.inertiaProps), expected)
+    const agenda = await client.get('/agenda').withInertia().loginAs(user)
+    assert.sameMembers(instructionsOf(agenda.inertiaProps), expected)
+    const routine = await todoPage(client, user, vivarium, '?tab=routine')
+    assert.equal((routine.inertiaProps.recurringTasks as any[])[0].instructions, 'Reserved syringe')
+    const planned = await todoPage(client, user, vivarium, '?tab=planned')
+    assert.equal((planned.inertiaProps.plannedEntries as any[])[0].instructions, 'Unplug it first')
+
+    /**
+     * Rendered by the server: once on the due task, never on its
+     * projections; cut to two lines in the agenda, whole on the tabs.
+     */
+    const lines = async (url: string) => {
+      const html = renderedPage(await client.get(url).loginAs(user))
+      return [...html.matchAll(/<p[^>]*data-instructions[^>]*>([^<]*)<\/p>/g)].map(
+        ([tag, text]) => `${tag.includes('line-clamp-2') ? 'cut' : 'whole'} ${text.trim()}`
+      )
+    }
+    const todoUrl = `/vivariums/${vivarium.id}/todo`
+    assert.sameMembers(await lines(todoUrl), ['cut Reserved syringe', 'cut Unplug it first'])
+    assert.sameMembers(await lines('/agenda'), ['cut Reserved syringe', 'cut Unplug it first'])
+    assert.deepEqual(await lines(`${todoUrl}?tab=routine`), ['whole Reserved syringe'])
+    assert.deepEqual(await lines(`${todoUrl}?tab=planned`), ['whole Unplug it first'])
+
+    const response = await postFromTodo(client, user, vivarium, {
+      category: 'product',
+      productName: 'Flourish Excel',
+      comment: 'In the tank',
+      recurringTaskId: task.id,
+    })
+    response.assertStatus(302)
+    const entry = await LogEntry.findByOrFail('vivarium_id', vivarium.id)
+    assert.equal(entry.comment, 'In the tank')
+    assert.notInclude(JSON.stringify(entry.$attributes), 'Reserved syringe')
+  })
 })
 
 /**

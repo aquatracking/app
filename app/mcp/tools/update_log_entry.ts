@@ -16,13 +16,14 @@ import {
 import { recurringTaskNotFound } from '#mcp/tools/routine_input'
 
 /**
- * Texts an assistant may replace, never empty: nothing is removed.
+ * Texts an assistant may replace, never empty: only the comment is
+ * removed, with an explicit null.
  */
 const TEXTS = ['productName', 'task', 'comment'] as const
 
 /**
- * Edits an entry of the log without removing anything from it nor
- * changing its category (docs/features/13-log.md): an argument sent
+ * Edits an entry of the log without removing anything from it but its
+ * comment, nor changing its category (docs/features/13-log.md): an argument sent
  * replaces the value, an argument not sent keeps it. Without a new date,
  * the instant is kept.
  */
@@ -31,12 +32,17 @@ export function registerUpdateLogEntry(server: McpServer, context: AssistantCont
     'update_log_entry',
     {
       title: 'Update a log entry',
-      description: `Changes an existing entry of the log of a tank: the fields sent replace those of the entry, the others are kept. Its category cannot be changed, no field can be emptied and nothing can be deleted. dose and doseUnit always go together. recurringTaskId links the entry to a recurring task of its category, which counts it as done; a link cannot be removed. ${reuseNames}`,
+      description: `Changes an existing entry of the log of a tank: the fields sent replace those of the entry, the others are kept. Its category cannot be changed, no field can be emptied and nothing can be deleted; only comment is removed, with null (not for a "note"). dose and doseUnit always go together. recurringTaskId links the entry to a recurring task of its category, which counts it as done; a link cannot be removed. ${reuseNames}`,
       inputSchema: z.object({
         vivariumId: z.string().describe('Id from list_vivariums'),
         entryId: z.string().describe('Id of the entry, from list_log_entries'),
         occurredAt: localDateTimeSchema.optional(),
         ...logFieldsSchema,
+        comment: logFieldsSchema.comment
+          .unwrap()
+          .nullable()
+          .optional()
+          .describe('Free comment; null removes it, except for "note"'),
         recurringTaskId: z
           .string()
           .optional()
@@ -66,7 +72,12 @@ export function registerUpdateLogEntry(server: McpServer, context: AssistantCont
         if (emptied) {
           throw new ToolRefusal(
             'E_EMPTY_TEXT',
-            i18n.t('assistant.errors.log_empty_text', { field: emptied })
+            i18n.t(
+              emptied === 'comment'
+                ? 'assistant.errors.log_empty_clearable'
+                : 'assistant.errors.log_empty_text',
+              { field: emptied }
+            )
           )
         }
 
@@ -90,7 +101,10 @@ export function registerUpdateLogEntry(server: McpServer, context: AssistantCont
             dose: changes.dose ?? entry.dose ?? undefined,
             doseUnit: changes.doseUnit ?? entry.doseUnit ?? undefined,
             task: changes.task ?? entry.task ?? undefined,
-            comment: changes.comment ?? entry.comment ?? undefined,
+            comment:
+              changes.comment === null
+                ? undefined
+                : (changes.comment ?? entry.comment ?? undefined),
             recurringTaskId: changes.recurringTaskId,
           },
           entry
