@@ -43,7 +43,7 @@ On n'écrit pas ce que le framework fournit. Avant d'ajouter une abstraction, v�
 | Santé | Route `/health/live` seulement, servie par un contrôleur simple (`HealthChecksController`) qui répond 200 | Sonde de vivacité pour Docker et les orchestrateurs : elle dit seulement que le serveur HTTP répond, il n'y a rien à vérifier. La classe `HealthChecks` d'Adonis sert aux rapports de disponibilité (base, mémoire, disque), qu'on n'expose pas : pas de `/health/ready` public, son rapport expose des détails du serveur (versions, mémoire, disque) |
 | Variables d'environnement | `start/env.ts`, `Env.schema` | Secrets en `Env.schema.secret()`. Le préfixe `file:` (Docker secrets) n'est résolu que dans un fichier `.env`, pas dans l'environnement du processus ([déploiement](deployment.md#secrets-dans-des-fichiers)) |
 | Données de référence | Seeder idempotent du catalogue | Lancé à chaque démarrage, comme les migrations |
-| Mise à jour en direct *(après 2.0)* | `@adonisjs/transmit` (SSE) + `router.reload({ only })` d'Inertia | Canal `vivariums/:id` autorisé par `VivariumPolicy` ; le serveur recalcule les props, aucune logique dupliquée côté client. Transport en mémoire pour une instance, Redis si plusieurs. Le reverse proxy doit désactiver le buffering sur la route SSE |
+| Mise à jour en direct | Events de l'emitter d'Adonis (`app/events/`, `app/listeners/`, `start/events.ts`) + `@adonisjs/transmit` (SSE) + `router.reload({ only })` d'Inertia | Les services émettent un event métier après la validation de leur transaction ; l'échec d'un listener est journalisé (`emitter.onError`) sans faire échouer l'écriture. Un listener le traduit en signal `{ vivariumId, topic }`, sans autre donnée, sur le canal `users/:id` du propriétaire et des membres ; la page recharge ses props, le serveur recalcule ([16](features/16-live-updates.md), [ADR 0014](adr/0014-events-metier-signal-sans-donnees.md)). Routes `/__transmit/*` derrière `auth`, 401 sans redirection. Transport en mémoire : un seul processus |
 
 **Limite des sessions.** Le store `cookie` garde la session dans le navigateur, sans trace côté serveur : le serveur ne peut donc pas la révoquer. Avec `clearWithBrowser`, `@adonisjs/session` ne pose ni `Max-Age` ni `Expires` sur le cookie, et le cookie chiffré n'a aucune durée de validité. Seule la copie du navigateur disparaît à sa fermeture. Une copie du cookie, rejouée hors du navigateur ou gardée par la restauration de session du navigateur, reste valide **sans limite de durée**, tant que `APP_KEY` ne change pas. C'est vrai même après une déconnexion, une réinitialisation ou un changement de mot de passe : ces actions ne suppriment que des remember me tokens, qui sont en base. La déconnexion supprime celui de l'appareil courant, la réinitialisation tous, le changement de mot de passe ceux des autres appareils ([02](features/02-auth-profile.md)). L'option `age` de `config/session.ts` est sans effet avec `clearWithBrowser` et le store `cookie` : elle n'est donc pas renseignée. Choix assumé pour une instance auto-hébergée servie en HTTPS (cookie `HttpOnly`, `Secure`, `SameSite=Lax`) ; révoquer les sessions demanderait le store `database`.
 
@@ -90,6 +90,8 @@ app/
   helpers/routine_return.ts      # page où revenir après « Prévoir » ou « Fait » (page À faire, accueil, agenda global)
   helpers/completion.ts          # présélection du champ « Réalise », calculée par la page pendant la saisie : seul helper importé par les pages (option `allowed` de la règle ESLint)
   helpers/agenda_props.ts        # props de l'agenda (ce qui est dû, tranches de 4 semaines), partagées par la page À faire et l'agenda global
+  events/                        # events métier émis par les services après commit (ReadingRecorded, LogEntryCorrected…)
+  listeners/                     # live_update_listener : event → signal Transmit sur le canal de chaque utilisateur qui voit le bac
   mails/                         # invitation_notification, password_reset_notification
   mcp/                           # construction du serveur MCP et un fichier par outil (tools/)
   models/                        # user, invitation, password_reset_token, vivarium, measure_type, tracked_measure, measure,
@@ -109,7 +111,7 @@ inertia/
   pages/                         # un dossier par ressource, miroir des contrôleurs
   components/ui/                 # shadcn-vue (généré)
   components/                    # composants métier
-  composables/                   # use_dates, use_i18n, use_is_mobile, use_log, use_measures, use_now, use_routine, use_schedule, use_target_ranges, use_vivarium
+  composables/                   # use_dates, use_live_updates, use_i18n, use_is_mobile, use_log, use_measures, use_now, use_routine, use_schedule, use_target_ranges, use_vivarium
   service_worker.ts              # enregistrement du service worker (production seulement)
   layouts/                       # app (barre latérale), isolated (pages sans session)
 database/
@@ -118,7 +120,7 @@ database/
 resources/lang/{fr,en}/
 resources/views/                 # inertia_layout, offline (page hors ligne autonome), emails/
 public/                          # favicon, manifest.webmanifest, icons/ ; assets/ produit par Vite
-start/                           # routes, kernel (middleware), env, limiter, session, validator
+start/                           # routes, kernel (middleware), env, limiter, session, validator, events, transmit (autorisation des canaux)
 tests/functional/<feature>/…
 tests/helpers/
 ```
@@ -135,6 +137,8 @@ tests/helpers/
   - créer les mesures suivies par défaut d'un vivarium ;
   - créer, modifier et supprimer une tâche récurrente, prévoir, modifier et abandonner une entrée prévue (`RoutineService`) ; calculer les échéances, ce qui est dû et l'agenda d'un ou de plusieurs vivariums (`AgendaService`) ;
   - archiver et désarchiver un vivarium, trouver la date locale de sa plus ancienne mesure ou entrée du journal (`VivariumService`).
+
+  Le service qui écrit un **fait** (mesure, entrée du journal, tâche récurrente, entrée prévue) émet son event métier après la validation de sa transaction, jamais dedans ([ADR 0014](adr/0014-events-metier-signal-sans-donnees.md)). Les points d'entrée n'émettent rien eux-mêmes.
 
   Un service reçoit des données déjà validées (validators Vine) et l'utilisateur concerné, et non le `HttpContext`. L'autorisation reste faite par l'appelant avec les policies Bouncer, utilisables hors HTTP. Un simple CRUD sans règle (renommer un vivarium) peut rester dans le contrôleur. Pas de couche *repository* : Lucid en tient lieu.
 - **Points d'entrée** : les contrôleurs, les outils MCP et l'API des capteurs, ne font que brancher validation, autorisation, service et transformer. Aucune règle métier ne doit exister dans un seul d'entre eux.
@@ -188,7 +192,7 @@ Guide d'installation, de mise à jour, de sauvegarde et de restauration : [deplo
 
 - Chaque critère d'acceptation d'une spec correspond à au moins un test fonctionnel Japa dans `tests/functional/<feature>/`.
 - La base de test est réinitialisée par transaction globale par test. Exception : un test qui a besoin de plusieurs connexions simultanées (concurrence, verrous) vide la base par troncature, car la transaction globale réunirait ses requêtes sur une seule connexion. Pour que les requêtes se chevauchent, le test tient un verrou dans sa propre transaction et ne le relâche que lorsqu'elles l'attendent toutes (`waitForLockWaiters`, `tests/helpers/locks.ts`). Autre exception : le test d'une migration ([SCH-10](features/14-measure-schedule.md#critères-dacceptation)) annule et rejoue des migrations, hors de toute transaction globale, et vide la base par troncature.
-- Les emails sont capturés avec `mail.fake()`.
+- Les emails sont capturés avec `mail.fake()`. Les events métier sont vérifiés avec `emitter.fake()`. Les diffusions de Transmit s'observent avec `transmit.on('broadcast')`. Un test d'abonnement ouvre d'abord un flux (`transmit.createStream` avec une réponse factice) : sans flux, Transmit répond 400 à tout abonnement, autorisé ou non.
 - Un critère qui porte sur ce que la page **affiche** est vérifié sur le HTML rendu par le serveur (SSR), demandé sans en-tête Inertia (`renderedPage` et `textOf`, `tests/helpers/responses.ts`), et pas seulement sur les props.
 - Une seule suite, `functional` : pas de suite `unit`. Ce qui serait testé unitairement l'est par les tests fonctionnels de sa feature, avec la base. Le calcul des séries (`MeasureSeriesService`) se fait en SQL : ses tests appellent directement le service (`tests/functional/charts/measure_series.spec.ts`) ; le catalogue est testé par les critères TRK et le seeder. Une suite `unit` ne sera déclarée dans `adonisrc.ts` qu'avec son premier test.
 

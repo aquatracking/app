@@ -22,6 +22,8 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **App installée** — L'instance ouverte depuis l'écran d'accueil ou le menu des applications, en plein écran (PWA, mode `standalone`). Mêmes pages, mêmes règles et même compte que dans le navigateur : ce n'est pas une autre application. Libellés : « app installée » (fr), « installed app » (en). Pas d'identifiant propre dans le code ([09](features/09-pwa.md)).
 
+**Mise à jour en direct** — Une page ouverte (tableau de bord, graphe, accueil, « À faire », agenda) se met à jour d'elle-même quand un bac qu'elle montre change ailleurs : mesure, entrée du journal, tâche récurrente ou entrée prévue, saisie par un autre membre, un assistant, un capteur ou depuis un autre appareil. La configuration du bac n'en fait pas partie ([16](features/16-live-updates.md)).
+
 **Page hors ligne** (`offline`) — Page affichée par le service worker quand une page ne peut pas être chargée faute de réseau. Seule page gardée en cache : rien de l'application n'est consultable hors ligne.
 
 **Blocage progressif** — Blocage temporaire des tentatives de connexion après trop d'échecs, dont la durée double à chaque récidive (15 min, 30 min, 1 h… jusqu'à 24 h).
