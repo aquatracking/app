@@ -233,7 +233,11 @@ test.group('Measure schedule: display', (group) => {
     const rendered = await client.get('/').loginAs(user)
     assert.deepEqual(
       renderedTodo(rendered).map(({ text }) => text),
-      ['Mixed stale: NO₃, GH · due: pH, KH Reading', 'Never measured due: KH Reading']
+      ['Mixed stale: NO₃, GH due: pH, KH Reading', 'Never measured due: KH Reading']
+    )
+    assert.deepEqual(
+      [...renderedPage(rendered).matchAll(/data-mark-line[^>]*>([^<]*)</g)].map(([, line]) => line),
+      ['stale: NO₃, GH', 'due: pH, KH', 'due: KH']
     )
     assert.include(textOf(renderedPage(rendered)), 'To do')
   })

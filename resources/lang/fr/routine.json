@@ -57,7 +57,7 @@
     "last_done": "Dernière fois : {date}",
     "never": "Dernière fois : jamais",
     "ended_on": "Terminée le {date}",
-    "measures": "À mesurer : {types}",
+    "measures": "À mesurer",
     "due_at": "À mesurer à partir de {time}",
     "stale_in": "{days, plural, =0 {Périmée aujourd'hui} one {Périmée demain} other {Périmée dans # jours}}",
     "last_value": "Dernière valeur {relative}",

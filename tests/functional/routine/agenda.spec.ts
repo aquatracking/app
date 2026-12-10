@@ -154,10 +154,7 @@ test.group('Routine: global agenda', (group) => {
     assert.deepEqual(globalDays(props), [
       '2026-12-13: Alpha planned Eta | Alpha planned Zeta | Alpha measures ph,kh | Beta planned Eta | Beta planned Zeta | Beta measures ph,kh',
     ])
-    assert.include(
-      pageText(await client.get('/agenda').loginAs(user)),
-      'Alpha · To measure: pH, KH'
-    )
+    assert.include(pageText(await client.get('/agenda').loginAs(user)), 'To measure Alpha pH, KH')
   })
 
   test('RTN-48 planning from the global agenda follows the vivarium chosen, and completing comes back to it', async ({

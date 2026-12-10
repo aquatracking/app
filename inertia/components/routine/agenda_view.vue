@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { router } from '@inertiajs/vue3'
+import { TestTubeDiagonal } from '@lucide/vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
 import { type RoutineReturn, useRoutine } from '~/composables/use_routine'
@@ -62,11 +63,8 @@ function heading(day: Data.AgendaDay) {
     : dayLabel(day.date)
 }
 
-function measuresLabel(item: Data.AgendaItem) {
-  const types = t('routine.row.measures', {
-    types: (item.codes ?? []).map((code) => t(`measure_types.${code}.short`)).join(', '),
-  })
-  return props.global ? `${item.vivarium.name} · ${types}` : types
+function measureTypes(item: Data.AgendaItem) {
+  return (item.codes ?? []).map((code) => t(`measure_types.${code}.short`)).join(', ')
 }
 
 function key(item: Data.AgendaItem, index: number) {
@@ -168,13 +166,27 @@ onBeforeUnmount(() => observer?.disconnect())
           <template v-for="(item, index) in day.items" :key="key(item, index)">
             <li
               v-if="item.kind === 'measures'"
-              class="flex items-center gap-3 px-4 py-3 text-sm"
+              class="flex items-start gap-3 px-4 py-3"
               data-line="measures"
             >
-              <span v-if="props.global" class="flex size-4 shrink-0 overflow-hidden rounded-sm">
-                <VivariumPicture :vivarium="item.vivarium" avatar />
-              </span>
-              <span>{{ measuresLabel(item) }}</span>
+              <TestTubeDiagonal
+                class="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <p class="font-medium">{{ t('routine.row.measures') }}</p>
+                <p
+                  v-if="props.global"
+                  class="flex items-center gap-1.5 text-sm text-muted-foreground"
+                  data-vivarium
+                >
+                  <span class="flex size-4 shrink-0 overflow-hidden rounded-sm">
+                    <VivariumPicture :vivarium="item.vivarium" avatar />
+                  </span>
+                  <span class="truncate">{{ item.vivarium.name }}</span>
+                </p>
+                <p class="text-sm text-muted-foreground" data-details>{{ measureTypes(item) }}</p>
+              </div>
             </li>
             <RoutineRow
               v-else-if="item.kind !== 'measure'"

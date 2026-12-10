@@ -43,11 +43,11 @@ const { t } = useI18n()
 
 /**
  * The tasks and planned entries of a line by their title, then its types
- * by their short label, grouped by mark: "overdue: Water change · today:
- * Rinse the filter · stale: NO₃ · due: pH, KH". The tasks come in the
- * order of the server, the most overdue first.
+ * by their short label, grouped by mark, one mark a line: "overdue: Water
+ * change", "today: Rinse the filter", "stale: NO₃", "due: pH, KH". The
+ * tasks come in the order of the server, the most overdue first.
  */
-function typesLabel(vivarium: Data.Vivarium.Variants['forTodo']) {
+function markLines(vivarium: Data.Vivarium.Variants['forTodo']) {
   const labels = (codes: string[]) =>
     codes.map((code) => t(`measure_types.${code}.short`)).join(', ')
   const titles = (status: string) =>
@@ -60,9 +60,7 @@ function typesLabel(vivarium: Data.Vivarium.Variants['forTodo']) {
     vivarium.staleTypes.length > 0 &&
       t('schedule.todo.stale', { types: labels(vivarium.staleTypes) }),
     vivarium.dueTypes.length > 0 && t('schedule.todo.due', { types: labels(vivarium.dueTypes) }),
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  ].filter((line): line is string => typeof line === 'string')
 }
 </script>
 
@@ -105,7 +103,13 @@ function typesLabel(vivarium: Data.Vivarium.Variants['forTodo']) {
           </span>
           <span class="flex min-w-0 flex-1 flex-col">
             <span class="font-medium">{{ vivarium.name }}</span>
-            <span class="text-sm text-muted-foreground">{{ typesLabel(vivarium) }}</span>
+            <span
+              v-for="line in markLines(vivarium)"
+              :key="line"
+              class="text-sm text-muted-foreground"
+              data-mark-line
+              >{{ line }}</span
+            >
           </span>
           <span :class="cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')">
             {{ t('routine.home.see') }}<ChevronRight />
@@ -123,7 +127,13 @@ function typesLabel(vivarium: Data.Vivarium.Variants['forTodo']) {
           </span>
           <span class="flex min-w-0 flex-1 flex-col">
             <span class="font-medium">{{ vivarium.name }}</span>
-            <span class="text-sm text-muted-foreground">{{ typesLabel(vivarium) }}</span>
+            <span
+              v-for="line in markLines(vivarium)"
+              :key="line"
+              class="text-sm text-muted-foreground"
+              data-mark-line
+              >{{ line }}</span
+            >
           </span>
           <span :class="cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')">
             <Plus />{{ t('log.reading') }}
