@@ -92,11 +92,7 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
       ...this.forNavigation(),
       staleTypes,
       dueTypes,
-      dueTasks: (this.routine?.dueTasks ?? []).map(({ kind, title, mark }) => ({
-        kind,
-        title,
-        mark,
-      })),
+      dueTasks: (this.routine?.dueTasks ?? []).map(({ title, mark }) => ({ title, mark })),
     }
   }
 

@@ -92,7 +92,6 @@ export interface AgendaDay {
 export interface AgendaSlice {
   days: AgendaDay[]
   next: number | null
-  limit: string
 }
 
 /**
@@ -244,17 +243,12 @@ export class AgendaService {
   }
 
   /**
-   * What is due ("To do"): the tasks and planned entries overdue, the
-   * most overdue first, then those of today, by title; then the tracked
-   * measures stale, then due, each vivarium by name, in the order of its
-   * tracked measures. A due one that will be stale has the number of
-   * days until then.
-   */
-  /**
    * Whether the agenda of the vivariums is empty (docs/features/15-routine.md,
-   * "États"): nothing due, and nothing it will ever show, whatever slice is
-   * loaded: no task in progress, no dated planned entry, no tracked measure
-   * with a due date.
+   * "États"): nothing due, no task in progress, no dated planned entry, no
+   * tracked measure with a due date. Not read from the loaded slices: one
+   * may be empty while a later one is not. A task or a planned entry after
+   * the 12 months of the agenda keeps it from being empty, though no day
+   * shows it.
    */
   isEmpty(routines: VivariumRoutine[], viewer: Viewer) {
     return (
@@ -268,6 +262,13 @@ export class AgendaService {
     )
   }
 
+  /**
+   * What is due ("To do"): the tasks and planned entries overdue, the
+   * most overdue first, then those of today, by title; then the tracked
+   * measures stale, then due, each vivarium by name, in the order of its
+   * tracked measures. A due one that will be stale has the number of
+   * days until then.
+   */
   due(routines: VivariumRoutine[], viewer: Viewer): AgendaItem[] {
     const byName = this.byName(routines)
     const dated = byName
@@ -379,9 +380,6 @@ export class AgendaService {
       return null
     }
     const from = addDays(today, 1 + SLICE_DAYS * index)
-    if (from > limit) {
-      return null
-    }
     const last = addDays(from, SLICE_DAYS - 1)
     return { from, to: last < limit ? last : limit, limit }
   }
@@ -393,13 +391,12 @@ export class AgendaService {
   async slice(vivariums: Vivarium[], viewer: Viewer, index: number): Promise<AgendaSlice> {
     const range = this.sliceRange(viewer, index)
     if (!range) {
-      return { days: [], next: null, limit: this.limit(viewer) }
+      return { days: [], next: null }
     }
     const routines = await this.routines(vivariums, viewer, { until: range.to })
     return {
       days: this.days(routines, viewer, range.from, range.to),
       next: range.to < range.limit ? index + 1 : null,
-      limit: range.limit,
     }
   }
 

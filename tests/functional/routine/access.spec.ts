@@ -6,6 +6,7 @@ import VivariumMember from '#models/vivarium_member'
 import limiter from '@adonisjs/limiter/services/main'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
+import { renderedPage } from '#tests/helpers/responses'
 import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { postEntry, vivariumWithLog } from '#tests/helpers/log'
 import {
@@ -45,9 +46,6 @@ test.group('Routine: access', (group) => {
     const member = await UserFactory.create()
     await VivariumMember.create({ vivariumId: vivarium.id, userId: member.id })
 
-    const page = await client.get(todoUrl(vivarium)).loginAs(member)
-    page.assertStatus(200)
-
     const created = await sendForm(client, member, 'post', tasksUrl(vivarium), TASK)
     created.assertHeader('location', todoUrl(vivarium))
     const task = await RecurringTask.findByOrFail('vivarium_id', vivarium.id)
@@ -58,6 +56,10 @@ test.group('Routine: access', (group) => {
     edited.assertStatus(303)
     await task.refresh()
     assert.equal(task.comment, 'Stems')
+    const page = renderedPage(await client.get(todoUrl(vivarium)).loginAs(member))
+    assert.include(page, 'Stems')
+    assert.include(page, 'data-plan')
+    assert.include(page, 'data-done')
     const done = await postEntry(
       client,
       member,
