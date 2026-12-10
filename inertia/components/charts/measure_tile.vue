@@ -27,8 +27,8 @@ import { STATUS_COLORS, STATUS_ICONS, useTargetRanges } from '~/composables/use_
  * query, inertia/pages/vivariums/show.vue). From two columns, a column:
  * the line of the badges keeps its height when empty, so that the values
  * of a row line up. In one column, compact: the name and the badges on
- * the left, the value and its age on the right, neither curve nor
- * reserved line.
+ * the left, the value and its age on the right, without a reserved line,
+ * followed by the full-width curve below.
  */
 const props = defineProps<{ vivariumId: string; tile: Data.Tile }>()
 
@@ -71,23 +71,26 @@ const sparkline = computed(() => {
     <Link
       route="charts.show"
       :params="{ id: props.vivariumId, code: props.tile.measureType.code }"
-      class="flex h-full items-center justify-between gap-3 px-4 py-3 @[31rem]:flex-col @[31rem]:items-stretch @[31rem]:justify-start @[31rem]:gap-2 @[31rem]:py-4"
+      class="flex h-full flex-col gap-2 px-4 py-3 @[31rem]:py-4"
     >
-      <div class="flex min-w-0 flex-col gap-1.5 @[31rem]:contents">
-        <h2 class="text-sm text-muted-foreground">{{ typeLabel(props.tile.measureType) }}</h2>
-        <div
-          class="flex-wrap items-center gap-1 @[31rem]:flex @[31rem]:min-h-5"
-          :class="props.tile.status || props.tile.dueStatus ? 'flex' : 'hidden'"
-        >
-          <Badge v-if="props.tile.status" :class="STATUS_COLORS[props.tile.status].badge">
-            <component :is="STATUS_ICONS[props.tile.status]" aria-hidden="true" />
-            {{ statusLabel(props.tile.status) }}
-          </Badge>
-          <DueMark v-if="props.tile.dueStatus" :status="props.tile.dueStatus" />
+      <div class="flex items-center justify-between gap-3 @[31rem]:contents">
+        <div class="flex min-w-0 flex-col gap-1.5 @[31rem]:contents">
+          <h2 class="text-sm text-muted-foreground">{{ typeLabel(props.tile.measureType) }}</h2>
+          <div
+            class="flex-wrap items-center gap-1 @[31rem]:flex @[31rem]:min-h-5"
+            :class="props.tile.status || props.tile.dueStatus ? 'flex' : 'hidden'"
+          >
+            <Badge v-if="props.tile.status" :class="STATUS_COLORS[props.tile.status].badge">
+              <component :is="STATUS_ICONS[props.tile.status]" aria-hidden="true" />
+              {{ statusLabel(props.tile.status) }}
+            </Badge>
+            <DueMark v-if="props.tile.dueStatus" :status="props.tile.dueStatus" />
+          </div>
         </div>
-      </div>
-      <template v-if="props.tile.last">
-        <div class="flex shrink-0 flex-col items-end gap-0.5 text-right @[31rem]:contents">
+        <div
+          v-if="props.tile.last"
+          class="flex shrink-0 flex-col items-end gap-0.5 text-right @[31rem]:contents"
+        >
           <p
             class="text-xl tabular-nums @[31rem]:text-left @[31rem]:text-2xl"
             :class="
@@ -120,31 +123,31 @@ const sparkline = computed(() => {
                 :value="props.tile.variation"
                 :decimals="props.tile.measureType.decimals"
               />
-              <template v-if="props.tile.variationPeriod === 'day'">
-                {{ t('charts.tiles.over_day') }}</template
-              >
+              <template v-if="props.tile.variationPeriod === 'day'">{{
+                ` ${t('charts.tiles.over_day')}`
+              }}</template>
             </span>
           </p>
         </div>
-        <svg
-          v-if="sparkline"
-          :viewBox="`-2 -2 ${WIDTH + 4} ${HEIGHT + 4}`"
-          preserveAspectRatio="none"
-          class="mt-auto hidden h-8 w-full @[31rem]:block"
-          :class="props.tile.dueStatus === 'stale' ? 'text-muted-foreground' : 'text-primary'"
-          aria-hidden="true"
-        >
-          <polyline
-            :points="sparkline"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linejoin="round"
-            vector-effect="non-scaling-stroke"
-          />
-        </svg>
-      </template>
-      <p v-else class="shrink-0 text-muted-foreground">{{ t('charts.tiles.no_measure') }}</p>
+        <p v-else class="shrink-0 text-muted-foreground">{{ t('charts.tiles.no_measure') }}</p>
+      </div>
+      <svg
+        v-if="sparkline"
+        :viewBox="`-2 -2 ${WIDTH + 4} ${HEIGHT + 4}`"
+        preserveAspectRatio="none"
+        class="mt-auto h-8 w-full"
+        :class="props.tile.dueStatus === 'stale' ? 'text-muted-foreground' : 'text-primary'"
+        aria-hidden="true"
+      >
+        <polyline
+          :points="sparkline"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+          vector-effect="non-scaling-stroke"
+        />
+      </svg>
     </Link>
   </Card>
 </template>
