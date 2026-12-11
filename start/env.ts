@@ -52,4 +52,8 @@ export default await Env.create(new URL('../', import.meta.url), {
   SMTP_SECURE: Env.schema.boolean.optional(),
   MAIL_FROM_ADDRESS: Env.schema.string.optional({ format: 'email' }),
   MAIL_FROM_NAME: Env.schema.string.optional(),
+
+  // Account created by database/seeders/demo_seeder.ts, in development only
+  DEMO_EMAIL: Env.schema.string.optional({ format: 'email' }),
+  DEMO_PASSWORD: Env.schema.secret.optional(),
 })

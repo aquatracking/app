@@ -31,14 +31,17 @@ Application auto-hébergée de suivi des paramètres d'aquariums, terrariums et 
 ## Commandes
 Prérequis : Node 26 (version dans `.node-version`, lue par fnm ou nvm) et pnpm (version dans le champ `packageManager` de `package.json`).
 
-Première installation : `pnpm install`, `cp .env.example .env`, `node ace generate:key`.
+Première installation, dans le checkout principal comme dans un worktree git : `pnpm install`, puis `pnpm dev:setup`.
 
 ```bash
-docker compose up -d       # PostgreSQL (bases aquatracking et aquatracking_test) + Mailpit (http://localhost:8025)
+pnpm dev:setup             # .env, services Docker, bases du checkout, migrations, catalogue et données de démo ; à relancer sans risque
+pnpm dev                   # serveur de dev avec HMR et SSR (http://localhost:3333)
+pnpm dev:lan               # le même, ouvert au réseau local : affiche son URL, prend un autre port si 3333 est occupé
+pnpm dev:clean             # supprime les bases du worktree (refusé dans le checkout principal)
 node ace migration:run     # migrations, puis régénère database/schema.ts
 node ace db:seed           # synchronise le catalogue des types de mesure (idempotent)
-pnpm dev                   # serveur de dev avec HMR et SSR (http://localhost:3333)
-pnpm test                  # tests Japa sur la base aquatracking_test
+node ace migration:fresh --seed   # vide la base de dev et remet les données de démo
+pnpm test                  # tests Japa sur la base de test du checkout
 pnpm test --files=tests/functional/health/health_checks.spec.ts   # un seul fichier
 pnpm lint
 pnpm typecheck
@@ -47,6 +50,12 @@ node ace codegen           # régénère .adonisjs/ (routes typées, pages, tran
 pnpm shadcn-vue add <composant>   # ajoute un composant dans inertia/components/ui/
 docker build -t aquatracking .    # image de production
 ```
+
+Environnement de dev ([architecture](docs/architecture.md#environnement-de-dev)) :
+- Compte de démo : `demo@aquatracking.test` / `demo-password` (administrateur), sauf si `DEMO_EMAIL` et `DEMO_PASSWORD` sont renseignés dans `.env`. Des données qui manquent pour essayer une feature s'ajoutent à `database/seeders/demo_seeder.ts`, pas dans un script jetable.
+- PostgreSQL et Mailpit (http://localhost:8025) sont communs à tous les worktrees, chacun a ses propres bases : ne pas lancer d'autre conteneur, ne pas arrêter ceux-ci (`docker compose down`) pendant qu'un autre worktree peut s'en servir.
+- Ne pas mettre l'adresse du réseau dans `.env`, que les tests lisent aussi : `pnpm dev:lan` s'en charge.
+- Le serveur de dev s'arrête par Ctrl+C ou `kill -INT` ; il ignore `SIGTERM`.
 
 `database/schema.ts` (classes de colonnes des modèles) et `.adonisjs/` sont générés : ne pas les modifier à la main, les committer après régénération.
 
