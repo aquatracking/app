@@ -20,7 +20,7 @@ export const DEMO_MEMBER_EMAIL = 'member@aquatracking.test'
 
 /**
  * Demo data of the development databases: an administrator, a second user
- * and tanks of each kind, with three months of history up to today. Only
+ * and vivariums of each kind, with three months of history up to today. Only
  * fills a database without any user; start again from an empty one with
  * "node ace migration:fresh --seed".
  */
@@ -39,6 +39,20 @@ export default class extends BaseSeeder {
       return
     }
 
+    /**
+     * Filled in part, the database would have users and be left as it is
+     * by the next run. It had none: all of them, and their vivariums, are
+     * those of this run.
+     */
+    try {
+      await this.fill()
+    } catch (error) {
+      await User.query().delete()
+      throw error
+    }
+  }
+
+  private async fill() {
     const types = await MeasureType.all()
     this.types = new Map(types.map((type) => [type.code, type.id]))
 
@@ -72,8 +86,8 @@ export default class extends BaseSeeder {
   }
 
   /**
-   * Freshwater, followed closely: something due in each section of the
-   * routine, and nitrates rising above their target range.
+   * Freshwater, followed closely: something late, for today, for later and
+   * without a date in the routine, and nitrates above their target range.
    */
   private async plantedAquarium(owner: User) {
     const vivarium = await this.vivarium(owner, {
@@ -157,6 +171,12 @@ export default class extends BaseSeeder {
       },
       {
         vivariumId: vivarium.id,
+        category: 'top_off',
+        volumeLiters: 2.5,
+        dueOn: this.date(this.today),
+      },
+      {
+        vivariumId: vivarium.id,
         category: 'maintenance',
         task: 'Remplacer la mousse du filtre',
         dueOn: this.date(this.today.plus({ days: 3 })),
@@ -220,13 +240,15 @@ export default class extends BaseSeeder {
     const devices = await app.container.make(DeviceService)
     const { device } = await devices.create(vivarium, 'Sonde du terrarium')
     const sent = { source: 'device', deviceId: device.id } as const
-    for (let days = 14; days >= 0; days--) {
-      for (let hour = 0; hour < 24; hour++) {
-        const isDay = hour >= 8 && hour < 20
-        this.measure(vivarium, 'temperature', days, hour, isDay ? 25 : 22, 0.5, 1, sent)
-        this.measure(vivarium, 'humidity', days, hour, isDay ? 80 : 90, 3, 0, sent)
-      }
+    const lastHour = this.now.startOf('hour')
+    for (let hours = 14 * 24; hours >= 0; hours--) {
+      const measuredAt = lastHour.minus({ hours })
+      const isDay = measuredAt.hour >= 8 && measuredAt.hour < 20
+      this.measureAt(vivarium, 'temperature', measuredAt, isDay ? 25 : 22, 0.5, 1, sent)
+      this.measureAt(vivarium, 'humidity', measuredAt, isDay ? 80 : 90, 3, 0, sent)
     }
+    await device.merge({ lastSentAt: lastHour.toUTC(), lastStatus: 'accepted' }).save()
+
     const misting = await this.task(vivarium, {
       category: 'maintenance',
       task: 'Brumisation',
@@ -298,7 +320,7 @@ export default class extends BaseSeeder {
   }
 
   /**
-   * Adds a measure around a value, unless its time is yet to come today.
+   * Adds a manual measure, unless its time is yet to come today.
    */
   private measure(
     vivarium: Vivarium,
@@ -307,13 +329,26 @@ export default class extends BaseSeeder {
     hour: number,
     value: number,
     spread: number,
-    decimals: number,
-    origin: Partial<Measure> = { source: 'manual' }
+    decimals: number
   ) {
     const measuredAt = this.daysAgo(daysAgo).set({ hour })
-    if (measuredAt > this.now) {
-      return
+    if (measuredAt <= this.now) {
+      this.measureAt(vivarium, code, measuredAt, value, spread, decimals, { source: 'manual' })
     }
+  }
+
+  /**
+   * Adds a measure around a value.
+   */
+  private measureAt(
+    vivarium: Vivarium,
+    code: string,
+    measuredAt: DateTime,
+    value: number,
+    spread: number,
+    decimals: number,
+    origin: Partial<Measure>
+  ) {
     this.measures.push({
       vivariumId: vivarium.id,
       measureTypeId: this.types.get(code)!,

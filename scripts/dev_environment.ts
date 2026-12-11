@@ -24,25 +24,34 @@ const ENV_FILE = join(ROOT, '.env')
 const ENV_TEST_LOCAL_FILE = join(ROOT, '.env.test.local')
 
 /**
- * Databases of the main checkout: those of .env.example and .env.test.
+ * Database of the main checkout, the one of .env.example. Its test database
+ * is the one of .env.test.
  */
 const MAIN_DATABASE = 'aquatracking'
 
 /**
- * In a git worktree, ".git" is a file that points to the main checkout.
+ * In a git worktree, ".git" is a file that points to its folder in the
+ * repository (".git/worktrees/<id>").
  */
-const isWorktree = statSync(join(ROOT, '.git')).isFile()
+const GIT_FILE = join(ROOT, '.git')
+const isWorktree = statSync(GIT_FILE).isFile()
 
 /**
- * The databases of a worktree are named after its folder. Cut so that the
- * name, with its suffix, fits the 63 characters of PostgreSQL.
+ * Database of the checkout. Those of a worktree are named after its id in
+ * git, unique in the repository, unlike the name of its folder. Cut to fit
+ * the 63 characters of PostgreSQL.
  */
-const slug = basename(ROOT)
-  .toLowerCase()
-  .replace(/[^a-z0-9]+/g, '_')
-  .slice(0, 40)
-const database = isWorktree ? `${MAIN_DATABASE}_${slug}` : MAIN_DATABASE
-const testDatabase = `${database}_test`
+function databaseName(kind: 'dev' | 'test') {
+  if (!isWorktree) {
+    return kind === 'dev' ? MAIN_DATABASE : `${MAIN_DATABASE}_test`
+  }
+  const id = basename(readFileSync(GIT_FILE, 'utf8').trim())
+  const slug = id.toLowerCase().replace(/[^a-z0-9]+/g, '_')
+  return `${MAIN_DATABASE}_${kind}_${slug}`.slice(0, 63)
+}
+
+const database = databaseName('dev')
+const testDatabase = databaseName('test')
 
 function fail(message: string): never {
   console.error(message)
@@ -93,7 +102,7 @@ function completeFromExample(contents: string) {
 /**
  * Creates .env from .env.example, or completes an existing one. Its values
  * are kept, except for an empty key, and for the database of the main
- * checkout in a worktree.
+ * checkout in a worktree. An existing .env.test.local is left as it is.
  */
 function writeEnvFiles() {
   let contents = existsSync(ENV_FILE)
@@ -113,7 +122,7 @@ function writeEnvFiles() {
   }
   writeFileSync(ENV_FILE, contents)
 
-  if (isWorktree) {
+  if (isWorktree && !existsSync(ENV_TEST_LOCAL_FILE)) {
     writeFileSync(ENV_TEST_LOCAL_FILE, `DB_DATABASE=${testDatabase}\n`)
   }
 }
@@ -148,8 +157,11 @@ async function setup() {
   startServices()
 
   const { DB_DATABASE: devDatabase, ...variables } = parseEnv(readFileSync(ENV_FILE, 'utf8'))
+  const testVariables = existsSync(ENV_TEST_LOCAL_FILE)
+    ? parseEnv(readFileSync(ENV_TEST_LOCAL_FILE, 'utf8'))
+    : {}
   await withServer(async (client) => {
-    for (const name of [devDatabase!, testDatabase]) {
+    for (const name of [devDatabase!, testVariables.DB_DATABASE || testDatabase]) {
       const { rowCount } = await client.query('select 1 from pg_database where datname = $1', [
         name,
       ])

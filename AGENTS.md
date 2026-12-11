@@ -39,7 +39,7 @@ pnpm dev                   # serveur de dev avec HMR et SSR (http://localhost:33
 pnpm dev:lan               # le même, ouvert au réseau local : affiche son URL, prend un autre port si 3333 est occupé
 pnpm dev:clean             # supprime les bases du worktree (refusé dans le checkout principal)
 node ace migration:run     # migrations, puis régénère database/schema.ts
-node ace db:seed           # synchronise le catalogue des types de mesure (idempotent)
+node ace db:seed           # synchronise le catalogue des types de mesure (idempotent) ; en dev, ajoute les données de démo à une base sans utilisateur
 node ace migration:fresh --seed   # vide la base de dev et remet les données de démo
 pnpm test                  # tests Japa sur la base de test du checkout
 pnpm test --files=tests/functional/health/health_checks.spec.ts   # un seul fichier
