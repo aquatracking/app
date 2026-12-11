@@ -32,10 +32,10 @@ En parallèle, en un seul passage. Sans outil de sous-agent, relire soi-même an
 - le dépôt, la commande du diff, les références à lire, en commençant par la section « Relecture » d'`AGENTS.md` ;
 - l'angle du relecteur, avec les points précis de ce diff à vérifier ;
 - **lecture seule** : le checkout reste tel quel, les fichiers d'essai vont hors du dépôt ;
-- **qui lance les tests** : le relecteur « Spec et tests » (ou le généraliste) est le seul à lancer `pnpm test`, car les relecteurs partagent la même base de test ;
+- **qui lance les tests** : le relecteur « Spec et tests » (ou le généraliste) est le seul à lancer `pnpm test`, car les relecteurs partagent la même base de test. Inutile si seul du Markdown a changé ;
 - **le rendu** : 10 retours au plus, seulement ceux qui changent un comportement, une garantie ou une règle du projet. Pour chacun : gravité, `fichier:ligne`, scénario concret qui échoue, règle concernée. « Rien d'important » est une réponse valable.
 
-**Essai dans un navigateur**, quand le diff change une page : lancer `pnpm dev:setup`, qui applique les nouvelles migrations à la base de dev, démarrer `pnpm dev:lan` s'il ne tourne pas déjà, et donner au relecteur « Interface » (ou au généraliste) l'URL réseau et le compte de démo. Il ouvre chaque page modifiée en largeur de téléphone et de bureau, par cette URL (HTTP hors localhost, où certaines API du navigateur manquent), et observe le chargement, les interactions et la console. Il travaille sur un bac qu'il crée, car l'utilisateur peut tester en même temps. S'il n'a pas de navigateur, la session fait cet essai elle-même.
+**Essai dans un navigateur**, quand le diff change une page : lancer `pnpm dev:setup`, qui applique les nouvelles migrations à la base de dev (si le diff change `demo_seeder.ts`, la recréer avec `node ace migration:fresh --seed`, après accord de l'utilisateur dans le checkout principal), démarrer `pnpm dev:lan` s'il ne tourne pas déjà, et donner au relecteur « Interface » (ou au généraliste) l'URL réseau et le compte de démo. Il ouvre chaque page modifiée en largeur de téléphone et de bureau, par cette URL (HTTP hors localhost, où certaines API du navigateur manquent), et observe le chargement, les interactions et la console. Il travaille sur un bac qu'il crée, car l'utilisateur peut tester en même temps. S'il n'a pas de navigateur, la session fait cet essai elle-même.
 
 Étape finie quand chaque relecteur a répondu ou échoué. Un relecteur en échec est relancé une fois ; s'il échoue encore, son angle va dans « non vérifié ». Jusque-là, le code relu ne bouge pas.
 
@@ -53,7 +53,7 @@ Classer chaque retour, sans exception :
 
 Corriger tout ce qui est « à corriger », avec un test qui échouait avant pour un bug, et la doc en même temps que le code. Puis `pnpm lint`, `pnpm typecheck` et `pnpm test`, sauf si seul du Markdown a changé.
 
-Sur une PR, commiter les corrections à part et les pousser. Sur des changements non commités, laisser les corrections non commitées elles aussi, et noter les fichiers et les passages corrigés pour l'étape suivante.
+Sur une PR dont tout est commité, commiter les corrections à part et les pousser. Dès qu'il y avait des changements non commités, PR ou non, ne rien commiter ni pousser, et noter les fichiers et les passages corrigés pour l'étape suivante.
 
 ## 5. Relire les corrections
 
