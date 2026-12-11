@@ -20,11 +20,11 @@ Préparer le checkout avec `pnpm install` et `pnpm dev:setup`.
 
 ## 3. Écrire le code
 
-Une **feature** part dans un sous-agent, pour que la session garde son contexte pour la relecture. Un **correctif** s'écrit dans la session. Si les instructions personnelles de l'utilisateur donnent un modèle pour l'implémentation, l'employer.
+Une **feature** part dans un sous-agent, pour que la session garde son contexte pour la relecture. Un **correctif** s'écrit dans la session, de même qu'une feature quand il n'y a pas d'outil de sous-agent. Si les instructions personnelles de l'utilisateur donnent un modèle pour l'implémentation, l'employer.
 
 Le brief du sous-agent contient : le checkout et la branche, la spec et les ADR, les décisions prises avec l'utilisateur qui n'y figurent pas, et les features proches à prendre pour modèle. Il s'arrête à des commits locaux et rend : les critères couverts et leur test, les écarts avec la spec et la doc modifiée en conséquence, ce qu'il n'a pas pu vérifier.
 
-Les données qui manquent pour essayer la feature s'ajoutent à `database/seeders/demo_seeder.ts`.
+Les données qui manquent pour essayer la feature s'ajoutent à `database/seeders/demo_seeder.ts`. Il ne remplit qu'une base sans utilisateur : s'il a changé, recréer la base de dev avec `node ace migration:fresh --seed`. Elle est vidée : dans le checkout principal, demander d'abord à l'utilisateur.
 
 ## 4. Vérifier
 

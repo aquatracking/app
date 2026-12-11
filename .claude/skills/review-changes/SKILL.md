@@ -9,9 +9,11 @@ Les critères de relecture sont dans la section « Relecture » d'`AGENTS.md`. C
 
 ## 1. Cadrer
 
-- **Diff** : celui que l'utilisateur désigne, sinon la branche depuis sa base (`git diff <base>...HEAD`, la base d'une PR empilée étant la branche de la PR du dessous) et les changements non commités. Un diff vide arrête la relecture.
+- **Checkout** : il doit être sur la branche relue, car les tests, l'essai et les corrections s'y font. Si l'utilisateur désigne une autre branche ou une autre PR, s'y placer quand le checkout n'a aucun changement non commité ; sinon, ou si un autre worktree occupe déjà cette branche, lui demander où relire.
+- **Diff** : celui que l'utilisateur désigne, sinon la branche depuis sa base (`git diff <base>...HEAD`). S'il y a des changements non commités, en faire partie : `git diff $(git merge-base <base> HEAD)`, plus les fichiers non suivis de `git status`. Un diff vide arrête la relecture.
+- **Base d'une PR empilée** : la branche de la PR du dessous. Si celle-ci a été fusionnée en squash et que la branche n'a pas été rebasée, prendre son dernier commit : depuis `main`, le diff reprendrait tout son contenu.
 - **Références** : la spec de la feature, les ADR qu'elle cite, et l'intention de l'utilisateur quand il n'y a pas de spec.
-- **Angles** : un seul relecteur généraliste pour un petit correctif (un seul sujet, ni spec ni migration). Sinon un relecteur par angle qui a un objet dans ce diff.
+- **Angles** : un seul relecteur généraliste pour un petit correctif (un seul sujet, ni spec ni migration) et pour un diff hors du tableau (CI, Docker, scripts, instructions des agents). Sinon un relecteur par angle qui a un objet dans ce diff.
 
 | Diff | Angle | Ce que le relecteur cherche |
 |---|---|---|
@@ -25,7 +27,7 @@ Les critères de relecture sont dans la section « Relecture » d'`AGENTS.md`. C
 
 ## 2. Lancer les relecteurs
 
-En parallèle, en un seul passage. Si les instructions personnelles de l'utilisateur donnent un modèle pour la relecture, l'employer. Chaque brief contient :
+En parallèle, en un seul passage. Sans outil de sous-agent, relire soi-même angle par angle et le dire dans le compte rendu. Si les instructions personnelles de l'utilisateur donnent un modèle pour la relecture, l'employer. Chaque brief contient :
 
 - le dépôt, la commande du diff, les références à lire, en commençant par la section « Relecture » d'`AGENTS.md` ;
 - l'angle du relecteur, avec les points précis de ce diff à vérifier ;
@@ -33,9 +35,9 @@ En parallèle, en un seul passage. Si les instructions personnelles de l'utilisa
 - **qui lance les tests** : le relecteur « Spec et tests » (ou le généraliste) est le seul à lancer `pnpm test`, car les relecteurs partagent la même base de test ;
 - **le rendu** : 10 retours au plus, seulement ceux qui changent un comportement, une garantie ou une règle du projet. Pour chacun : gravité, `fichier:ligne`, scénario concret qui échoue, règle concernée. « Rien d'important » est une réponse valable.
 
-**Essai dans un navigateur**, quand le diff change une page : démarrer `pnpm dev:lan` s'il ne tourne pas déjà, et donner au relecteur « Interface » l'URL réseau et le compte de démo. Il ouvre chaque page modifiée en largeur de téléphone et de bureau, par cette URL (HTTP hors localhost, où certaines API du navigateur manquent), et observe le chargement, les interactions et la console. Il travaille sur un bac qu'il crée, car l'utilisateur peut tester en même temps. S'il n'a pas de navigateur, la session fait cet essai elle-même.
+**Essai dans un navigateur**, quand le diff change une page : lancer `pnpm dev:setup`, qui applique les nouvelles migrations à la base de dev, démarrer `pnpm dev:lan` s'il ne tourne pas déjà, et donner au relecteur « Interface » (ou au généraliste) l'URL réseau et le compte de démo. Il ouvre chaque page modifiée en largeur de téléphone et de bureau, par cette URL (HTTP hors localhost, où certaines API du navigateur manquent), et observe le chargement, les interactions et la console. Il travaille sur un bac qu'il crée, car l'utilisateur peut tester en même temps. S'il n'a pas de navigateur, la session fait cet essai elle-même.
 
-Étape finie quand tous les relecteurs ont répondu. Jusque-là, le code relu ne bouge pas.
+Étape finie quand chaque relecteur a répondu ou échoué. Un relecteur en échec est relancé une fois ; s'il échoue encore, son angle va dans « non vérifié ». Jusque-là, le code relu ne bouge pas.
 
 ## 3. Réfuter
 
@@ -49,7 +51,9 @@ Classer chaque retour, sans exception :
 
 ## 4. Corriger
 
-Corriger tout ce qui est « à corriger », avec un test qui échouait avant pour un bug, et la doc dans le même commit. Puis `pnpm lint`, `pnpm typecheck` et `pnpm test`.
+Corriger tout ce qui est « à corriger », avec un test qui échouait avant pour un bug, et la doc en même temps que le code. Puis `pnpm lint`, `pnpm typecheck` et `pnpm test`, sauf si seul du Markdown a changé.
+
+Sur une PR, commiter les corrections à part et les pousser. Sur des changements non commités, laisser les corrections non commitées elles aussi, et noter les fichiers et les passages corrigés pour l'étape suivante.
 
 ## 5. Relire les corrections
 
