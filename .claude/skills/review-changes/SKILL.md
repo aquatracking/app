@@ -11,7 +11,7 @@ Les critères de relecture sont dans la section « Relecture » d'`AGENTS.md`. C
 
 - **Checkout** : il doit être sur la branche relue, car les tests, l'essai et les corrections s'y font. Si l'utilisateur désigne une autre branche ou une autre PR, s'y placer quand le checkout n'a aucun changement non commité ; sinon, ou si un autre worktree occupe déjà cette branche, lui demander où relire.
 - **Diff** : celui que l'utilisateur désigne, sinon la branche depuis sa base (`git diff <base>...HEAD`). S'il y a des changements non commités, en faire partie : `git diff $(git merge-base <base> HEAD)`, plus les fichiers non suivis de `git status`. Un diff vide arrête la relecture.
-- **Base d'une PR empilée** : la branche de la PR du dessous. Si celle-ci a été fusionnée en squash et que la branche n'a pas été rebasée, prendre son dernier commit : depuis `main`, le diff reprendrait tout son contenu.
+- **Base d'une PR empilée** : la branche de la PR du dessous. Si celle-ci a été fusionnée en squash et que la branche n'a pas été rebasée, prendre pour base le dernier commit de la PR du dessous : depuis `main`, le diff reprendrait tout son contenu.
 - **Références** : la spec de la feature, les ADR qu'elle cite, et l'intention de l'utilisateur quand il n'y a pas de spec.
 - **Angles** : un seul relecteur généraliste pour un petit correctif (un seul sujet, ni spec ni migration) et pour un diff hors du tableau (CI, Docker, scripts, instructions des agents). Sinon un relecteur par angle qui a un objet dans ce diff.
 
