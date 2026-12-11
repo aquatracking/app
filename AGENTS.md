@@ -60,6 +60,8 @@ Environnement de dev ([architecture](docs/architecture.md#environnement-de-dev))
 `database/schema.ts` (classes de colonnes des modèles) et `.adonisjs/` sont générés : ne pas les modifier à la main, les committer après régénération.
 
 ## Définition du « fini »
+Une IA chargée d'une implémentation suit la skill [implement-feature](.claude/skills/implement-feature/SKILL.md).
+
 Une feature ou un correctif est fini quand :
 - chaque critère d'acceptation concerné (`INS-1`, `VIV-3`…) a un test fonctionnel dont le titre commence par son identifiant ;
 - `lint`, `typecheck` et `test` passent ;
@@ -68,6 +70,8 @@ Une feature ou un correctif est fini quand :
 
 ## Relecture
 Consignes pour toute relecture de PR, humaine ou IA. Le but est de trouver ce qui est faux ou manquant, pas de valider le travail.
+
+Une IA qui organise la relecture (choix des relecteurs, tri, corrections) suit la skill [review-changes](.claude/skills/review-changes/SKILL.md).
 
 ### Posture
 - **Ne pas prendre la description de la PR pour argent comptant.** Elle dit ce que l'auteur pense avoir fait. Vérifier chaque affirmation dans le diff (« tests ajoutés », « aucun changement de comportement », « couvre VIV-3 »). Chercher aussi ce que le diff fait **sans** que la description le dise.
