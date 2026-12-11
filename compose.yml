@@ -3,6 +3,12 @@
 # the network. For production, see docs/deployment.md.
 # Images pinned by digest next to their tag, updated by Dependabot
 # (docker-compose ecosystem, .github/dependabot.yml).
+#
+# One project for the whole machine, whatever the folder it is started from:
+# the git worktrees share these services, and "pnpm dev:setup" gives each one
+# its own databases (docs/architecture.md, "Environnement de dev").
+name: aquatracking-dev
+
 services:
   postgres:
     image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
@@ -14,7 +20,6 @@ services:
       - '127.0.0.1:5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql
-      - ./docker/postgres/create_test_database.sql:/docker-entrypoint-initdb.d/create_test_database.sql:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U aquatracking']
       interval: 5s

@@ -1,0 +1,391 @@
+import env from '#start/env'
+import { DateTime } from 'luxon'
+import User from '#models/user'
+import Measure from '#models/measure'
+import LogEntry from '#models/log_entry'
+import MeasureType from '#models/measure_type'
+import PlannedEntry from '#models/planned_entry'
+import type Vivarium from '#models/vivarium'
+import RecurringTask from '#models/recurring_task'
+import app from '@adonisjs/core/services/app'
+import { BaseSeeder } from '@adonisjs/lucid/seeders'
+import { DeviceService } from '#services/device_service'
+import { VivariumService } from '#services/vivarium_service'
+import { VivariumMemberService } from '#services/vivarium_member_service'
+
+const ZONE = 'Europe/Paris'
+export const DEMO_EMAIL = env.get('DEMO_EMAIL', 'demo@aquatracking.test').toLowerCase()
+export const DEMO_PASSWORD = env.get('DEMO_PASSWORD')?.release() ?? 'demo-password'
+export const DEMO_MEMBER_EMAIL = 'member@aquatracking.test'
+
+/**
+ * Demo data of the development databases: an administrator, a second user
+ * and vivariums of each kind, with three months of history up to today. Only
+ * fills a database without any user; start again from an empty one with
+ * "node ace migration:fresh --seed".
+ */
+export default class extends BaseSeeder {
+  static environment = ['development']
+
+  private now = DateTime.now().setZone(ZONE)
+  private today = this.now.startOf('day')
+  private types = new Map<string, string>()
+  private measures: Partial<Measure>[] = []
+  private entries: Partial<LogEntry>[] = []
+  private randomState = 42
+
+  async run() {
+    if (await User.query().select('id').first()) {
+      return
+    }
+
+    /**
+     * Filled in part, the database would have users and be left as it is
+     * by the next run. It had none: all of them, and their vivariums, are
+     * those of this run. The error thrown is the first one, even when the
+     * database cannot be emptied either.
+     */
+    try {
+      await this.fill()
+    } catch (error) {
+      await User.query()
+        .delete()
+        .catch(() => {})
+      throw error
+    }
+  }
+
+  private async fill() {
+    const types = await MeasureType.all()
+    this.types = new Map(types.map((type) => [type.code, type.id]))
+
+    const owner = await this.user(DEMO_EMAIL, 'Camille', { isAdmin: true })
+    const member = await this.user(DEMO_MEMBER_EMAIL, 'Sacha', { invitedById: owner.id })
+
+    const planted = await this.plantedAquarium(owner)
+    await this.reef(owner)
+    await this.terrarium(owner)
+    const shared = await this.paludarium(member)
+    const archived = await this.archivedAquarium(owner)
+
+    await Measure.createMany(this.measures)
+    await LogEntry.createMany(this.entries)
+    await archived.merge({ archivedAt: this.daysAgo(140).toUTC() }).save()
+
+    const members = await app.container.make(VivariumMemberService)
+    await members.add(planted, member.email)
+    await members.add(shared, owner.email)
+  }
+
+  private user(email: string, firstName: string, data: Partial<User>) {
+    return User.create({
+      email,
+      firstName,
+      password: DEMO_PASSWORD,
+      locale: 'fr',
+      timezone: ZONE,
+      ...data,
+    })
+  }
+
+  /**
+   * Freshwater, followed closely: something late, for today, for later and
+   * without a date in the routine, and nitrates above their target range.
+   */
+  private async plantedAquarium(owner: User) {
+    const vivarium = await this.vivarium(owner, {
+      kind: 'aquarium',
+      name: 'Aquarium planté',
+      description: 'Bac planté, néons et corydoras.',
+      waterType: 'fresh',
+      lengthCm: 80,
+      widthCm: 35,
+      heightCm: 45,
+      volumeLiters: 120,
+      startedOn: this.date(this.daysAgo(120)),
+    })
+    for (let days = 90; days >= 0; days--) {
+      this.measure(vivarium, 'temperature', days, 9, 25, 0.4, 1)
+      if (days % 7 === 2) {
+        this.measure(vivarium, 'ph', days, 19, 6.9, 0.15, 2)
+        this.measure(vivarium, 'kh', days, 19, 5, 0.5, 1)
+        this.measure(vivarium, 'gh', days, 19, 8, 1, 0)
+        this.measure(vivarium, 'no3', days, 19, days < 20 ? 32 : 15, 5, 1)
+      }
+    }
+    this.measure(vivarium, 'no2', 75, 19, 0.02, 0, 3)
+
+    const waterChange = await this.task(vivarium, {
+      category: 'water_change',
+      volumeLiters: 30,
+      instructions: 'Couper la pompe et le chauffage. Eau à 25 °C.',
+      frequency: 'week',
+      weekdays: [7],
+      startsOn: this.date(this.daysAgo(90)),
+    })
+    const fertilizer = await this.task(vivarium, {
+      category: 'product',
+      productName: 'Engrais liquide',
+      dose: 5,
+      doseUnit: 'ml',
+      frequency: 'day',
+      interval: 2,
+      startsOn: this.date(this.daysAgo(30)),
+    })
+    await this.task(vivarium, {
+      category: 'maintenance',
+      task: 'Nettoyage de la pompe',
+      frequency: 'month',
+      weekdays: [6],
+      monthWeek: 1,
+      startsOn: this.date(this.daysAgo(60)),
+    })
+    for (let days = 90; days >= 1; days--) {
+      if (this.daysAgo(days).weekday === 7) {
+        this.entry(vivarium, days, 10, {
+          category: 'water_change',
+          volumeLiters: 30,
+          recurringTaskId: waterChange.id,
+        })
+      }
+      if (days <= 30 && days >= 4 && days % 2 === 0) {
+        this.entry(vivarium, days, 19, {
+          category: 'product',
+          productName: 'Engrais liquide',
+          dose: 5,
+          doseUnit: 'ml',
+          recurringTaskId: fertilizer.id,
+        })
+      }
+    }
+    this.entry(vivarium, 40, 18, { category: 'pruning', comment: 'Rotala et Hygrophila' })
+    this.entry(vivarium, 25, 9, { category: 'top_off', volumeLiters: 2.5 })
+    this.entry(vivarium, 12, 20, {
+      category: 'note',
+      comment: 'Eau légèrement trouble après la taille.',
+    })
+
+    await PlannedEntry.createMany([
+      {
+        vivariumId: vivarium.id,
+        category: 'pruning',
+        comment: 'Rotala à l’arrière',
+        dueOn: this.date(this.daysAgo(2)),
+      },
+      {
+        vivariumId: vivarium.id,
+        category: 'top_off',
+        volumeLiters: 2.5,
+        dueOn: this.date(this.today),
+      },
+      {
+        vivariumId: vivarium.id,
+        category: 'maintenance',
+        task: 'Remplacer la mousse du filtre',
+        dueOn: this.date(this.today.plus({ days: 3 })),
+      },
+      {
+        vivariumId: vivarium.id,
+        category: 'note',
+        comment: 'Ajouter 6 néons',
+        instructions: 'Acclimater 30 minutes, lumière éteinte.',
+      },
+    ])
+    return vivarium
+  }
+
+  /**
+   * Salt water, left aside for two weeks: values to measure and stale.
+   */
+  private async reef(owner: User) {
+    const vivarium = await this.vivarium(owner, {
+      kind: 'aquarium',
+      name: 'Nano récifal',
+      waterType: 'salt',
+      lengthCm: 40,
+      widthCm: 30,
+      heightCm: 30,
+      volumeLiters: 30,
+      startedOn: this.date(this.daysAgo(90)),
+    })
+    for (let days = 80; days >= 14; days -= 2) {
+      this.measure(vivarium, 'temperature', days, 8, 25.5, 0.3, 1)
+      if (days % 10 === 4) {
+        this.measure(vivarium, 'kh', days, 20, 8, 0.5, 1)
+        this.measure(vivarium, 'salinity', days, 20, 34.5, 0.8, 1)
+        this.measure(vivarium, 'ca', days, 20, 420, 20, 0)
+        this.measure(vivarium, 'mg', days, 20, 1300, 40, 0)
+      }
+    }
+    await this.task(vivarium, {
+      category: 'top_off',
+      volumeLiters: 0.5,
+      instructions: 'Eau osmosée uniquement.',
+      frequency: 'day',
+      startsOn: this.date(this.today),
+    })
+    this.entry(vivarium, 20, 18, { category: 'water_change', volumeLiters: 3 })
+  }
+
+  /**
+   * Measured every hour by a sensor, up to now.
+   */
+  private async terrarium(owner: User) {
+    const vivarium = await this.vivarium(owner, {
+      kind: 'terrarium',
+      name: 'Terrarium dendrobates',
+      climate: 'tropical',
+      lengthCm: 60,
+      widthCm: 45,
+      heightCm: 60,
+      startedOn: this.date(this.daysAgo(60)),
+    })
+    const devices = await app.container.make(DeviceService)
+    const { device } = await devices.create(vivarium, 'Sonde du terrarium')
+    const sent = { source: 'device', deviceId: device.id } as const
+    const lastHour = this.now.startOf('hour')
+    for (let hours = 14 * 24; hours >= 0; hours--) {
+      const measuredAt = lastHour.minus({ hours })
+      const isDay = measuredAt.hour >= 8 && measuredAt.hour < 20
+      this.measureAt(vivarium, 'temperature', measuredAt, isDay ? 25 : 22, 0.5, 1, sent)
+      this.measureAt(vivarium, 'humidity', measuredAt, isDay ? 80 : 90, 3, 0, sent)
+    }
+    await device.merge({ lastSentAt: lastHour.toUTC(), lastStatus: 'accepted' }).save()
+
+    const misting = await this.task(vivarium, {
+      category: 'maintenance',
+      task: 'Brumisation',
+      frequency: 'day',
+      startsOn: this.date(this.daysAgo(30)),
+    })
+    for (let days = 30; days >= 1; days--) {
+      this.entry(vivarium, days, 8, {
+        category: 'maintenance',
+        task: 'Brumisation',
+        recurringTaskId: misting.id,
+      })
+    }
+  }
+
+  /**
+   * Owned by the second user.
+   */
+  private async paludarium(owner: User) {
+    const vivarium = await this.vivarium(owner, {
+      kind: 'paludarium',
+      name: 'Paludarium de Sacha',
+      waterType: 'fresh',
+      climate: 'tropical',
+      volumeLiters: 45,
+      startedOn: this.date(this.daysAgo(45)),
+    })
+    for (let days = 40; days >= 1; days -= 3) {
+      this.measure(vivarium, 'temperature', days, 18, 24, 0.5, 1)
+      this.measure(vivarium, 'humidity', days, 18, 85, 5, 0)
+    }
+    return vivarium
+  }
+
+  private async archivedAquarium(owner: User) {
+    const vivarium = await this.vivarium(owner, {
+      kind: 'aquarium',
+      name: 'Ancien bac 60 L',
+      waterType: 'fresh',
+      volumeLiters: 60,
+      startedOn: this.date(this.daysAgo(700)),
+    })
+    for (let days = 200; days >= 150; days -= 7) {
+      this.measure(vivarium, 'temperature', days, 9, 24, 0.5, 1)
+      this.measure(vivarium, 'no3', days, 9, 20, 5, 1)
+    }
+    return vivarium
+  }
+
+  private async vivarium(
+    owner: User,
+    data: Pick<Vivarium, 'kind' | 'name' | 'startedOn'> & Partial<Vivarium>
+  ) {
+    const service = await app.container.make(VivariumService)
+    return service.create(owner, {
+      description: null,
+      waterType: null,
+      climate: null,
+      lengthCm: null,
+      widthCm: null,
+      heightCm: null,
+      volumeLiters: null,
+      ...data,
+    } as Parameters<VivariumService['create']>[1])
+  }
+
+  private task(vivarium: Vivarium, data: Partial<RecurringTask>) {
+    return RecurringTask.create({ vivariumId: vivarium.id, interval: 1, ...data })
+  }
+
+  /**
+   * Adds a manual measure, unless its time is yet to come today.
+   */
+  private measure(
+    vivarium: Vivarium,
+    code: string,
+    daysAgo: number,
+    hour: number,
+    value: number,
+    spread: number,
+    decimals: number
+  ) {
+    const measuredAt = this.daysAgo(daysAgo).set({ hour })
+    if (measuredAt <= this.now) {
+      this.measureAt(vivarium, code, measuredAt, value, spread, decimals, { source: 'manual' })
+    }
+  }
+
+  /**
+   * Adds a measure around a value.
+   */
+  private measureAt(
+    vivarium: Vivarium,
+    code: string,
+    measuredAt: DateTime,
+    value: number,
+    spread: number,
+    decimals: number,
+    origin: Partial<Measure>
+  ) {
+    this.measures.push({
+      vivariumId: vivarium.id,
+      measureTypeId: this.types.get(code)!,
+      value: Number((value + (this.random() * 2 - 1) * spread).toFixed(decimals)),
+      measuredAt: measuredAt.toUTC(),
+      ...origin,
+    })
+  }
+
+  private entry(vivarium: Vivarium, daysAgo: number, hour: number, data: Partial<LogEntry>) {
+    this.entries.push({
+      vivariumId: vivarium.id,
+      authorId: vivarium.userId,
+      occurredAt: this.daysAgo(daysAgo).set({ hour }).toUTC(),
+      ...data,
+    })
+  }
+
+  private daysAgo(days: number) {
+    return this.today.minus({ days })
+  }
+
+  /**
+   * A local date, as the models store it: at midnight in UTC.
+   */
+  private date(day: DateTime) {
+    return DateTime.fromISO(day.toISODate()!, { zone: 'utc' })
+  }
+
+  /**
+   * The same values on every database (Park-Miller generator).
+   */
+  private random() {
+    this.randomState = (this.randomState * 16807) % 2147483647
+    return this.randomState / 2147483647
+  }
+}

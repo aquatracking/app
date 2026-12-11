@@ -116,11 +116,12 @@ inertia/
   layouts/                       # app (barre latérale), isolated (pages sans session)
 database/
   migrations/
-  seeders/catalog_seeder.ts
+  seeders/                       # catalog_seeder (toutes les instances), demo_seeder (dev seulement)
 resources/lang/{fr,en}/
 resources/views/                 # inertia_layout, offline (page hors ligne autonome), emails/
 public/                          # favicon, manifest.webmanifest, icons/ ; assets/ produit par Vite
 start/                           # routes, kernel (middleware), env, limiter, session, validator, events, transmit (routes de Transmit et autorisation des canaux)
+scripts/dev_environment.ts       # commandes pnpm dev:setup, dev:lan et dev:clean
 tests/functional/<feature>/…
 tests/helpers/
 ```
@@ -176,13 +177,25 @@ tests/helpers/
 | `DRIVE_ROOT` | non | Dossier des images (défaut `storage/`), à monter en volume Docker |
 | `SESSION_DRIVER` | non | Stockage des sessions : `cookie` (défaut) ou `memory` (tests) |
 | `LIMITER_STORE` | non | Store du limiter : `database` (défaut) ou `memory` (tests) |
+| `DEMO_EMAIL`, `DEMO_PASSWORD` | non | Compte de démo, en développement seulement ([Environnement de dev](#environnement-de-dev)) |
+
+## Environnement de dev
+
+Plusieurs worktrees git servent en parallèle, une branche chacun. `scripts/dev_environment.ts` les prépare ; il est exécuté par Node seul, car Ace a besoin du `.env` que `dev:setup` crée.
+
+- **Services communs** : `compose.yml` fixe le nom du projet (`aquatracking-dev`). Tous les checkouts partagent donc le même PostgreSQL et le même Mailpit, quel que soit le dossier d'où on les démarre. Sans ce nom, Compose crée un projet par dossier, et les conteneurs se disputent les ports.
+- **Bases par checkout** : le checkout principal a `aquatracking` et `aquatracking_test`, un worktree `aquatracking_dev_<id>` et `aquatracking_test_<id>`, où `<id>` est son identifiant dans git (`.git/worktrees/<id>`), unique même si deux dossiers ont le même nom. Les migrations et les tests d'une branche ne touchent pas les autres. La base de test d'un worktree est donnée par `.env.test.local`, prioritaire sur `.env.test`.
+- **`pnpm dev:setup`** crée `.env` depuis `.env.example` (avec une `APP_KEY`), démarre les services, crée les bases, puis lance `migration:run` et `db:seed`. Relancé, il garde les données et les valeurs du `.env`, auquel il ajoute les variables de `.env.example` qui lui manquent. Les tests lancent eux-mêmes migrations et catalogue.
+- **Données de démo** (`demo_seeder`) : deux comptes, `demo@aquatracking.test` (administrateur) et `member@aquatracking.test`, mot de passe `demo-password`, et des bacs de chaque kind avec trois mois d'historique. Lancé en `NODE_ENV=development` seulement, sur une base sans aucun utilisateur. `DEMO_EMAIL` et `DEMO_PASSWORD` remplacent l'adresse de l'administrateur et le mot de passe des deux comptes ; renseignées dans le `.env` du checkout principal, elles sont copiées dans le `.env` de chaque nouveau worktree. Les changer ensuite demande de recréer les données (`migration:fresh --seed`). Un test fonctionnel vérifie qu'elles suivent le schéma et que les pages s'ouvrent.
+- **`pnpm dev:lan`** écoute sur toutes les interfaces, avec l'adresse de la machine sur le réseau local dans `APP_URL`. Ces valeurs passent par le processus et non par `.env`. Servie en HTTP par cette adresse, la page n'est pas dans un contexte sécurisé : `crypto.randomUUID`, le presse-papiers et le service worker n'y existent pas.
+- **`pnpm dev:clean`** supprime les deux bases d'un worktree, avant de le supprimer lui-même. Une base d'un autre nom, choisie à la main dans `.env` ou `.env.test.local`, n'est pas supprimée.
 
 ## Démarrage et déploiement
 
 Guide d'installation, de mise à jour, de sauvegarde et de restauration : [deployment.md](deployment.md).
 
-- **Dev** : `compose.yml` fournit PostgreSQL et Mailpit. `node ace migration:run`, `node ace db:seed` (catalogue, à relancer quand il change), puis `node ace serve --hmr`. Les tests lancent eux-mêmes migrations et seeder.
-- **Image Docker** unique, multi-étapes, pour `linux/amd64` et `linux/arm64`. Les étapes de build tournent sur la plateforme de la machine de build (leur résultat ne dépend pas de l'architecture) ; seules les dépendances de production, qui contiennent des binaires natifs (`sharp`), sont installées pour la plateforme cible. Image de base `node:26-alpine` épinglée par le digest de son index multi-plateforme, à côté de son tag : deux builds du même commit partent de la même image (Dependabot met le digest à jour). Utilisateur non root `node` : le code de l'application (`build`, `node_modules`) appartient à `root` et n'est que lisible par `node` ; seul `storage` (`DRIVE_ROOT`) lui est modifiable. Les tests, leur lanceur (`bin/test.ts`) et les factories (`database/factories`) sont exclus du contexte de build (`.dockerignore`) : ils ne sont pas dans l'image. `HEALTHCHECK` sur `/health/live`. Au démarrage : `migration:run --force` (le flag confirme l'exécution en production, où Adonis la refuse sinon ; il ne rejoue ni ne supprime rien), puis `db:seed --files database/seeders/catalog_seeder.js` (le seeder compilé, voir `docker/entrypoint.sh`), puis le serveur. Les deux premières étapes sont idempotentes.
+- **Dev** : voir [Environnement de dev](#environnement-de-dev).
+- **Image Docker** unique, multi-étapes, pour `linux/amd64` et `linux/arm64`. Les étapes de build tournent sur la plateforme de la machine de build (leur résultat ne dépend pas de l'architecture) ; seules les dépendances de production, qui contiennent des binaires natifs (`sharp`), sont installées pour la plateforme cible. Image de base `node:26-alpine` épinglée par le digest de son index multi-plateforme, à côté de son tag : deux builds du même commit partent de la même image (Dependabot met le digest à jour). Utilisateur non root `node` : le code de l'application (`build`, `node_modules`) appartient à `root` et n'est que lisible par `node` ; seul `storage` (`DRIVE_ROOT`) lui est modifiable. Les tests, leur lanceur (`bin/test.ts`), les factories (`database/factories`), les scripts de dev (`scripts`) et les données de démo (`database/seeders/demo_seeder.ts`) sont exclus du contexte de build (`.dockerignore`) : ils ne sont pas dans l'image. `HEALTHCHECK` sur `/health/live`. Au démarrage : `migration:run --force` (le flag confirme l'exécution en production, où Adonis la refuse sinon ; il ne rejoue ni ne supprime rien), puis `db:seed --files database/seeders/catalog_seeder.js` (le seeder compilé, voir `docker/entrypoint.sh`), puis le serveur. Les deux premières étapes sont idempotentes.
 - **Migrations** : une migration fusionnée sur `main` n'est plus jamais modifiée. Tout changement de schéma passe par une nouvelle migration : le serveur d'intégration (image `main`) et les instances déjà installées ont appliqué l'ancienne au démarrage, et Adonis ne rejoue pas une migration déjà exécutée.
 - Volume à persister : `DRIVE_ROOT`.
 - **HTTPS obligatoire** : en production, les cookies de session sont `Secure` et HSTS est actif ; servie en HTTP, l'application ne garde pas la session. Déploiement prévu derrière un reverse proxy (Traefik, Nginx, Caddy…) qui termine le HTTPS, avec `TRUSTED_PROXIES` renseigné.

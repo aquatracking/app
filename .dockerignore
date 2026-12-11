@@ -10,6 +10,9 @@ tmp/*
 !.env.example
 docs
 *.md
+# Development scripts and demo data: never in the image
+scripts
+database/seeders/demo_seeder.ts
 # Test suite, its runner and its factories: never in the image
 tests
 bin/test.ts
