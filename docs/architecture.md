@@ -188,7 +188,7 @@ Plusieurs worktrees git servent en parallèle, une branche chacun. `scripts/dev_
 - **`pnpm dev:setup`** crée `.env` depuis `.env.example` (avec une `APP_KEY`), démarre les services, crée les bases, puis lance `migration:run` et `db:seed`. Relancé, il garde les données et les valeurs du `.env`, auquel il ajoute les variables de `.env.example` qui lui manquent. Les tests lancent eux-mêmes migrations et catalogue.
 - **Données de démo** (`demo_seeder`) : deux comptes, `demo@aquatracking.test` (administrateur) et `member@aquatracking.test`, mot de passe `demo-password`, et des bacs de chaque kind avec trois mois d'historique. Lancé en `NODE_ENV=development` seulement, sur une base sans aucun utilisateur. `DEMO_EMAIL` et `DEMO_PASSWORD` remplacent l'adresse de l'administrateur et le mot de passe des deux comptes ; renseignées dans le `.env` du checkout principal, elles sont copiées dans le `.env` de chaque nouveau worktree. Les changer ensuite demande de recréer les données (`migration:fresh --seed`). Un test fonctionnel vérifie qu'elles suivent le schéma et que les pages s'ouvrent.
 - **`pnpm dev:lan`** écoute sur toutes les interfaces, avec l'adresse de la machine sur le réseau local dans `APP_URL`. Ces valeurs passent par le processus et non par `.env`. Servie en HTTP par cette adresse, la page n'est pas dans un contexte sécurisé : `crypto.randomUUID`, le presse-papiers et le service worker n'y existent pas.
-- **`pnpm dev:clean`** supprime les deux bases d'un worktree, avant de le supprimer lui-même.
+- **`pnpm dev:clean`** supprime les deux bases d'un worktree, avant de le supprimer lui-même. Une base d'un autre nom, choisie à la main dans `.env` ou `.env.test.local`, n'est pas supprimée.
 
 ## Démarrage et déploiement
 

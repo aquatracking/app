@@ -42,12 +42,15 @@ export default class extends BaseSeeder {
     /**
      * Filled in part, the database would have users and be left as it is
      * by the next run. It had none: all of them, and their vivariums, are
-     * those of this run.
+     * those of this run. The error thrown is the first one, even when the
+     * database cannot be emptied either.
      */
     try {
       await this.fill()
     } catch (error) {
-      await User.query().delete()
+      await User.query()
+        .delete()
+        .catch(() => {})
       throw error
     }
   }
