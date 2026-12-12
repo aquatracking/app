@@ -31,7 +31,7 @@ Permettre à chaque utilisateur de décrire ses bacs (aquariums, terrariums, pal
 
 ### Navigation ([ADR 0009](../adr/0009-navigation-sidebar.md))
 - Les pages connectées ont une barre latérale ([ui.md](../ui.md)). Son **sélecteur de bac** liste les vivariums **en service** de l'utilisateur (propriétaire ou membre, [11](11-sharing.md)), triés par nom, avec leur image ou l'illustration de leur type, puis « Archivés » et « Nouveau bac ». Il montre le vivarium ouvert, y compris archivé (avec un badge), ou « Choisir un bac » hors d'un vivarium. L'accueil est l'entrée « Accueil » du groupe global de la barre ([15](15-routine.md#agenda-global-agenda)).
-- Dans un vivarium, la barre latérale a une section par page : Tableau de bord, À faire ([15](15-routine.md)), Historique ([06](06-measures.md)), Journal ([13](13-log.md)), Paramètres suivis ([05](05-tracked-measures.md)), Capteurs ([12](12-sensors.md)), Partage ([11](11-sharing.md)) et Réglages. Paramètres suivis et Réglages sont réservés au propriétaire et masqués sur un vivarium archivé.
+- Dans un vivarium, la barre latérale a une section par page : Tableau de bord, À faire ([15](15-routine.md)), Historique ([06](06-measures.md)), Journal ([13](13-log.md)), Population ([17](17-population.md)), Paramètres suivis ([05](05-tracked-measures.md)), Capteurs ([12](12-sensors.md)), Partage ([11](11-sharing.md)) et Réglages. Paramètres suivis et Réglages sont réservés au propriétaire et masqués sur un vivarium archivé.
 - Sur desktop, la barre latérale se replie en icônes ; son état est gardé dans un cookie que le serveur lit pour rendre la page dans le même état.
 
 ### Tableau de bord

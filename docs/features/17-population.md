@@ -50,18 +50,18 @@ Les mouvements sont des entrées du journal d'une catégorie unique, **habitants
   - Une arrivée ou une naissance l'augmente de son nombre ; une mort ou un retrait le diminue du sien.
   - Un mouvement sans nombre (habitant non compté) ne change pas le nombre, sauf un retrait sans nombre, qui le ramène à 0.
 - Le nombre **après** une entrée est celui qui tient compte de cette entrée et de toutes celles qui la précèdent. Le nombre **actuel** est celui après la dernière entrée.
-- **Jamais négatif** : une écriture (création, modification, suppression d'une entrée, ou fiche passée en compté) est refusée si, après elle, le nombre après l'une quelconque des entrées de l'habitant serait négatif. Le refus est sur le champ nombre (« Il n'y aurait plus que 5 individus à ce moment-là »), ou en notification pour une suppression. Ainsi une mort de 7 sur 5 néons est refusée, comme une mort antidatée avant leur arrivée, ou la suppression d'une arrivée suivie de morts.
-- **Rien à retirer** : une mort, un retrait ou une naissance sans nombre à un instant où le nombre est 0 est refusé (« Cet habitant n'a plus d'individus à ce moment-là »). À 0, seuls une arrivée, une naissance avec un nombre ou un comptage ont un sens.
+- **Jamais négatif** : une écriture (création, modification ou suppression d'une entrée) est refusée si, après elle, le nombre après l'une quelconque des entrées de l'habitant serait négatif. Le refus est sur le champ nombre : « Il n'y a que 5 individus à ce moment-là » quand l'entrée saisie retire plus qu'il n'y en a, « Le nombre deviendrait négatif le {date} » quand c'est une entrée suivante qui ne tient plus ; en notification pour une suppression. Ainsi une mort de 7 sur 5 néons est refusée, comme une mort antidatée avant leur arrivée, ou la suppression d'une arrivée suivie de morts.
+- **Rien à retirer** : une mort, un retrait ou une naissance sans nombre ne peut pas suivre un nombre de 0 (« Cet habitant n'a plus d'individus à ce moment-là »). À 0, seuls une arrivée, une naissance avec un nombre ou un comptage ont un sens. Comme le nombre jamais négatif, la règle vaut pour toutes les entrées de l'habitant après l'écriture : supprimer l'arrivée qui précède une mort sans nombre, ou antidater un comptage de 0 avant elle, est refusé de même.
 - **Première entrée** : la plus ancienne entrée d'un habitant a toujours un nombre, pour que son nombre soit connu dès le début. Une modification ou une suppression qui laisserait une première entrée sans nombre est refusée.
 - **Habitant non compté** : son nombre est une estimation, affichée « ≈ 30 » ; ses mouvements sans nombre ne la changent pas, et chaque comptage la recale. Un comptage d'un habitant non compté est une estimation, pas un constat.
-- **Écart d'un comptage** : pour un habitant compté, le comptage affiche l'écart entre son nombre et le nombre juste avant lui (« 10 · écart −2 »). Pas d'écart sans entrée avant lui, ni à 0, ni pour un habitant non compté.
-- **Concurrence** : toute écriture d'une entrée d'un habitant, et le passage de sa fiche en compté, verrouillent la ligne de l'habitant dans la transaction, après le verrou partagé du bac, puis relisent ses entrées pour la vérification : deux morts simultanées ne peuvent pas passer chacune sur le même nombre.
+- **Écart d'un comptage** : pour un habitant compté, le comptage affiche l'écart entre son nombre et le nombre juste avant lui, avec son signe (« 10 · écart −2 », « 5 · écart +5 »). Pas d'écart sans entrée avant lui, quand il est nul, ni pour un habitant non compté.
+- **Concurrence** : toute écriture d'une entrée d'un habitant, et le passage de sa fiche en compté, verrouillent la ligne de l'habitant dans la transaction, puis relisent ses entrées pour la vérification : deux morts simultanées ne peuvent pas passer chacune sur le même nombre. L'ordre des verrous est fixe, pour éviter un interblocage avec la routine : le bac (partagé), la tâche récurrente ou l'entrée prévue réalisée, l'habitant, puis l'entrée ([data-model](../data-model.md#inhabitants)).
 
 ### Habitant actuel et ancien habitant
 - Un habitant est **actuel** quand son nombre actuel est supérieur à 0, estimation comprise. Il est un **ancien habitant** quand son nombre actuel est 0, ou qu'il n'a aucune entrée.
 - La **population** d'un vivarium est l'ensemble de ses habitants actuels.
 - Un ancien habitant reste consultable avec ses entrées. Une nouvelle arrivée, une naissance ou un comptage non nul le fait revenir dans la population : c'est le même habitant.
-- Son **départ** est l'instant de l'entrée après laquelle le nombre est devenu 0 pour la dernière fois (« Parti le 3 décembre »). Sans entrée, il n'a pas de départ (« Aucune entrée »).
+- Son **départ** est l'instant de la première des entrées qui terminent sa liste avec un nombre de 0 après elles (« Parti le 3 décembre ») : une mort de 10 le 3 décembre puis un comptage de 0 le 10 décembre donnent un départ le 3 décembre. Sans entrée, il n'a pas de départ (« Aucune entrée »).
 
 ### Créer un habitant
 - Un habitant se crée **avec sa première entrée**, dans une seule fenêtre, depuis la page Population : sa fiche, puis « **Comment est-il arrivé ?** » avec trois choix :
@@ -82,7 +82,7 @@ Les mouvements sont des entrées du journal d'une catégorie unique, **habitants
 ### Modifier la fiche
 - « Modifier la fiche » ouvre la fiche seule, préremplie. L'espèce, le nom scientifique, le nom et « compté » se modifient ; « faune ou flore » ne se modifie pas (le choix n'est pas proposé).
 - Passer en **non compté** change seulement l'affichage du nombre (« ≈ »).
-- Passer en **compté** est refusé si l'une de ses entrées est une naissance ou une mort sans nombre (« Des entrées n'ont pas de nombre : complétez-les avant de compter cet habitant »), ou si le nombre deviendrait négatif. Un retrait sans nombre garde son sens (tout retirer) et ne l'empêche pas.
+- Passer en **compté** est refusé si l'une de ses entrées est une naissance ou une mort sans nombre (« Des entrées n'ont pas de nombre : complétez-les avant de compter cet habitant »). Un retrait sans nombre garde son sens (tout retirer) et ne l'empêche pas. Le calcul du nombre est le même pour un habitant compté ou non : ce passage ne change aucun nombre.
 - Notification « Fiche modifiée ».
 
 ### Supprimer un habitant
@@ -133,8 +133,8 @@ Les mouvements sont des entrées du journal d'une catégorie unique, **habitants
 - Le **modèle** d'une tâche récurrente ou d'une entrée prévue peut avoir la catégorie « habitants », avec l'habitant, le mouvement et le nombre, **tous facultatifs**, comme les autres champs d'un modèle. L'habitant doit être un habitant du vivarium, actuel ou ancien ; une naissance pour un habitant de la flore est refusée. Le nombre suit les bornes de son mouvement ; sans mouvement, un nombre est refusé.
 - Ce qui manque se saisit à la réalisation, où toutes les règles de cette spec s'appliquent, nombre jamais négatif compris : réaliser « mort » sur un habitant à 0 est refusé.
 - **Titre** : le mouvement, sinon « Habitants », suivi du nom affiché de l'habitant s'il y en a un, puis du nombre s'il y en a un (« Comptage · Crevettes », « Arrivée · Néon bleu · 5 », « Habitants »).
-- **Présélection** du champ « Réalise » pour la catégorie « habitants » : la candidate dont l'habitant **et** le mouvement sont ceux saisis ; à défaut, s'il n'y a qu'une candidate et qu'elle n'a ni habitant ni mouvement, celle-là ; sinon « Aucune ».
-- « Fait » sur une tâche ou une prévision « habitants » ouvre la fenêtre d'entrée préremplie : si le modèle a un habitant, il est choisi et non modifiable, comme à la modification d'une entrée.
+- **Présélection** du champ « Réalise » pour la catégorie « habitants » : la candidate dont l'habitant **et** le mouvement sont ceux saisis ; à défaut, s'il n'y a qu'une candidate dont l'habitant et le mouvement, pour ceux qu'elle a, sont ceux saisis (« Comptage » sans habitant pour un comptage des néons), celle-là ; sinon « Aucune ».
+- « Fait » sur une tâche ou une prévision « habitants » ouvre la fenêtre d'entrée préremplie : si le modèle a un habitant, il est choisi et non modifiable, comme à la modification d'une entrée. Le serveur refuse, avec un message sur le champ, une entrée liée à une tâche ou réalisant une prévision dont l'habitant n'est pas le sien.
 - Une entrée prévue « habitants » peut changer de catégorie, comme toute entrée prévue : l'habitant, le mouvement et le nombre sont alors vidés. La catégorie d'une tâche récurrente ne change toujours pas.
 - L'**arrivée prévue d'un nouvel habitant**, dont la réalisation créerait sa fiche, n'est pas dans cette spec : elle viendra avec « Habitants prévus ». Une prévision ne désigne qu'un habitant qui existe.
 
@@ -151,7 +151,7 @@ Mêmes validators, policy et services que l'interface. Un assistant ne supprime 
 |---|---|---|---|
 | `list_inhabitants` | `read` | `vivariumId`, `includeFormer` (facultatif, faux par défaut) | Les habitants actuels, puis les anciens si demandé : identifiant, nom affiché, espèce, nom scientifique, nom, `kind`, `counted`, nombre actuel, instant de la première entrée, `former` et instant du départ ; les espèces déjà saisies, comme les suggestions du formulaire |
 | `create_inhabitant` | `write` | `vivariumId`, `species`, `scientificName`, `name`, `kind`, `counted` (facultatif, vrai par défaut), `movement` (`arrival`, `birth` ou `census`, facultatif, `arrival` par défaut), `quantity`, `occurredAt` (facultatif, défaut maintenant), `comment` | L'habitant créé et sa première entrée |
-| `update_inhabitant` | `write` | `vivariumId`, `inhabitantId`, au moins un de `species`, `scientificName`, `name`, `counted` (`null` efface le nom scientifique ou le nom) | L'habitant modifié |
+| `update_inhabitant` | `write` | `vivariumId`, `inhabitantId`, au moins un de `species`, `scientificName`, `name`, `counted` (`null` efface le nom scientifique ou le nom ; une chaîne vide ou faite d'espaces est refusée) | L'habitant modifié |
 
 - `create_log_entry` accepte la catégorie `inhabitants` avec `inhabitantId`, `movement` et `quantity` ; `update_log_entry` accepte `movement` et `quantity`, jamais `inhabitantId`, et ne retire pas un nombre (pas de `quantity: null`). `list_log_entries` renvoie pour une entrée « habitants » l'identifiant et le nom affiché de l'habitant, le mouvement, le nombre, le nombre après l'entrée et l'écart d'un comptage.
 - `create_recurring_task`, `update_recurring_task`, `create_planned_entry`, `update_planned_entry` acceptent `inhabitantId`, `movement` et `quantity` dans le modèle ; `list_recurring_tasks`, `list_planned_entries` et `list_agenda` les renvoient, avec le nom affiché de l'habitant.
@@ -183,7 +183,7 @@ Mêmes validators, policy et services que l'interface. Un assistant ne supprime 
 | PUT | `/vivariums/:id/population/:inhabitantId` | `inhabitants.update` | — |
 | DELETE | `/vivariums/:id/population/:inhabitantId` | `inhabitants.destroy` | — |
 
-`:inhabitantId` est contraint au format UUID ; un habitant qui n'appartient pas au vivarium de l'URL répond 404. Les pages qui ont le formulaire d'entrée du journal (`log_entries/index`, `vivariums/show`, `charts/show`, `todo/index`, `agenda/index`, `inhabitants/show`) reçoivent les habitants du vivarium (identifiant, nom affiché, `kind`, `counted`, nombre actuel, ancien ou non), en une requête pour tous les habitants d'un vivarium, et pour tous les vivariums de l'agenda global. `log_entries.store` et `log_entries.update` acceptent `from=inhabitant` avec l'identifiant de l'habitant.
+`:inhabitantId` est contraint au format UUID ; un habitant qui n'appartient pas au vivarium de l'URL répond 404. Les pages qui ont le formulaire d'entrée du journal (`log_entries/index`, `vivariums/show`, `charts/show`, `todo/index`, `agenda/index`, `inhabitants/show`) reçoivent les habitants du vivarium (identifiant, nom affiché, `kind`, `counted`, nombre actuel, ancien ou non), en une requête pour tous les habitants d'un vivarium, et pour tous les vivariums de l'agenda global. `log_entries.store`, `log_entries.update` et `log_entries.destroy` acceptent `from=inhabitant` avec l'identifiant de l'habitant ; après une suppression qui vide la page courante, retour sur la dernière page, comme le journal ([13](13-log.md)).
 
 ## Critères d'acceptation
 
@@ -196,11 +196,11 @@ Mêmes validators, policy et services que l'interface. Un assistant ne supprime 
 
 ### Nombre
 - **POP-6** Arrivée de 12, mort de 2, naissance de 5, retrait de 3 : le nombre actuel est 12 ; la page de l'habitant affiche après chaque entrée 12, 10, 15 et 12.
-- **POP-7** Un comptage de 10 sur un habitant à 12 remplace le nombre : 10, avec « écart −2 » ; une arrivée de 3 après lui donne 13. Un comptage d'un habitant non compté n'affiche pas d'écart.
+- **POP-7** Un comptage de 10 sur un habitant à 12 remplace le nombre : 10, avec « écart −2 » ; une arrivée de 3 après lui donne 13. Un comptage de 13 sur 13 n'affiche pas d'écart, ni un comptage d'un habitant non compté.
 - **POP-8** Sur 5 néons, une mort de 7 est refusée avec un message sur le nombre ; une mort datée avant leur arrivée est refusée ; supprimer l'arrivée alors qu'une mort la suit est refusé, et rien n'est modifié.
 - **POP-9** Modifier la date d'une mort pour la placer avant l'arrivée, ou son nombre au-delà du nombre de ce moment, est refusé et l'entrée reste inchangée.
-- **POP-10** Une mort de 12 sur 12 néons en fait un ancien habitant, avec « Parti le » la date de la mort ; une nouvelle arrivée de 6 le ramène dans la population avec 6.
-- **POP-11** Sur un habitant non compté à ≈ 30, une mort sans nombre laisse ≈ 30, un retrait sans nombre le ramène à 0 et en fait un ancien habitant ; à 0, une mort sans nombre est refusée.
+- **POP-10** Une mort de 12 sur 12 néons en fait un ancien habitant, avec « Parti le » la date de la mort, qui ne change pas après un comptage de 0 plus tard ; une nouvelle arrivée de 6 le ramène dans la population avec 6.
+- **POP-11** Sur un habitant non compté à ≈ 30, une mort sans nombre laisse ≈ 30, un retrait sans nombre le ramène à 0 et en fait un ancien habitant ; à 0, une mort sans nombre est refusée. Avec arrivée de 30, retrait sans nombre puis arrivée de 10, la page de l'habitant affiche 30, 0 et 10 ; supprimer l'arrivée de 10 alors qu'une mort sans nombre la suit est refusé.
 - **POP-12** Deux morts de 4 envoyées en même temps sur 5 néons : une seule est enregistrée, l'autre est refusée.
 - **POP-13** Pour deux entrées au même instant, l'ordre de calcul est celui de leur création : un comptage de 10 puis une arrivée de 2 donnent 12.
 - **POP-14** Supprimer ou modifier la première entrée d'un habitant non compté de sorte que sa plus ancienne entrée n'ait plus de nombre est refusé.
@@ -215,7 +215,7 @@ Mêmes validators, policy et services que l'interface. Un assistant ne supprime 
 ### Pages
 - **POP-20** La page Population liste la faune puis la flore, par nom affiché, avec le nombre, puis « Anciens habitants (N) » du départ le plus récent au plus ancien ; la description de l'en-tête compte les habitants actuels.
 - **POP-21** Sans habitant, la page affiche l'état vide et « Nouvel habitant » ; avec seulement des anciens habitants, « Aucun habitant pour l'instant » et leur section dépliée.
-- **POP-22** La page d'un habitant, rendue par le serveur (SSR), affiche le nombre actuel et ses entrées de la plus récente à la plus ancienne, 50 par page, chacune avec le nombre après elle ; une page au-delà de la dernière redirige vers la dernière. Une entrée créée depuis cette page (`from=inhabitant`) y revient.
+- **POP-22** La page d'un habitant, rendue par le serveur (SSR), affiche le nombre actuel et ses entrées de la plus récente à la plus ancienne, 50 par page, chacune avec le nombre après elle ; une page au-delà de la dernière redirige vers la dernière. Une entrée créée, modifiée ou supprimée depuis cette page (`from=inhabitant`) y revient.
 - **POP-23** La barre latérale a « Population » entre Journal et Paramètres suivis, pour le propriétaire et un membre, et sur un vivarium archivé ; elle est active sur la page d'un habitant.
 - **POP-24** Les suggestions d'espèces sont absentes du premier rendu et présentes après le rechargement partiel de leur prop ; elles contiennent les espèces des vivariums que l'utilisateur voit, archivés compris, sans doublon de casse, 100 au plus, et rien d'un vivarium qu'il ne voit pas ou a quitté ; chacune porte le nom scientifique et `kind` de l'habitant le plus récent de cette espèce.
 
@@ -225,7 +225,7 @@ Mêmes validators, policy et services que l'interface. Un assistant ne supprime 
 - **POP-27** Modifier une entrée « habitants » vers une autre catégorie, une autre entrée vers « habitants », ou l'habitant d'une entrée est refusé, et l'entrée reste inchangée.
 - **POP-28** Le journal affiche « Arrivée · Néon bleu · 12 » avec un lien vers la page de l'habitant, et le filtre `?category=inhabitants` ne renvoie que les entrées « habitants », sur tous les types de vivarium.
 - **POP-29** Les pages qui ont le formulaire d'entrée, rendues par le serveur (SSR), reçoivent les habitants du vivarium, actuels puis anciens, avec leur nombre ; le nombre de requêtes de l'agenda global est le même avec 1 et 10 vivariums, et avec 1 et 10 habitants par vivarium.
-- **POP-30** Une tâche récurrente « comptage des crevettes, chaque mois » s'enregistre avec son habitant, s'affiche « Comptage · Crevettes », et « Fait » crée un comptage lié à la tâche ; une entrée prévue « arrivée de 5 néons » sur un habitant existant se réalise en une arrivée de 5. Un modèle avec un habitant d'un autre vivarium, ou une naissance pour la flore, est refusé.
+- **POP-30** Une tâche récurrente « comptage des crevettes, chaque mois » s'enregistre avec son habitant, s'affiche « Comptage · Crevettes », et « Fait » crée un comptage lié à la tâche ; une entrée prévue « arrivée de 5 néons » sur un habitant existant se réalise en une arrivée de 5. Un modèle avec un habitant d'un autre vivarium, ou une naissance pour la flore, est refusé, comme une entrée liée à la tâche des crevettes qui désigne les néons. Un comptage des néons présélectionne la seule tâche « Comptage » sans habitant.
 - **POP-31** Le nombre de requêtes de la page Population est le même avec 1 et 10 habitants, et celui de la page d'un habitant avec 1 et 100 entrées.
 
 ### Accès

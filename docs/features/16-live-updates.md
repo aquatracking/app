@@ -53,13 +53,13 @@ Une page ouverte se met à jour toute seule quand un bac change ailleurs : une m
 | Page | Signaux suivis | Sur `measures` | Sur `log` et `routine` |
 |---|---|---|---|
 | Accueil (`/`) | tous | cartes et liste « À faire » | cartes et liste « À faire » |
-| Tableau de bord (`/vivariums/:id`) | ceux de ce bac | tuiles | options du champ « Réalise » de la fenêtre « Ajouter » |
-| Graphe (`/vivariums/:id/charts/:code`) | ceux de ce bac | série | options du champ « Réalise » |
-| « À faire » (`/vivariums/:id/todo`) | ceux de ce bac | onglet affiché : ce qui est dû et les semaines affichées (Agenda), ou la liste (Routine, Prévu) | idem, et options du champ « Réalise » |
-| Agenda global (`/agenda`) | tous | ce qui est dû et les semaines affichées | idem, et options du champ « Réalise » |
+| Tableau de bord (`/vivariums/:id`) | ceux de ce bac | tuiles | options des champs « Réalise » et habitant de la fenêtre « Ajouter » ([17](17-population.md#ajouts-à-la-feature-16)) |
+| Graphe (`/vivariums/:id/charts/:code`) | ceux de ce bac | série | options des champs « Réalise » et habitant |
+| « À faire » (`/vivariums/:id/todo`) | ceux de ce bac | onglet affiché : ce qui est dû et les semaines affichées (Agenda), ou la liste (Routine, Prévu) | idem, et options des champs « Réalise » et habitant |
+| Agenda global (`/agenda`) | tous | ce qui est dû et les semaines affichées | idem, et options des champs « Réalise » et habitant |
 
 - Les pages d'un bac **archivé** n'ouvrent pas de flux : le bac est en lecture seule et ses données ne changent plus.
-- Les autres pages n'ouvrent pas de flux : historique des mesures, journal (avec ses corrections en place), réglages, mesures suivies, partage, capteurs. Recharger ces pages pendant qu'on corrige une ligne gênerait plus qu'il n'aiderait.
+- Les autres pages n'ouvrent pas de flux : historique des mesures, journal (avec ses corrections en place), population et page d'un habitant, réglages, mesures suivies, partage, capteurs. Recharger ces pages pendant qu'on corrige une ligne gênerait plus qu'il n'aiderait.
 - Seules les props listées sont rechargées. Un graphe ne recalcule pas sa série quand on coche une tâche, et le tableau de bord ne recalcule pas ses tuiles pour une entrée du journal. Les suggestions de produits et de tâches du journal ne sont rechargées que si la fenêtre les a déjà chargées.
 - **Semaines affichées de l'agenda** : la page redemande toutes les tranches de 4 semaines déjà chargées, en une seule réponse (`?slices=N`, les tranches 0 à N−1). Ces tranches **remplacent** les jours affichés au lieu de s'y ajouter : un jour vidé disparaît, aucun jour n'est en double, et le défilement et la suite du défilement infini sont conservés ([15](15-routine.md)).
 - La période d'un graphe et l'onglet de « À faire » sont conservés.
