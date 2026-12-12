@@ -14,7 +14,7 @@ Une page ouverte se met à jour toute seule quand un bac change ailleurs : une m
 ### Changements d'un bac ([ADR 0014](../adr/0014-events-metier-signal-sans-donnees.md))
 - Un **changement** d'un vivarium relève de l'un de trois **sujets** :
   - **mesures** (`measures`) : un relevé enregistré, corrigé ou supprimé ([06](06-measures.md)) ; un envoi de capteur qui enregistre au moins une mesure ; une mesure de capteur supprimée ; une période de mesures de capteur supprimée ([12](12-sensors.md)) ;
-  - **journal** (`log`) : une entrée du journal enregistrée, corrigée ou supprimée ([13](13-log.md)), y compris celle qui réalise une tâche récurrente ou une entrée prévue ([15](15-routine.md)) ;
+  - **journal** (`log`) : une entrée du journal enregistrée, corrigée ou supprimée ([13](13-log.md)), y compris celle qui réalise une tâche récurrente ou une entrée prévue ([15](15-routine.md)) ; un habitant créé, modifié ou supprimé ([17](17-population.md#ajouts-à-la-feature-16)) ;
   - **routine** (`routine`) : une tâche récurrente créée, modifiée ou supprimée ; une entrée prévue créée, modifiée ou abandonnée ([15](15-routine.md)).
 - Un changement compte quelle que soit son origine : l'interface, un assistant ([08](08-mcp.md)) ou un capteur. Il compte aussi pour son auteur, dont les autres onglets et appareils se mettent à jour.
 - Une écriture qui ne change rien n'est pas un changement. C'est le cas d'un envoi de capteur dont aucune mesure n'est enregistrée (toutes refusées ou ignorées, ou envoi refusé en entier), et d'une suppression qui ne trouve plus rien à supprimer (déjà supprimé par une requête simultanée, période vide).
@@ -29,6 +29,7 @@ Une page ouverte se met à jour toute seule quand un bac change ailleurs : une m
 | mesures | `ReadingRecorded`, `ReadingCorrected`, `ReadingDeleted` | `ReadingService` |
 | mesures | `DeviceMeasuresReceived`, `DeviceMeasureDeleted`, `DeviceMeasuresPurged` | `DeviceMeasureService` |
 | journal | `LogEntryRecorded`, `LogEntryCorrected`, `LogEntryDeleted` | `LogEntryService` |
+| journal | `InhabitantCreated`, `InhabitantUpdated`, `InhabitantDeleted` | `InhabitantService` |
 | routine | `RecurringTaskCreated`, `RecurringTaskUpdated`, `RecurringTaskDeleted` | `RoutineService` |
 | routine | `PlannedEntryCreated`, `PlannedEntryUpdated`, `PlannedEntryDropped` | `RoutineService` |
 

@@ -28,7 +28,9 @@ users 1───* vivariums 1───* tracked_measures *───1 measure_typ
   │              │              *           │
   │              │              │ (recurring_task_id)
   │              ├────────* recurring_tasks │
-  │              └────────* planned_entries │
+  │              ├────────* planned_entries │
+  │              └────────* inhabitants     │ (inhabitant_id, depuis log_entries,
+  │                                         │  recurring_tasks et planned_entries)
   ├───────────────────────────────────────────┘
   ├───* vivarium_members (user_id)
   ├───* invitations (invited_by_id)
@@ -228,7 +230,7 @@ Entrées du journal ([13](features/13-log.md), [ADR 0011](adr/0011-entree-journa
 | `id` | uuid | PK |
 | `vivarium_id` | uuid | FK `vivariums` cascade |
 | `author_id` | uuid | nullable, FK `users`, `on delete set null`. Utilisateur qui a créé l'entrée, jamais modifié ; vide si son compte est supprimé |
-| `category` | text | requis, `CHECK in ('water_change','top_off','product','maintenance','pruning','note')` |
+| `category` | text | requis, `CHECK in ('water_change','top_off','product','maintenance','pruning','note','inhabitants')` |
 | `occurred_at` | timestamptz | requis, tronqué à la minute |
 | `volume_liters` | numeric(8,2) | nullable, `CHECK` > 0 ; ≤ 999 999,99 (limite du type). Volume d'un changement d'eau ou d'une compensation d'évaporation |
 | `product_name` | text | nullable, `CHECK` 1 à 100 caractères, sans espace de début ni de fin. Produit ajouté |
@@ -236,6 +238,9 @@ Entrées du journal ([13](features/13-log.md), [ADR 0011](adr/0011-entree-journa
 | `dose` | numeric(7,2) | nullable, `CHECK` > 0 ; ≤ 99 999,99 (limite du type) |
 | `dose_unit` | text | nullable, `CHECK in ('ml','l','g','mg','drop','tablet','scoop','pump')` |
 | `comment` | text | nullable, `CHECK` 1 à 2000 caractères, sans espace de début ni de fin : un commentaire vide est `NULL` |
+| `inhabitant_id` | uuid | nullable. Habitant d'une entrée « habitants » ([17](features/17-population.md), [ADR 0015](adr/0015-population-calculee-depuis-le-journal.md)). Clé étrangère composée (`inhabitant_id`, `vivarium_id`) vers l'unique (`id`, `vivarium_id`) de `inhabitants`, `on delete no action` : l'habitant est du vivarium de l'entrée, et ne se supprime pas tant qu'une entrée le désigne |
+| `movement` | text | nullable, `CHECK in ('arrival','birth','death','removal','census')` |
+| `quantity` | integer | nullable, `CHECK` 0 à 99 999. Nombre d'individus du mouvement |
 | `recurring_task_id` | uuid | nullable. Tâche récurrente que l'entrée réalise ([15](features/15-routine.md), [ADR 0013](adr/0013-routine-lien-explicite-recurrence-structuree.md)). Clé étrangère composée (`recurring_task_id`, `vivarium_id`, `category`) vers l'unique (`id`, `vivarium_id`, `category`) de `recurring_tasks`, `on delete set null (recurring_task_id)` : une entrée liée est du vivarium et de la catégorie de sa tâche |
 
 Contraintes `CHECK` de cohérence avec la catégorie :
@@ -243,11 +248,14 @@ Contraintes `CHECK` de cohérence avec la catégorie :
 - `product_name` non nul si et seulement si `category = 'product'` ;
 - `dose` et `dose_unit` nuls hors de `product`, et nuls ou non nuls ensemble (`(dose IS NULL) = (dose_unit IS NULL)`) ;
 - `task` non nul si et seulement si `category = 'maintenance'` ;
-- `comment` non nul pour `note`.
+- `comment` non nul pour `note` ;
+- `inhabitant_id` et `movement` non nuls si et seulement si `category = 'inhabitants'` ; `quantity` nul hors de `inhabitants`, non nul pour `census`, et ≥ 1 hors de `census`.
+
+Qu'un nombre soit requis pour un habitant compté, qu'une naissance soit refusée pour la flore et que le nombre ne devienne jamais négatif sont des contrôles applicatifs : ils dépendent de l'habitant et de ses autres entrées ([17](features/17-population.md#nombre-adr-0015)).
 
 Le nombre de décimales (deux pour le volume et la dose) est un contrôle applicatif : la base arrondirait en silence. Le refus d'un `water_change` ou d'un `top_off` sur un terrarium est aussi un contrôle applicatif (il dépend du vivarium). Pas de contrainte d'unicité : plusieurs entrées peuvent avoir le même instant.
 
-Index (`vivarium_id`, `occurred_at`) : page Journal et plus ancienne entrée. Index (`vivarium_id`, `category`, `occurred_at`) : journal filtré. Index (`author_id`) : mise à `NULL` à la suppression d'un compte. Index (`recurring_task_id`, `occurred_at`) : dernière entrée liée d'une tâche récurrente, et mise à `NULL` à sa suppression.
+Index (`vivarium_id`, `occurred_at`) : page Journal et plus ancienne entrée. Index (`vivarium_id`, `category`, `occurred_at`) : journal filtré. Index (`author_id`) : mise à `NULL` à la suppression d'un compte. Index (`recurring_task_id`, `occurred_at`) : dernière entrée liée d'une tâche récurrente, et mise à `NULL` à sa suppression. Index (`inhabitant_id`, `occurred_at`, `id`) : entrées d'un habitant dans l'ordre du calcul du nombre, et refus de la suppression d'un habitant désigné.
 
 ### `recurring_tasks`
 Tâches récurrentes de la routine ([15](features/15-routine.md), [ADR 0013](adr/0013-routine-lien-explicite-recurrence-structuree.md)).
@@ -257,7 +265,8 @@ Tâches récurrentes de la routine ([15](features/15-routine.md), [ADR 0013](adr
 | `id` | uuid | PK |
 | `vivarium_id` | uuid | FK `vivariums` cascade |
 | `category` | text | requis, même `CHECK` que `log_entries.category`. Jamais modifiée |
-| `volume_liters`, `product_name`, `task`, `dose`, `dose_unit`, `comment` | | mêmes types et mêmes `CHECK` de valeur que dans `log_entries` |
+| `volume_liters`, `product_name`, `task`, `dose`, `dose_unit`, `comment`, `movement`, `quantity` | | mêmes types et mêmes `CHECK` de valeur que dans `log_entries` |
+| `inhabitant_id` | uuid | nullable. Clé étrangère composée (`inhabitant_id`, `vivarium_id`) vers `inhabitants`, `on delete no action`, comme dans `log_entries` |
 | `instructions` | text | nullable, `CHECK` 1 à 2000 caractères, sans espace de début ni de fin, comme `comment`. Consignes, jamais copiées dans l'entrée du journal |
 | `frequency` | text | requis, `CHECK in ('day','week','month')` |
 | `interval` | smallint | requis, `CHECK` ≥ 1, et ≤ 365 pour `day`, ≤ 52 pour `week`, ≤ 12 pour `month` |
@@ -272,7 +281,7 @@ Contraintes `CHECK` de forme :
 - `week` : `weekdays` non nul et non vide, `month_day` et `month_week` nuls ;
 - `month` : soit `month_day` non nul, `month_week` et `weekdays` nuls ; soit `month_week` non nul, `weekdays` d'un seul jour, `month_day` nul.
 
-Contraintes `CHECK` de cohérence avec la catégorie : celles de `log_entries`, **sans** les obligations (`volume_liters` d'un `water_change`, `product_name` d'un `product`, `task` d'un `maintenance`) : chaque colonne reste interdite hors de ses catégories, la dose et l'unité vont ensemble, et le commentaire est requis pour `note`. Le refus d'un `water_change` ou d'un `top_off` sur un terrarium est un contrôle applicatif. Les doublons de jours dans `weekdays` sont refusés par l'application, qui enregistre les jours triés.
+Contraintes `CHECK` de cohérence avec la catégorie : celles de `log_entries`, **sans** les obligations (`volume_liters` d'un `water_change`, `product_name` d'un `product`, `task` d'un `maintenance`, `inhabitant_id` et `movement` d'un `inhabitants`, `quantity` d'un `census`) : chaque colonne reste interdite hors de ses catégories, la dose et l'unité vont ensemble, le commentaire est requis pour `note`, et `quantity` demande un `movement` (≥ 1 hors de `census`). Le refus d'un `water_change` ou d'un `top_off` sur un terrarium est un contrôle applicatif. Les doublons de jours dans `weekdays` sont refusés par l'application, qui enregistre les jours triés.
 
 Unique (`id`, `vivarium_id`, `category`) : cible de la clé étrangère composée de `log_entries`. Index (`vivarium_id`).
 
@@ -286,13 +295,31 @@ Entrées prévues ([15](features/15-routine.md)).
 | `id` | uuid | PK |
 | `vivarium_id` | uuid | FK `vivariums` cascade |
 | `category` | text | requis, même `CHECK` que `log_entries.category` |
-| `volume_liters`, `product_name`, `task`, `dose`, `dose_unit`, `comment` | | mêmes types et mêmes `CHECK` de valeur que dans `log_entries` |
+| `volume_liters`, `product_name`, `task`, `dose`, `dose_unit`, `comment`, `movement`, `quantity` | | mêmes types et mêmes `CHECK` de valeur que dans `log_entries` |
+| `inhabitant_id` | uuid | nullable, comme `recurring_tasks.inhabitant_id` |
 | `instructions` | text | nullable, comme `recurring_tasks.instructions` |
 | `due_on` | date | nullable. Date prévue, dans le fuseau de l'utilisateur ; vide = sans date |
 
-Contraintes `CHECK` de cohérence avec la catégorie : celles de `recurring_tasks`. Qu'une date nouvelle ne soit pas passée est un contrôle applicatif (il dépend du fuseau). Index (`vivarium_id`, `due_on`).
+Contraintes `CHECK` de cohérence avec la catégorie : celles de `recurring_tasks`. Index (`inhabitant_id`) sur les deux tables : refus de la suppression d'un habitant désigné. Qu'une date nouvelle ne soit pas passée est un contrôle applicatif (il dépend du fuseau). Index (`vivarium_id`, `due_on`).
 
 Réalisée, une entrée prévue est supprimée dans la transaction qui crée l'entrée du journal ; aucune colonne ne relie les deux.
+
+### `inhabitants`
+Habitants d'un vivarium ([17](features/17-population.md), [ADR 0015](adr/0015-population-calculee-depuis-le-journal.md)).
+
+| Colonne | Type | Règles |
+|---|---|---|
+| `id` | uuid | PK |
+| `vivarium_id` | uuid | FK `vivariums` cascade |
+| `species` | text | requis, `CHECK` 1 à 100 caractères, sans espace de début ni de fin. Espèce, nom courant |
+| `scientific_name` | text | nullable, `CHECK` 1 à 150 caractères, sans espace de début ni de fin |
+| `name` | text | nullable, `CHECK` 1 à 50 caractères, sans espace de début ni de fin |
+| `kind` | text | requis, `CHECK in ('fauna','flora')`. Jamais modifié |
+| `counted` | boolean | `not null default true` |
+
+Unique (`id`, `vivarium_id`) : cible des clés étrangères composées de `log_entries`, `recurring_tasks` et `planned_entries`. Unique (`vivarium_id`, `lower(coalesce(name, species))`) : deux habitants d'un vivarium n'ont pas le même nom affiché ; un ajout simultané qui passe le contrôle du champ est refusé par cet index, avec le même message.
+
+Le nombre d'individus n'est pas stocké : il se calcule depuis les entrées « habitants » de `log_entries`. La suppression d'un vivarium supprime ses habitants et ses entrées dans la même instruction : les clés étrangères `no action`, vérifiées à la fin de l'instruction, ne la bloquent pas.
 
 ## Requêtes clés
 
@@ -307,6 +334,8 @@ Réalisée, une entrée prévue est supprimée dans la transaction qui crée l'e
 - **Suggestions de produits** : les entrées `product` des vivariums visibles de l'utilisateur (propriétaire ou membre, archivés compris), regroupées par `lower(product_name)` avec la plus récente de chaque groupe (`DISTINCT ON`, par `occurred_at` puis `id`), triées de la plus récente à la plus ancienne, 100 au plus, en une requête. Une seconde requête donne, pour ces produits, la plus récente entrée **qui a une dose** sur le vivarium ouvert (dose et unité) et, à défaut, sur les autres vivariums visibles (unité seule).
 - **Tâches et prévisions dues de l'accueil** ([15](features/15-routine.md)) : pour les vivariums affichés, une requête sur `recurring_tasks` avec un `LEFT JOIN LATERAL (… ORDER BY occurred_at DESC LIMIT 1) ON true` sur l'index (`recurring_task_id`, `occurred_at`), qui donne l'instant de la dernière entrée liée de chaque tâche ; une requête sur les `planned_entries` datées de ces vivariums, au plus tard dans 8 jours (le fuseau de l'utilisateur est appliqué ensuite ; « N cette semaine » couvre les 7 prochains jours). L'échéance et la marque sont calculées par l'application, à l'instant de la requête. `list_vivariums` réutilise ces requêtes.
 - **Agenda d'un vivarium** (une tranche de 4 semaines, ou la période de `list_agenda`) : la requête des tâches récurrentes ci-dessus, restreinte au vivarium ; les `planned_entries` du vivarium datées au plus tard du dernier jour de la tranche, en retard comprises, par l'index (`vivarium_id`, `due_on`) ; la dernière valeur des mesures suivies, par la requête des tuiles. Les projections et les échéances des paramètres sont calculées par l'application : le nombre de requêtes ne dépend ni du nombre de tâches ni de la longueur de la tranche. L'**agenda global** fait les mêmes requêtes sur tous les vivariums en service que l'utilisateur voit (ceux de l'accueil), sans requête par vivarium.
+- **Nombre des habitants** (page Population, formulaire d'entrée, `list_inhabitants`) : une requête sur les entrées « habitants » des vivariums affichés, par l'index (`inhabitant_id`, `occurred_at`, `id`) : pour chaque habitant, le dernier comptage et la somme signée des mouvements qui le suivent, ainsi que l'instant de la première entrée et celui du départ. Le nombre ne dépend pas d'une requête par habitant. **Nombre après chaque entrée** (page d'un habitant) : une somme cumulée par fonction de fenêtre, remise à la valeur de chaque comptage (partition par le nombre de comptages qui précèdent), calculée sur toutes ses entrées puis paginée. La vérification du nombre jamais négatif relit de même toutes les entrées de l'habitant, sous verrou de sa ligne.
+- **Suggestions d'espèces** : les `inhabitants` des vivariums visibles de l'utilisateur, regroupés par `lower(species)` avec le plus récent de chaque groupe (`DISTINCT ON`, par `created_at` puis `id`), 100 au plus, en une requête.
 - **Suggestions de tâches** : même requête que les suggestions de produits, sur les entrées `maintenance`, regroupées par `lower(task)`, sans seconde requête.
 - **Série d'un graphe** : valeurs brutes si la plage contient ≤ `MAX_CHART_POINTS` (500) points, sinon moyenne, min et max par intervalle pour revenir sous cette limite. 500 est une heuristique : un graphe fait 300 à 1000 px de large, au-delà d'un point par pixel rien ne se voit ; la série pèse ~20 Ko et reste fluide en SVG sur téléphone. En saisie manuelle (≈ 365 mesures/an) les valeurs brutes suffisent presque toujours ; l'agrégation sert surtout aux capteurs (jusqu'à 1 440 mesures par jour et par type) et à la plage « tout ». Pourra être revu (nombre de points selon la largeur du graphe, ou algorithme LTTB). Les intervalles d'un jour ou plus sont calculés dans le fuseau de l'utilisateur (`date_bin(…, measured_at AT TIME ZONE :tz, …)`), pour qu'un « jour » corresponde au jour local, y compris les jours de 23 ou 25 heures au changement d'heure.
 - **Mini-courbes** : une requête pour toutes les tuiles ; un type qui a plus de 100 mesures sur les 30 jours est agrégé en moyennes de 12 heures ([12](features/12-sensors.md)), intervalles en temps absolu (de moins d'un jour, comme pour les graphes) à partir du début de la plage `30d`.

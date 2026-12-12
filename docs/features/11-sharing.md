@@ -24,6 +24,8 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 | Relevés : saisie, correction, suppression ([06](06-measures.md)) | oui | oui |
 | Journal : consultation, création, modification, suppression ([13](13-log.md)) | oui | oui |
 | Routine et entrées prévues : consultation, création, modification, réalisation, suppression, renoncement ([15](15-routine.md#qui-peut-faire-quoi)) | oui | oui |
+| Population : consultation, création d'un habitant, modification de sa fiche, mouvements ([17](17-population.md#qui-peut-faire-quoi)) | oui | oui |
+| Population : suppression d'un habitant | oui | non |
 | Voir la page « Partage » | oui | oui |
 | Modifier le vivarium (formulaire, image) | oui | non |
 | Mesures suivies : page, ajout, retrait, ordre ([05](05-tracked-measures.md)), plage cible et limites d'alerte ([10](10-target-ranges.md)), rythme et péremption ([14](14-measure-schedule.md)) | oui | non |

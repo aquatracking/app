@@ -120,7 +120,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Entrée du journal** (`LogEntry`) — Un fait daté du journal, d'une seule catégorie, avec les champs propres à sa catégorie et un commentaire (requis pour une note). Datée d'un instant à la minute près ; plusieurs entrées peuvent partager le même instant (un dimanche d'entretien = un changement d'eau, un entretien et un ajout de produit). Garde son **auteur**, l'utilisateur qui l'a créée, même quand un autre la modifie. Libellés : « journal », « entrée », « nouvelle entrée » (fr) ; « log », « entry », « new entry » (en). Pas « événement », réservé aux événements techniques. Ce n'est **pas** une mesure : une mesure décrit l'état du bac, une entrée ce qui lui a été fait ([ADR 0012](adr/0012-journal-distinct-des-mesures.md)).
 
-**Catégorie** (`LogEntry.category`) — Nature d'une entrée du journal, tirée d'une liste fixe définie dans le code : changement d'eau (`water_change`, « water change »), compensation d'évaporation (`top_off`, « top-off » : de l'eau ajoutée sans en retirer, pour revenir au niveau habituel ; ce n'est pas un changement d'eau), ajout de produit (`product`, « product dosing »), entretien (`maintenance`, « maintenance »), taille (`pruning`, « pruning » : couper les plantes, pas les dimensions du bac), note (`note`, « note »). Certaines ne valent pas pour tous les types de vivarium (ni changement d'eau ni compensation d'évaporation dans un terrarium). Ce n'est pas le **catalogue**, qui désigne les types de mesure.
+**Catégorie** (`LogEntry.category`) — Nature d'une entrée du journal, tirée d'une liste fixe définie dans le code : changement d'eau (`water_change`, « water change »), compensation d'évaporation (`top_off`, « top-off » : de l'eau ajoutée sans en retirer, pour revenir au niveau habituel ; ce n'est pas un changement d'eau), ajout de produit (`product`, « product dosing »), entretien (`maintenance`, « maintenance »), taille (`pruning`, « pruning » : couper les plantes, pas les dimensions du bac), note (`note`, « note »), habitants (`inhabitants`, « inhabitants » : un mouvement d'un habitant, [17](features/17-population.md)). Certaines ne valent pas pour tous les types de vivarium (ni changement d'eau ni compensation d'évaporation dans un terrarium). Ce n'est pas le **catalogue**, qui désigne les types de mesure.
 
 **Auteur** (`LogEntry.authorId`) — Utilisateur qui a créé une entrée du journal, directement ou par un assistant. Ne change jamais, même quand un autre la modifie. Affiché sur un vivarium partagé, et sur l'entrée d'un autre que celui qui regarde (ancien membre). Vide quand son compte est supprimé : l'entrée reste. Libellés : « auteur », « compte supprimé » (fr) ; « author », « deleted account » (en).
 
@@ -158,6 +158,24 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Réalisation** — Fait de saisir l'entrée du journal d'une tâche récurrente ou d'une entrée prévue, préremplie par son modèle. Libellé : « fait » (fr), « done » (en).
 
+## Population
+
+**Habitant** (`Inhabitant`) — Groupe d'individus d'une même espèce, animale (**faune**) ou végétale (**flore**), présent dans un vivarium : un banc de 12 néons, une touffe de mousse, ou un seul individu qu'on nomme (« Rex ») ; un individu est un groupe de 1 ([17](features/17-population.md)). Plusieurs habitants d'un bac peuvent avoir la même espèce. Sa **fiche** : espèce, nom scientifique et nom facultatifs, faune ou flore (fixé à la création), compté ou non. Son **nom affiché** est son nom, sinon son espèce, unique dans le bac. Il se crée avec sa première entrée : une arrivée, une naissance (des alevins suivis à part, sans lien avec leurs parents) ou un comptage pour des individus déjà présents. Il n'a pas d'auteur : il appartient au bac. Libellés : « habitant », « faune », « flore » (fr) ; « inhabitant », « fauna », « flora » (en).
+
+**Nombre** — Nombre d'individus d'un habitant, calculé à chaque lecture depuis ses entrées « habitants » du journal, jamais stocké, jamais négatif ([ADR 0015](adr/0015-population-calculee-depuis-le-journal.md)) : un comptage le remplace, une arrivée ou une naissance l'augmente, une mort ou un retrait le diminue. Le **nombre après** une entrée tient compte d'elle et de celles qui la précèdent ; le nombre actuel est celui après la dernière. Libellés : « nombre » (fr), « count » (en).
+
+**Non compté** (`Inhabitant.counted`) — Habitant dont on ne suit qu'une estimation (colonie de crevettes, guppys, plantes), affichée « ≈ N » : ses naissances, morts et retraits peuvent ne pas avoir de nombre, un retrait sans nombre retire tout, et chaque comptage recale l'estimation. Libellés : « non compté » (fr), « not counted » (en).
+
+**Population** — Ensemble des habitants actuels d'un vivarium, ceux dont le nombre est supérieur à 0. Page d'un vivarium, entre Journal et Paramètres suivis. Libellés : « population » (fr), « population » (en).
+
+**Ancien habitant** — Habitant dont le nombre actuel est 0, ou qui n'a aucune entrée. Il quitte la population mais reste consultable avec ses entrées ; une nouvelle arrivée, une naissance ou un comptage non nul le fait revenir. Son **départ** est l'instant où son nombre est tombé à 0 pour la dernière fois. Libellés : « ancien habitant », « parti le » (fr) ; « former inhabitant », « left on » (en).
+
+**Espèce** (`Inhabitant.species`, `scientificName`) — Nom courant de l'espèce d'un habitant, saisi librement, avec un nom scientifique facultatif. Les espèces déjà saisies sont proposées à la saisie, comme les produits. Ce n'est pas une entité : aucun catalogue d'espèces n'est consulté. Libellés : « espèce », « nom scientifique » (fr) ; « species », « scientific name » (en).
+
+**Mouvement** (`LogEntry.movement`) — Ce que décrit une entrée de la catégorie « habitants » pour un seul habitant : **arrivée** (`arrival`), **naissance** (`birth`, faune seulement), **mort** (`death`), **retrait** (`removal`) ou **comptage** (`census`), avec un nombre (`quantity`). Libellés : « arrivée », « naissance », « mort », « retrait », « comptage » (fr) ; « arrival », « birth », « death », « removal », « count » (en).
+
+**Comptage** (`census`) — Mouvement qui constate le nombre d'individus d'un habitant et remplace le nombre calculé. L'**écart** avec le nombre d'avant est affiché pour un habitant compté ; ce n'est ni une mort ni une naissance, mais le constat de ce qu'on n'a pas vu (naissances inaperçues, disparitions, cause inconnue). Libellés : « comptage », « écart » (fr) ; « count », « difference » (en).
+
 ## Assistants
 
 **Assistant** — IA (Claude, ChatGPT…) qui consulte les vivariums d'un utilisateur (les siens et ceux dont il est membre), saisit des relevés et tient le journal en son nom, avec ses droits, au travers d'une application connectée. **Libellé d'interface et de spec** seulement : ce n'est pas une entité. Un assistant ne supprime jamais rien : ni relevé, ni mesure, ni entrée du journal.
@@ -170,7 +188,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 ## Mise à jour en direct
 
-**Changement** — Écriture qui modifie les mesures, le journal ou la routine d'un vivarium, quelle que soit son origine (interface, assistant, capteur), une fois sa transaction validée ([16](features/16-live-updates.md)). Une écriture qui ne change rien n'en est pas un. La configuration du bac (mesures suivies, plages, partage, capteurs) n'en est pas un non plus. Terme technique, jamais affiché.
+**Changement** — Écriture qui modifie les mesures, le journal (population comprise) ou la routine d'un vivarium, quelle que soit son origine (interface, assistant, capteur), une fois sa transaction validée ([16](features/16-live-updates.md)). Une écriture qui ne change rien n'en est pas un. La configuration du bac (mesures suivies, plages, partage, capteurs) n'en est pas un non plus. Terme technique, jamais affiché.
 
 **Sujet** (`topic`) — Ce qu'un changement touche : `measures`, `log` ou `routine`. Une page ne recharge que les données de ses sujets.
 
@@ -186,9 +204,7 @@ Termes réservés aux features prévues dans la [feuille de route](vision.md#feu
 
 **Méthode** (`Measure.method`) — Façon dont une mesure manuelle a été prise : bandelette (`strip`), test en gouttes ou réactif (`reagent`), appareil électronique (`meter`). Facultative ; une mesure suivie peut avoir une méthode par défaut. Une mesure de capteur n'en a pas : sa source suffit.
 
-**Habitant** (`Inhabitant`) — Espèce animale (faune) ou végétale (flore) présente dans un vivarium. Son nombre d'individus se calcule à partir des entrées du journal (ajout, mort, retrait) et des comptages. Un habitant **non compté** (colonie) n'a qu'un nombre estimé. Un habitant n'existe qu'une fois arrivé : un arrivage prévu est une **entrée prévue** « ajout » (espèce, nombre), qui ne compte pas dans la population et dont la réalisation, l'**arrivée**, crée l'habitant, dans un bac en projet comme en service. **Population** — Ensemble des habitants d'un vivarium. Libellés : « habitants », « population » (fr) ; « inhabitants », « population » (en).
-
-**Comptage** (`census`) — Entrée du journal qui constate le nombre d'individus d'un habitant et remplace le nombre calculé. L'**écart** avec le nombre calculé est affiché ; ce n'est ni une mort ni un ajout, mais un constat (naissances, disparitions, cause inconnue).
+**Habitants prévus** — Un arrivage prévu d'un **nouvel** habitant est une **entrée prévue** « arrivée » (espèce, nombre), qui ne compte pas dans la population et dont la réalisation, l'**arrivée**, crée l'habitant, dans un bac en projet comme en service. Une arrivée prévue dans un habitant qui existe déjà est une entrée prévue ordinaire ([17](features/17-population.md#ajouts-à-la-feature-15)).
 
 **Matériel** (`Equipment`) — Équipement d'un vivarium (filtre, éclairage, chauffage…), désigné par son modèle. Ses entretiens sont des entrées du journal. Il n'existe qu'une fois installé : une installation prévue est une **entrée prévue**, comme un arrivage d'habitants.
 
