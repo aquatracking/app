@@ -164,7 +164,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Nombre** — Nombre d'individus d'un habitant, calculé à chaque lecture depuis ses entrées « habitants » du journal, jamais stocké, jamais négatif ([ADR 0015](adr/0015-population-calculee-depuis-le-journal.md)) : un comptage le remplace, une arrivée ou une naissance l'augmente, une mort ou un retrait le diminue. Le **nombre après** une entrée tient compte d'elle et de celles qui la précèdent ; le nombre actuel est celui après la dernière. Libellés : « nombre » (fr), « count » (en).
 
-**Non compté** (`Inhabitant.counted`) — Habitant dont on ne suit qu'une estimation (colonie de crevettes, guppys, plantes), affichée « ≈ N » : ses naissances, morts et retraits peuvent ne pas avoir de nombre, un retrait sans nombre retire tout, et chaque comptage recale l'estimation. Libellés : « non compté » (fr), « not counted » (en).
+**Non compté** (`Inhabitant.counted`) — Habitant dont on ne suit qu'une estimation (colonie de crevettes, guppys, plantes), affichée « ≈ N » : ses naissances et ses morts peuvent ne pas avoir de nombre, et chaque comptage recale l'estimation. Libellés : « non compté » (fr), « not counted » (en).
 
 **Population** — Ensemble des habitants actuels d'un vivarium, ceux dont le nombre est supérieur à 0. Page d'un vivarium, entre Journal et Paramètres suivis. Libellés : « population » (fr), « population » (en).
 
@@ -172,7 +172,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Espèce** (`Inhabitant.species`, `scientificName`) — Nom courant de l'espèce d'un habitant, saisi librement, avec un nom scientifique facultatif. Les espèces déjà saisies sont proposées à la saisie, comme les produits. Ce n'est pas une entité : aucun catalogue d'espèces n'est consulté. Libellés : « espèce », « nom scientifique » (fr) ; « species », « scientific name » (en).
 
-**Mouvement** (`LogEntry.movement`) — Ce que décrit une entrée de la catégorie « habitants » pour un seul habitant : **arrivée** (`arrival`), **naissance** (`birth`, faune seulement), **mort** (`death`), **retrait** (`removal`) ou **comptage** (`census`), avec un nombre (`quantity`). Libellés : « arrivée », « naissance », « mort », « retrait », « comptage » (fr) ; « arrival », « birth », « death », « removal », « count » (en).
+**Mouvement** (`LogEntry.movement`) — Ce que décrit une entrée de la catégorie « habitants » pour un seul habitant : **arrivée** (`arrival`), **naissance** (`birth`, faune seulement), **mort** (`death`), **retrait** (`removal`) ou **comptage** (`census`), avec un nombre (`quantity`). Un retrait sans nombre, pour tout habitant, retire tout le groupe. Libellés : « arrivée », « naissance », « mort », « retrait », « comptage » (fr) ; « arrival », « birth », « death », « removal », « count » (en).
 
 **Comptage** (`census`) — Mouvement qui constate le nombre d'individus d'un habitant et remplace le nombre calculé. L'**écart** avec le nombre d'avant est affiché pour un habitant compté ; ce n'est ni une mort ni une naissance, mais le constat de ce qu'on n'a pas vu (naissances inaperçues, disparitions, cause inconnue). Libellés : « comptage », « écart » (fr) ; « count », « difference » (en).
 

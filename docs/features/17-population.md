@@ -36,7 +36,7 @@ Les mouvements sont des entrées du journal d'une catégorie unique, **habitants
 | `arrival` | arrivée / arrival | + nombre | requis |
 | `birth` | naissance / birth | + nombre | requis pour un habitant compté, facultatif sinon ; **faune seulement** |
 | `death` | mort / death | − nombre | requis pour un habitant compté (1 par défaut), facultatif sinon |
-| `removal` | retrait / removal | − nombre | requis pour un habitant compté (1 par défaut) ; facultatif sinon, et sans nombre il retire **tout** |
+| `removal` | retrait / removal | − nombre | facultatif (1 par défaut pour un habitant compté) ; sans nombre, il retire **tout** |
 | `census` | comptage / count | remplace le nombre | requis, 0 compris |
 
 - Le **nombre** est un entier de 1 à 99 999, de 0 à 99 999 pour un comptage.
@@ -48,7 +48,7 @@ Les mouvements sont des entrées du journal d'une catégorie unique, **habitants
 - Le **nombre** d'un habitant n'est jamais stocké : il se calcule à chaque lecture à partir de ses entrées, dans l'ordre de leur instant, puis de leur identifiant (UUIDv7 : l'ordre de création pour un même instant).
   - Un comptage **remplace** le nombre par le sien.
   - Une arrivée ou une naissance l'augmente de son nombre ; une mort ou un retrait le diminue du sien.
-  - Un mouvement sans nombre (habitant non compté) ne change pas le nombre, sauf un retrait sans nombre, qui le ramène à 0.
+  - Une naissance ou une mort sans nombre (habitant non compté) ne change pas le nombre. Un retrait sans nombre, pour tout habitant, le ramène à 0 : « J'ai donné mes 12 néons ».
 - Le nombre **après** une entrée est celui qui tient compte de cette entrée et de toutes celles qui la précèdent. Le nombre **actuel** est celui après la dernière entrée.
 - **Jamais négatif** : une écriture (création, modification ou suppression d'une entrée) est refusée si, après elle, le nombre après l'une quelconque des entrées de l'habitant serait négatif. Le refus est sur le champ nombre : « Il n'y a que 5 individus à ce moment-là » quand l'entrée saisie retire plus qu'il n'y en a, « Le nombre deviendrait négatif le {date} » quand c'est une entrée suivante qui ne tient plus ; en notification pour une suppression. Ainsi une mort de 7 sur 5 néons est refusée, comme une mort antidatée avant leur arrivée, ou la suppression d'une arrivée suivie de morts.
 - **Rien à retirer** : une mort, un retrait ou une naissance **sans nombre** ne peut pas suivre un nombre de 0. Le refus est sur le champ nombre : « Cet habitant n'a plus d'individus à ce moment-là » quand c'est l'entrée saisie, « L'entrée du {date} n'aurait plus d'individus » quand c'est une entrée suivante ; en notification pour une suppression. À 0, seuls une arrivée, une naissance avec un nombre ou un comptage ont un sens. Comme le nombre jamais négatif, la règle vaut pour toutes les entrées de l'habitant après l'écriture : supprimer l'arrivée qui précède une mort sans nombre, ou antidater un comptage de 0 avant elle, est refusé de même.
@@ -82,7 +82,7 @@ Les mouvements sont des entrées du journal d'une catégorie unique, **habitants
 ### Modifier la fiche
 - « Modifier la fiche » ouvre la fiche seule, préremplie. L'espèce, le nom scientifique, le nom et « compté » se modifient ; « faune ou flore » ne se modifie pas (le choix n'est pas proposé).
 - Passer en **non compté** change seulement l'affichage du nombre (« ≈ »).
-- Passer en **compté** est refusé si l'une de ses entrées est une naissance ou une mort sans nombre (« Des entrées n'ont pas de nombre : complétez-les avant de compter cet habitant »). Un retrait sans nombre garde son sens (tout retirer) et ne l'empêche pas. Le calcul du nombre est le même pour un habitant compté ou non : ce passage ne change aucun nombre.
+- Passer en **compté** est refusé si l'une de ses entrées est une naissance ou une mort sans nombre (« Des entrées n'ont pas de nombre : complétez-les avant de compter cet habitant »). Un retrait sans nombre, permis pour tout habitant, ne l'empêche pas. Le calcul du nombre est le même pour un habitant compté ou non : ce passage ne change aucun nombre.
 - Notification « Fiche modifiée ».
 
 ### Supprimer un habitant
@@ -121,7 +121,7 @@ Les mouvements sont des entrées du journal d'une catégorie unique, **habitants
 - Dans le formulaire d'une entrée (fenêtres « Ajouter » et « Nouvelle entrée », « Modifier ») :
   - le champ **habitant** est une liste : les habitants actuels du vivarium par nom affiché, puis un groupe « Anciens habitants », par départ le plus récent. Chaque option affiche le nom affiché et le nombre actuel (« Néon bleu · 12 », « Crevettes · ≈ 30 »). Sans aucun habitant, le formulaire n'affiche pas les champs, mais « Ce bac n'a pas encore d'habitant » avec le lien « Nouvel habitant » vers la page Population ;
   - le **mouvement** est un groupe de choix, sans valeur par défaut ; « Naissance » n'est pas proposé pour un habitant de la flore ;
-  - le **nombre** est prérempli à 1 pour une mort ou un retrait d'un habitant compté, vide sinon. Pour un habitant non compté, son aide dit qu'il est facultatif et, pour un retrait, que sans nombre tout le groupe est retiré. Pour un comptage, l'aide rappelle le nombre actuel (« Actuellement : 12 »).
+  - le **nombre** est prérempli à 1 pour une mort ou un retrait d'un habitant compté, vide sinon. Pour un retrait, son aide dit que sans nombre tout le groupe est retiré ; pour une naissance ou une mort d'un habitant non compté, qu'il est facultatif. Pour un comptage, l'aide rappelle le nombre actuel (« Actuellement : 12 »).
 - Dans le journal, une entrée « habitants » affiche, après son heure, le mouvement, le nom affiché de l'habitant, lien vers sa page, et son nombre (« Arrivée · Néon bleu · 12 », « Retrait · Crevettes · tout », « Comptage · Néon bleu · 10 · écart −2 »). Le filtre du journal propose la catégorie.
 - **Changement de catégorie** : une entrée « habitants » ne change pas de catégorie, et une entrée d'une autre catégorie ne devient pas « habitants » : le choix de la catégorie n'est pas proposé à la modification d'une entrée « habitants », et « Habitants » n'est pas proposé à la modification d'une autre. Le serveur refuse les deux avec un message sur le champ.
 - **Habitant fixe** : l'habitant d'une entrée ne change pas à la modification (le champ est affiché, non modifiable) ; une erreur d'habitant se corrige en supprimant l'entrée et en la saisissant de nouveau. Le mouvement, le nombre, la date et le commentaire se modifient, sous la règle du nombre jamais négatif.
@@ -207,7 +207,7 @@ Mêmes validators, policy et services que l'interface. Un assistant ne supprime 
 
 ### Fiche et suppression
 - **POP-15** Modifier l'espèce, le nom scientifique, le nom et « compté » d'un habitant est accepté ; un `kind` envoyé à la modification est refusé.
-- **POP-16** Passer en compté un habitant non compté qui a une mort sans nombre est refusé avec le message ; avec seulement un retrait sans nombre, c'est accepté.
+- **POP-16** Passer en compté un habitant non compté qui a une mort sans nombre est refusé avec le message ; avec seulement un retrait sans nombre, c'est accepté, et le commentaire de ce retrait se modifie ensuite sans nombre. Sur 12 néons comptés, un retrait sans nombre les ramène à 0 (« Retrait · tout »).
 - **POP-17** Le propriétaire supprime un habitant sans entrée ni tâche ni prévision ; avec une entrée, ou désigné par une tâche récurrente ou une entrée prévue, la suppression est refusée avec la notification et rien n'est supprimé ; la base refuse aussi la suppression d'un habitant qu'une entrée, une tâche ou une prévision désigne. Après suppression de toutes ses entrées, l'habitant est un ancien habitant « Aucune entrée », supprimable.
 - **POP-18** Un membre crée un habitant, modifie sa fiche, crée, modifie et supprime ses entrées ; sa suppression d'un habitant est refusée avec « Réservé au propriétaire du bac », et « Supprimer » n'est pas dans son menu.
 - **POP-19** Supprimer le compte du propriétaire d'un vivarium qui a des habitants et des entrées « habitants » supprime le vivarium, ses habitants et leurs entrées.
