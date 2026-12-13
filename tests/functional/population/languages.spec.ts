@@ -74,6 +74,7 @@ test.group('Population: languages', (group) => {
       ['population.movements.removal', {}, ['Retrait', 'Removal']],
       ['population.movements.census', {}, ['Comptage', 'Count']],
       ['population.all', {}, ['tout', 'all']],
+      ['population.planned', {}, ['Prévu', 'Planned']],
       ['population.difference', { difference: '+2' }, ['écart +2', 'difference +2']],
       ['population.currently', { count: 12 }, ['Actuellement : 12', 'Currently: 12']],
       ['population.description', { count: 1 }, ['1 habitant', '1 inhabitant']],
