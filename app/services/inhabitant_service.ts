@@ -48,7 +48,9 @@ export interface SpeciesSuggestion {
  * without quantity (0). The resets up to the entry included make the
  * partition, so that a reset opens its own; an entry without quantity
  * counts for 0. "count_before" is the number after the previous entry,
- * null for the first one.
+ * null for the first one. The entries are those of the category
+ * "inhabitants" (the ones with an inhabitant), so that a condition on the
+ * vivarium uses its index (vivarium_id, category, occurred_at).
  */
 function countsSql(condition: string) {
   return `
@@ -58,7 +60,7 @@ function countsSql(condition: string) {
           over (partition by inhabitant_id order by occurred_at, id rows unbounded preceding)
           as resets
       from log_entries
-      where inhabitant_id is not null and ${condition}
+      where category = 'inhabitants' and ${condition}
     ),
     counted as (
       select id, inhabitant_id, occurred_at, movement, quantity,
