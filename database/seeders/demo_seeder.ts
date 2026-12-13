@@ -199,7 +199,8 @@ export default class extends BaseSeeder {
   /**
    * The population of the planted aquarium (docs/features/17-population.md):
    * fauna and flora, counted or not, a named individual, neons counted
-   * every month by a recurring task, and two former inhabitants.
+   * every month by a recurring task, an arrival of neons planned in a
+   * week, and two former inhabitants.
    */
   private async population(vivarium: Vivarium) {
     const inhabitant = (data: Partial<Inhabitant>) =>
@@ -246,6 +247,15 @@ export default class extends BaseSeeder {
     movement(neons, 70, 9, { movement: 'death', quantity: 1, comment: 'Trouvé derrière le filtre' })
     movement(neons, 20, 21, { movement: 'census', quantity: 10, recurringTaskId: census.id })
     movement(neons, 5, 18, { movement: 'arrival', quantity: 2 })
+    await PlannedEntry.create({
+      vivariumId: vivarium.id,
+      category: 'inhabitants',
+      inhabitantId: neons.id,
+      movement: 'arrival',
+      quantity: 5,
+      comment: 'Commandés à l’animalerie',
+      dueOn: this.date(this.today.plus({ days: 7 })),
+    })
 
     for (const [species, scientificName, quantity, counted] of [
       ['Anubias nana', 'Anubias barteri var. nana', 5, true],
