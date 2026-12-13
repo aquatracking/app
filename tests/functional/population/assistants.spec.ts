@@ -3,12 +3,14 @@ import { test } from '@japa/runner'
 import LogEntry from '#models/log_entry'
 import Inhabitant from '#models/inhabitant'
 import VivariumMember from '#models/vivarium_member'
+import RecurringTask from '#models/recurring_task'
 import logger from '@adonisjs/core/services/logger'
 import limiter from '@adonisjs/limiter/services/main'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { renderedPage, textOf } from '#tests/helpers/responses'
 import { vivariumWithLog } from '#tests/helpers/log'
+import { storePlanned, storeTask } from '#tests/helpers/routine'
 import { movementsOf, storeInhabitant, storeMovement } from '#tests/helpers/population'
 import {
   CLIENT_ID,
@@ -223,6 +225,114 @@ test.group('Assistants: population', (group) => {
       kind: 'fauna',
       counted: false,
     })
+  })
+
+  test('POP-35 list_log_entries returns the inhabitant, the movement, the quantity, the number after each entry and the difference of a count', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const { token } = await connectApp(user)
+    const neons = await storeInhabitant(vivarium, { species: 'Neon tetra' })
+    await storeMovement(neons, '2026-01-10T18:00:00Z', 'arrival', 12)
+    await storeMovement(neons, '2026-01-12T18:00:00Z', 'census', 10)
+    await storeMovement(neons, '2026-01-14T18:00:00Z', 'death', 1)
+
+    const listed = await callTool(client, token, 'list_log_entries', {
+      vivariumId: vivarium.id,
+      category: 'inhabitants',
+    })
+
+    assert.isFalse(listed.isError, listed.text)
+    assert.deepEqual(
+      listed.data.entries.map((entry: Record<string, unknown>) => ({
+        inhabitantId: entry.inhabitantId,
+        inhabitantName: entry.inhabitantName,
+        movement: entry.movement,
+        quantity: entry.quantity,
+        countAfter: entry.countAfter,
+        difference: entry.difference,
+      })),
+      [
+        { movement: 'death', quantity: 1, countAfter: 9, difference: null },
+        { movement: 'census', quantity: 10, countAfter: 10, difference: -2 },
+        { movement: 'arrival', quantity: 12, countAfter: 12, difference: null },
+      ].map((entry) => ({ inhabitantId: neons.id, inhabitantName: 'Neon tetra', ...entry }))
+    )
+  })
+
+  test('POP-30 create_recurring_task then list_recurring_tasks return a template of the inhabitants with its inhabitant, its movement, its quantity and its displayed name', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const { token } = await connectApp(user)
+    const neons = await storeInhabitant(vivarium, { species: 'Neon tetra' })
+    await storeMovement(neons, '2026-01-10T18:00:00Z', 'arrival', 12)
+
+    const created = await callTool(client, token, 'create_recurring_task', {
+      vivariumId: vivarium.id,
+      category: 'inhabitants',
+      inhabitantId: neons.id,
+      movement: 'arrival',
+      quantity: 5,
+      recurrence: { frequency: 'month', interval: 1, monthDay: 1 },
+    })
+    assert.isFalse(created.isError, created.text)
+
+    const listed = await callTool(client, token, 'list_recurring_tasks', {
+      vivariumId: vivarium.id,
+    })
+    assert.isFalse(listed.isError, listed.text)
+    assert.lengthOf(listed.data.recurringTasks, 1)
+    assert.deepInclude(listed.data.recurringTasks[0], {
+      id: created.data.id,
+      category: { code: 'inhabitants', label: 'Inhabitants' },
+      inhabitantId: neons.id,
+      inhabitantName: 'Neon tetra',
+      movement: 'arrival',
+      quantity: 5,
+    })
+    const task = await RecurringTask.findOrFail(created.data.id)
+    assert.include(task.serialize(), { inhabitantId: neons.id, movement: 'arrival', quantity: 5 })
+  })
+
+  test('POP-30 update_recurring_task and update_planned_entry refuse an empty movement or inhabitant, and keep the template', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const { token } = await connectApp(user)
+    const neons = await storeInhabitant(vivarium, { species: 'Neon tetra' })
+    const template = {
+      category: 'inhabitants' as const,
+      inhabitantId: neons.id,
+      movement: 'census' as const,
+    }
+    const task = await storeTask(vivarium, template, {
+      frequency: 'month',
+      monthDay: 1,
+      startsOn: DateTime.utc().toISODate()!,
+    })
+    const entry = await storePlanned(vivarium, template)
+
+    for (const [name, ids, model] of [
+      ['update_recurring_task', { recurringTaskId: task.id }, task],
+      ['update_planned_entry', { plannedEntryId: entry.id }, entry],
+    ] as const) {
+      const update = (changes: Record<string, unknown>) =>
+        callTool(client, token, name, { vivariumId: vivarium.id, ...ids, ...changes })
+      for (const movement of ['', '   ']) {
+        const result = await update({ movement })
+        assert.isTrue(result.isError, `${name} "${movement}"`)
+        assert.equal(result.text, 'movement: this field cannot be emptied by an assistant.')
+      }
+      const inhabitant = await update({ inhabitantId: '' })
+      assert.isTrue(inhabitant.isError, name)
+      assert.equal(inhabitant.text, 'Inhabitant not found.')
+      await model.refresh()
+      assert.include(model.serialize(), { inhabitantId: neons.id, movement: 'census' })
+    }
   })
 
   test('POP-36 a read-only app sees neither create_inhabitant nor update_inhabitant, and no tool deletes an inhabitant', async ({

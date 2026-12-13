@@ -96,9 +96,10 @@ export const recurrenceSchema = z
 
 /**
  * Texts an assistant may replace, never empty: only the comment and the
- * instructions are removed, with an explicit null.
+ * instructions are removed, with an explicit null. An empty movement
+ * would remove it from the template (an empty inhabitant is not found).
  */
-const TEXTS = ['productName', 'task', 'comment', 'instructions'] as const
+const TEXTS = ['productName', 'task', 'movement', 'comment', 'instructions'] as const
 
 export type TemplateChanges = Partial<
   Record<'volumeLiters' | 'dose' | 'quantity', number> &
