@@ -144,6 +144,8 @@ test.group('Population: access', (group) => {
     for (const label of ['More actions', 'Actions of the']) {
       assert.notInclude(rendered, `aria-label="${label}`)
     }
+    const { canDelete } = await inhabitantProps(client, user, vivarium, alone)
+    assert.isFalse(canDelete)
 
     const responses = [
       await postInhabitant(client, user, vivarium, newInhabitant({ species: 'Guppy' })),

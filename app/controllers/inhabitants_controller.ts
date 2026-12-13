@@ -103,14 +103,15 @@ export default class InhabitantsController {
       entry.$setRelated('inhabitant', inhabitant)
     }
 
-    const isOwner = user.id === vivarium.userId
+    const canDelete =
+      (await bouncer.with(VivariumPolicy).allows('deleteInhabitant', vivarium)) &&
+      (await this.inhabitantService.isDeletable(inhabitant))
     return inertia.render('inhabitants/show', {
       vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forViewer'),
       inhabitant: InhabitantTransformer.transform(inhabitant),
       entries: LogEntryTransformer.transform(entries.all(), user, vivarium),
       pagination: { currentPage: page, lastPage },
-      canDelete:
-        isOwner && !vivarium.isArchived && (await this.inhabitantService.isDeletable(inhabitant)),
+      canDelete,
       ...logFormProps(
         { inertia, i18n },
         {
