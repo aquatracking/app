@@ -54,7 +54,7 @@ test.group('Population: number', (group) => {
     )
   })
 
-  test('POP-7 a count replaces the number and shows its difference, none when it is 0 or for an inhabitant not counted', async ({
+  test('POP-7 a count replaces the number and shows its difference with its sign, none when it is 0, for an inhabitant not counted or on a first entry', async ({
     client,
     assert,
   }) => {
@@ -78,6 +78,12 @@ test.group('Population: number', (group) => {
       vivarium,
       movementForm(inhabitant, 'census', 13, '2026-01-13T18:00')
     )
+    await postEntry(
+      client,
+      user,
+      vivarium,
+      movementForm(inhabitant, 'census', 15, '2026-01-14T18:00')
+    )
     const shrimps = await storeInhabitant(vivarium, { species: 'Shrimp', counted: false })
     await storeMovement(shrimps, '2026-01-10T18:00:00Z', 'arrival', 30)
     await postEntry(client, user, vivarium, movementForm(shrimps, 'census', 40, '2026-01-11T18:00'))
@@ -86,6 +92,7 @@ test.group('Population: number', (group) => {
     assert.deepEqual(
       entries.map(({ movement, countAfter, difference }) => [movement, countAfter, difference]),
       [
+        ['census', 15, 2],
         ['census', 13, null],
         ['arrival', 13, null],
         ['census', 10, -2],
@@ -101,10 +108,24 @@ test.group('Population: number', (group) => {
       ]
     )
 
+    const cardinals = await storeInhabitant(vivarium, { species: 'Cardinal tetra' })
+    await postEntry(
+      client,
+      user,
+      vivarium,
+      movementForm(cardinals, 'census', 8, '2026-01-10T18:00')
+    )
+    const { entries: first } = await inhabitantProps(client, user, vivarium, cardinals)
+    assert.deepEqual(
+      first.map(({ movement, countAfter, difference }) => [movement, countAfter, difference]),
+      [['census', 8, null]]
+    )
+
     const page = await client
       .get(`/vivariums/${vivarium.id}/population/${inhabitant.id}`)
       .loginAs(user)
     assert.include(page.text(), 'Count · 10 · difference −2')
+    assert.include(page.text(), 'Count · 15 · difference +2')
   })
 
   test('POP-8 on 5 neons, a death of 7, a death before their arrival and the deletion of the arrival a death follows are refused', async ({
@@ -136,6 +157,28 @@ test.group('Population: number', (group) => {
     assert.deepEqual(await movementsOf(inhabitant), before)
   })
 
+  test('POP-8 an entry that would make a later death exceed the number of that time is refused with the date of that death', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium, inhabitant } = await neons()
+    await storeMovement(inhabitant, '2026-01-10T18:00:00Z', 'arrival', 5)
+    await storeMovement(inhabitant, '2026-01-12T18:00:00Z', 'death', 4)
+    const before = await movementsOf(inhabitant)
+
+    const refused = await postEntry(
+      client,
+      user,
+      vivarium,
+      movementForm(inhabitant, 'death', 2, '2026-01-11T18:00')
+    )
+
+    assert.deepEqual(fieldErrors(refused, 'quantity'), [
+      'The count would become negative on January 12, 2026',
+    ])
+    assert.deepEqual(await movementsOf(inhabitant), before)
+  })
+
   test('POP-9 moving a death before the arrival, or raising it beyond the number of that time, is refused and the entry stays as it was', async ({
     client,
     assert,
@@ -162,6 +205,29 @@ test.group('Population: number', (group) => {
 
     assert.isNotEmpty(fieldErrors(moved, 'quantity'))
     assert.deepEqual(fieldErrors(raised, 'quantity'), ['There are only 5 individuals at that time'])
+    assert.deepEqual(await movementsOf(inhabitant), before)
+  })
+
+  test('POP-9 lowering an arrival a death follows below that death is refused with the date of the death, and the arrival stays as it was', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium, inhabitant } = await neons()
+    const arrival = await storeMovement(inhabitant, '2026-01-10T18:00:00Z', 'arrival', 5)
+    await storeMovement(inhabitant, '2026-01-12T18:00:00Z', 'death', 4)
+    const before = await movementsOf(inhabitant)
+
+    const lowered = await putEntry(
+      client,
+      user,
+      vivarium,
+      arrival.id,
+      movementForm(inhabitant, 'arrival', 3, '2026-01-10T18:00')
+    )
+
+    assert.deepEqual(fieldErrors(lowered, 'quantity'), [
+      'The count would become negative on January 12, 2026',
+    ])
     assert.deepEqual(await movementsOf(inhabitant), before)
   })
 
@@ -255,6 +321,36 @@ test.group('Population: number', (group) => {
       message: 'The entry of January 13, 2026 would have no individuals left',
     })
     assert.isNotNull(await LogEntry.find(arrival.id))
+  })
+
+  test('POP-11 a count of 0 dated before a death without number of an inhabitant not counted is refused with the date of the death, when created as when edited', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium, inhabitant } = await neons(false)
+    await storeMovement(inhabitant, '2026-01-10T18:00:00Z', 'arrival', 30)
+    const census = await storeMovement(inhabitant, '2026-01-11T18:00:00Z', 'census', 25)
+    await storeMovement(inhabitant, '2026-01-13T18:00:00Z', 'death')
+    const before = await movementsOf(inhabitant)
+    const message = ['The entry of January 13, 2026 would have no individuals left']
+
+    const created = await postEntry(
+      client,
+      user,
+      vivarium,
+      movementForm(inhabitant, 'census', 0, '2026-01-12T18:00')
+    )
+    const edited = await putEntry(
+      client,
+      user,
+      vivarium,
+      census.id,
+      movementForm(inhabitant, 'census', 0, '2026-01-11T18:00')
+    )
+
+    assert.deepEqual(fieldErrors(created, 'quantity'), message)
+    assert.deepEqual(fieldErrors(edited, 'quantity'), message)
+    assert.deepEqual(await movementsOf(inhabitant), before)
   })
 
   test('POP-13 two entries at the same instant are counted in the order of their creation', async ({
