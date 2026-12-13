@@ -53,6 +53,8 @@ Classer chaque retour, sans exception :
 
 Corriger tout ce qui est « à corriger », avec un test qui échouait avant pour un bug, et la doc en même temps que le code. Puis `pnpm lint`, `pnpm typecheck` et `pnpm test`, sauf si seul du Markdown a changé.
 
+Des corrections confiées à un sous-agent partent avec un brief **ciblé** : chaque retour retenu avec son `fichier:ligne`, la correction attendue, et seulement les passages de doc qu'elle touche. Le sous-agent lit les fichiers cités, pas toute la documentation.
+
 Sur une PR dont tout est commité, commiter les corrections à part et les pousser. Dès qu'il y avait des changements non commités, PR ou non, ne rien commiter ni pousser, et noter les fichiers et les passages corrigés pour l'étape suivante.
 
 ## 5. Relire les corrections

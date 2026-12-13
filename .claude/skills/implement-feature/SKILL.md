@@ -22,7 +22,18 @@ Préparer le checkout avec `pnpm install` et `pnpm dev:setup`.
 
 Une **feature** part dans un sous-agent, pour que la session garde son contexte pour la relecture. Un **correctif** s'écrit dans la session, de même qu'une feature quand il n'y a pas d'outil de sous-agent. Si les instructions personnelles de l'utilisateur donnent un modèle pour l'implémentation, l'employer.
 
-Le brief du sous-agent contient : le checkout et la branche, la spec et les ADR, les décisions prises avec l'utilisateur qui n'y figurent pas, et les features proches à prendre pour modèle. Il s'arrête à des commits locaux et rend : les critères couverts et leur test, les écarts avec la spec et la doc modifiée en conséquence, ce qu'il n'a pas pu vérifier.
+Chaque tour d'un sous-agent relit tout son contexte : le brief le garde **léger**. Il contient :
+
+- le checkout et la branche ;
+- la spec, et seulement les sections des autres docs qui la concernent (une section d'ADR, du modèle de données, de `ui.md`), plutôt que les documents entiers ;
+- les décisions prises avec l'utilisateur qui n'y figurent pas ;
+- les fichiers des features proches à prendre pour modèle, nommés un par un ;
+- la manière de travailler : grouper en un seul tour les lectures et les commandes indépendantes, lire chaque fichier une fois, filtrer la sortie des tests (`pnpm test --files=…` pendant le travail, les échecs seulement à la fin) ;
+- la vérification par les tests, `pnpm lint` et `pnpm typecheck` : l'essai dans un navigateur revient au relecteur « Interface » de `review-changes`.
+
+Une feature qui touche le serveur et l'interface part en **deux lots**, chacun dans un sous-agent neuf : le serveur avec ses tests, commité, puis les pages. Le brief du second lot nomme les routes, transformers et textes livrés par le premier.
+
+Le sous-agent s'arrête à des commits locaux et rend : les critères couverts et leur test, les écarts avec la spec et la doc modifiée en conséquence, ce qu'il n'a pas pu vérifier.
 
 Les données qui manquent pour essayer la feature s'ajoutent à `database/seeders/demo_seeder.ts`. Il ne remplit qu'une base sans utilisateur : s'il a changé, recréer la base de dev avec `node ace migration:fresh --seed`. Elle est vidée : dans le checkout principal, demander d'abord à l'utilisateur.
 
