@@ -72,8 +72,10 @@ watch(chosen, (inhabitant) => {
  * as it is.
  */
 const prefilled = ref('')
+// Primitives only: a reload of the options (validation error, live update)
+// gives new objects and must not pre-fill again a number the user emptied.
 watch(
-  [movement, chosen],
+  [movement, () => chosen.value?.id, () => chosen.value?.counted],
   () => {
     if (props.template || (quantity.value !== '' && quantity.value !== prefilled.value)) return
     prefilled.value =
