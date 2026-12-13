@@ -14,8 +14,8 @@ import {
   Radio,
   Settings,
   Shield,
+  Shrimp,
   SquareCheckBig,
-  Turtle,
   UserRound,
   Users,
 } from '@lucide/vue'
@@ -118,7 +118,7 @@ const sections = computed<{ label: string; items: Section[] } | null>(() => {
         },
         {
           label: t('population.title'),
-          icon: Turtle,
+          icon: Shrimp,
           href: urlFor('inhabitants.index', params),
           pages: ['inhabitants/index', 'inhabitants/show'],
         },

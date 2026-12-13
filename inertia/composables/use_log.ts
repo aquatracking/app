@@ -5,9 +5,9 @@ import {
   FlaskConical,
   GlassWater,
   Scissors,
+  Shrimp,
   StickyNote,
   TestTubeDiagonal,
-  Turtle,
   Wrench,
 } from '@lucide/vue'
 import type { Data } from '@generated/data'
@@ -31,7 +31,7 @@ export const LOG_ICONS: Record<string, Component> = {
   maintenance: Wrench,
   pruning: Scissors,
   note: StickyNote,
-  inhabitants: Turtle,
+  inhabitants: Shrimp,
 }
 
 /**
