@@ -100,6 +100,7 @@ Les mouvements sont des entrées du journal d'une catégorie unique, **habitants
 ### Page « Population » (`/vivariums/:id/population`)
 - Section « Population » de la barre latérale, entre Journal et Paramètres suivis, visible du propriétaire et des membres, et sur un vivarium archivé ([ui.md](../ui.md)). Page de données ; fil d'Ariane `Bac › Population`.
 - En-tête : titre « Population », description « N habitants » (le nombre d'habitants actuels), action principale « **Nouvel habitant** » (bouton flottant sur mobile), masquée sur un vivarium archivé.
+- Sous l'en-tête, la section « **Prévu** » : les tâches récurrentes en cours et les entrées prévues de la catégorie « habitants » du vivarium, avec ou sans habitant ([Prévu d'un habitant](#prévu-dun-habitant)). Masquée quand il n'y en a aucune.
 - Les habitants actuels, en deux groupes : « **Faune** » puis « **Flore** », chacun par nom affiché. Un groupe vide n'est pas affiché. Chaque habitant est une ligne qui mène à sa page, tout entière lien ([ui.md](../ui.md#actions)) :
   - son nom affiché, puis, s'il a un nom, son espèce ;
   - son nom scientifique en italique, s'il en a un ;
@@ -113,8 +114,16 @@ Les mouvements sont des entrées du journal d'une catégorie unique, **habitants
 - Page de données ; fil d'Ariane `Bac › Population › {nom affiché}`. Elle n'a pas d'entrée dans la barre latérale : on y vient par la page Population, où « Population » reste l'entrée active.
 - En-tête : le nom affiché en titre ; en description, l'espèce (si le titre est un nom), le nom scientifique en italique, « Faune » ou « Flore », et « Non compté » le cas échéant. Action principale « **Nouvelle entrée** » (bouton flottant sur mobile), qui ouvre la fenêtre d'entrée du journal sur la catégorie « habitants », avec cet habitant choisi et non modifiable. Menu `⋯` : « Modifier la fiche » et, pour le propriétaire, « Supprimer », proposé seulement quand l'habitant peut être supprimé. Action et menu masqués sur un vivarium archivé.
 - Sous l'en-tête, le **nombre actuel** en grand, avec « Ancien habitant · parti le {date} » le cas échéant, ou « Ancien habitant · aucune entrée » s'il n'a plus d'entrée.
+- Puis la section « **Prévu** » : les tâches récurrentes en cours et les entrées prévues qui désignent cet habitant. Masquée quand il n'y en a aucune.
 - Puis ses **entrées**, de la plus récente à la plus ancienne, 50 par page, chacune avec : la date et l'heure, le mouvement et son nombre (« Arrivée · 12 », « Mort · 1 », « Retrait · tout », « Comptage · 10 · écart −2 »), le **nombre après** l'entrée, le commentaire, l'auteur selon la règle du journal ([13](13-log.md#auteur)), l'icône de répétition si elle est liée à une tâche récurrente, et le menu `⋯` « Modifier » et « Supprimer » du journal (masqué sur un vivarium archivé). Une page au-delà de la dernière redirige vers la dernière.
 - Les entrées s'y modifient et s'y suppriment avec les fenêtres du journal ; après enregistrement, retour sur la page de l'habitant (champ `from=inhabitant`), même page de la liste.
+
+### Prévu d'un habitant
+- La section « Prévu » des pages Population et d'un habitant reprend les lignes de la page « À faire » ([15](15-routine.md#lignes)) : titre (« Arrivée · Néon bleu · 5 »), commentaire, consignes limitées à deux lignes, récapitulatif de la récurrence ou date (« Sans date »), marque, bouton « Fait » selon les mêmes règles, et menu `⋯` « Modifier » et « Supprimer » ou « Renoncer ».
+- Ordre : par prochaine échéance (tâche) ou date (prévision), la plus proche d'abord, puis les prévisions sans date ; à égalité, par titre.
+- « Fait », « Modifier », « Supprimer » et « Renoncer » ouvrent les mêmes fenêtres que sur la page « À faire ». Après enregistrement, retour sur la page d'où l'on vient (champ `from=population` ou `from=inhabitant`), qui affiche alors le nombre à jour.
+- Sur un vivarium archivé, la section reste affichée, sans « Fait » ni menu.
+- Le nombre de requêtes de la section ne dépend ni du nombre de tâches ni du nombre de prévisions.
 
 ### Ajouts à la feature 13
 - **Catégorie** « habitants » (`inhabitants`, « Habitants » / « Inhabitants »), valable pour tous les types de vivarium, avec ses champs : **habitant**, requis ; **mouvement**, requis ; **nombre**, selon le tableau des mouvements ; commentaire facultatif. Son icône est celle de la page Population.
@@ -183,7 +192,7 @@ Mêmes validators, policy et services que l'interface. Un assistant ne supprime 
 | PUT | `/vivariums/:id/population/:inhabitantId` | `inhabitants.update` | — |
 | DELETE | `/vivariums/:id/population/:inhabitantId` | `inhabitants.destroy` | — |
 
-`:inhabitantId` est contraint au format UUID ; un habitant qui n'appartient pas au vivarium de l'URL répond 404. Les pages qui ont le formulaire d'entrée du journal (`log_entries/index`, `vivariums/show`, `charts/show`, `todo/index`, `agenda/index`, `inhabitants/show`) reçoivent les habitants du vivarium (identifiant, nom affiché, `kind`, `counted`, nombre actuel, ancien ou non), en une requête pour tous les habitants d'un vivarium, et pour tous les vivariums de l'agenda global. `log_entries.store`, `log_entries.update` et `log_entries.destroy` acceptent `from=inhabitant` avec l'identifiant de l'habitant dans `inhabitant` (et la page de la liste dans `page`) ; après une suppression qui vide la page courante, retour sur la dernière page, comme le journal ([13](13-log.md)).
+`:inhabitantId` est contraint au format UUID ; un habitant qui n'appartient pas au vivarium de l'URL répond 404. Les pages qui ont le formulaire d'entrée du journal (`log_entries/index`, `vivariums/show`, `charts/show`, `todo/index`, `agenda/index`, `inhabitants/show`) reçoivent les habitants du vivarium (identifiant, nom affiché, `kind`, `counted`, nombre actuel, ancien ou non), en une requête pour tous les habitants d'un vivarium, et pour tous les vivariums de l'agenda global. Les routes de la routine qui acceptent `from` (réaliser, modifier, supprimer une tâche, renoncer à une prévision) acceptent aussi `from=population` et `from=inhabitant`, avec l'identifiant de l'habitant. `log_entries.store`, `log_entries.update` et `log_entries.destroy` acceptent `from=inhabitant` avec l'identifiant de l'habitant dans `inhabitant` (et la page de la liste dans `page`) ; après une suppression qui vide la page courante, retour sur la dernière page, comme le journal ([13](13-log.md)).
 
 ## Critères d'acceptation
 
@@ -241,5 +250,9 @@ Mêmes validators, policy et services que l'interface. Un assistant ne supprime 
 ### Mise à jour en direct
 - **POP-38** Créer un habitant, modifier sa fiche, le supprimer et enregistrer une entrée « habitants » diffusent chacun un seul signal `{ vivariumId, topic: "log" }` aux utilisateurs qui voient le bac, après la validation de la transaction, et rien pour une écriture refusée.
 
+### Prévu
+- **POP-40** Avec une entrée prévue « Arrivée · Néon bleu · 5 » le 20 décembre, une tâche « Comptage » sans habitant chaque mois et un changement d'eau prévu, la page Population, rendue par le serveur (SSR), affiche dans « Prévu » l'arrivée et le comptage, sans le changement d'eau ; la page de Néon bleu affiche l'arrivée seule, et celle des Corydoras n'a pas de section « Prévu ».
+- **POP-41** « Fait » sur l'arrivée prévue depuis la page de Néon bleu crée l'arrivée, supprime la prévision et revient sur cette page avec le nombre augmenté de 5 ; depuis la page Population, le retour se fait sur la page Population. Sur un vivarium archivé, la section n'a ni « Fait » ni menu. Le nombre de requêtes de la page Population est le même avec 1 et 10 tâches ou prévisions.
+
 ### Langues
-- **POP-39** Les libellés « Population », « Habitants », « Nouvel habitant », « Faune », « Flore », « Non compté », « Anciens habitants », « Ancien habitant », « Parti le », « Depuis le », « Aucune entrée », « Déjà présent », les cinq mouvements, « tout », « écart », « Actuellement », les messages de refus, confirmations et notifications existent en `fr` et en `en`, accordés au nombre (« 1 habitant », « 3 habitants »).
+- **POP-39** Les libellés « Population », « Habitants », « Nouvel habitant », « Faune », « Flore », « Non compté », « Anciens habitants », « Ancien habitant », « Parti le », « Depuis le », « Aucune entrée », « Déjà présent », les cinq mouvements, « tout », « écart », « Actuellement », « Prévu », les messages de refus, confirmations et notifications existent en `fr` et en `en`, accordés au nombre (« 1 habitant », « 3 habitants »).
