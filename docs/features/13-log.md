@@ -34,7 +34,7 @@ Liste fixe, définie dans le code (`app/catalog/log_categories.ts`) ; libellés 
 - `water_change` et `top_off` sont refusés sur un terrarium, et n'y sont proposés ni dans le formulaire ni dans le filtre.
 - Une **compensation d'évaporation** est de l'eau ajoutée sans en retirer, pour revenir au niveau habituel. Ce n'est pas un changement d'eau : rien n'est renouvelé. Son volume est facultatif, car on complète souvent jusqu'au niveau sans mesurer.
 - **Champ étranger à la catégorie** : le serveur refuse, avec un message sur le champ, tout champ propre à une autre catégorie que celle envoyée, s'il n'est pas vide. Le formulaire n'envoie que les champs de la catégorie choisie.
-- Le nourrissage, et les catégories de la population (ajout, mort, retrait, comptage) et du matériel, viendront avec leurs features.
+- La catégorie « habitants » (`inhabitants`) est ajoutée par la [17](17-population.md#ajouts-à-la-feature-13), avec ses règles propres. Le nourrissage et le matériel viendront avec leurs features.
 
 ### Champs
 - **Date et heure** : défaut maintenant, saisies et affichées dans le **fuseau de l'utilisateur**, avec les mêmes règles que le relevé ([06](06-measures.md#relevé-adr-0006)) : pas dans le futur (tolérance 5 minutes), pas antérieure à la mise en service (comparée sur la date locale), heure inexistante refusée, heure ambiguë ramenée à sa première occurrence, **tronquée à la minute**.
