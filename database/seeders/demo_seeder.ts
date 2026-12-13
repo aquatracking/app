@@ -4,6 +4,7 @@ import User from '#models/user'
 import Measure from '#models/measure'
 import LogEntry from '#models/log_entry'
 import MeasureType from '#models/measure_type'
+import Inhabitant from '#models/inhabitant'
 import PlannedEntry from '#models/planned_entry'
 import type Vivarium from '#models/vivarium'
 import RecurringTask from '#models/recurring_task'
@@ -158,6 +159,7 @@ export default class extends BaseSeeder {
         })
       }
     }
+    await this.population(vivarium)
     this.entry(vivarium, 40, 18, { category: 'pruning', comment: 'Rotala et Hygrophila' })
     this.entry(vivarium, 25, 9, { category: 'top_off', volumeLiters: 2.5 })
     this.entry(vivarium, 12, 20, {
@@ -192,6 +194,92 @@ export default class extends BaseSeeder {
       },
     ])
     return vivarium
+  }
+
+  /**
+   * The population of the planted aquarium (docs/features/17-population.md):
+   * fauna and flora, counted or not, a named individual, neons counted
+   * every month by a recurring task, an arrival of neons planned in a
+   * week, and two former inhabitants.
+   */
+  private async population(vivarium: Vivarium) {
+    const inhabitant = (data: Partial<Inhabitant>) =>
+      Inhabitant.create({ vivariumId: vivarium.id, kind: 'fauna', counted: true, ...data })
+    const movement = (of: Inhabitant, daysAgo: number, hour: number, data: Partial<LogEntry>) =>
+      this.entry(vivarium, daysAgo, hour, { category: 'inhabitants', inhabitantId: of.id, ...data })
+
+    const corydoras = await inhabitant({
+      species: 'Corydoras panda',
+      scientificName: 'Corydoras panda',
+    })
+    movement(corydoras, 110, 15, { movement: 'arrival', quantity: 6 })
+    const shrimps = await inhabitant({
+      species: 'Crevettes Red Cherry',
+      scientificName: 'Neocaridina davidi',
+      counted: false,
+    })
+    movement(shrimps, 100, 15, { movement: 'arrival', quantity: 20 })
+    movement(shrimps, 45, 20, {
+      movement: 'birth',
+      comment: 'Premières crevettes nées dans le bac',
+    })
+    movement(shrimps, 30, 20, { movement: 'census', quantity: 40 })
+    const gaston = await inhabitant({
+      species: 'Ancistrus',
+      scientificName: 'Ancistrus sp.',
+      name: 'Gaston',
+    })
+    movement(gaston, 105, 16, { movement: 'arrival', quantity: 1 })
+
+    const neons = await inhabitant({
+      species: 'Néon bleu',
+      scientificName: 'Paracheirodon innesi',
+    })
+    const census = await this.task(vivarium, {
+      category: 'inhabitants',
+      inhabitantId: neons.id,
+      movement: 'census',
+      frequency: 'month',
+      monthDay: Math.min(this.daysAgo(20).day, 28),
+      startsOn: this.date(this.daysAgo(50)),
+    })
+    movement(neons, 100, 16, { movement: 'arrival', quantity: 12 })
+    movement(neons, 70, 9, { movement: 'death', quantity: 1, comment: 'Trouvé derrière le filtre' })
+    movement(neons, 20, 21, { movement: 'census', quantity: 10, recurringTaskId: census.id })
+    movement(neons, 5, 18, { movement: 'arrival', quantity: 2 })
+    await PlannedEntry.create({
+      vivariumId: vivarium.id,
+      category: 'inhabitants',
+      inhabitantId: neons.id,
+      movement: 'arrival',
+      quantity: 5,
+      comment: 'Commandés à l’animalerie',
+      dueOn: this.date(this.today.plus({ days: 7 })),
+    })
+
+    for (const [species, scientificName, quantity, counted] of [
+      ['Anubias nana', 'Anubias barteri var. nana', 5, true],
+      ['Cryptocoryne wendtii', 'Cryptocoryne wendtii', 8, true],
+      ['Mousse de Java', 'Taxiphyllum barbieri', 3, false],
+    ] as const) {
+      const plant = await inhabitant({ species, scientificName, kind: 'flora', counted })
+      movement(plant, 118, 11, { movement: 'arrival', quantity })
+    }
+
+    const guppies = await inhabitant({ species: 'Guppy', scientificName: 'Poecilia reticulata' })
+    movement(guppies, 115, 15, { movement: 'arrival', quantity: 5 })
+    movement(guppies, 80, 17, { movement: 'removal', comment: 'Donnés à un ami' })
+    const rasboras = await inhabitant({
+      species: 'Rasbora arlequin',
+      scientificName: 'Trigonostigma heteromorpha',
+    })
+    movement(rasboras, 112, 15, { movement: 'arrival', quantity: 8 })
+    movement(rasboras, 60, 10, { movement: 'death', quantity: 2 })
+    movement(rasboras, 50, 18, {
+      movement: 'removal',
+      quantity: 6,
+      comment: 'Repris par l’animalerie',
+    })
   }
 
   /**

@@ -26,14 +26,22 @@ export interface RecurrenceDraft {
 /**
  * Where a form of the routine goes back after saving
  * (docs/features/15-routine.md): the "To do" page of the vivarium, on its
- * tab, or the global agenda.
+ * tab, the global agenda, or the population and the page of an
+ * inhabitant (docs/features/17-population.md).
  */
-export type RoutineReturn = { from: 'todo'; tab?: string } | { from: 'agenda' }
+export type RoutineReturn =
+  | { from: 'todo'; tab?: string }
+  | { from: 'agenda' }
+  | { from: 'population' }
+  | { from: 'inhabitant'; inhabitant: string }
 
 /**
  * The query string that carries it to the server.
  */
 export function returnQs(returnTo: RoutineReturn): Record<string, string> {
+  if (returnTo.from === 'inhabitant') {
+    return { from: 'inhabitant', inhabitant: returnTo.inhabitant }
+  }
   return returnTo.from === 'todo' && returnTo.tab && returnTo.tab !== 'agenda'
     ? { from: 'todo', tab: returnTo.tab }
     : { from: returnTo.from }

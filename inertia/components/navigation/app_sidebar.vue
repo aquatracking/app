@@ -14,6 +14,7 @@ import {
   Radio,
   Settings,
   Shield,
+  Shrimp,
   SquareCheckBig,
   UserRound,
   Users,
@@ -114,6 +115,12 @@ const sections = computed<{ label: string; items: Section[] } | null>(() => {
           icon: NotebookPen,
           href: urlFor('log_entries.index', params),
           pages: ['log_entries/index'],
+        },
+        {
+          label: t('population.title'),
+          icon: Shrimp,
+          href: urlFor('inhabitants.index', params),
+          pages: ['inhabitants/index', 'inhabitants/show'],
         },
         ...(ownerOnly
           ? [

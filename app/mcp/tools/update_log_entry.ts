@@ -32,7 +32,7 @@ export function registerUpdateLogEntry(server: McpServer, context: AssistantCont
     'update_log_entry',
     {
       title: 'Update a log entry',
-      description: `Changes an existing entry of the log of a tank: the fields sent replace those of the entry, the others are kept. Its category cannot be changed, no field can be emptied and nothing can be deleted; only comment is removed, with null (not for a "note"). dose and doseUnit always go together. recurringTaskId links the entry to a recurring task of its category, which counts it as done; a link cannot be removed. ${reuseNames}`,
+      description: `Changes an existing entry of the log of a tank: the fields sent replace those of the entry, the others are kept. Its category cannot be changed, no field can be emptied and nothing can be deleted; only comment is removed, with null (not for a "note"). The inhabitant of an "inhabitants" entry cannot change, nor its quantity be removed; its movement and quantity can, if the number of the inhabitant never becomes negative. dose and doseUnit always go together. recurringTaskId links the entry to a recurring task of its category, which counts it as done; a link cannot be removed. ${reuseNames}`,
       inputSchema: z.object({
         vivariumId: z.string().describe('Id from list_vivariums'),
         entryId: z.string().describe('Id of the entry, from list_log_entries'),
@@ -43,6 +43,17 @@ export function registerUpdateLogEntry(server: McpServer, context: AssistantCont
           .nullable()
           .optional()
           .describe('Free comment; null removes it, except for "note"'),
+        inhabitantId: z
+          .string()
+          .optional()
+          .describe('The inhabitant of the entry, which cannot change'),
+        quantity: logFieldsSchema.quantity
+          .unwrap()
+          .nullable()
+          .optional()
+          .describe(
+            'Number of individuals of the movement; it cannot be removed (no null): from 0 for a "census", 1 otherwise'
+          ),
         recurringTaskId: z
           .string()
           .optional()
@@ -63,6 +74,15 @@ export function registerUpdateLogEntry(server: McpServer, context: AssistantCont
           throw new ToolRefusal(
             'E_NOTHING_TO_UPDATE',
             i18n.t('assistant.errors.log_nothing_to_update')
+          )
+        }
+        if (changes.inhabitantId !== undefined) {
+          throw new ToolRefusal('E_INHABITANT_FIXED', i18n.t('assistant.errors.inhabitant_fixed'))
+        }
+        if (changes.quantity === null) {
+          throw new ToolRefusal(
+            'E_EMPTY_TEXT',
+            i18n.t('assistant.errors.log_empty_text', { field: 'quantity' })
           )
         }
         if ((changes.dose === undefined) !== (changes.doseUnit === undefined)) {
@@ -101,6 +121,9 @@ export function registerUpdateLogEntry(server: McpServer, context: AssistantCont
             dose: changes.dose ?? entry.dose ?? undefined,
             doseUnit: changes.doseUnit ?? entry.doseUnit ?? undefined,
             task: changes.task ?? entry.task ?? undefined,
+            inhabitantId: entry.inhabitantId ?? undefined,
+            movement: changes.movement ?? entry.movement ?? undefined,
+            quantity: changes.quantity ?? entry.quantity ?? undefined,
             comment:
               changes.comment === null
                 ? undefined

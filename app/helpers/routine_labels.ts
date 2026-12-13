@@ -1,5 +1,5 @@
 import type { I18n } from '@adonisjs/i18n'
-import type { DoseUnit, LogCategory } from '#catalog/log_categories'
+import type { DoseUnit, LogCategory, Movement } from '#catalog/log_categories'
 import type { Period, Recurrence } from '#models/recurring_task'
 
 /**
@@ -13,7 +13,14 @@ export interface Template {
   dose: number | null
   doseUnit: DoseUnit | null
   task: string | null
+  inhabitantId: string | null
+  movement: Movement | null
+  quantity: number | null
   comment: string | null
+  /**
+   * The inhabitant it names, preloaded (docs/features/17-population.md).
+   */
+  inhabitant?: { displayName: string } | null
 }
 
 /**
@@ -27,8 +34,10 @@ function quantity(value: number, i18n: I18n) {
 /**
  * The title of a template, computed, never entered
  * (docs/features/15-routine.md, "Modèle"): "Changement d'eau · 15 L",
- * "Easy-Life Profito · 5 mL", the task of a maintenance, else the label
- * of the category.
+ * "Easy-Life Profito · 5 mL", the task of a maintenance, for the
+ * inhabitants the movement, else the category, then the inhabitant and
+ * the quantity it has ("Comptage · Crevettes", "Arrivée · Néon bleu · 5",
+ * docs/features/17-population.md), else the label of the category.
  */
 export function templateTitle(template: Template, i18n: I18n) {
   const label = i18n.t(`log.categories.${template.category}`)
@@ -46,6 +55,14 @@ export function templateTitle(template: Template, i18n: I18n) {
     }
     case 'maintenance':
       return template.task ?? label
+    case 'inhabitants':
+      return [
+        template.movement ? i18n.t(`population.movements.${template.movement}`) : label,
+        template.inhabitant?.displayName,
+        template.quantity === null ? undefined : quantity(template.quantity, i18n),
+      ]
+        .filter((part) => part !== undefined)
+        .join(' · ')
     default:
       return label
   }

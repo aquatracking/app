@@ -2,9 +2,10 @@ import { DateTime } from 'luxon'
 import { inject } from '@adonisjs/core'
 import Vivarium from '#models/vivarium'
 import type { HttpContext } from '@adonisjs/core/http'
-import { routineOptions } from '#helpers/log_form_props'
+import { inhabitantOptions, routineOptions } from '#helpers/log_form_props'
 import { ReadingService } from '#services/reading_service'
 import { LogEntryService } from '#services/log_entry_service'
+import { InhabitantService } from '#services/inhabitant_service'
 import { AgendaService, type Viewer } from '#services/agenda_service'
 import { DOSE_UNITS, LOG_CATEGORY_DEFINITIONS } from '#catalog/log_categories'
 import { agendaSlices, agendaSliceProps, recurrenceOptions } from '#helpers/agenda_props'
@@ -28,7 +29,8 @@ export default class AgendaController {
   constructor(
     protected agendaService: AgendaService,
     protected readingService: ReadingService,
-    protected logEntryService: LogEntryService
+    protected logEntryService: LogEntryService,
+    protected inhabitantService: InhabitantService
   ) {}
 
   async index({ auth, request, inertia, i18n }: HttpContext) {
@@ -102,6 +104,7 @@ export default class AgendaController {
         const { planned } = await options()
         return PlannedEntryTransformer.transform(planned).useVariant('forOption')
       },
+      inhabitantOptions: () => inhabitantOptions(this.inhabitantService, vivariums, i18n.locale),
       suggestionsVivariumId: inertia.optional(() => suggested?.id ?? null),
       productSuggestions: inertia.optional(async () =>
         LogProductSuggestionTransformer.transform(

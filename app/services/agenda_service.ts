@@ -243,6 +243,42 @@ export class AgendaService {
   }
 
   /**
+   * The "Planned" section of the population (docs/features/17-population.md,
+   * "Prévu d'un habitant"): the recurring tasks in progress and the
+   * planned entries of the routine that "keep" retains, by next due date
+   * (task) or date (planned entry), the closest first, then the planned
+   * entries without date; by title on a tie.
+   */
+  plannedFor(
+    { vivarium, tasks, planned }: VivariumRoutine,
+    viewer: Viewer,
+    keep: (template: RecurringTask | PlannedEntry) => boolean
+  ): AgendaItem[] {
+    const lines = [
+      ...tasks
+        .filter(({ task, state }) => !state.ended && keep(task))
+        .map((view) => ({
+          item: { kind: 'recurring' as const, vivarium, view },
+          dueOn: view.state.dueOn,
+        })),
+      ...planned
+        .filter(({ entry }) => keep(entry))
+        .map((view) => ({
+          item: { kind: 'planned' as const, vivarium, view },
+          dueOn: view.entry.dueDate,
+        })),
+    ]
+    return lines
+      .sort(
+        (one, other) =>
+          Number(one.dueOn === null) - Number(other.dueOn === null) ||
+          (one.dueOn ?? '').localeCompare(other.dueOn ?? '') ||
+          one.item.view.title.localeCompare(other.item.view.title, viewer.i18n.locale)
+      )
+      .map(({ item }) => item)
+  }
+
+  /**
    * Whether the agenda of the vivariums is empty (docs/features/15-routine.md,
    * "États"): nothing due, no task in progress, no dated planned entry, no
    * tracked measure with a due date. Not read from the loaded slices: one

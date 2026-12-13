@@ -88,6 +88,15 @@ export default class VivariumPolicy extends BasePolicy {
   }
 
   /**
+   * Deleting an inhabitant (docs/features/17-population.md): the owner,
+   * not on an archived vivarium. Its card and its entries are changed by
+   * the members too ("record").
+   */
+  async deleteInhabitant(user: User, vivarium: Vivarium) {
+    return this.update(user, vivarium)
+  }
+
+  /**
    * A member leaves the vivarium, archived or not. The owner cannot: they
    * archive it.
    */

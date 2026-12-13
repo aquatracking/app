@@ -4,6 +4,8 @@ import type Vivarium from '#models/vivarium'
 import type { HttpContext } from '@adonisjs/core/http'
 import type { LogEntryService } from '#services/log_entry_service'
 import type { AgendaService, VivariumRoutine } from '#services/agenda_service'
+import type { InhabitantService } from '#services/inhabitant_service'
+import InhabitantTransformer from '#transformers/inhabitant_transformer'
 import { DOSE_UNITS, logCategoriesFor } from '#catalog/log_categories'
 import LogCategoryTransformer from '#transformers/log_category_transformer'
 import LogProductSuggestionTransformer from '#transformers/log_product_suggestion_transformer'
@@ -33,6 +35,25 @@ export function routineOptions(routine: VivariumRoutine | undefined, locale: str
 }
 
 /**
+ * The options of the "Inhabitant" field of the form of a log entry
+ * (docs/features/17-population.md): the inhabitants of the vivariums, the
+ * current ones by displayed name, then the former ones, the most recent
+ * departure first, in one query whatever their number. None on an
+ * archived vivarium, which has no form.
+ */
+export async function inhabitantOptions(
+  service: InhabitantService,
+  vivariums: Vivarium[],
+  locale: string
+) {
+  const inhabitants = await service.list(
+    vivariums.filter((vivarium) => !vivarium.isArchived).map(({ id }) => id)
+  )
+  const { current, former } = service.sorted(inhabitants, locale)
+  return InhabitantTransformer.transform([...current, ...former]).useVariant('forOption')
+}
+
+/**
  * Props of the form of a log entry, on the pages that open it: the log,
  * the dashboard and the charts (docs/features/13-log.md). The categories
  * that apply to the vivarium and the units of a dose; the suggestions of
@@ -41,11 +62,13 @@ export function routineOptions(routine: VivariumRoutine | undefined, locale: str
  * the planned entries of the vivarium, for the "Completes" field
  * (docs/features/15-routine.md), read once, and not again by the partial
  * reload of the suggestions; by "routine" when the page already reads
- * it. None on an archived vivarium, which has no form.
+ * it. The inhabitants of the vivarium, for the "Inhabitant" field
+ * (docs/features/17-population.md). None on an archived vivarium, which
+ * has no form.
  */
 export function logFormProps(
   { inertia, i18n }: Pick<HttpContext, 'inertia' | 'i18n'>,
-  services: { log: LogEntryService; agenda: AgendaService },
+  services: { log: LogEntryService; agenda: AgendaService; inhabitants: InhabitantService },
   user: User,
   vivarium: Vivarium,
   routine?: () => Promise<VivariumRoutine | undefined>
@@ -81,5 +104,6 @@ export function logFormProps(
       const { planned } = await loadOptions()
       return PlannedEntryTransformer.transform(planned).useVariant('forOption')
     },
+    inhabitantOptions: () => inhabitantOptions(services.inhabitants, [vivarium], i18n.locale),
   }
 }

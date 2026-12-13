@@ -32,5 +32,18 @@
   "E_DEVICE_DISABLED": "Ce capteur est désactivé : réactivez-le pour obtenir un nouveau jeton.",
   "E_RECURRING_TASK_NOT_FOUND": "Cette tâche n'existe plus.",
   "E_PLANNED_ENTRY_NOT_FOUND": "Cette entrée prévue n'existe plus.",
-  "E_ROUTINE_CATEGORY": "Choisissez une tâche ou une entrée prévue de la catégorie de l'entrée."
+  "E_ROUTINE_CATEGORY": "Choisissez une tâche ou une entrée prévue de la catégorie de l'entrée.",
+  "E_ROUTINE_INHABITANT": "Cette tâche ou cette entrée prévue concerne un autre habitant.",
+  "E_INHABITANT_NOT_FOUND": "Choisissez un habitant de ce bac : celui-ci n'existe plus.",
+  "E_INHABITANT_NAME_TAKEN": "Un autre habitant de ce bac s'appelle déjà ainsi : donnez-lui un nom pour les distinguer",
+  "E_INHABITANT_BIRTH_FLORA": "Une plante ne naît pas : notez ses boutures par un comptage",
+  "E_INHABITANT_QUANTITY_REQUIRED": "Saisissez le nombre : cet habitant est compté",
+  "E_POPULATION_NEGATIVE": "{count, plural, =0 {Il n'y a aucun individu à ce moment-là} one {Il n'y a que # individu à ce moment-là} other {Il n'y a que # individus à ce moment-là}}",
+  "E_POPULATION_NEGATIVE_LATER": "Le nombre deviendrait négatif le {date}",
+  "E_POPULATION_EMPTY": "Cet habitant n'a plus d'individus à ce moment-là",
+  "E_POPULATION_EMPTY_LATER": "L'entrée du {date} n'aurait plus d'individus",
+  "E_POPULATION_FIRST_WITHOUT_QUANTITY": "La plus ancienne entrée d'un habitant doit avoir un nombre",
+  "E_INHABITANT_UNCOUNTED_ENTRIES": "Des entrées n'ont pas de nombre : complétez-les avant de compter cet habitant",
+  "E_INHABITANT_HAS_ENTRIES": "Supprimez d'abord ses entrées du journal.",
+  "E_INHABITANT_DESIGNATED": "Une tâche ou une entrée prévue désigne cet habitant."
 }

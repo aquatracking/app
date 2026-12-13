@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon'
+import { inject } from '@adonisjs/core'
 import db from '@adonisjs/lucid/services/db'
 import { errors as lucidErrors } from '@adonisjs/lucid'
 import type Vivarium from '#models/vivarium'
@@ -13,6 +14,9 @@ import RecurringTaskDeleted from '#events/recurring_task_deleted'
 import PlannedEntryCreated from '#events/planned_entry_created'
 import PlannedEntryUpdated from '#events/planned_entry_updated'
 import PlannedEntryDropped from '#events/planned_entry_dropped'
+import PopulationException from '#exceptions/population_exception'
+import { InhabitantService } from '#services/inhabitant_service'
+import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 
 /**
  * A local date ("YYYY-MM-DD") as the value of a "date" column.
@@ -37,6 +41,9 @@ function templateAttributes(
     dose: data.dose ?? null,
     doseUnit: data.doseUnit ?? null,
     task: data.task ?? null,
+    inhabitantId: data.inhabitantId ?? null,
+    movement: data.movement ?? null,
+    quantity: data.quantity ?? null,
     comment: data.comment ?? null,
     instructions: data.instructions ?? null,
   }
@@ -66,13 +73,19 @@ function recurrenceAttributes(data: RecurringTaskData) {
  * with "recurringTaskValidator" or "plannedEntryValidator". Each change
  * checks again under lock that the vivarium is not archived, against a
  * concurrent archiving, and emits its event once committed
- * (docs/features/16-live-updates.md).
+ * (docs/features/16-live-updates.md). The inhabitant of a template is
+ * read under a lock that keeps it from being deleted meanwhile
+ * (docs/features/17-population.md).
  */
+@inject()
 export class RoutineService {
+  constructor(protected inhabitantService: InhabitantService) {}
+
   /**
    * The recurring tasks of the vivariums, each with the instant of its
-   * last linked entry ("$extras.lastDoneAt", null without any), in one
-   * query whatever their number (docs/data-model.md).
+   * last linked entry ("$extras.lastDoneAt", null without any), and the
+   * inhabitant of its template, in two queries whatever their number
+   * (docs/data-model.md).
    */
   recurringTasks(vivariumIds: string[]) {
     return RecurringTask.query()
@@ -86,16 +99,19 @@ export class RoutineService {
         ) as last on true`
       )
       .select('recurring_tasks.*', 'last.occurred_at as lastDoneAt')
+      .preload('inhabitant')
       .orderBy('recurring_tasks.id', 'asc')
   }
 
   /**
    * The planned entries of the vivariums, those dated up to a local date
-   * included when given (the dated ones only), all of them otherwise.
+   * included when given (the dated ones only), all of them otherwise,
+   * with the inhabitant of their template.
    */
   plannedEntries(vivariumIds: string[], options: { until?: string } = {}) {
     return PlannedEntry.query()
       .whereIn('vivarium_id', vivariumIds)
+      .preload('inhabitant')
       .if(options.until, (query) => query.where('due_on', '<=', options.until!))
       .orderBy('id', 'asc')
   }
@@ -109,12 +125,17 @@ export class RoutineService {
   }
 
   findPlannedEntry(vivarium: Vivarium, id: string) {
-    return PlannedEntry.query().where('vivarium_id', vivarium.id).where('id', id).first()
+    return PlannedEntry.query()
+      .where('vivarium_id', vivarium.id)
+      .where('id', id)
+      .preload('inhabitant')
+      .first()
   }
 
   async createRecurringTask(vivarium: Vivarium, data: RecurringTaskData) {
     const task = await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
+      await this.lockInhabitant(trx, vivarium, data)
       return RecurringTask.create(
         { vivariumId: vivarium.id, ...templateAttributes(data), ...recurrenceAttributes(data) },
         { client: trx }
@@ -138,6 +159,7 @@ export class RoutineService {
         .where('id', task.id)
         .forUpdate()
         .firstOrFail()
+      await this.lockInhabitant(trx, vivarium, data)
       await locked
         .merge({
           ...templateAttributes({ ...data, category: locked.category }),
@@ -161,6 +183,7 @@ export class RoutineService {
   async createPlannedEntry(vivarium: Vivarium, data: PlannedEntryData) {
     const entry = await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
+      await this.lockInhabitant(trx, vivarium, data)
       return PlannedEntry.create(
         {
           vivariumId: vivarium.id,
@@ -189,6 +212,7 @@ export class RoutineService {
         .where('id', entry.id)
         .forUpdate()
         .firstOrFail()
+      await this.lockInhabitant(trx, vivarium, data)
       await locked
         .merge({ ...templateAttributes(data), dueOn: data.dueOn ? dateColumn(data.dueOn) : null })
         .save()
@@ -204,6 +228,33 @@ export class RoutineService {
   async dropPlannedEntry(vivarium: Vivarium, entry: PlannedEntry) {
     await this.destroy(vivarium, PlannedEntry, entry.id)
     await PlannedEntryDropped.dispatch(vivarium)
+  }
+
+  /**
+   * The inhabitant of a template, an inhabitant of the vivarium, current
+   * or former, locked against its deletion after the vivarium and the
+   * template; no birth for flora.
+   *
+   * @throws PopulationException when it is not one of the vivarium, or no
+   * longer exists, or for the birth of a plant
+   */
+  private async lockInhabitant(
+    trx: TransactionClientContract,
+    vivarium: Vivarium,
+    data: Pick<Partial<Template>, 'inhabitantId' | 'movement'>
+  ) {
+    if (!data.inhabitantId) {
+      return
+    }
+    const inhabitant = await this.inhabitantService.lockFor(
+      trx,
+      vivarium,
+      data.inhabitantId,
+      'keyShare'
+    )
+    if (data.movement === 'birth' && inhabitant.kind === 'flora') {
+      throw new PopulationException('movement', 'E_INHABITANT_BIRTH_FLORA')
+    }
   }
 
   private async destroy(

@@ -5,7 +5,7 @@ import LogEntry from '#models/log_entry'
 import PlannedEntry from '#models/planned_entry'
 import RecurringTask from '#models/recurring_task'
 import type { ApiClient, ApiResponse } from '@japa/api-client'
-import type { DoseUnit, LogCategory } from '#catalog/log_categories'
+import type { DoseUnit, LogCategory, Movement } from '#catalog/log_categories'
 import { renderedPage, textOf } from '#tests/helpers/responses'
 
 /**
@@ -20,6 +20,9 @@ type Template = {
   dose?: number
   doseUnit?: DoseUnit
   task?: string
+  inhabitantId?: string
+  movement?: Movement
+  quantity?: number
   comment?: string
   instructions?: string
 }
@@ -173,9 +176,10 @@ export function pageText(response: ApiResponse) {
 }
 
 /**
- * What a log entry of each category requires.
+ * What a log entry of each category requires; an "inhabitants" one,
+ * those of its task (requiredOf).
  */
-const REQUIRED: Record<LogCategory, Partial<LogEntry>> = {
+const REQUIRED: Record<Exclude<LogCategory, 'inhabitants'>, Partial<LogEntry>> = {
   water_change: { volumeLiters: 10 },
   top_off: {},
   product: { productName: 'Product' },
@@ -200,8 +204,22 @@ export function storeLinked(
     category: task.category,
     occurredAt: DateTime.fromISO(occurredAt, { zone: 'utc' }),
     recurringTaskId: task.id,
-    ...REQUIRED[task.category],
+    ...requiredOf(task),
   })
+}
+
+/**
+ * What a log entry linked to a task requires: for an "inhabitants" task,
+ * its inhabitant, which it must have, and a count of its quantity or 1
+ * when it has no movement.
+ */
+function requiredOf(task: RecurringTask): Partial<LogEntry> {
+  if (task.category !== 'inhabitants') return REQUIRED[task.category]
+  return {
+    inhabitantId: task.inhabitantId,
+    movement: task.movement ?? 'census',
+    quantity: task.quantity ?? 1,
+  }
 }
 
 export interface TaskProps {

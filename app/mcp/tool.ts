@@ -10,6 +10,7 @@ import { BaseSerializer } from '@adonisjs/core/transformers'
 import ArchivedVivariumException from '#exceptions/archived_vivarium_exception'
 import ReadingConflictException from '#exceptions/reading_conflict_exception'
 import RoutineLinkException from '#exceptions/routine_link_exception'
+import PopulationException from '#exceptions/population_exception'
 import type { CallToolResult } from '@modelcontextprotocol/server'
 
 /**
@@ -112,6 +113,20 @@ function refusalOf(error: unknown, context: AssistantContext): ToolRefusal | nul
           ? 'assistant.errors.recurring_task_not_found'
           : 'assistant.errors.planned_entry_not_found'
       )
+    )
+  }
+  /**
+   * A refusal of the population (docs/features/17-population.md): an
+   * inhabitant not found, or a rule of its number, on its field.
+   */
+  if (error instanceof PopulationException) {
+    if (error.isNotFound) {
+      return new ToolRefusal(error.code!, i18n.t('assistant.errors.inhabitant_not_found'))
+    }
+    const message = error.translate(i18n, context.timezone)
+    return new ToolRefusal(
+      error.code!,
+      error.details.notified ? message : `${error.field}: ${message}`
     )
   }
   if (error instanceof ArchivedVivariumException) {

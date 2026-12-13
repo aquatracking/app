@@ -1,0 +1,85 @@
+{
+  "title": "Population",
+  "description": "{count, plural, =0 {Aucun habitant} one {# habitant} other {# habitants}}",
+  "new": "Nouvel habitant",
+  "kinds": {
+    "fauna": "Faune",
+    "flora": "Flore"
+  },
+  "movements": {
+    "arrival": "Arrivée",
+    "birth": "Naissance",
+    "death": "Mort",
+    "removal": "Retrait",
+    "census": "Comptage"
+  },
+  "first_movements": {
+    "arrival": "Ajouté au bac",
+    "birth": "Né dans le bac",
+    "census": "Était là avant d'être noté"
+  },
+  "already_present": "Déjà présent",
+  "not_counted": "Non compté",
+  "estimate": "≈ {count}",
+  "all": "tout",
+  "difference": "écart {difference}",
+  "currently": "Actuellement : {count}",
+  "since": "Depuis le {date}",
+  "left_on": "Parti le {date}",
+  "no_entries": "Aucune entrée",
+  "former": "Anciens habitants ({count})",
+  "individuals": "{count, plural, one {individu} other {individus}} · depuis le {date}",
+  "former_since": "Ancien habitant · parti le {date}",
+  "former_without_entries": "Ancien habitant · aucune entrée",
+  "empty": {
+    "title": "Aucun habitant",
+    "description": "Notez ici les habitants du bac, faune et flore : un habitant par espèce, ou un individu que vous nommez. Leur nombre suit les arrivées, naissances, morts et retraits du journal.",
+    "only_former": "Aucun habitant pour l'instant"
+  },
+  "planned": "Prévu",
+  "entries": {
+    "title": "Entrées",
+    "count_after": "Nombre après l'entrée"
+  },
+  "form": {
+    "species": "Espèce",
+    "scientific_name": "Nom scientifique",
+    "name": "Nom",
+    "name_hint": "Pour un individu (« Rex ») ou pour distinguer deux groupes d'une même espèce.",
+    "kind": "Faune ou flore",
+    "kind_hint": "Ne se change plus après la création",
+    "counted": "Compter chaque individu",
+    "counted_hint": "Décochez pour une colonie ou des plantes : le nombre sera une estimation.",
+    "how": "Comment est-il arrivé ?",
+    "quantity": "Nombre",
+    "occurred_at": "Date et heure",
+    "comment": "Commentaire",
+    "optional": "facultatif",
+    "submit": "Enregistrer",
+    "cancel": "Annuler"
+  },
+  "entry_form": {
+    "inhabitant": "Habitant",
+    "choose_inhabitant": "Choisissez un habitant",
+    "movement": "Mouvement",
+    "quantity": "Nombre",
+    "option": "{name} · {count}",
+    "removal_hint": "Sans nombre, tout le groupe est retiré.",
+    "optional_hint": "Facultatif : cet habitant n'est pas compté.",
+    "no_inhabitant": "Ce bac n'a pas encore d'habitant.",
+    "none": "Aucun"
+  },
+  "actions": {
+    "edit": "Modifier la fiche",
+    "delete": "Supprimer",
+    "delete_title": "Supprimer cet habitant ?",
+    "delete_description": "« {name} » sera supprimé définitivement.",
+    "delete_submit": "Supprimer"
+  },
+  "notifications": {
+    "created": "Habitant ajouté.",
+    "updated": "Fiche modifiée.",
+    "deleted": "Habitant supprimé."
+  },
+  "former_group": "Anciens habitants"
+}

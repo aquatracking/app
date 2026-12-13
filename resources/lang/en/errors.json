@@ -32,5 +32,18 @@
   "E_DEVICE_DISABLED": "This sensor is disabled: re-enable it to get a new token.",
   "E_RECURRING_TASK_NOT_FOUND": "This task no longer exists.",
   "E_PLANNED_ENTRY_NOT_FOUND": "This planned entry no longer exists.",
-  "E_ROUTINE_CATEGORY": "Choose a task or a planned entry of the category of the entry."
+  "E_ROUTINE_CATEGORY": "Choose a task or a planned entry of the category of the entry.",
+  "E_ROUTINE_INHABITANT": "This task or planned entry is about another inhabitant.",
+  "E_INHABITANT_NOT_FOUND": "Choose an inhabitant of this tank: this one no longer exists.",
+  "E_INHABITANT_NAME_TAKEN": "Another inhabitant of this tank already has this name: give it a name to tell them apart",
+  "E_INHABITANT_BIRTH_FLORA": "A plant is not born: record its cuttings with a count",
+  "E_INHABITANT_QUANTITY_REQUIRED": "Enter the count: this inhabitant is counted",
+  "E_POPULATION_NEGATIVE": "{count, plural, =0 {There are no individuals at that time} one {There is only # individual at that time} other {There are only # individuals at that time}}",
+  "E_POPULATION_NEGATIVE_LATER": "The count would become negative on {date}",
+  "E_POPULATION_EMPTY": "This inhabitant has no individuals left at that time",
+  "E_POPULATION_EMPTY_LATER": "The entry of {date} would have no individuals left",
+  "E_POPULATION_FIRST_WITHOUT_QUANTITY": "The oldest entry of an inhabitant must have a count",
+  "E_INHABITANT_UNCOUNTED_ENTRIES": "Some entries have no count: complete them before counting this inhabitant",
+  "E_INHABITANT_HAS_ENTRIES": "Delete its log entries first.",
+  "E_INHABITANT_DESIGNATED": "A task or a planned entry is about this inhabitant."
 }

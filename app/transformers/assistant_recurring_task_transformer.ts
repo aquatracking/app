@@ -19,7 +19,8 @@ export function assistantMark(mark: DueMark | null) {
 
 /**
  * A recurring task as sent to an assistant (docs/features/15-routine.md,
- * "Assistants"): its template, its instructions, its title, its recurrence and its
+ * "Assistants"): its template, with the displayed name of its inhabitant
+ * (docs/features/17-population.md), its instructions, its title, its recurrence and its
  * summary, its dates and whether it has ended, the instant of its last
  * linked entry, its due date ("YYYY-MM-DD" in the time zone of the user)
  * and its mark, none on an archived vivarium.
@@ -45,6 +46,9 @@ export default class AssistantRecurringTaskTransformer extends BaseTransformer<T
         task,
         LOG_FIELDS.filter((field) => field in own)
       ),
+      ...(task.category === 'inhabitants' && {
+        inhabitantName: task.inhabitant?.displayName ?? null,
+      }),
       comment: task.comment,
       instructions: task.instructions,
       title,

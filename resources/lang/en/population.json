@@ -1,0 +1,85 @@
+{
+  "title": "Population",
+  "description": "{count, plural, =0 {No inhabitants} one {# inhabitant} other {# inhabitants}}",
+  "new": "New inhabitant",
+  "kinds": {
+    "fauna": "Fauna",
+    "flora": "Flora"
+  },
+  "movements": {
+    "arrival": "Arrival",
+    "birth": "Birth",
+    "death": "Death",
+    "removal": "Removal",
+    "census": "Count"
+  },
+  "first_movements": {
+    "arrival": "Added to the tank",
+    "birth": "Born in the tank",
+    "census": "Was there before being recorded"
+  },
+  "already_present": "Already present",
+  "not_counted": "Not counted",
+  "estimate": "≈ {count}",
+  "all": "all",
+  "difference": "difference {difference}",
+  "currently": "Currently: {count}",
+  "since": "Since {date}",
+  "left_on": "Left on {date}",
+  "no_entries": "No entries",
+  "former": "Former inhabitants ({count})",
+  "individuals": "{count, plural, one {individual} other {individuals}} · since {date}",
+  "former_since": "Former inhabitant · left on {date}",
+  "former_without_entries": "Former inhabitant · no entries",
+  "empty": {
+    "title": "No inhabitants",
+    "description": "Record here the inhabitants of the tank, fauna and flora: one inhabitant per species, or an individual you name. Their count follows the arrivals, births, deaths and removals of the log.",
+    "only_former": "No inhabitants for now"
+  },
+  "planned": "Planned",
+  "entries": {
+    "title": "Entries",
+    "count_after": "Count after the entry"
+  },
+  "form": {
+    "species": "Species",
+    "scientific_name": "Scientific name",
+    "name": "Name",
+    "name_hint": "For an individual (“Rex”) or to tell two groups of one species apart.",
+    "kind": "Fauna or flora",
+    "kind_hint": "Cannot change after creation",
+    "counted": "Count each individual",
+    "counted_hint": "Uncheck for a colony or plants: the count will be an estimate.",
+    "how": "How did it arrive?",
+    "quantity": "Count",
+    "occurred_at": "Date and time",
+    "comment": "Comment",
+    "optional": "optional",
+    "submit": "Save",
+    "cancel": "Cancel"
+  },
+  "entry_form": {
+    "inhabitant": "Inhabitant",
+    "choose_inhabitant": "Choose an inhabitant",
+    "movement": "Movement",
+    "quantity": "Count",
+    "option": "{name} · {count}",
+    "removal_hint": "Without a count, the whole group is removed.",
+    "optional_hint": "Optional: this inhabitant is not counted.",
+    "no_inhabitant": "This tank has no inhabitants yet.",
+    "none": "None"
+  },
+  "actions": {
+    "edit": "Edit card",
+    "delete": "Delete",
+    "delete_title": "Delete this inhabitant?",
+    "delete_description": "“{name}” will be deleted permanently.",
+    "delete_submit": "Delete"
+  },
+  "notifications": {
+    "created": "Inhabitant added.",
+    "updated": "Card edited.",
+    "deleted": "Inhabitant deleted."
+  },
+  "former_group": "Former inhabitants"
+}

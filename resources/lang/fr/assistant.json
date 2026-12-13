@@ -18,6 +18,8 @@
     "planned_entry_not_found": "Prévision introuvable.",
     "routine_category": "La catégorie ne change pas : créez une autre tâche ou une autre prévision.",
     "agenda_past": "La période ne peut pas commencer avant aujourd'hui : le passé est dans le journal (list_log_entries).",
-    "agenda_too_long": "La période ne peut pas dépasser {days} jours."
+    "agenda_too_long": "La période ne peut pas dépasser {days} jours.",
+    "inhabitant_not_found": "Habitant introuvable.",
+    "inhabitant_fixed": "L'habitant d'une entrée ne change pas : l'entrée se supprime dans l'application et se saisit de nouveau."
   }
 }

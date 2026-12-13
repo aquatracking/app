@@ -100,6 +100,13 @@ export interface ApiDefinition {
     update: typeof routes['log_entries.update']
     destroy: typeof routes['log_entries.destroy']
   }
+  inhabitants: {
+    index: typeof routes['inhabitants.index']
+    store: typeof routes['inhabitants.store']
+    show: typeof routes['inhabitants.show']
+    update: typeof routes['inhabitants.update']
+    destroy: typeof routes['inhabitants.destroy']
+  }
   todo: {
     index: typeof routes['todo.index']
   }

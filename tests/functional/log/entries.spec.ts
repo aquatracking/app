@@ -110,10 +110,18 @@ test.group('Log entries: creation and validation', (group) => {
       user
     )
     const tracked = await app.container.make(TrackedMeasureService)
-    const withWater = ['water_change', 'top_off', 'product', 'maintenance', 'pruning', 'note']
+    const withWater = [
+      'water_change',
+      'top_off',
+      'product',
+      'maintenance',
+      'pruning',
+      'note',
+      'inhabitants',
+    ]
 
     for (const [vivarium, expected] of [
-      [dry, ['product', 'maintenance', 'pruning', 'note']],
+      [dry, ['product', 'maintenance', 'pruning', 'note', 'inhabitants']],
       [aquarium, withWater],
       [paludarium, withWater],
     ] as const) {

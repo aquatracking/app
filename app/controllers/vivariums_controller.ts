@@ -7,6 +7,7 @@ import { VivariumService } from '#services/vivarium_service'
 import { ReadingService } from '#services/reading_service'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
 import { LogEntryService } from '#services/log_entry_service'
+import { InhabitantService } from '#services/inhabitant_service'
 import { AgendaService } from '#services/agenda_service'
 import { logFormProps } from '#helpers/log_form_props'
 import TileTransformer from '#transformers/tile_transformer'
@@ -30,7 +31,8 @@ export default class VivariumsController {
     protected vivariumService: VivariumService,
     protected trackedMeasureService: TrackedMeasureService,
     protected logEntryService: LogEntryService,
-    protected agendaService: AgendaService
+    protected agendaService: AgendaService,
+    protected inhabitantService: InhabitantService
   ) {}
 
   /**
@@ -134,7 +136,11 @@ export default class VivariumsController {
         ),
       ...logFormProps(
         { inertia, i18n },
-        { log: this.logEntryService, agenda: this.agendaService },
+        {
+          log: this.logEntryService,
+          agenda: this.agendaService,
+          inhabitants: this.inhabitantService,
+        },
         user,
         vivarium
       ),

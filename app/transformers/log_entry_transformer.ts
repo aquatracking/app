@@ -5,8 +5,30 @@ import type Vivarium from '#models/vivarium'
 import { BaseTransformer } from '@adonisjs/core/transformers'
 
 /**
- * An entry of the log on the log page (docs/features/13-log.md). "author"
- * must be preloaded.
+ * What an "inhabitants" entry shows of the number of its inhabitant
+ * (docs/features/17-population.md): the number after it, and the
+ * difference of a count of a counted inhabitant with the number before
+ * it, with its sign; none without entry before it, nor when it is 0.
+ * "inhabitant" must be preloaded, and the counts read by
+ * InhabitantService ("$extras").
+ */
+export function populationOf(entry: LogEntry) {
+  const after = entry.$extras.count_after
+  if (!entry.inhabitantId || after === undefined || after === null) {
+    return { countAfter: null, difference: null }
+  }
+  const before = entry.$extras.count_before
+  const difference =
+    entry.movement === 'census' && entry.inhabitant?.counted && before !== null
+      ? Number(after) - Number(before)
+      : 0
+  return { countAfter: Number(after), difference: difference === 0 ? null : difference }
+}
+
+/**
+ * An entry of the log on the log page (docs/features/13-log.md) and on
+ * the page of an inhabitant (docs/features/17-population.md). "author"
+ * and "inhabitant" must be preloaded.
  */
 export default class LogEntryTransformer extends BaseTransformer<LogEntry> {
   /**
@@ -33,6 +55,8 @@ export default class LogEntryTransformer extends BaseTransformer<LogEntry> {
    * the recurring task it completes (docs/features/15-routine.md). "author" is null
    * when it is not shown: on a vivarium without member, the entries of the
    * viewer. Its name is null once the account is deleted.
+   * "inhabitant", "countAfter" and "difference": those of an
+   * "inhabitants" entry, null otherwise (populationOf).
    */
   toObject() {
     const { authorId, occurredAt } = this.resource
@@ -48,7 +72,14 @@ export default class LogEntryTransformer extends BaseTransformer<LogEntry> {
         'task',
         'comment',
         'recurringTaskId',
+        'inhabitantId',
+        'movement',
+        'quantity',
       ]),
+      inhabitant: this.resource.inhabitant
+        ? { id: this.resource.inhabitant.id, displayName: this.resource.inhabitant.displayName }
+        : null,
+      ...populationOf(this.resource),
       occurredAt: iso(occurredAt),
       localOccurredAt: occurredAt.setZone(this.viewer.timezone).toFormat("yyyy-MM-dd'T'HH:mm"),
       waterChangePercent: this.resource.waterChangePercent(this.vivarium.volumeLiters),

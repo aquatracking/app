@@ -4,13 +4,17 @@ import type Vivarium from '#models/vivarium'
 import { assistantInstant } from '#mcp/context'
 import { BaseTransformer } from '@adonisjs/core/transformers'
 import { LOG_FIELDS, findLogCategory } from '#catalog/log_categories'
+import { populationOf } from '#transformers/log_entry_transformer'
 
 /**
  * An entry of the log as sent to an assistant (docs/features/13-log.md):
  * its id, its category, its instant in UTC and in local time, the fields
  * of its category, the share of a water change when it can be computed,
  * its comment and the name of its author, always, null once their account
- * is deleted. "author" must be preloaded.
+ * is deleted. "author" must be preloaded. An "inhabitants" entry also has
+ * the displayed name of its inhabitant, the number after it and the
+ * difference of a count (docs/features/17-population.md): "inhabitant"
+ * must be preloaded, and the counts read by InhabitantService.
  */
 export default class AssistantLogEntryTransformer extends BaseTransformer<LogEntry> {
   constructor(
@@ -35,6 +39,10 @@ export default class AssistantLogEntryTransformer extends BaseTransformer<LogEnt
         LOG_FIELDS.filter((field) => field in own)
       ),
       ...(percent === null ? {} : { waterChangePercent: percent }),
+      ...(category === 'inhabitants' && {
+        inhabitantName: this.resource.inhabitant?.displayName ?? null,
+        ...populationOf(this.resource),
+      }),
       comment: this.resource.comment,
       authorName: this.resource.author?.displayName ?? null,
     }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue'
-import { router } from '@inertiajs/vue3'
+import { router, usePage } from '@inertiajs/vue3'
 import { Form } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Input } from '~/components/ui/input'
@@ -10,6 +10,8 @@ import { Textarea } from '~/components/ui/textarea'
 import { useI18n } from '~/composables/use_i18n'
 import { useLog } from '~/composables/use_log'
 import SuggestionInput from '~/components/suggestion_input.vue'
+import InhabitantFields from '~/components/inhabitants/inhabitant_fields.vue'
+import type { InhabitantOption } from '~/composables/use_population'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { type RoutineReturn, returnQs, useRoutine } from '~/composables/use_routine'
@@ -81,6 +83,7 @@ const props = defineProps<{
 }>()
 const open = defineModel<boolean>('open', { default: false })
 
+const page = usePage<{ inhabitantOptions?: InhabitantOption[] }>()
 const { t } = useI18n()
 const { categoryLabel, inputQuantity, unitLabel } = useLog()
 const { weekdayName, recurrenceSummary } = useRoutine()
@@ -101,6 +104,9 @@ const defaults = () => ({
   dose: '',
   doseUnit: '',
   task: '',
+  inhabitantId: '',
+  movement: '',
+  quantity: '',
   comment: '',
   instructions: '',
   when: 'once' as 'once' | 'regularly',
@@ -153,6 +159,9 @@ watch(
       dose: inputQuantity(template.dose),
       doseUnit: template.doseUnit ?? '',
       task: template.task ?? '',
+      inhabitantId: template.inhabitantId ?? '',
+      movement: template.movement ?? '',
+      quantity: template.quantity === null ? '' : String(template.quantity),
       comment: template.comment ?? '',
       instructions: template.instructions ?? '',
     })
@@ -205,12 +214,15 @@ const has = (field: string) => category.value !== undefined && field in category
 
 /**
  * Changing the vivarium keeps the fields, and empties a category that
- * does not apply to the new one.
+ * does not apply to the new one, and the inhabitant of the previous one
+ * (docs/features/17-population.md).
  */
 watch(
   () => form.vivariumId,
   () => {
     if (form.category && !category.value) form.category = ''
+    const inhabitant = page.props.inhabitantOptions?.find(({ id }) => id === form.inhabitantId)
+    if (inhabitant && inhabitant.vivariumId !== form.vivariumId) form.inhabitantId = ''
   }
 )
 
@@ -354,6 +366,15 @@ watch(
           <input type="hidden" name="category" :value="form.category" />
 
           <template v-if="category">
+            <InhabitantFields
+              v-if="has('inhabitantId')"
+              v-model:inhabitant-id="form.inhabitantId"
+              v-model:movement="form.movement"
+              v-model:quantity="form.quantity"
+              :vivarium-id="form.vivariumId"
+              template
+              :errors="formErrors"
+            />
             <Field v-if="has('volumeLiters')" :data-invalid="!!formErrors.volumeLiters">
               <FieldLabel for="plan-volume">
                 {{

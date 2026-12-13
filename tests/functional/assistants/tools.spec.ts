@@ -11,6 +11,7 @@ import { callTool, connectApp, listTools } from '#tests/helpers/assistants'
 import { measuresOf, storeMeasures, vivariumTracking } from '#tests/helpers/measures'
 
 const ALL_TOOLS = [
+  'create_inhabitant',
   'create_log_entry',
   'create_planned_entry',
   'create_reading',
@@ -18,6 +19,7 @@ const ALL_TOOLS = [
   'get_series',
   'get_vivarium',
   'list_agenda',
+  'list_inhabitants',
   'list_log_entries',
   'list_log_suggestions',
   'list_planned_entries',
@@ -25,6 +27,7 @@ const ALL_TOOLS = [
   'list_recurring_tasks',
   'list_vivariums',
   'set_target_range',
+  'update_inhabitant',
   'update_log_entry',
   'update_planned_entry',
   'update_reading',
@@ -46,6 +49,7 @@ test.group('Assistants: tools', (group) => {
       'get_series',
       'get_vivarium',
       'list_agenda',
+      'list_inhabitants',
       'list_log_entries',
       'list_log_suggestions',
       'list_planned_entries',

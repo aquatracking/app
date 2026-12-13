@@ -5,6 +5,7 @@ import type { McpServer } from '@modelcontextprotocol/server'
 import type { AssistantContext } from '#mcp/context'
 import { findVivarium, runTool } from '#mcp/tool'
 import { reuseNames } from '#mcp/tools/log_entry_input'
+import { checkInhabitantId } from '#mcp/tools/inhabitant_input'
 import { RoutineService } from '#services/routine_service'
 import {
   assistantPlannedEntry,
@@ -50,6 +51,7 @@ export function registerUpdatePlannedEntry(server: McpServer, context: Assistant
     ({ vivariumId, plannedEntryId, dueOn, ...changes }) =>
       runTool(context, 'update_planned_entry', async () => {
         const vivarium = await findVivarium(context, vivariumId, 'record')
+        checkInhabitantId(context, changes.inhabitantId)
         const entry = await findPlannedEntry(context, vivarium, plannedEntryId)
         checkChanges(context, { ...changes, dueOn }, entry.category)
         const data = await validatePlannedEntry(

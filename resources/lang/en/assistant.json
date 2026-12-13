@@ -18,6 +18,8 @@
     "planned_entry_not_found": "Planned entry not found.",
     "routine_category": "The category cannot change: create another task or planned entry.",
     "agenda_past": "The period cannot start before today: the past is in the log (list_log_entries).",
-    "agenda_too_long": "The period cannot last more than {days} days."
+    "agenda_too_long": "The period cannot last more than {days} days.",
+    "inhabitant_not_found": "Inhabitant not found.",
+    "inhabitant_fixed": "The inhabitant of an entry does not change: the entry is deleted in the app and entered again."
   }
 }

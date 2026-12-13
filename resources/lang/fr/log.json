@@ -11,7 +11,8 @@
     "product": "Ajout de produit",
     "maintenance": "Entretien",
     "pruning": "Taille",
-    "note": "Note"
+    "note": "Note",
+    "inhabitants": "Habitants"
   },
   "units": {
     "ml": "mL",

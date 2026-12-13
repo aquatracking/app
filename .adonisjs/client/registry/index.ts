@@ -356,6 +356,36 @@ const routes = {
     tokens: [[0,"vivariums"],[1,"id"],[0,"log"],[1,"entryId"]],
     types: placeholder as Registry['log_entries.destroy']['types'],
   },
+  'inhabitants.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/vivariums/:id/population',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"population"]],
+    types: placeholder as Registry['inhabitants.index']['types'],
+  },
+  'inhabitants.store': {
+    methods: ["POST"],
+    pattern: '/vivariums/:id/population',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"population"]],
+    types: placeholder as Registry['inhabitants.store']['types'],
+  },
+  'inhabitants.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/vivariums/:id/population/:inhabitantId',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"population"],[1,"inhabitantId"]],
+    types: placeholder as Registry['inhabitants.show']['types'],
+  },
+  'inhabitants.update': {
+    methods: ["PUT"],
+    pattern: '/vivariums/:id/population/:inhabitantId',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"population"],[1,"inhabitantId"]],
+    types: placeholder as Registry['inhabitants.update']['types'],
+  },
+  'inhabitants.destroy': {
+    methods: ["DELETE"],
+    pattern: '/vivariums/:id/population/:inhabitantId',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"population"],[1,"inhabitantId"]],
+    types: placeholder as Registry['inhabitants.destroy']['types'],
+  },
   'todo.index': {
     methods: ["GET","HEAD"],
     pattern: '/vivariums/:id/todo',

@@ -2,7 +2,10 @@ import { DateTime } from 'luxon'
 import { compose } from '@adonisjs/core/helpers'
 import { RecurringTaskSchema } from '#database/schema'
 import { withUuidV7 } from '#models/mixins/with_uuid_v7'
-import type { DoseUnit, LogCategory } from '#catalog/log_categories'
+import Inhabitant from '#models/inhabitant'
+import { belongsTo } from '@adonisjs/lucid/orm'
+import type { BelongsTo } from '@adonisjs/lucid/types/relations'
+import type { DoseUnit, LogCategory, Movement } from '#catalog/log_categories'
 
 /**
  * Forms of a recurrence (docs/features/15-routine.md, ADR 0013), mirrored
@@ -276,6 +279,15 @@ export function taskStateOf(
 export default class RecurringTask extends compose(RecurringTaskSchema, withUuidV7) {
   declare category: LogCategory
   declare doseUnit: DoseUnit | null
+  declare movement: Movement | null
+
+  /**
+   * The inhabitant of a template of the "inhabitants" category, if it
+   * names one (docs/features/17-population.md).
+   */
+  @belongsTo(() => Inhabitant)
+  declare inhabitant: BelongsTo<typeof Inhabitant>
+
   declare frequency: Frequency
 
   get recurrence(): Recurrence {

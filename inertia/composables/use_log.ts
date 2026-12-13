@@ -5,6 +5,7 @@ import {
   FlaskConical,
   GlassWater,
   Scissors,
+  Shrimp,
   StickyNote,
   TestTubeDiagonal,
   Wrench,
@@ -30,6 +31,7 @@ export const LOG_ICONS: Record<string, Component> = {
   maintenance: Wrench,
   pruning: Scissors,
   note: StickyNote,
+  inhabitants: Shrimp,
 }
 
 /**
@@ -58,6 +60,12 @@ export interface LogEntryDraft {
   dose: string
   doseUnit: string
   task: string
+  /**
+   * Fields of an "inhabitants" entry (docs/features/17-population.md).
+   */
+  inhabitantId: string
+  movement: string
+  quantity: string
   comment: string
   /**
    * Dose and unit the choice of a product pre-filled, empty when none.
@@ -127,6 +135,10 @@ export function useLog() {
       dose: inputQuantity(entry?.dose ?? null),
       doseUnit: entry?.doseUnit ?? '',
       task: entry?.task ?? '',
+      inhabitantId: entry?.inhabitantId ?? '',
+      movement: entry?.movement ?? '',
+      quantity:
+        entry?.quantity === null || entry?.quantity === undefined ? '' : String(entry.quantity),
       comment: entry?.comment ?? '',
       prefilled: { dose: '', doseUnit: '' },
     }

@@ -63,7 +63,12 @@
       "recurrence.noDate": "Aucune date de la récurrence ne tombe dans cette période",
       "recurringTask.category": "La catégorie d'une tâche récurrente ne se change pas",
       "plannedEntry.edited": "Une entrée prévue se réalise en créant une entrée",
-      "plannedEntry.withTask": "Choisissez une tâche ou une entrée prévue, pas les deux"
+      "plannedEntry.withTask": "Choisissez une tâche ou une entrée prévue, pas les deux",
+      "quantity.withoutMovement": "Choisissez d'abord un mouvement",
+      "logCategory.inhabitants": "Une entrée « Habitants » ne change pas de catégorie, ni une autre entrée vers « Habitants »",
+      "inhabitant.fixed": "L'habitant d'une entrée ne change pas : supprimez-la et saisissez-la de nouveau",
+      "inhabitant.kindFixed": "Faune ou flore ne se change plus après la création",
+      "movement.flora": "Une plante ne naît pas : notez ses boutures par un comptage"
     }
   }
 }

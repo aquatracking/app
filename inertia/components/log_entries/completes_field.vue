@@ -40,10 +40,13 @@ const props = defineProps<{
   entry?: Data.LogEntry
   fixed?: Completion
   /**
-   * What is entered: the product and the task.
+   * What is entered: the product, the task, the inhabitant and the
+   * movement.
    */
   productName: string
   task: string
+  inhabitantId?: string
+  movement?: string
   errors: Record<string, string | undefined>
 }>()
 
@@ -95,6 +98,8 @@ const preselected = computed((): Completion | null =>
         })),
         task: props.task,
         productName: props.productName,
+        inhabitantId: props.inhabitantId,
+        movement: props.movement,
       })
 )
 

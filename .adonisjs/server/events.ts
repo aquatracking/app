@@ -6,6 +6,9 @@
 import DeviceMeasureDeleted from '#events/device_measure_deleted'
 import DeviceMeasuresPurged from '#events/device_measures_purged'
 import DeviceMeasuresReceived from '#events/device_measures_received'
+import InhabitantCreated from '#events/inhabitant_created'
+import InhabitantDeleted from '#events/inhabitant_deleted'
+import InhabitantUpdated from '#events/inhabitant_updated'
 import LogEntryCorrected from '#events/log_entry_corrected'
 import LogEntryDeleted from '#events/log_entry_deleted'
 import LogEntryRecorded from '#events/log_entry_recorded'
@@ -23,6 +26,9 @@ export const events = {
   DeviceMeasureDeleted: DeviceMeasureDeleted,
   DeviceMeasuresPurged: DeviceMeasuresPurged,
   DeviceMeasuresReceived: DeviceMeasuresReceived,
+  InhabitantCreated: InhabitantCreated,
+  InhabitantDeleted: InhabitantDeleted,
+  InhabitantUpdated: InhabitantUpdated,
   LogEntryCorrected: LogEntryCorrected,
   LogEntryDeleted: LogEntryDeleted,
   LogEntryRecorded: LogEntryRecorded,

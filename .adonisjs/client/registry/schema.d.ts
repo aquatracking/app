@@ -762,6 +762,71 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['destroy']>>>
     }
   }
+  'inhabitants.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/vivariums/:id/population'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['index']>>>
+    }
+  }
+  'inhabitants.store': {
+    methods: ["POST"]
+    pattern: '/vivariums/:id/population'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/inhabitant').createInhabitantValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/inhabitant').createInhabitantValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'inhabitants.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/vivariums/:id/population/:inhabitantId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; inhabitantId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['show']>>>
+    }
+  }
+  'inhabitants.update': {
+    methods: ["PUT"]
+    pattern: '/vivariums/:id/population/:inhabitantId'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/inhabitant').updateInhabitantValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; inhabitantId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/inhabitant').updateInhabitantValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'inhabitants.destroy': {
+    methods: ["DELETE"]
+    pattern: '/vivariums/:id/population/:inhabitantId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; inhabitantId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['destroy']>>>
+    }
+  }
   'todo.index': {
     methods: ["GET","HEAD"]
     pattern: '/vivariums/:id/todo'

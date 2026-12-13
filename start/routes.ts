@@ -182,6 +182,21 @@ router
           .where('entryId', router.matchers.uuid())
 
         /**
+         * Population (docs/features/17-population.md): the inhabitants and
+         * the page of each, "?page=" for its entries.
+         */
+        router.get('/population', [controllers.Inhabitants, 'index'])
+        router.post('/population', [controllers.Inhabitants, 'store'])
+        router
+          .group(() => {
+            router.get('/', [controllers.Inhabitants, 'show'])
+            router.put('/', [controllers.Inhabitants, 'update'])
+            router.delete('/', [controllers.Inhabitants, 'destroy'])
+          })
+          .prefix('/population/:inhabitantId')
+          .where('inhabitantId', router.matchers.uuid())
+
+        /**
          * Routine and planned entries (docs/features/15-routine.md): the
          * "To do" page, "?tab=" among its tabs and "?slice=" for the next
          * 4 weeks of its agenda, the recurring tasks and the planned

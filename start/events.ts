@@ -33,7 +33,14 @@ const topics = {
     events.DeviceMeasureDeleted,
     events.DeviceMeasuresPurged,
   ],
-  log: [events.LogEntryRecorded, events.LogEntryCorrected, events.LogEntryDeleted],
+  log: [
+    events.LogEntryRecorded,
+    events.LogEntryCorrected,
+    events.LogEntryDeleted,
+    events.InhabitantCreated,
+    events.InhabitantUpdated,
+    events.InhabitantDeleted,
+  ],
   routine: [
     events.RecurringTaskCreated,
     events.RecurringTaskUpdated,
