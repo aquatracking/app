@@ -10,6 +10,7 @@ import { useI18n } from '~/composables/use_i18n'
 import { usePopulation } from '~/composables/use_population'
 import PageHeader from '~/components/page_header.vue'
 import InhabitantDialog from '~/components/inhabitants/inhabitant_dialog.vue'
+import PlannedSection from '~/components/inhabitants/planned_section.vue'
 import {
   Empty,
   EmptyContent,
@@ -24,14 +25,34 @@ defineOptions({ layout: AppLayout })
 /**
  * Population of a vivarium (docs/features/17-population.md): its current
  * inhabitants, fauna then flora, each a link to its page, then its former
- * inhabitants, folded. "New inhabitant" opens the window of the card and
- * of the first entry. Read-only on an archived vivarium.
+ * inhabitants, folded, under what is planned for them ("Planned"), which
+ * comes back here. "New inhabitant" opens the window of the card and of
+ * the first entry. Read-only on an archived vivarium.
  */
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forViewer']
   inhabitants: Data.Inhabitant[]
   formerInhabitants: Data.Inhabitant[]
   speciesSuggestions?: Data.SpeciesSuggestion[]
+  planned: Data.AgendaItem[]
+  today: string
+  recurrenceOptions: {
+    frequencies: string[]
+    maxIntervals: Record<string, number>
+    monthWeeks: number[]
+    weekdays: number[]
+  }
+  logCategories: Data.LogCategory[]
+  doseUnits: string[]
+  productSuggestions?: Data.LogProductSuggestion[]
+  taskSuggestions?: string[]
+  /**
+   * Options of the "Completes" and "Inhabitant" fields of the form of a
+   * log entry, read by it from the page.
+   */
+  recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
+  plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
+  inhabitantOptions: Data.Inhabitant.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()
@@ -70,6 +91,18 @@ const creating = ref(false)
         />
       </template>
     </PageHeader>
+
+    <PlannedSection
+      :items="props.planned"
+      :vivarium="props.vivarium"
+      :categories="props.logCategories"
+      :dose-units="props.doseUnits"
+      :recurrence-options="props.recurrenceOptions"
+      :today="props.today"
+      :product-suggestions="props.productSuggestions"
+      :task-suggestions="props.taskSuggestions"
+      :return-to="{ from: 'population' }"
+    />
 
     <Empty
       v-if="props.inhabitants.length === 0 && props.formerInhabitants.length === 0"

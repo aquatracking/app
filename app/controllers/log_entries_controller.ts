@@ -1,7 +1,11 @@
 import { inject } from '@adonisjs/core'
 import Vivarium from '#models/vivarium'
 import { logQs } from '#helpers/log_qs'
-import { redirectToRoutine } from '#helpers/routine_return'
+import {
+  redirectToInhabitant,
+  redirectToPopulation,
+  redirectToRoutine,
+} from '#helpers/routine_return'
 import { errors as lucidErrors } from '@adonisjs/lucid'
 import type { HttpContext } from '@adonisjs/core/http'
 import VivariumPolicy from '#policies/vivarium_policy'
@@ -14,7 +18,6 @@ import { AgendaService } from '#services/agenda_service'
 import LogEntryTransformer from '#transformers/log_entry_transformer'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import type LogEntry from '#models/log_entry'
-import { UUID } from '#mcp/tool'
 
 /**
  * Log of a vivarium (docs/features/13-log.md): its entries by local day,
@@ -95,8 +98,9 @@ export default class LogEntriesController {
    * page of the log when it was created from there ("from=log"), with its
    * filter if the entry is of that category, or to the "To do" page or
    * the global agenda ("from=todo", "from=agenda",
-   * docs/features/15-routine.md), or to the page of an inhabitant
-   * ("from=inhabitant", docs/features/17-population.md).
+   * docs/features/15-routine.md), or to the population or the page of
+   * an inhabitant ("from=population", "from=inhabitant",
+   * docs/features/17-population.md).
    */
   async store({ params, auth, bouncer, request, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
@@ -111,7 +115,7 @@ export default class LogEntriesController {
     session.notify('success', i18n.t('log.entry.created'))
     if (
       redirectToRoutine({ request, response }, vivarium) ||
-      this.redirectToInhabitant({ request, response }, vivarium, {})
+      redirectToPopulation({ request, response }, vivarium)
     ) {
       return
     }
@@ -152,7 +156,7 @@ export default class LogEntriesController {
     })
 
     session.notify('success', i18n.t('log.entry.updated'))
-    if (this.redirectToInhabitant({ request, response }, vivarium, logQs(request.qs()))) {
+    if (redirectToInhabitant({ request, response }, vivarium, logQs(request.qs()))) {
       return
     }
     return response
@@ -174,7 +178,7 @@ export default class LogEntriesController {
     await this.logEntryService.destroy(vivarium, entry)
 
     session.notify('success', i18n.t('log.entry.deleted'))
-    if (this.redirectToInhabitant({ request, response }, vivarium, logQs(request.qs()))) {
+    if (redirectToInhabitant({ request, response }, vivarium, logQs(request.qs()))) {
       return
     }
     return response
@@ -193,37 +197,6 @@ export default class LogEntriesController {
       throw new lucidErrors.E_ROW_NOT_FOUND()
     }
     return entry
-  }
-
-  /**
-   * Redirects to the page of the inhabitant a form was opened from
-   * ("from=inhabitant", its id as "inhabitant"), on the given page of its
-   * entries: a page past the last one goes on to the last one. "from"
-   * only takes this value, and "inhabitant" an id, never a URL. False
-   * otherwise.
-   */
-  private redirectToInhabitant(
-    { request, response }: Pick<HttpContext, 'request' | 'response'>,
-    vivarium: Vivarium,
-    qs: { page?: number }
-  ) {
-    const inhabitantId = request.input('inhabitant')
-    if (
-      request.input('from') !== 'inhabitant' ||
-      typeof inhabitantId !== 'string' ||
-      !UUID.test(inhabitantId)
-    ) {
-      return false
-    }
-    response
-      .redirect()
-      .withQs(false)
-      .toRoute(
-        'inhabitants.show',
-        { id: vivarium.id, inhabitantId },
-        { qs: qs.page ? { page: qs.page } : {} }
-      )
-    return true
   }
 
   private validationMeta(timezone: string, vivarium: Vivarium, entry?: LogEntry) {

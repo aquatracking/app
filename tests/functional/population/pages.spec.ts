@@ -3,6 +3,8 @@ import { test } from '@japa/runner'
 import type User from '#models/user'
 import type Vivarium from '#models/vivarium'
 import LogEntry from '#models/log_entry'
+import PlannedEntry from '#models/planned_entry'
+import RecurringTask from '#models/recurring_task'
 import db from '@adonisjs/lucid/services/db'
 import VivariumMember from '#models/vivarium_member'
 import type { ApiClient } from '@japa/api-client'
@@ -10,6 +12,7 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { renderedPage, textOf } from '#tests/helpers/responses'
 import { deleteEntry, postEntry, putEntry, reloadedProp, vivariumWithLog } from '#tests/helpers/log'
+import { plannedUrl, sendForm, storePlanned, storeTask, tasksUrl } from '#tests/helpers/routine'
 import {
   inhabitantProps,
   movementForm,
@@ -296,5 +299,221 @@ test.group('Population: pages', (group) => {
     assert.equal(await countQueries(client, user, page), pageWithOne)
     const { entries } = await inhabitantProps(client, user, vivarium, first)
     assert.lengthOf(entries, 50)
+  })
+})
+
+/**
+ * The "Planned" section of the population and of the page of an
+ * inhabitant (docs/features/17-population.md, "Prévu d'un habitant").
+ */
+test.group('Population: planned', (group) => {
+  group.each.setup(() => testUtils.db().withGlobalTransaction())
+
+  /**
+   * A local date ("YYYY-MM-DD") some days from today.
+   */
+  const inDays = (days: number) => DateTime.utc().plus({ days }).toISODate()!
+
+  /**
+   * Every month from today: a recurrence does not start in the past, and
+   * its next due date is within a month.
+   */
+  const MONTHLY = {
+    frequency: 'month',
+    monthDay: 1,
+    startsOn: DateTime.utc().toISODate()!,
+  } as const
+
+  /**
+   * Neons with an arrival of 5 planned, a monthly count without
+   * inhabitant, a planned water change, an ended count and corydoras
+   * without anything planned.
+   */
+  async function tank() {
+    const { user, vivarium } = await vivariumWithLog()
+    const neons = await storeInhabitant(vivarium, { species: 'Neon tetra' })
+    await storeMovement(neons, '2026-01-10T18:00:00Z', 'arrival', 12)
+    const corydoras = await storeInhabitant(vivarium, { species: 'Corydoras' })
+    await storeMovement(corydoras, '2026-01-10T18:00:00Z', 'arrival', 6)
+    const arrival = await storePlanned(
+      vivarium,
+      {
+        category: 'inhabitants',
+        inhabitantId: neons.id,
+        movement: 'arrival',
+        quantity: 5,
+        comment: 'Ordered from the shop',
+      },
+      inDays(40)
+    )
+    await storeTask(vivarium, { category: 'inhabitants', movement: 'census' }, MONTHLY)
+    await storeTask(
+      vivarium,
+      { category: 'inhabitants', inhabitantId: corydoras.id, movement: 'census' },
+      { frequency: 'day', startsOn: '2026-01-01', endsOn: '2026-01-05' }
+    )
+    await storePlanned(vivarium, { category: 'water_change', volumeLiters: 15 }, inDays(2))
+    return { user, vivarium, neons, corydoras, arrival }
+  }
+
+  test('POP-40 the population shows the planned arrival and the count of its inhabitants, not the water change; the page of an inhabitant shows what names it, hidden when there is none', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium, neons, corydoras } = await tank()
+    await storePlanned(vivarium, {
+      category: 'inhabitants',
+      inhabitantId: neons.id,
+      movement: 'removal',
+    })
+
+    const population = await client.get(populationUrl(vivarium)).loginAs(user)
+    population.assertStatus(200)
+    assert.include(renderedPage(population), 'data-section="planned"')
+    const lines = renderedItems(population, 'data-line')
+    assert.lengthOf(lines, 3)
+    assert.match(lines[0], /^Count .*Every month.* Done/)
+    assert.match(lines[1], /^Arrival · Neon tetra · 5 .*Ordered from the shop/)
+    assert.include(lines[1], 'Done')
+    assert.match(lines[2], /^Removal · Neon tetra .*No date/)
+    assert.notInclude(textOf(renderedPage(population)), 'Water change')
+
+    const ofNeons = await client.get(populationUrl(vivarium, neons)).loginAs(user)
+    ofNeons.assertStatus(200)
+    const ofNeonsLines = renderedItems(ofNeons, 'data-line')
+    assert.lengthOf(ofNeonsLines, 2)
+    assert.match(ofNeonsLines[0], /^Arrival · Neon tetra · 5 /)
+    assert.match(ofNeonsLines[1], /^Removal · Neon tetra .*No date/)
+
+    const ofCorydoras = await client.get(populationUrl(vivarium, corydoras)).loginAs(user)
+    ofCorydoras.assertStatus(200)
+    assert.notInclude(renderedPage(ofCorydoras), 'data-section="planned"')
+    assert.notInclude(textOf(renderedPage(ofCorydoras)), 'Planned')
+  })
+
+  test('POP-41 "Done" on the planned arrival goes back to the page it was opened from with the updated number; an archived vivarium has neither "Done" nor menu; the queries do not depend on the number of lines', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium, neons, arrival } = await tank()
+
+    const fromNeons = await postEntry(
+      client,
+      user,
+      vivarium,
+      { ...movementForm(neons, 'arrival', 5), plannedEntryId: arrival.id },
+      { from: 'inhabitant', inhabitant: neons.id }
+    )
+    fromNeons.assertHeader('location', populationUrl(vivarium, neons))
+    assert.isNull(await PlannedEntry.find(arrival.id))
+    assert.deepEqual(await movementsOf(neons), [
+      '2026-01-10T18:00:00Z arrival 12',
+      '2026-01-20T18:00:00Z arrival 5',
+    ])
+    const page = await client.get(populationUrl(vivarium, neons)).loginAs(user)
+    assert.include(renderedItems(page, 'data-count', 'span'), '17')
+    assert.notInclude(renderedPage(page), 'data-section="planned"')
+
+    const again = await storePlanned(vivarium, {
+      category: 'inhabitants',
+      inhabitantId: neons.id,
+      movement: 'arrival',
+      quantity: 3,
+    })
+    const fromPopulation = await postEntry(
+      client,
+      user,
+      vivarium,
+      { ...movementForm(neons, 'arrival', 3, '2026-01-21T18:00'), plannedEntryId: again.id },
+      { from: 'population' }
+    )
+    fromPopulation.assertHeader('location', populationUrl(vivarium))
+    const { inhabitants } = await populationProps(client, user, vivarium)
+    assert.equal(inhabitants.find(({ id }) => id === neons.id)!.count, 20)
+
+    const dropped = await storePlanned(vivarium, {
+      category: 'inhabitants',
+      inhabitantId: neons.id,
+      movement: 'death',
+    })
+    const drop = await sendForm(
+      client,
+      user,
+      'delete',
+      `${plannedUrl(vivarium, dropped)}?from=inhabitant&inhabitant=${neons.id}`
+    )
+    drop.assertHeader('location', populationUrl(vivarium, neons))
+    const count = await RecurringTask.query()
+      .where('vivarium_id', vivarium.id)
+      .whereNull('inhabitant_id')
+      .firstOrFail()
+    const edited = await sendForm(
+      client,
+      user,
+      'put',
+      `${tasksUrl(vivarium, count)}?from=population`,
+      { category: 'inhabitants', movement: 'census', interval: 1, ...MONTHLY }
+    )
+    edited.assertHeader('location', populationUrl(vivarium))
+
+    await storePlanned(vivarium, {
+      category: 'inhabitants',
+      inhabitantId: neons.id,
+      movement: 'removal',
+    })
+    vivarium.archivedAt = DateTime.now()
+    await vivarium.save()
+    for (const url of [populationUrl(vivarium), populationUrl(vivarium, neons)]) {
+      const archived = await client.get(url).loginAs(user)
+      const html = renderedPage(archived)
+      assert.include(html, 'data-section="planned"')
+      assert.notInclude(html, 'data-done')
+      assert.notInclude(html, 'data-mark')
+      assert.notInclude(html, 'Actions of')
+    }
+  })
+
+  test('POP-41 the population runs the same number of queries with 1 and 10 tasks or planned entries', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const neons = await storeInhabitant(vivarium, { species: 'Neon tetra' })
+    const plan = (index: number) =>
+      Promise.all([
+        storeTask(
+          vivarium,
+          { category: 'inhabitants', inhabitantId: neons.id, movement: 'census' },
+          { ...MONTHLY, monthDay: index + 1 }
+        ),
+        storePlanned(
+          vivarium,
+          {
+            category: 'inhabitants',
+            inhabitantId: neons.id,
+            movement: 'arrival',
+            quantity: index + 1,
+          },
+          inDays(index + 1)
+        ),
+      ])
+    await plan(0)
+    const population = populationUrl(vivarium)
+    const page = populationUrl(vivarium, neons)
+    /**
+     * The first request also records the last activity of the user.
+     */
+    await countQueries(client, user, population)
+    const populationWithOne = await countQueries(client, user, population)
+    const pageWithOne = await countQueries(client, user, page)
+
+    for (let index = 1; index < 10; index++) {
+      await plan(index)
+    }
+
+    assert.equal(await countQueries(client, user, population), populationWithOne)
+    assert.equal(await countQueries(client, user, page), pageWithOne)
+    const props = await populationProps(client, user, vivarium)
+    assert.lengthOf((props as unknown as { planned: unknown[] }).planned, 20)
   })
 })

@@ -17,13 +17,14 @@ import LogEntryActions from '~/components/log_entries/log_entry_actions.vue'
 import EditLogEntryDialog from '~/components/log_entries/edit_log_entry_dialog.vue'
 import InhabitantDialog from '~/components/inhabitants/inhabitant_dialog.vue'
 import DeleteInhabitantDialog from '~/components/inhabitants/delete_inhabitant_dialog.vue'
+import PlannedSection from '~/components/inhabitants/planned_section.vue'
 
 defineOptions({ layout: AppLayout })
 
 /**
  * Page of an inhabitant (docs/features/17-population.md): its card, its
- * current number, and its entries from the most recent, 50 per page,
- * each with the number after it. "New entry" opens the window of a log
+ * current number, what is planned for it ("Planned"), and its entries
+ * from the most recent, 50 per page, each with the number after it. "New entry" opens the window of a log
  * entry on this inhabitant; its entries are edited and deleted with the
  * windows of the log, which come back here. Read-only on an archived
  * vivarium.
@@ -34,6 +35,14 @@ const props = defineProps<{
   entries: Data.LogEntry[]
   pagination: { currentPage: number; lastPage: number }
   canDelete: boolean
+  planned: Data.AgendaItem[]
+  today: string
+  recurrenceOptions: {
+    frequencies: string[]
+    maxIntervals: Record<string, number>
+    monthWeeks: number[]
+    weekdays: number[]
+  }
   logCategories: Data.LogCategory[]
   doseUnits: string[]
   productSuggestions?: Data.LogProductSuggestion[]
@@ -126,6 +135,18 @@ const status = computed(() => {
       }}</span>
       <span v-if="status" class="text-muted-foreground" data-status>{{ status }}</span>
     </div>
+
+    <PlannedSection
+      :items="props.planned"
+      :vivarium="props.vivarium"
+      :categories="props.logCategories"
+      :dose-units="props.doseUnits"
+      :recurrence-options="props.recurrenceOptions"
+      :today="props.today"
+      :product-suggestions="props.productSuggestions"
+      :task-suggestions="props.taskSuggestions"
+      :return-to="{ from: 'inhabitant', inhabitant: props.inhabitant.id }"
+    />
 
     <section v-if="props.entries.length > 0" class="flex flex-col gap-2">
       <h2 class="text-sm font-medium text-muted-foreground">

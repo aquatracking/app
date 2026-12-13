@@ -14,7 +14,8 @@ import RecurringTaskTransformer from '#transformers/recurring_task_transformer'
  * the instants of its last value and of its due date and the days until
  * it is stale, or the tracked measures of
  * a vivarium due on a day. A projection is shown without the
- * instructions of its task. Transformed here rather than by nesting
+ * instructions of its task. On an archived vivarium, a task or a planned
+ * entry has neither mark nor "Done". Transformed here rather than by nesting
  * transformers: the lines of a day would be deeper than transformers
  * resolve.
  */
@@ -22,7 +23,8 @@ export default class AgendaItemTransformer extends BaseTransformer<AgendaItem> {
   constructor(
     resource: AgendaItem,
     protected viewer: User,
-    protected i18n: I18n
+    protected i18n: I18n,
+    protected archived = false
   ) {
     super(resource)
   }
@@ -33,7 +35,7 @@ export default class AgendaItemTransformer extends BaseTransformer<AgendaItem> {
     switch (item.kind) {
       case 'recurring':
       case 'projection': {
-        const task = new RecurringTaskTransformer(item.view, this.i18n).toObject()
+        const task = new RecurringTaskTransformer(item.view, this.i18n, this.archived).toObject()
         return {
           kind: item.kind,
           vivarium,
@@ -48,7 +50,7 @@ export default class AgendaItemTransformer extends BaseTransformer<AgendaItem> {
           kind: item.kind,
           vivarium,
           task: null,
-          entry: new PlannedEntryTransformer(item.view).toObject(),
+          entry: new PlannedEntryTransformer(item.view, this.archived).toObject(),
           measure: null,
           codes: null,
         }

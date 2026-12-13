@@ -36,6 +36,7 @@
     "description": "Notez ici les habitants du bac, faune et flore : un habitant par espèce, ou un individu que vous nommez. Leur nombre suit les arrivées, naissances, morts et retraits du journal.",
     "only_former": "Aucun habitant pour l'instant"
   },
+  "planned": "Prévu",
   "entries": {
     "title": "Entrées",
     "count_after": "Nombre après l'entrée"

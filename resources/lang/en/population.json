@@ -36,6 +36,7 @@
     "description": "Record here the inhabitants of the tank, fauna and flora: one inhabitant per species, or an individual you name. Their count follows the arrivals, births, deaths and removals of the log.",
     "only_former": "No inhabitants for now"
   },
+  "planned": "Planned",
   "entries": {
     "title": "Entries",
     "count_after": "Count after the entry"
