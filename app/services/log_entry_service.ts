@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon'
+import { inject } from '@adonisjs/core'
 import type User from '#models/user'
 import LogEntry from '#models/log_entry'
 import type Vivarium from '#models/vivarium'
@@ -11,6 +12,9 @@ import RoutineLinkException from '#exceptions/routine_link_exception'
 import LogEntryRecorded from '#events/log_entry_recorded'
 import LogEntryCorrected from '#events/log_entry_corrected'
 import LogEntryDeleted from '#events/log_entry_deleted'
+import PopulationException from '#exceptions/population_exception'
+import { InhabitantService } from '#services/inhabitant_service'
+import { visibleVivariumIds } from '#helpers/visible_vivariums'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import { logCategoriesFor, type DoseUnit, type LogCategory } from '#catalog/log_categories'
 
@@ -51,8 +55,15 @@ export interface LogPage {
  * VivariumPolicy (an archived vivarium has no log change; each change
  * checks it again under lock, against a concurrent archiving) and
  * validates the data with "logEntryValidator".
+ *
+ * An entry of the "inhabitants" category is written under the lock of
+ * its inhabitant, then the rules of its number are checked on all its
+ * entries (docs/features/17-population.md, ADR 0015).
  */
+@inject()
 export class LogEntryService {
+  constructor(protected inhabitantService: InhabitantService) {}
+
   /**
    * A page of the log: the 20 most recent local days of the time zone
    * that have an entry, after those of the previous pages, with all their
@@ -60,8 +71,9 @@ export class LogEntryService {
    * between two pages. Filtered by category, the days that have an entry
    * of it; a category that is unknown or does not apply to the vivarium
    * lists nothing. Optionally limited to entries from "from" included to
-   * "to" excluded, starts of local days (the assistants). A constant
-   * number of queries.
+   * "to" excluded, starts of local days (the assistants). An
+   * "inhabitants" entry comes with its inhabitant and the number after
+   * it. A constant number of queries.
    */
   async list(
     vivarium: Vivarium,
@@ -130,6 +142,8 @@ export class LogEntryService {
       .orderBy('occurred_at', 'desc')
       .orderBy('id', 'desc')
       .preload('author')
+      .preload('inhabitant')
+    await this.inhabitantService.addCounts(entries)
 
     return { entries, currentPage: page, lastPage, totalDays }
   }
@@ -147,6 +161,17 @@ export class LogEntryService {
   }
 
   /**
+   * Loads the inhabitant of an "inhabitants" entry and the number after
+   * it, as the log lists it.
+   */
+  async withInhabitant(entry: LogEntry) {
+    if (entry.inhabitantId) {
+      await entry.load('inhabitant')
+      await this.inhabitantService.addCounts([entry])
+    }
+  }
+
+  /**
    * Creates an entry at its instant truncated to the minute, with the
    * user as its author. Nothing is unique: two entries may share an
    * instant and a category.
@@ -158,24 +183,39 @@ export class LogEntryService {
    *
    * @throws RoutineLinkException when the task or the planned entry is
    * not of the vivarium, not of the category of the entry, or no longer
-   * exists: nothing is created
+   * exists, or designates another inhabitant: nothing is created
+   * @throws PopulationException when the inhabitant is not one of the
+   * vivarium, or the entry breaks a rule of its number
    */
   async create(vivarium: Vivarium, author: User, data: LogEntryData) {
     const created = await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
-      const recurringTaskId = await this.linkedTask(trx, vivarium, data, data.recurringTaskId)
+      const task = data.recurringTaskId
+        ? await this.lockedTemplate(trx, RecurringTask, vivarium, data, data.recurringTaskId)
+        : null
       const planned = data.plannedEntryId
         ? await this.lockedTemplate(trx, PlannedEntry, vivarium, data, data.plannedEntryId)
         : null
+      const template = task ?? planned
+      if (template?.inhabitantId && template.inhabitantId !== data.inhabitantId) {
+        throw new RoutineLinkException(
+          task ? 'recurringTaskId' : 'plannedEntryId',
+          'E_ROUTINE_INHABITANT'
+        )
+      }
+      await this.lockInhabitant(trx, vivarium, data)
       const entry = await LogEntry.create(
         {
           vivariumId: vivarium.id,
           authorId: author.id,
           ...this.attributes(data),
-          recurringTaskId,
+          recurringTaskId: task?.id ?? null,
         },
         { client: trx }
       )
+      if (entry.inhabitantId) {
+        await this.inhabitantService.checkNumber(trx, entry.inhabitantId, entry)
+      }
       await planned?.delete()
       return entry
     })
@@ -194,6 +234,8 @@ export class LogEntryService {
    * since it was read: it is not created again
    * @throws RoutineLinkException when the given task is not one of the
    * vivarium in the category, or no longer exists
+   * @throws PopulationException when the entry breaks a rule of the
+   * number of its inhabitant, which does not change
    */
   async update(
     vivarium: Vivarium,
@@ -214,6 +256,7 @@ export class LogEntryService {
       if (linked === undefined && entry.recurringTaskId) {
         await RecurringTask.query({ client: trx }).where('id', entry.recurringTaskId).forShare()
       }
+      await this.lockInhabitant(trx, vivarium, data)
       const locked = await LogEntry.query({ client: trx })
         .where('vivarium_id', vivarium.id)
         .where('id', entry.id)
@@ -226,10 +269,46 @@ export class LogEntryService {
             ? locked.recurringTaskId
             : null
       await locked.merge({ ...this.attributes(data), recurringTaskId }).save()
+      if (locked.inhabitantId) {
+        await this.inhabitantService.checkNumber(trx, locked.inhabitantId, locked)
+      }
       return locked
     })
     await LogEntryCorrected.dispatch(vivarium)
     return updated
+  }
+
+  /**
+   * The inhabitant of an "inhabitants" entry, locked after the vivarium
+   * and the recurring task or the planned entry, before the entry
+   * (docs/data-model.md, "inhabitants"), and what its movement and its
+   * quantity owe to it: no birth for flora, and a quantity for a birth or
+   * a death of a counted inhabitant.
+   */
+  private async lockInhabitant(
+    trx: TransactionClientContract,
+    vivarium: Vivarium,
+    data: Pick<LogEntryData, 'inhabitantId' | 'movement' | 'quantity'>
+  ) {
+    if (!data.inhabitantId) {
+      return
+    }
+    const inhabitant = await this.inhabitantService.lockFor(
+      trx,
+      vivarium,
+      data.inhabitantId,
+      'noKeyUpdate'
+    )
+    if (data.movement === 'birth' && inhabitant.kind === 'flora') {
+      throw new PopulationException('movement', 'E_INHABITANT_BIRTH_FLORA')
+    }
+    if (
+      inhabitant.counted &&
+      (data.quantity === undefined || data.quantity === null) &&
+      (data.movement === 'birth' || data.movement === 'death')
+    ) {
+      throw new PopulationException('quantity', 'E_INHABITANT_QUANTITY_REQUIRED')
+    }
   }
 
   /**
@@ -283,16 +362,24 @@ export class LogEntryService {
    * Deletes the entry, and only it.
    *
    * @throws E_ROW_NOT_FOUND when it was already deleted
+   * @throws PopulationException, as a notification, when the entries of
+   * its inhabitant would break a rule of its number without it
    */
   async destroy(vivarium: Vivarium, entry: LogEntry) {
     await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
+      if (entry.inhabitantId) {
+        await this.inhabitantService.lockFor(trx, vivarium, entry.inhabitantId, 'noKeyUpdate')
+      }
       const deleted = await LogEntry.query({ client: trx })
         .where('vivarium_id', vivarium.id)
         .where('id', entry.id)
         .delete()
       if (Number(deleted[0]) === 0) {
         throw new lucidErrors.E_ROW_NOT_FOUND()
+      }
+      if (entry.inhabitantId) {
+        await this.inhabitantService.checkNumber(trx, entry.inhabitantId, 'deletion')
       }
     })
     await LogEntryDeleted.dispatch(vivarium)
@@ -325,7 +412,7 @@ export class LogEntryService {
     if (products.length === 0) {
       return []
     }
-    const visible = this.visibleVivariumIds(user)
+    const visible = visibleVivariumIds(user)
     const { rows } = await db.rawQuery<{
       rows: { key: string; here: boolean; dose: string; dose_unit: DoseUnit }[]
     }>(
@@ -389,20 +476,10 @@ export class LogEntryService {
       dose: data.dose ?? null,
       doseUnit: data.doseUnit ?? null,
       task: data.task ?? null,
+      inhabitantId: data.inhabitantId ?? null,
+      movement: data.movement ?? null,
+      quantity: data.quantity ?? null,
       comment: data.comment ?? null,
-    }
-  }
-
-  /**
-   * Ids of the vivariums the user owns or is a member of, archived
-   * included, as a subquery with named bindings: a name of a vivarium
-   * they left, or never saw, is not suggested.
-   */
-  private visibleVivariumIds(user: User) {
-    return {
-      sql: `select id from vivariums where user_id = :userId
-        union select vivarium_id from vivarium_members where user_id = :userId`,
-      bindings: { userId: user.id },
     }
   }
 
@@ -417,7 +494,7 @@ export class LogEntryService {
     category: LogCategory,
     column: 'product_name' | 'task'
   ): Promise<{ name: string; key: string }[]> {
-    const visible = this.visibleVivariumIds(user)
+    const visible = visibleVivariumIds(user)
     const { rows } = await db.rawQuery<{ rows: { name: string; key: string }[] }>(
       `select name, key from (
           select distinct on (lower(${column}))

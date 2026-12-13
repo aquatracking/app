@@ -8,6 +8,7 @@ import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
 import { Link, useRouter } from '@adonisjs/inertia/vue'
 import { LOG_ICONS, useLog } from '~/composables/use_log'
+import { usePopulation } from '~/composables/use_population'
 import PageHeader from '~/components/page_header.vue'
 import AddDialog from '~/components/log_entries/add_dialog.vue'
 import LogEntryActions from '~/components/log_entries/log_entry_actions.vue'
@@ -46,11 +47,17 @@ const props = defineProps<{
    */
   recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
   plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
+  /**
+   * Options of the "Inhabitant" field of the form of a log entry
+   * (docs/features/17-population.md).
+   */
+  inhabitantOptions: Data.Inhabitant.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()
 const router = useRouter()
 const { categoryLabel, entryDetails, dayLabel, timeLabel } = useLog()
+const { movementLabel, quantityDetails } = usePopulation()
 
 /**
  * The entries by local day, in the order the server sends them: the day
@@ -171,8 +178,18 @@ function filter(category: string) {
           />
           <div class="flex min-w-0 flex-1 flex-col gap-0.5">
             <p class="flex flex-wrap items-baseline gap-x-2">
-              <span class="font-medium">{{ categoryLabel(entry.category) }}</span>
-              <template v-if="entryDetails(entry)">
+              <span v-if="entry.inhabitant" class="min-w-0 break-words" data-details
+                ><span class="font-medium">{{ movementLabel(entry.movement!) }}</span> ·
+                <Link
+                  route="inhabitants.show"
+                  :params="{ id: props.vivarium.id, inhabitantId: entry.inhabitant.id }"
+                  class="underline underline-offset-4"
+                  >{{ entry.inhabitant.displayName }}</Link><template v-if="quantityDetails(entry)">
+                  · {{ quantityDetails(entry) }}</template
+                >
+              </span>
+              <span v-else class="font-medium">{{ categoryLabel(entry.category) }}</span>
+              <template v-if="!entry.inhabitant && entryDetails(entry)">
                 <span class="text-muted-foreground" aria-hidden="true">–</span>
                 <span class="min-w-0 break-words" data-details>{{ entryDetails(entry) }}</span>
               </template>

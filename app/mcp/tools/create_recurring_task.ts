@@ -4,6 +4,7 @@ import type { McpServer } from '@modelcontextprotocol/server'
 import type { AssistantContext } from '#mcp/context'
 import { findVivarium, runTool } from '#mcp/tool'
 import { reuseNames } from '#mcp/tools/log_entry_input'
+import { checkInhabitantId } from '#mcp/tools/inhabitant_input'
 import { RoutineService } from '#services/routine_service'
 import { AgendaService } from '#services/agenda_service'
 import {
@@ -44,6 +45,7 @@ export function registerCreateRecurringTask(server: McpServer, context: Assistan
     ({ vivariumId, recurrence, startsOn, endsOn, ...template }) =>
       runTool(context, 'create_recurring_task', async () => {
         const vivarium = await findVivarium(context, vivariumId, 'record')
+        checkInhabitantId(context, template.inhabitantId)
         const agenda = await app.container.make(AgendaService)
         const data = await validateRecurringTask(context, vivarium, {
           ...template,

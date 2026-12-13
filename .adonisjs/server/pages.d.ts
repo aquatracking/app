@@ -21,6 +21,8 @@ declare module '@adonisjs/inertia/types' {
     'errors/forbidden': ExtractProps<(typeof import('../../inertia/pages/errors/forbidden.vue'))['default']>
     'errors/not_found': ExtractProps<(typeof import('../../inertia/pages/errors/not_found.vue'))['default']>
     'errors/server_error': ExtractProps<(typeof import('../../inertia/pages/errors/server_error.vue'))['default']>
+    'inhabitants/index': ExtractProps<(typeof import('../../inertia/pages/inhabitants/index.vue'))['default']>
+    'inhabitants/show': ExtractProps<(typeof import('../../inertia/pages/inhabitants/show.vue'))['default']>
     'log_entries/index': ExtractProps<(typeof import('../../inertia/pages/log_entries/index.vue'))['default']>
     'measures/index': ExtractProps<(typeof import('../../inertia/pages/measures/index.vue'))['default']>
     'oauth/authorize': ExtractProps<(typeof import('../../inertia/pages/oauth/authorize.vue'))['default']>

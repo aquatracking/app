@@ -10,6 +10,7 @@ import type AgendaDayTransformer from '#transformers/agenda_day_transformer'
 import type AgendaItemTransformer from '#transformers/agenda_item_transformer'
 import type AssistantAgendaItemTransformer from '#transformers/assistant_agenda_item_transformer'
 import type AssistantDeviceTransformer from '#transformers/assistant_device_transformer'
+import type AssistantInhabitantTransformer from '#transformers/assistant_inhabitant_transformer'
 import type AssistantLogEntryTransformer from '#transformers/assistant_log_entry_transformer'
 import type AssistantPlannedEntryTransformer from '#transformers/assistant_planned_entry_transformer'
 import type AssistantReadingTransformer from '#transformers/assistant_reading_transformer'
@@ -21,6 +22,7 @@ import type AssistantVivariumTransformer from '#transformers/assistant_vivarium_
 import type ConnectedAppTransformer from '#transformers/connected_app_transformer'
 import type DeviceMeasureTransformer from '#transformers/device_measure_transformer'
 import type DeviceTransformer from '#transformers/device_transformer'
+import type InhabitantTransformer from '#transformers/inhabitant_transformer'
 import type InvitationTransformer from '#transformers/invitation_transformer'
 import type LogCategoryTransformer from '#transformers/log_category_transformer'
 import type LogEntryTransformer from '#transformers/log_entry_transformer'
@@ -32,6 +34,7 @@ import type MeasureTypeTransformer from '#transformers/measure_type_transformer'
 import type PlannedEntryTransformer from '#transformers/planned_entry_transformer'
 import type ReadingTransformer from '#transformers/reading_transformer'
 import type RecurringTaskTransformer from '#transformers/recurring_task_transformer'
+import type SpeciesSuggestionTransformer from '#transformers/species_suggestion_transformer'
 import type TileTransformer from '#transformers/tile_transformer'
 import type TrackedMeasureTransformer from '#transformers/tracked_measure_transformer'
 import type UserTransformer from '#transformers/user_transformer'
@@ -56,6 +59,10 @@ export namespace Data {
   export type AssistantDevice = InferData<AssistantDeviceTransformer>
   export namespace AssistantDevice {
     export type Variants = InferVariants<AssistantDeviceTransformer>
+  }
+  export type AssistantInhabitant = InferData<AssistantInhabitantTransformer>
+  export namespace AssistantInhabitant {
+    export type Variants = InferVariants<AssistantInhabitantTransformer>
   }
   export type AssistantLogEntry = InferData<AssistantLogEntryTransformer>
   export namespace AssistantLogEntry {
@@ -101,6 +108,10 @@ export namespace Data {
   export namespace Device {
     export type Variants = InferVariants<DeviceTransformer>
   }
+  export type Inhabitant = InferData<InhabitantTransformer>
+  export namespace Inhabitant {
+    export type Variants = InferVariants<InhabitantTransformer>
+  }
   export type Invitation = InferData<InvitationTransformer>
   export namespace Invitation {
     export type Variants = InferVariants<InvitationTransformer>
@@ -144,6 +155,10 @@ export namespace Data {
   export type RecurringTask = InferData<RecurringTaskTransformer>
   export namespace RecurringTask {
     export type Variants = InferVariants<RecurringTaskTransformer>
+  }
+  export type SpeciesSuggestion = InferData<SpeciesSuggestionTransformer>
+  export namespace SpeciesSuggestion {
+    export type Variants = InferVariants<SpeciesSuggestionTransformer>
   }
   export type Tile = InferData<TileTransformer>
   export namespace Tile {

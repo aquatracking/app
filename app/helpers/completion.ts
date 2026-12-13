@@ -14,6 +14,8 @@ export interface CompletionOption {
   id: string
   task: string | null
   productName: string | null
+  inhabitantId?: string | null
+  movement?: string | null
 }
 
 /**
@@ -23,8 +25,11 @@ export interface CompletionOption {
  * recurring tasks in progress of the category and its planned entries due
  * (today or overdue). For a maintenance or a product, the candidate whose
  * task or product is the one entered, case ignored; failing that, the only
- * candidate, when it has none. For the other categories, the only
- * candidate. Several, or none: null ("None").
+ * candidate, when it has none. For the inhabitants
+ * (docs/features/17-population.md), the candidate whose inhabitant and
+ * movement are those entered; failing that, the only one whose inhabitant
+ * and movement, for those it has, are those entered. For the other
+ * categories, the only candidate. Several, or none: null ("None").
  */
 export function preselectCompletion(input: {
   category: string
@@ -32,6 +37,8 @@ export function preselectCompletion(input: {
   planned: (CompletionOption & { due: boolean })[]
   task: string
   productName: string
+  inhabitantId?: string
+  movement?: string
 }): Completion | null {
   const candidates = [
     ...input.tasks
@@ -51,6 +58,20 @@ export function preselectCompletion(input: {
     )
     const onlyWithout = candidates.length === 1 && candidates[0].option[field] === null
     matching = same.length > 0 ? same : onlyWithout ? candidates : []
+  }
+  if (input.category === 'inhabitants') {
+    const entered = { inhabitantId: input.inhabitantId ?? '', movement: input.movement ?? '' }
+    const designates = (option: CompletionOption, key: 'inhabitantId' | 'movement') =>
+      entered[key] !== '' && option[key] === entered[key]
+    const same = candidates.filter(
+      ({ option }) => designates(option, 'inhabitantId') && designates(option, 'movement')
+    )
+    const compatible = candidates.filter(({ option }) =>
+      (['inhabitantId', 'movement'] as const).every(
+        (key) => (option[key] ?? null) === null || designates(option, key)
+      )
+    )
+    matching = same.length > 0 ? same : compatible
   }
   return matching.length === 1 ? { kind: matching[0].kind, id: matching[0].option.id } : null
 }

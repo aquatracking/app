@@ -64,6 +64,11 @@ const props = defineProps<{
    */
   recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
   plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
+  /**
+   * Options of the "Inhabitant" field of the form of a log entry
+   * (docs/features/17-population.md).
+   */
+  inhabitantOptions: Data.Inhabitant.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()

@@ -23,6 +23,9 @@ export interface Completing {
     | 'dose'
     | 'doseUnit'
     | 'task'
+    | 'inhabitantId'
+    | 'movement'
+    | 'quantity'
     | 'comment'
     | 'instructions'
   >
@@ -37,7 +40,8 @@ export interface Completing {
  * changed but the category, with the rules of the log. Its "Completes"
  * field is set on the task or the planned entry, and does not change. A
  * dose or a unit from the template counts as entered: the suggestions of
- * products do not replace them. The instructions of the template are
+ * products do not replace them. The inhabitant of a template that has
+ * one is chosen and not modifiable (docs/features/17-population.md). The instructions of the template are
  * shown above, read-only: they are not copied to the entry.
  */
 const props = defineProps<{
@@ -74,6 +78,9 @@ watch(
           dose: inputQuantity(template.dose),
           doseUnit: template.doseUnit ?? '',
           task: template.task ?? '',
+          inhabitantId: template.inhabitantId ?? '',
+          movement: template.movement ?? '',
+          quantity: template.quantity === null ? '' : String(template.quantity),
           comment: template.comment ?? '',
           prefilled: { dose: '', doseUnit: '' },
         })
@@ -102,6 +109,7 @@ const category = computed(() =>
         :dose-units="props.doseUnits"
         :draft="draft"
         :completes="{ kind: props.completing.kind, id: props.completing.template.id }"
+        :inhabitant-fixed="props.completing.template.inhabitantId !== null"
         :qs="returnQs(props.returnTo)"
         :product-suggestions="props.productSuggestions"
         :task-suggestions="props.taskSuggestions"

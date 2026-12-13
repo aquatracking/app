@@ -9,10 +9,12 @@ import { logFormProps } from '#helpers/log_form_props'
 import { logEntryValidator } from '#validators/log_entry'
 import { logCategoriesFor } from '#catalog/log_categories'
 import { LogEntryService } from '#services/log_entry_service'
+import { InhabitantService } from '#services/inhabitant_service'
 import { AgendaService } from '#services/agenda_service'
 import LogEntryTransformer from '#transformers/log_entry_transformer'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import type LogEntry from '#models/log_entry'
+import { UUID } from '#mcp/tool'
 
 /**
  * Log of a vivarium (docs/features/13-log.md): its entries by local day,
@@ -23,7 +25,8 @@ import type LogEntry from '#models/log_entry'
 export default class LogEntriesController {
   constructor(
     protected logEntryService: LogEntryService,
-    protected agendaService: AgendaService
+    protected agendaService: AgendaService,
+    protected inhabitantService: InhabitantService
   ) {}
 
   /**
@@ -76,7 +79,11 @@ export default class LogEntriesController {
       filtered: category !== null,
       ...logFormProps(
         { inertia, i18n },
-        { log: this.logEntryService, agenda: this.agendaService },
+        {
+          log: this.logEntryService,
+          agenda: this.agendaService,
+          inhabitants: this.inhabitantService,
+        },
         user,
         vivarium
       ),
@@ -88,7 +95,8 @@ export default class LogEntriesController {
    * page of the log when it was created from there ("from=log"), with its
    * filter if the entry is of that category, or to the "To do" page or
    * the global agenda ("from=todo", "from=agenda",
-   * docs/features/15-routine.md).
+   * docs/features/15-routine.md), or to the page of an inhabitant
+   * ("from=inhabitant", docs/features/17-population.md).
    */
   async store({ params, auth, bouncer, request, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
@@ -101,7 +109,10 @@ export default class LogEntriesController {
     await this.logEntryService.create(vivarium, user, data)
 
     session.notify('success', i18n.t('log.entry.created'))
-    if (redirectToRoutine({ request, response }, vivarium)) {
+    if (
+      redirectToRoutine({ request, response }, vivarium) ||
+      this.redirectToInhabitant({ request, response }, vivarium, {})
+    ) {
       return
     }
     if (request.input('from') !== 'log') {
@@ -120,7 +131,8 @@ export default class LogEntriesController {
 
   /**
    * Saves the edited entry, then goes back to the log, with the same
-   * filter and page.
+   * filter and page, or to the same page of the inhabitant it was edited
+   * from ("from=inhabitant").
    */
   async update({ params, auth, bouncer, request, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
@@ -140,6 +152,9 @@ export default class LogEntriesController {
     })
 
     session.notify('success', i18n.t('log.entry.updated'))
+    if (this.redirectToInhabitant({ request, response }, vivarium, logQs(request.qs()))) {
+      return
+    }
     return response
       .redirect()
       .withQs(false)
@@ -148,7 +163,8 @@ export default class LogEntriesController {
 
   /**
    * Deletes the entry, then goes back to the log, with the same filter
-   * and page: the last page when that one no longer exists.
+   * and page, or to the page of the inhabitant it was deleted from
+   * ("from=inhabitant"): the last page when that one no longer exists.
    */
   async destroy({ params, bouncer, request, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
@@ -158,6 +174,9 @@ export default class LogEntriesController {
     await this.logEntryService.destroy(vivarium, entry)
 
     session.notify('success', i18n.t('log.entry.deleted'))
+    if (this.redirectToInhabitant({ request, response }, vivarium, logQs(request.qs()))) {
+      return
+    }
     return response
       .redirect()
       .withQs(false)
@@ -176,12 +195,44 @@ export default class LogEntriesController {
     return entry
   }
 
+  /**
+   * Redirects to the page of the inhabitant a form was opened from
+   * ("from=inhabitant", its id as "inhabitant"), on the given page of its
+   * entries: a page past the last one goes on to the last one. "from"
+   * only takes this value, and "inhabitant" an id, never a URL. False
+   * otherwise.
+   */
+  private redirectToInhabitant(
+    { request, response }: Pick<HttpContext, 'request' | 'response'>,
+    vivarium: Vivarium,
+    qs: { page?: number }
+  ) {
+    const inhabitantId = request.input('inhabitant')
+    if (
+      request.input('from') !== 'inhabitant' ||
+      typeof inhabitantId !== 'string' ||
+      !UUID.test(inhabitantId)
+    ) {
+      return false
+    }
+    response
+      .redirect()
+      .withQs(false)
+      .toRoute(
+        'inhabitants.show',
+        { id: vivarium.id, inhabitantId },
+        { qs: qs.page ? { page: qs.page } : {} }
+      )
+    return true
+  }
+
   private validationMeta(timezone: string, vivarium: Vivarium, entry?: LogEntry) {
     return {
       timezone,
       kind: vivarium.kind,
       startedOn: vivarium.startedOn.toISODate()!,
       editedOccurredAt: entry?.occurredAt ?? null,
+      editedEntry: entry && { category: entry.category, inhabitantId: entry.inhabitantId },
     }
   }
 }

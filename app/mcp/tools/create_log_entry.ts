@@ -14,6 +14,7 @@ import {
   validateLogEntry,
 } from '#mcp/tools/log_entry_input'
 import { plannedEntryNotFound, recurringTaskNotFound } from '#mcp/tools/routine_input'
+import { checkInhabitantId } from '#mcp/tools/inhabitant_input'
 
 /**
  * A new entry of the log, with the rules of the entry form and the user
@@ -24,7 +25,7 @@ export function registerCreateLogEntry(server: McpServer, context: AssistantCont
     'create_log_entry',
     {
       title: 'Create a log entry',
-      description: `Records in the log of a tank something done to it: a water change, a top-off, a product added, a maintenance, a pruning or a note. Each category has its own fields; a field of another category is refused. Without occurredAt, the entry is dated now. To record that a recurring task of the routine or a planned entry is done, send its recurringTaskId (the entry is linked to the task, which moves on to its next due date) or its plannedEntryId (the planned entry is replaced by this entry), never both, with the same category; nothing is prefilled from it. ${reuseNames}`,
+      description: `Records in the log of a tank something done to it: a water change, a top-off, a product added, a maintenance, a pruning or a note, or a movement of an inhabitant of its population (an arrival, a birth, a death, a removal or a census, category "inhabitants", with an inhabitantId from list_inhabitants: the number of the inhabitant follows; a new inhabitant is created with create_inhabitant). Each category has its own fields; a field of another category is refused. A movement that would leave a negative number is refused. Without occurredAt, the entry is dated now. To record that a recurring task of the routine or a planned entry is done, send its recurringTaskId (the entry is linked to the task, which moves on to its next due date) or its plannedEntryId (the planned entry is replaced by this entry), never both, with the same category; nothing is prefilled from it. ${reuseNames}`,
       inputSchema: z.object({
         vivariumId: z.string().describe('Id from list_vivariums'),
         category: z.string().describe(categoryDescription),
@@ -58,6 +59,7 @@ export function registerCreateLogEntry(server: McpServer, context: AssistantCont
         if (fields.plannedEntryId !== undefined && !UUID.test(fields.plannedEntryId)) {
           throw plannedEntryNotFound(context)
         }
+        checkInhabitantId(context, fields.inhabitantId)
         const data = await validateLogEntry(context, vivarium, {
           ...fields,
           occurredAt: occurredAt ?? localDateTime(DateTime.now(), context.timezone),

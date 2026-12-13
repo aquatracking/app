@@ -47,6 +47,12 @@ const props = defineProps<{
    * a button of its own.
    */
   withoutTrigger?: boolean
+  /**
+   * "New entry" of the page of an inhabitant
+   * (docs/features/17-population.md): the category "inhabitants" with
+   * this inhabitant, without choice.
+   */
+  inhabitant?: string
 }>()
 const open = defineModel<boolean>('open', { default: false })
 
@@ -88,7 +94,12 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
       </Button>
     </template>
     <div v-if="open" class="flex min-h-0 flex-1 flex-col gap-4">
-      <EntryChoice v-model="choice" :categories="props.categories" :with-reading="withReading" />
+      <EntryChoice
+        v-if="!props.inhabitant"
+        v-model="choice"
+        :categories="props.categories"
+        :with-reading="withReading"
+      />
 
       <template v-if="choice === READING_CHOICE && props.readingFields">
         <ReadingForm
@@ -122,11 +133,12 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
         :vivarium="props.vivarium"
         :category="category"
         :dose-units="props.doseUnits"
-        :from-log="!withReading"
+        :from-log="!withReading && !props.inhabitant"
         :qs="props.qs"
         :product-suggestions="props.productSuggestions"
         :task-suggestions="props.taskSuggestions"
         :suggestions-query="props.suggestionsQuery"
+        :inhabitant="props.inhabitant"
         @success="open = false"
         @cancel="open = false"
       />

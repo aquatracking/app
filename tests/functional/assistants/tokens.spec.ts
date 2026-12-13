@@ -99,6 +99,7 @@ test.group('Assistants: tokens', (group) => {
       'get_series',
       'get_vivarium',
       'list_agenda',
+      'list_inhabitants',
       'list_log_entries',
       'list_log_suggestions',
       'list_planned_entries',

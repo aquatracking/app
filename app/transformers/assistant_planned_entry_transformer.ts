@@ -6,7 +6,8 @@ import { assistantMark } from '#transformers/assistant_recurring_task_transforme
 
 /**
  * A planned entry as sent to an assistant (docs/features/15-routine.md,
- * "Assistants"): its template, its instructions, its title, its date
+ * "Assistants"): its template, with the displayed name of its inhabitant
+ * (docs/features/17-population.md), its instructions, its title, its date
  * ("YYYY-MM-DD", null
  * without one) and its mark, none on an archived vivarium.
  */
@@ -29,6 +30,9 @@ export default class AssistantPlannedEntryTransformer extends BaseTransformer<Pl
         entry,
         LOG_FIELDS.filter((field) => field in own)
       ),
+      ...(entry.category === 'inhabitants' && {
+        inhabitantName: entry.inhabitant?.displayName ?? null,
+      }),
       comment: entry.comment,
       instructions: entry.instructions,
       title,

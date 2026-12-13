@@ -7,6 +7,7 @@ import { todoTab } from '#helpers/routine_return'
 import { logFormProps } from '#helpers/log_form_props'
 import { ReadingService } from '#services/reading_service'
 import { LogEntryService } from '#services/log_entry_service'
+import { InhabitantService } from '#services/inhabitant_service'
 import { AgendaService, type Viewer } from '#services/agenda_service'
 import { agendaSlices, agendaSliceProps, recurrenceOptions } from '#helpers/agenda_props'
 import VivariumTransformer from '#transformers/vivarium_transformer'
@@ -28,7 +29,8 @@ export default class TodoController {
   constructor(
     protected agendaService: AgendaService,
     protected readingService: ReadingService,
-    protected logEntryService: LogEntryService
+    protected logEntryService: LogEntryService,
+    protected inhabitantService: InhabitantService
   ) {}
 
   async index({ params, auth, bouncer, request, inertia, i18n }: HttpContext) {
@@ -101,7 +103,11 @@ export default class TodoController {
       recurrenceOptions: recurrenceOptions(),
       ...logFormProps(
         { inertia, i18n },
-        { log: this.logEntryService, agenda: this.agendaService },
+        {
+          log: this.logEntryService,
+          agenda: this.agendaService,
+          inhabitants: this.inhabitantService,
+        },
         user,
         vivarium,
         routine

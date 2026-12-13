@@ -173,9 +173,10 @@ export function pageText(response: ApiResponse) {
 }
 
 /**
- * What a log entry of each category requires.
+ * What a log entry of each category requires; an "inhabitants" one,
+ * those of its task (requiredOf).
  */
-const REQUIRED: Record<LogCategory, Partial<LogEntry>> = {
+const REQUIRED: Record<Exclude<LogCategory, 'inhabitants'>, Partial<LogEntry>> = {
   water_change: { volumeLiters: 10 },
   top_off: {},
   product: { productName: 'Product' },
@@ -200,8 +201,22 @@ export function storeLinked(
     category: task.category,
     occurredAt: DateTime.fromISO(occurredAt, { zone: 'utc' }),
     recurringTaskId: task.id,
-    ...REQUIRED[task.category],
+    ...requiredOf(task),
   })
+}
+
+/**
+ * What a log entry linked to a task requires: for an "inhabitants" task,
+ * its inhabitant, which it must have, and a count of its quantity or 1
+ * when it has no movement.
+ */
+function requiredOf(task: RecurringTask): Partial<LogEntry> {
+  if (task.category !== 'inhabitants') return REQUIRED[task.category]
+  return {
+    inhabitantId: task.inhabitantId,
+    movement: task.movement ?? 'census',
+    quantity: task.quantity ?? 1,
+  }
 }
 
 export interface TaskProps {

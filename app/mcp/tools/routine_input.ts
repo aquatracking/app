@@ -101,8 +101,8 @@ export const recurrenceSchema = z
 const TEXTS = ['productName', 'task', 'comment', 'instructions'] as const
 
 export type TemplateChanges = Partial<
-  Record<'volumeLiters' | 'dose', number> &
-    Record<'category' | 'productName' | 'doseUnit' | 'task', string> &
+  Record<'volumeLiters' | 'dose' | 'quantity', number> &
+    Record<'category' | 'productName' | 'doseUnit' | 'task' | 'inhabitantId' | 'movement', string> &
     Record<'comment' | 'instructions', string | null>
 >
 
@@ -178,6 +178,9 @@ function templateInput(input: TemplateChanges) {
     productName: filled(input.productName),
     doseUnit: filled(input.doseUnit),
     task: filled(input.task),
+    inhabitantId: filled(input.inhabitantId),
+    movement: filled(input.movement),
+    quantity: input.quantity,
     comment: filled(input.comment),
     instructions: filled(input.instructions),
   }
@@ -196,6 +199,9 @@ export function mergedTemplate(template: RecurringTask | PlannedEntry, changes: 
     dose: changes.dose ?? template.dose ?? undefined,
     doseUnit: changes.doseUnit ?? template.doseUnit ?? undefined,
     task: changes.task ?? template.task ?? undefined,
+    inhabitantId: changes.inhabitantId ?? template.inhabitantId ?? undefined,
+    movement: changes.movement ?? template.movement ?? undefined,
+    quantity: changes.quantity ?? template.quantity ?? undefined,
     comment:
       changes.comment === null ? undefined : (changes.comment ?? template.comment ?? undefined),
     instructions:

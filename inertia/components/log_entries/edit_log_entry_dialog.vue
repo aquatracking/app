@@ -11,7 +11,9 @@ import LogEntryForm from '~/components/log_entries/log_entry_form.vue'
  * The form of an entry of the log being edited, over the log
  * (docs/features/13-log.md), filled from the entry of the list: there is
  * no route to read one. Its category may change, among those of the log:
- * an entry does not become a reading.
+ * an entry does not become a reading. An "inhabitants" entry keeps its
+ * category, and no other entry becomes one
+ * (docs/features/17-population.md).
  */
 const props = defineProps<{
   vivarium: Pick<Data.Vivarium, 'id' | 'volumeLiters'>
@@ -22,7 +24,7 @@ const props = defineProps<{
   categories: Data.LogCategory[]
   doseUnits: string[]
   /**
-   * Filter and page of the log to go back to.
+   * Filter and page of the log, or page of the inhabitant, to go back to.
    */
   qs: Record<string, string | number>
   productSuggestions?: Data.LogProductSuggestion[]
@@ -52,6 +54,8 @@ watch(
   { immediate: true }
 )
 
+const inhabitants = computed(() => props.entry?.category === 'inhabitants')
+const choices = computed(() => props.categories.filter(({ code }) => code !== 'inhabitants'))
 const category = computed(() => props.categories.find(({ code }) => code === choice.value))
 </script>
 
@@ -62,7 +66,12 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
     @update:open="(open) => open || emit('close')"
   >
     <div v-if="props.entry" class="flex min-h-0 flex-1 flex-col gap-4">
-      <EntryChoice v-model="choice" :categories="props.categories" :label="t('log.filter.label')" />
+      <EntryChoice
+        v-if="!inhabitants"
+        v-model="choice"
+        :categories="choices"
+        :label="t('log.filter.label')"
+      />
       <LogEntryForm
         v-if="category"
         :key="`${props.entry.id}-${category.code}`"

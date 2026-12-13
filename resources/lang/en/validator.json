@@ -63,7 +63,12 @@
       "recurrence.noDate": "No date of the recurrence falls in this period",
       "recurringTask.category": "The category of a recurring task cannot change",
       "plannedEntry.edited": "A planned entry is completed by creating an entry",
-      "plannedEntry.withTask": "Choose a task or a planned entry, not both"
+      "plannedEntry.withTask": "Choose a task or a planned entry, not both",
+      "quantity.withoutMovement": "Choose a movement first",
+      "logCategory.inhabitants": "An “Inhabitants” entry does not change category, nor does another entry change to “Inhabitants”",
+      "inhabitant.fixed": "The inhabitant of an entry does not change: delete it and enter it again",
+      "inhabitant.kindFixed": "Fauna or flora cannot change after creation",
+      "movement.flora": "A plant is not born: record its cuttings with a count"
     }
   }
 }

@@ -8,6 +8,8 @@ import { Button } from '~/components/ui/button'
 import { Textarea } from '~/components/ui/textarea'
 import SuggestionInput from '~/components/suggestion_input.vue'
 import CompletesField from '~/components/log_entries/completes_field.vue'
+import InhabitantFields from '~/components/inhabitants/inhabitant_fields.vue'
+import type { InhabitantOption } from '~/composables/use_population'
 import type { Completion } from '#helpers/completion'
 import { useI18n } from '~/composables/use_i18n'
 import { type LogEntryDraft, parseVolume, useLog } from '~/composables/use_log'
@@ -55,6 +57,16 @@ const props = defineProps<{
    * as "suggestionsVivariumId".
    */
   suggestionsQuery?: Record<string, string>
+  /**
+   * The inhabitant of a new entry, chosen and not modifiable: "New entry"
+   * of the page of an inhabitant (docs/features/17-population.md).
+   */
+  inhabitant?: string
+  /**
+   * The inhabitant of the draft is not modifiable: "Done" on a template
+   * that has one.
+   */
+  inhabitantFixed?: boolean
 }>()
 
 /**
@@ -84,6 +96,26 @@ if (occurredAt.value === undefined) {
 const has = (field: string) => field in props.category.fields
 
 const fields = props.draft ?? reactive(entryDraft(props.entry))
+if (props.inhabitant) fields.inhabitantId = props.inhabitant
+
+/**
+ * The inhabitant of an entry does not change once saved
+ * (docs/features/17-population.md).
+ */
+const inhabitantFixed = computed(
+  () => props.entry !== undefined || props.inhabitant !== undefined || props.inhabitantFixed
+)
+
+/**
+ * Without any inhabitant on the vivarium, the form of an "inhabitants"
+ * entry only invites to create one.
+ */
+const page = usePage<{ inhabitantOptions?: InhabitantOption[] }>()
+const noInhabitant = computed(
+  () =>
+    has('inhabitantId') &&
+    !(page.props.inhabitantOptions ?? []).some(({ vivariumId }) => vivariumId === props.vivarium.id)
+)
 
 /**
  * Share of the vivarium the volume being entered renews, shown under
@@ -191,7 +223,16 @@ watch(
     <FieldGroup class="min-h-0 flex-1 overflow-y-auto px-1">
       <!-- Shown above the fields, in the scrolling area: the instructions of "Done". -->
       <slot name="before" />
-      <Field :data-invalid="!!errors.occurredAt">
+      <InhabitantFields
+        v-if="has('inhabitantId')"
+        v-model:inhabitant-id="fields.inhabitantId"
+        v-model:movement="fields.movement"
+        v-model:quantity="fields.quantity"
+        :vivarium-id="props.vivarium.id"
+        :fixed="inhabitantFixed"
+        :errors="errors"
+      />
+      <Field v-if="!noInhabitant" :data-invalid="!!errors.occurredAt">
         <FieldLabel for="log-occurred-at">{{ t('log.form.occurred_at') }}</FieldLabel>
         <Input
           id="log-occurred-at"
@@ -303,7 +344,7 @@ watch(
         <FieldError :errors="[errors.task]" />
       </Field>
 
-      <Field :data-invalid="!!errors.comment">
+      <Field v-if="!noInhabitant" :data-invalid="!!errors.comment">
         <FieldLabel for="log-comment">
           <template v-if="props.category.comment === 'required'">{{ t('log.form.note') }}</template>
           <template v-else>
@@ -324,12 +365,15 @@ watch(
       </Field>
 
       <CompletesField
+        v-if="!noInhabitant"
         :vivarium-id="props.vivarium.id"
         :category="props.category.code"
         :entry="props.entry"
         :fixed="props.completes"
         :product-name="fields.productName"
         :task="fields.task"
+        :inhabitant-id="fields.inhabitantId"
+        :movement="fields.movement"
         :errors="errors"
       />
 
@@ -342,7 +386,9 @@ watch(
       <Button type="button" variant="outline" @click="emit('cancel')">
         {{ t('log.form.cancel') }}
       </Button>
-      <Button type="submit" :disabled="processing">{{ t('log.form.submit') }}</Button>
+      <Button v-if="!noInhabitant" type="submit" :disabled="processing">{{
+        t('log.form.submit')
+      }}</Button>
     </div>
   </Form>
 </template>

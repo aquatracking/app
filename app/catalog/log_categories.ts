@@ -12,6 +12,7 @@ export const LOG_CATEGORIES = [
   'maintenance',
   'pruning',
   'note',
+  'inhabitants',
 ] as const
 export type LogCategory = (typeof LOG_CATEGORIES)[number]
 
@@ -27,8 +28,35 @@ export type DoseUnit = (typeof DOSE_UNITS)[number]
  * Fields an entry may have besides its date and its comment, one column
  * each (ADR 0011).
  */
-export const LOG_FIELDS = ['volumeLiters', 'productName', 'dose', 'doseUnit', 'task'] as const
+export const LOG_FIELDS = [
+  'volumeLiters',
+  'productName',
+  'dose',
+  'doseUnit',
+  'task',
+  'inhabitantId',
+  'movement',
+  'quantity',
+] as const
 export type LogField = (typeof LOG_FIELDS)[number]
+
+/**
+ * Movements of an entry of the "inhabitants" category
+ * (docs/features/17-population.md, docs/CONTEXT.md), mirrored by the
+ * "log_entries_movement_check" constraint. Their labels come from the
+ * translations ("population.movements").
+ */
+export const MOVEMENTS = ['arrival', 'birth', 'death', 'removal', 'census'] as const
+export type Movement = (typeof MOVEMENTS)[number]
+
+/**
+ * Bounds of the quantity of a movement: 0 only for a count.
+ */
+export const QUANTITY_MAX = 99_999
+
+export function minQuantity(movement: Movement) {
+  return movement === 'census' ? 0 : 1
+}
 
 /**
  * Whether a category requires a field or only accepts it. A field it
@@ -78,6 +106,17 @@ export const LOG_CATEGORY_DEFINITIONS: readonly LogCategoryDefinition[] = [
   { code: 'maintenance', fields: { task: 'required' }, comment: 'optional', kinds: ALL_KINDS },
   { code: 'pruning', fields: {}, comment: 'optional', kinds: ALL_KINDS },
   { code: 'note', fields: {}, comment: 'required', kinds: ALL_KINDS },
+  /**
+   * Its quantity is required for an arrival and a count, and, for a
+   * counted inhabitant, for a birth and a death: the validator and
+   * InhabitantService check it, the form shows it.
+   */
+  {
+    code: 'inhabitants',
+    fields: { inhabitantId: 'required', movement: 'required', quantity: 'optional' },
+    comment: 'optional',
+    kinds: ALL_KINDS,
+  },
 ]
 
 /**

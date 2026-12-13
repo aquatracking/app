@@ -53,6 +53,29 @@ export class DeviceSchema extends BaseModel {
   declare vivariumId: string
 }
 
+export class InhabitantSchema extends BaseModel {
+  static $columns = ['counted', 'createdAt', 'id', 'kind', 'name', 'scientificName', 'species', 'updatedAt', 'vivariumId'] as const
+  $columns = InhabitantSchema.$columns
+  @column()
+  declare counted: boolean
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare kind: string
+  @column()
+  declare name: string | null
+  @column()
+  declare scientificName: string | null
+  @column()
+  declare species: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare vivariumId: string
+}
+
 export class InvitationSchema extends BaseModel {
   static $columns = ['createdAt', 'email', 'expiresAt', 'id', 'invitedById', 'tokenHash', 'updatedAt'] as const
   $columns = InvitationSchema.$columns
@@ -73,7 +96,7 @@ export class InvitationSchema extends BaseModel {
 }
 
 export class LogEntrySchema extends BaseModel {
-  static $columns = ['authorId', 'category', 'comment', 'createdAt', 'dose', 'doseUnit', 'id', 'occurredAt', 'productName', 'recurringTaskId', 'task', 'updatedAt', 'vivariumId', 'volumeLiters'] as const
+  static $columns = ['authorId', 'category', 'comment', 'createdAt', 'dose', 'doseUnit', 'id', 'inhabitantId', 'movement', 'occurredAt', 'productName', 'quantity', 'recurringTaskId', 'task', 'updatedAt', 'vivariumId', 'volumeLiters'] as const
   $columns = LogEntrySchema.$columns
   @column()
   declare authorId: string | null
@@ -89,10 +112,16 @@ export class LogEntrySchema extends BaseModel {
   declare doseUnit: string | null
   @column({ isPrimary: true })
   declare id: string
+  @column()
+  declare inhabitantId: string | null
+  @column()
+  declare movement: string | null
   @column.dateTime()
   declare occurredAt: DateTime
   @column()
   declare productName: string | null
+  @column()
+  declare quantity: number | null
   @column()
   declare recurringTaskId: string | null
   @column()
@@ -188,7 +217,7 @@ export class PasswordResetTokenSchema extends BaseModel {
 }
 
 export class PlannedEntrySchema extends BaseModel {
-  static $columns = ['category', 'comment', 'createdAt', 'dose', 'doseUnit', 'dueOn', 'id', 'instructions', 'productName', 'task', 'updatedAt', 'vivariumId', 'volumeLiters'] as const
+  static $columns = ['category', 'comment', 'createdAt', 'dose', 'doseUnit', 'dueOn', 'id', 'inhabitantId', 'instructions', 'movement', 'productName', 'quantity', 'task', 'updatedAt', 'vivariumId', 'volumeLiters'] as const
   $columns = PlannedEntrySchema.$columns
   @column()
   declare category: string
@@ -205,9 +234,15 @@ export class PlannedEntrySchema extends BaseModel {
   @column({ isPrimary: true })
   declare id: string
   @column()
+  declare inhabitantId: string | null
+  @column()
   declare instructions: string | null
   @column()
+  declare movement: string | null
+  @column()
   declare productName: string | null
+  @column()
+  declare quantity: number | null
   @column()
   declare task: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
@@ -219,7 +254,7 @@ export class PlannedEntrySchema extends BaseModel {
 }
 
 export class RecurringTaskSchema extends BaseModel {
-  static $columns = ['category', 'comment', 'createdAt', 'dose', 'doseUnit', 'endsOn', 'frequency', 'id', 'instructions', 'interval', 'monthDay', 'monthWeek', 'productName', 'startsOn', 'task', 'updatedAt', 'vivariumId', 'volumeLiters', 'weekdays'] as const
+  static $columns = ['category', 'comment', 'createdAt', 'dose', 'doseUnit', 'endsOn', 'frequency', 'id', 'inhabitantId', 'instructions', 'interval', 'monthDay', 'monthWeek', 'movement', 'productName', 'quantity', 'startsOn', 'task', 'updatedAt', 'vivariumId', 'volumeLiters', 'weekdays'] as const
   $columns = RecurringTaskSchema.$columns
   @column()
   declare category: string
@@ -238,6 +273,8 @@ export class RecurringTaskSchema extends BaseModel {
   @column({ isPrimary: true })
   declare id: string
   @column()
+  declare inhabitantId: string | null
+  @column()
   declare instructions: string | null
   @column()
   declare interval: number
@@ -246,7 +283,11 @@ export class RecurringTaskSchema extends BaseModel {
   @column()
   declare monthWeek: number | null
   @column()
+  declare movement: string | null
+  @column()
   declare productName: string | null
+  @column()
+  declare quantity: number | null
   @column.date()
   declare startsOn: DateTime
   @column()

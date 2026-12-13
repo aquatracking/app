@@ -55,11 +55,25 @@ const breadcrumb = computed<Crumb[]>(() => {
       label: vivarium.value.name,
       href: urlFor('vivariums.show', { id: vivarium.value.id }),
     }
-    const props = page.props as { measureType?: { code: string } }
+    const props = page.props as {
+      measureType?: { code: string }
+      inhabitant?: { displayName: string }
+    }
+    if (page.component === 'inhabitants/show' && props.inhabitant) {
+      return [
+        root,
+        {
+          label: t('population.title'),
+          href: urlFor('inhabitants.index', { id: vivarium.value.id }),
+        },
+        { label: props.inhabitant.displayName },
+      ]
+    }
     const section = {
       'todo/index': t('routine.title'),
       'measures/index': t('vivariums.history'),
       'log_entries/index': t('log.title'),
+      'inhabitants/index': t('population.title'),
       'tracked_measures/index': t('tracked_measures.link'),
       'vivarium_members/index': t('vivarium_members.link'),
       'vivariums/edit': t('navigation.sections.settings'),

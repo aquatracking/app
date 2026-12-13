@@ -11,7 +11,8 @@
     "product": "Product dosing",
     "maintenance": "Maintenance",
     "pruning": "Pruning",
-    "note": "Note"
+    "note": "Note",
+    "inhabitants": "Inhabitants"
   },
   "units": {
     "ml": "mL",

@@ -62,6 +62,11 @@ export type ScannedRoutes = {
     'log_entries.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'log_entries.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'entryId': ParamValue} }
     'log_entries.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'entryId': ParamValue} }
+    'inhabitants.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'inhabitants.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'inhabitants.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'inhabitantId': ParamValue} }
+    'inhabitants.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'inhabitantId': ParamValue} }
+    'inhabitants.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'inhabitantId': ParamValue} }
     'todo.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'recurring_tasks.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'recurring_tasks.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'taskId': ParamValue} }
@@ -119,6 +124,8 @@ export type ScannedRoutes = {
     'measures.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.edit_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'log_entries.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'inhabitants.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'inhabitants.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'inhabitantId': ParamValue} }
     'todo.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'charts.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'code': ParamValue} }
     'vivarium_members.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -153,6 +160,8 @@ export type ScannedRoutes = {
     'measures.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.edit_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'log_entries.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'inhabitants.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'inhabitants.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'inhabitantId': ParamValue} }
     'todo.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'charts.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'code': ParamValue} }
     'vivarium_members.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -179,6 +188,7 @@ export type ScannedRoutes = {
     'tracked_measures.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.store_reading': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'log_entries.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'inhabitants.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'recurring_tasks.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'planned_entries.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vivarium_members.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -197,6 +207,7 @@ export type ScannedRoutes = {
     'tracked_measures.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'trackedMeasureId': ParamValue} }
     'measures.destroy_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'log_entries.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'entryId': ParamValue} }
+    'inhabitants.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'inhabitantId': ParamValue} }
     'recurring_tasks.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'taskId': ParamValue} }
     'planned_entries.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'plannedEntryId': ParamValue} }
     'vivarium_members.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'memberId': ParamValue} }
@@ -216,6 +227,7 @@ export type ScannedRoutes = {
     'tracked_measures.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'trackedMeasureId': ParamValue} }
     'measures.update_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'log_entries.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'entryId': ParamValue} }
+    'inhabitants.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'inhabitantId': ParamValue} }
     'recurring_tasks.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'taskId': ParamValue} }
     'planned_entries.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'plannedEntryId': ParamValue} }
     'admin.users.toggle_admin': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

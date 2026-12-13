@@ -11,6 +11,7 @@ import MeasureSeriesTransformer from '#transformers/measure_series_transformer'
 import { CHART_RANGES, MeasureSeriesService } from '#services/measure_series_service'
 import MeasureTypeDefinitionTransformer from '#transformers/measure_type_definition_transformer'
 import { LogEntryService } from '#services/log_entry_service'
+import { InhabitantService } from '#services/inhabitant_service'
 import { AgendaService } from '#services/agenda_service'
 import { logFormProps } from '#helpers/log_form_props'
 
@@ -25,7 +26,8 @@ export default class ChartsController {
     protected measureSeriesService: MeasureSeriesService,
     protected readingService: ReadingService,
     protected logEntryService: LogEntryService,
-    protected agendaService: AgendaService
+    protected agendaService: AgendaService,
+    protected inhabitantService: InhabitantService
   ) {}
 
   async show({ params, auth, bouncer, request, inertia, i18n }: HttpContext) {
@@ -65,7 +67,11 @@ export default class ChartsController {
         ),
       ...logFormProps(
         { inertia, i18n },
-        { log: this.logEntryService, agenda: this.agendaService },
+        {
+          log: this.logEntryService,
+          agenda: this.agendaService,
+          inhabitants: this.inhabitantService,
+        },
         user,
         vivarium
       ),

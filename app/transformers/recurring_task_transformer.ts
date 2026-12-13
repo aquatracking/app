@@ -28,6 +28,7 @@ export default class RecurringTaskTransformer extends BaseTransformer<TaskView> 
         'volumeLiters',
         'dose',
         'doseUnit',
+        'quantity',
         'comment',
         'instructions',
         'frequency',
@@ -49,12 +50,21 @@ export default class RecurringTaskTransformer extends BaseTransformer<TaskView> 
 
   /**
    * A task as an option of the "Completes" field of a log entry: what its
-   * preselection compares, and whether it has ended.
+   * preselection compares, the inhabitant it fixes
+   * (docs/features/17-population.md), and whether it has ended.
    */
   forOption() {
     const { task, state, title } = this.resource
     return {
-      ...this.pick(task, ['id', 'vivariumId', 'category', 'productName', 'task']),
+      ...this.pick(task, [
+        'id',
+        'vivariumId',
+        'category',
+        'productName',
+        'task',
+        'inhabitantId',
+        'movement',
+      ]),
       title,
       ended: state.ended,
     }

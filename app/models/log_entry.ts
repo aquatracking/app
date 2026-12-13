@@ -1,10 +1,11 @@
 import User from '#models/user'
+import Inhabitant from '#models/inhabitant'
 import { belongsTo } from '@adonisjs/lucid/orm'
 import { compose } from '@adonisjs/core/helpers'
 import { LogEntrySchema } from '#database/schema'
 import { withUuidV7 } from '#models/mixins/with_uuid_v7'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
-import type { DoseUnit, LogCategory } from '#catalog/log_categories'
+import type { DoseUnit, LogCategory, Movement } from '#catalog/log_categories'
 
 /**
  * An entry of the log of a vivarium (docs/CONTEXT.md, "Entrée du
@@ -14,6 +15,7 @@ import type { DoseUnit, LogCategory } from '#catalog/log_categories'
 export default class LogEntry extends compose(LogEntrySchema, withUuidV7) {
   declare category: LogCategory
   declare doseUnit: DoseUnit | null
+  declare movement: Movement | null
 
   /**
    * The user who created it, null once their account is deleted
@@ -21,6 +23,13 @@ export default class LogEntry extends compose(LogEntrySchema, withUuidV7) {
    */
   @belongsTo(() => User, { foreignKey: 'authorId' })
   declare author: BelongsTo<typeof User>
+
+  /**
+   * The inhabitant of an "inhabitants" entry
+   * (docs/features/17-population.md).
+   */
+  @belongsTo(() => Inhabitant)
+  declare inhabitant: BelongsTo<typeof Inhabitant>
 
   /**
    * Share of the net volume of the vivarium a water change renews, in

@@ -11,6 +11,7 @@ import {
   LogOut,
   NotebookPen,
   Mail,
+  PawPrint,
   Radio,
   Settings,
   Shield,
@@ -114,6 +115,12 @@ const sections = computed<{ label: string; items: Section[] } | null>(() => {
           icon: NotebookPen,
           href: urlFor('log_entries.index', params),
           pages: ['log_entries/index'],
+        },
+        {
+          label: t('population.title'),
+          icon: PawPrint,
+          href: urlFor('inhabitants.index', params),
+          pages: ['inhabitants/index', 'inhabitants/show'],
         },
         ...(ownerOnly
           ? [

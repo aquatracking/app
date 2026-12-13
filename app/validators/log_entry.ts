@@ -6,10 +6,14 @@ import {
   DOSE_MAX,
   DOSE_UNITS,
   LOG_CATEGORIES,
+  MOVEMENTS,
   QUANTITY_DECIMALS,
+  QUANTITY_MAX,
   VOLUME_MAX,
   findLogCategory,
+  minQuantity,
   type LogField,
+  type Movement,
 } from '#catalog/log_categories'
 import { quantity } from '#validators/rules/quantity'
 import { parseMeasureValue } from '#validators/rules/measure_value'
@@ -18,13 +22,16 @@ import { localDateTime, resolveLocalDateTime } from '#validators/rules/local_dat
 /**
  * Metadata of the log entry validator: the time zone of the user, the
  * kind and the set-up date ("YYYY-MM-DD") of the vivarium, and the
- * instant of the edited entry (null for a new one).
+ * instant of the edited entry (null for a new one), with its category and
+ * its inhabitant, which do not change between "inhabitants" and another
+ * category (docs/features/17-population.md).
  */
 type Meta = {
   timezone: string
   kind: VivariumKind
   startedOn: string
   editedOccurredAt: DateTime | null
+  editedEntry?: { category: string; inhabitantId: string | null }
 }
 
 /**
@@ -78,6 +85,33 @@ const requiredWith = (name: LogField, other: LogField) => (field: FieldContext) 
 }
 
 /**
+ * The quantity of a movement (docs/features/17-population.md): a whole
+ * number from 1 to 99,999, from 0 for a count, and only with a movement.
+ */
+const quantityRange = vine.createRule((value, _, field) => {
+  const movement = MOVEMENTS.find((code) => code === field.parent.movement)
+  if (field.parent.movement === undefined || field.parent.movement === null) {
+    field.report('The {{ field }} field needs a movement', 'quantity.withoutMovement', field)
+    return
+  }
+  if (!movement || typeof value !== 'number') {
+    return
+  }
+  const min = minQuantity(movement)
+  if (value < min || value > QUANTITY_MAX) {
+    field.report('The {{ field }} field must be between {{ min }} and {{ max }}', 'range', field, {
+      min,
+      max: QUANTITY_MAX,
+    })
+  }
+})
+
+/**
+ * Movements whose entry always has a quantity: an arrival and a count.
+ */
+const WITH_QUANTITY: readonly Movement[] = ['arrival', 'census']
+
+/**
  * A volume or a dose, entered as text like the values of a reading.
  */
 const quantityField = (name: LogField, max: number) =>
@@ -95,6 +129,32 @@ const nameField = (name: LogField) =>
   vine.string().trim().use(ownedByCategory(name)).minLength(1).maxLength(100)
 
 /**
+ * Refuses to turn an "inhabitants" entry into another category, or
+ * another entry into an "inhabitants" one: its meaning depends on the
+ * inhabitant it counts (ADR 0015).
+ */
+const inhabitantsKept = vine.createRule((value, _, field) => {
+  const edited = (field.meta as Meta).editedEntry
+  if (edited && (edited.category === 'inhabitants') !== (value === 'inhabitants')) {
+    field.report(
+      'The {{ field }} field cannot change to or from inhabitants',
+      'logCategory.inhabitants',
+      field
+    )
+  }
+})
+
+/**
+ * Refuses another inhabitant than that of the edited entry.
+ */
+const sameInhabitant = vine.createRule((value, _, field) => {
+  const edited = (field.meta as Meta).editedEntry
+  if (edited?.inhabitantId && value !== edited.inhabitantId) {
+    field.report('The {{ field }} field of an entry cannot change', 'inhabitant.fixed', field)
+  }
+})
+
+/**
  * The fields of a category and the comment, with the rules of the log
  * (docs/features/13-log.md): a field of another category is refused when
  * filled, an empty field is absent, a dose goes with its unit, and the
@@ -106,7 +166,7 @@ export function entryFields(required: boolean) {
   const byCategory = (name: LogField) => (field: FieldContext) =>
     required && requiredByCategory(name)(field)
   return {
-    category: vine.enum(LOG_CATEGORIES).use(allowedForKind()),
+    category: vine.enum(LOG_CATEGORIES).use(allowedForKind()).use(inhabitantsKept()),
     volumeLiters: quantityField('volumeLiters', VOLUME_MAX)
       .optional()
       .requiredWhen(byCategory('volumeLiters')),
@@ -121,6 +181,35 @@ export function entryFields(required: boolean) {
       .optional()
       .requiredWhen(requiredWith('doseUnit', 'dose')),
     task: nameField('task').optional().requiredWhen(byCategory('task')),
+    /**
+     * The inhabitant and its movement (docs/features/17-population.md):
+     * InhabitantService checks under lock that it is one of the vivarium,
+     * and what depends on it.
+     */
+    inhabitantId: vine
+      .string()
+      .uuid()
+      .use(ownedByCategory('inhabitantId'))
+      .use(sameInhabitant())
+      .optional()
+      .requiredWhen(byCategory('inhabitantId')),
+    movement: vine
+      .enum(MOVEMENTS)
+      .use(ownedByCategory('movement'))
+      .optional()
+      .requiredWhen(byCategory('movement')),
+    quantity: vine
+      .number()
+      .withoutDecimals()
+      .use(ownedByCategory('quantity'))
+      .use(quantityRange())
+      .optional()
+      .requiredWhen(
+        (field) =>
+          required &&
+          categoryOf(field)?.code === 'inhabitants' &&
+          WITH_QUANTITY.includes(field.parent.movement)
+      ),
     comment: vine
       .string()
       .trim()

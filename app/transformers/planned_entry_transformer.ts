@@ -21,6 +21,7 @@ export default class PlannedEntryTransformer extends BaseTransformer<PlannedView
         'volumeLiters',
         'dose',
         'doseUnit',
+        'quantity',
         'comment',
         'instructions',
       ]),
@@ -29,12 +30,21 @@ export default class PlannedEntryTransformer extends BaseTransformer<PlannedView
 
   /**
    * A planned entry as an option of the "Completes" field of a log entry:
-   * what its preselection compares, its date and its mark.
+   * what its preselection compares, the inhabitant it fixes
+   * (docs/features/17-population.md), its date and its mark.
    */
   forOption() {
     const { entry, mark, title } = this.resource
     return {
-      ...this.pick(entry, ['id', 'vivariumId', 'category', 'productName', 'task']),
+      ...this.pick(entry, [
+        'id',
+        'vivariumId',
+        'category',
+        'productName',
+        'task',
+        'inhabitantId',
+        'movement',
+      ]),
       title,
       dueOn: entry.dueDate,
       mark: this.archived ? null : mark,
