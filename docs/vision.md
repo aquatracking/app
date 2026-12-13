@@ -40,6 +40,7 @@ AquaTracking permet de **noter ses relevés en quelques secondes et de visualise
 | 14 | Rythme et péremption des mesures | [14-measure-schedule](features/14-measure-schedule.md) | 2.5.0 |
 | 15 | Routine, entrées prévues et agenda | [15-routine](features/15-routine.md) | 2.5.0 |
 | 16 | Mise à jour en direct | [16-live-updates](features/16-live-updates.md) | non publiée |
+| 17 | Population | [17-population](features/17-population.md) | non publiée |
 
 Les features 1 à 7 forment le périmètre 2.0, implémenté dans cet ordre : chaque feature est livrable et testable seule.
 
@@ -57,6 +58,8 @@ Chaque paramètre suivi a un rythme de mesure et une péremption : l'accueil, le
 
 Une page ouverte se met à jour toute seule quand un bac change ailleurs : la tuile suit les envois d'un capteur, et le relevé d'un membre ou d'un assistant, ou la tâche cochée depuis un autre appareil, apparaît sur l'accueil, le tableau de bord, les graphes, la page « À faire » et l'agenda, sans recharger la page.
 
+Chaque bac a sa population : ses habitants, faune et flore, un groupe d'une espèce ou un individu nommé, dont le nombre suit les arrivées, naissances, morts et retraits notés au journal, recalé par les comptages. Un habitant qui a quitté le bac reste consultable parmi les anciens habitants, une tâche de la routine peut porter sur lui, et un assistant tient la population comme le journal.
+
 ## Feuille de route
 
 Features prévues, rangées par thème. **Pas d'ordre d'implémentation ni de version** : une feature reçoit le prochain numéro libre quand sa spec est écrite (`features/NN-*.md`), puis passe dans le tableau des features livrées. « Dépend de » indique seulement ce qui doit exister avant. Le modèle actuel ne doit bloquer aucune d'elles.
@@ -70,7 +73,6 @@ Chaque feature livre aussi ses outils MCP ([08](features/08-mcp.md)), au même t
 - **Nourrissage** : catégorie du journal propre à la terrariophilie surtout (proie, quantité, refus), écartée de la première version du journal comme plus complexe. Dépend de : [Journal](features/13-log.md).
 - **Produits** (piste) : bibliothèque de produits par utilisateur (nom, concentration, dose habituelle) qui préremplit l'ajout de produit du journal. Rien qui relève du stock ni de l'achat. Dépend de : [Journal](features/13-log.md).
 - **Journal sur les graphes** : les entrées apparaissent comme repères sur les graphes, filtrables par catégorie, pour relier une évolution à ce qui a été fait (« le pH a cessé de chuter après le nettoyage du filtre »). Dépend de : [Journal](features/13-log.md).
-- **Population** : spécifiée dans la [17](features/17-population.md) : les habitants du bac, faune et flore, un groupe ou un individu nommé, dont le nombre suit les arrivées, naissances, morts et retraits du journal, recalé par les comptages. Dépend de : [Journal](features/13-log.md).
 - **Graphe de la population** : le nombre d'un habitant dans le temps, et les morts par période, sur sa page. Dépend de : [Population](features/17-population.md).
 - **Transfert entre bacs** : déplacer des individus d'un bac à un autre en un geste (des alevins sortis d'un bac de maternité), au lieu d'un retrait dans l'un et d'une arrivée dans l'autre. Dépend de : [Population](features/17-population.md).
 - **Catalogue d'espèces** : autocompléter l'espèce d'un habitant depuis une base de référence, avec ses noms courants en français et en anglais et son nom scientifique. Étude faite avec la [17](features/17-population.md) : aucune API n'est à la fois ouverte, sans clé et faite pour être appelée à chaque saisie. Piste retenue, un **import local** dans PostgreSQL du Catalogue of Life (taxonomie, CC BY, identifiants instables d'une version mensuelle à l'autre : garder le nom scientifique) restreint aux groupes utiles, enrichi des noms courants de Wikidata (CC0) ; iNaturalist (quotas, blocage possible) en appoint en ligne facultatif seulement. L'attribution CC BY s'affiche dans l'instance. Dépend de : [Population](features/17-population.md).
