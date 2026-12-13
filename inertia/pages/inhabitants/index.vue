@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ChevronRight, PawPrint, Sprout } from '@lucide/vue'
+import { ChevronRight, Sprout, Turtle } from '@lucide/vue'
 import { Head } from '@inertiajs/vue3'
 import { Link } from '@adonisjs/inertia/vue'
 import AppLayout from '~/layouts/app.vue'
@@ -61,7 +61,7 @@ const { countLabel, longDate } = usePopulation()
 const groups = computed(() =>
   (
     [
-      { kind: 'fauna', icon: PawPrint },
+      { kind: 'fauna', icon: Turtle },
       { kind: 'flora', icon: Sprout },
     ] as const
   )
@@ -109,7 +109,7 @@ const creating = ref(false)
       class="border border-dashed"
     >
       <EmptyHeader>
-        <EmptyMedia variant="icon"><PawPrint /></EmptyMedia>
+        <EmptyMedia variant="icon"><Turtle /></EmptyMedia>
         <EmptyTitle>{{ t('population.empty.title') }}</EmptyTitle>
         <EmptyDescription>{{ t('population.empty.description') }}</EmptyDescription>
       </EmptyHeader>

@@ -11,11 +11,11 @@ import {
   LogOut,
   NotebookPen,
   Mail,
-  PawPrint,
   Radio,
   Settings,
   Shield,
   SquareCheckBig,
+  Turtle,
   UserRound,
   Users,
 } from '@lucide/vue'
@@ -118,7 +118,7 @@ const sections = computed<{ label: string; items: Section[] } | null>(() => {
         },
         {
           label: t('population.title'),
-          icon: PawPrint,
+          icon: Turtle,
           href: urlFor('inhabitants.index', params),
           pages: ['inhabitants/index', 'inhabitants/show'],
         },
