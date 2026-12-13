@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue'
 import { Plus } from '@lucide/vue'
-import { router } from '@inertiajs/vue3'
+import { router, usePage } from '@inertiajs/vue3'
 import { Form } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Input } from '~/components/ui/input'
@@ -54,6 +54,7 @@ const open = defineModel<boolean>('open', { default: false })
 
 const { t } = useI18n()
 const { localNow } = useMeasures()
+const page = usePage()
 
 const defaults = () => ({
   species: props.inhabitant?.species ?? '',
@@ -70,19 +71,37 @@ const defaults = () => ({
 const form = reactive(defaults())
 
 /**
- * Each opening starts over, and loads the suggestions of species of a
- * new inhabitant, without notification when the network fails.
+ * Loads the suggestions of species of a new inhabitant, without
+ * notification when the network fails.
+ */
+function loadSuggestions() {
+  if (!props.inhabitant && props.speciesSuggestions === undefined) {
+    router.reload({ only: ['speciesSuggestions'], onNetworkError: () => false })
+  }
+}
+
+/**
+ * Each opening starts over, and loads the suggestions.
  */
 watch(
   open,
   (isOpen) => {
     if (!isOpen) return
     Object.assign(form, defaults())
-    if (!props.inhabitant && props.speciesSuggestions === undefined) {
-      router.reload({ only: ['speciesSuggestions'], onNetworkError: () => false })
-    }
+    loadSuggestions()
   },
   { immediate: true }
+)
+
+/**
+ * A refused form sends the page again without the suggestions, while the
+ * window stays open: they are loaded again.
+ */
+watch(
+  () => props.speciesSuggestions,
+  () => {
+    if (open.value && Object.keys(page.props.errors ?? {}).length > 0) loadSuggestions()
+  }
 )
 
 const speciesNames = computed(() => (props.speciesSuggestions ?? []).map(({ species }) => species))
@@ -270,7 +289,7 @@ const title = computed(() =>
             <FieldError :errors="[errors.movement]" />
           </FieldSet>
 
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field :data-invalid="!!errors.quantity">
               <FieldLabel for="inhabitant-quantity">{{ t('population.form.quantity') }}</FieldLabel>
               <Input

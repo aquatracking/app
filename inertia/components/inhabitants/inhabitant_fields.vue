@@ -31,14 +31,17 @@ import {
  * "fixed": the inhabitant is shown and not modifiable (an edited entry,
  * "New entry" of the page of an inhabitant, "Done" on a template that
  * has one). "template": the fields of a template, all optional, the
- * number never pre-filled. For an entry, the number is pre-filled with 1
- * for a death or a removal of a counted inhabitant, as long as the user
- * has not changed it.
+ * number never pre-filled, shown even on a vivarium without inhabitant.
+ * For an entry, the number is pre-filled with 1 for a death or a removal
+ * of a counted inhabitant, as long as the user has not changed it: from
+ * the opening for a new entry ("Done" on such a template), never for an
+ * "edited" one until its movement or inhabitant changes.
  */
 const props = defineProps<{
   vivariumId: string
   fixed?: boolean
   template?: boolean
+  edited?: boolean
   errors: Record<string, string | undefined>
 }>()
 
@@ -69,12 +72,18 @@ watch(chosen, (inhabitant) => {
  * as it is.
  */
 const prefilled = ref('')
-watch([movement, chosen], () => {
-  if (props.template || (quantity.value !== '' && quantity.value !== prefilled.value)) return
-  prefilled.value =
-    chosen.value?.counted && (movement.value === 'death' || movement.value === 'removal') ? '1' : ''
-  quantity.value = prefilled.value
-})
+watch(
+  [movement, chosen],
+  () => {
+    if (props.template || (quantity.value !== '' && quantity.value !== prefilled.value)) return
+    prefilled.value =
+      chosen.value?.counted && (movement.value === 'death' || movement.value === 'removal')
+        ? '1'
+        : ''
+    quantity.value = prefilled.value
+  },
+  { immediate: !props.edited }
+)
 
 const hint = computed(() => {
   if (movement.value === 'removal') return t('population.entry_form.removal_hint')
@@ -105,7 +114,11 @@ const optionLabel = (option: InhabitantOption) =>
 </script>
 
 <template>
-  <div v-if="options.length === 0" class="flex flex-col items-start gap-2" data-no-inhabitant>
+  <div
+    v-if="options.length === 0 && !props.template"
+    class="flex flex-col items-start gap-2"
+    data-no-inhabitant
+  >
     <p class="text-sm text-muted-foreground">{{ t('population.entry_form.no_inhabitant') }}</p>
     <Button variant="outline" size="sm" as-child>
       <Link route="inhabitants.index" :params="{ id: props.vivariumId }">{{

@@ -230,6 +230,7 @@ watch(
         v-model:quantity="fields.quantity"
         :vivarium-id="props.vivarium.id"
         :fixed="inhabitantFixed"
+        :edited="props.entry !== undefined"
         :errors="errors"
       />
       <Field v-if="!noInhabitant" :data-invalid="!!errors.occurredAt">
