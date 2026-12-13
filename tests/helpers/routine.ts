@@ -5,7 +5,7 @@ import LogEntry from '#models/log_entry'
 import PlannedEntry from '#models/planned_entry'
 import RecurringTask from '#models/recurring_task'
 import type { ApiClient, ApiResponse } from '@japa/api-client'
-import type { DoseUnit, LogCategory } from '#catalog/log_categories'
+import type { DoseUnit, LogCategory, Movement } from '#catalog/log_categories'
 import { renderedPage, textOf } from '#tests/helpers/responses'
 
 /**
@@ -20,6 +20,9 @@ type Template = {
   dose?: number
   doseUnit?: DoseUnit
   task?: string
+  inhabitantId?: string
+  movement?: Movement
+  quantity?: number
   comment?: string
   instructions?: string
 }
