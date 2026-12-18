@@ -26,8 +26,10 @@ defineOptions({ layout: AppLayout })
  * current number, what is planned for it ("Planned"), and its entries
  * from the most recent, 50 per page, each with the number after it. "New entry" opens the window of a log
  * entry on this inhabitant; its entries are edited and deleted with the
- * windows of the log, which come back here. Read-only on an archived
- * vivarium.
+ * windows of the log, which come back here. A planned inhabitant
+ * (docs/features/18-planned-inhabitants.md) shows "Not arrived yet"
+ * instead of its number, without "New entry" nor "Delete": its card goes
+ * with the drop of its arrival. Read-only on an archived vivarium.
  */
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forViewer']
@@ -77,7 +79,14 @@ const deleting = ref(false)
 const editedId = ref<string | null>(null)
 const edited = computed(() => props.entries.find(({ id }) => id === editedId.value) ?? null)
 
+const planned = computed(() => props.inhabitant.plannedMovement !== null)
+
 const status = computed(() => {
+  if (props.inhabitant.plannedMovement) {
+    return props.inhabitant.plannedMovement === 'birth'
+      ? t('population.not_born')
+      : t('population.not_arrived')
+  }
   if (props.inhabitant.former) {
     return props.inhabitant.departedAt
       ? t('population.former_since', { date: longDate(props.inhabitant.departedAt) })
@@ -105,7 +114,7 @@ const status = computed(() => {
         {{ t(`population.kinds.${props.inhabitant.kind}`) }}
         <template v-if="!props.inhabitant.counted"> · {{ t('population.not_counted') }}</template>
       </p>
-      <template v-if="!props.vivarium.isArchived" #actions>
+      <template v-if="!props.vivarium.isArchived && !planned" #actions>
         <AddDialog
           v-model:open="adding"
           :vivarium="props.vivarium"
@@ -120,7 +129,7 @@ const status = computed(() => {
         <DropdownMenuItem @select="editingCard = true"
           ><Pencil />{{ t('population.actions.edit') }}</DropdownMenuItem
         >
-        <template v-if="props.canDelete">
+        <template v-if="props.canDelete && !planned">
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" data-delete @select="deleting = true">
             <Trash2 />{{ t('population.actions.delete') }}
@@ -130,7 +139,7 @@ const status = computed(() => {
     </PageHeader>
 
     <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <span class="text-5xl font-semibold tracking-tight tabular-nums" data-count>{{
+      <span v-if="!planned" class="text-5xl font-semibold tracking-tight tabular-nums" data-count>{{
         countLabel(props.inhabitant)
       }}</span>
       <span v-if="status" class="text-muted-foreground" data-status>{{ status }}</span>

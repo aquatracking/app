@@ -25,6 +25,17 @@ export default class PlannedEntry extends compose(PlannedEntrySchema, withUuidV7
   declare inhabitant: BelongsTo<typeof Inhabitant>
 
   /**
+   * Whether dropping it deletes the card of its inhabitant
+   * (docs/features/18-planned-inhabitants.md, "Renoncer"), as read by
+   * RoutineService ("$extras.drop_deletes_inhabitant"): an arrival or a
+   * birth planned of an inhabitant without entry that nothing else
+   * designates. False when it was not read.
+   */
+  get dropDeletesInhabitant() {
+    return this.$extras.drop_deletes_inhabitant === true
+  }
+
+  /**
    * Its date, "YYYY-MM-DD", null without one.
    */
   get dueDate() {

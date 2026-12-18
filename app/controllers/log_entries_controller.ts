@@ -110,9 +110,18 @@ export default class LogEntriesController {
       meta: this.validationMeta(user.timezone, vivarium),
     })
 
-    await this.logEntryService.create(vivarium, user, data)
+    const { remainingPlanned } = await this.logEntryService.create(vivarium, user, data)
 
-    session.notify('success', i18n.t('log.entry.created'))
+    const created = i18n.t('log.entry.created')
+    session.notify(
+      'success',
+      remainingPlanned === null
+        ? created
+        : i18n.t('population.notifications.remaining_planned', {
+            entry: created,
+            count: remainingPlanned,
+          })
+    )
     if (
       redirectToRoutine({ request, response }, vivarium) ||
       redirectToPopulation({ request, response }, vivarium)

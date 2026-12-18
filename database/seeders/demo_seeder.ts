@@ -200,7 +200,8 @@ export default class extends BaseSeeder {
    * The population of the planted aquarium (docs/features/17-population.md):
    * fauna and flora, counted or not, a named individual, neons counted
    * every month by a recurring task, an arrival of neons planned in a
-   * week, and two former inhabitants.
+   * week, cardinal tetras planned, not arrived yet
+   * (docs/features/18-planned-inhabitants.md), and two former inhabitants.
    */
   private async population(vivarium: Vivarium) {
     const inhabitant = (data: Partial<Inhabitant>) =>
@@ -255,6 +256,19 @@ export default class extends BaseSeeder {
       quantity: 5,
       comment: 'Commandés à l’animalerie',
       dueOn: this.date(this.today.plus({ days: 7 })),
+    })
+    const cardinals = await inhabitant({
+      species: 'Néon cardinal',
+      scientificName: 'Paracheirodon axelrodi',
+    })
+    await PlannedEntry.create({
+      vivariumId: vivarium.id,
+      category: 'inhabitants',
+      inhabitantId: cardinals.id,
+      movement: 'arrival',
+      quantity: 10,
+      instructions: 'Acclimater une demi-heure au goutte-à-goutte',
+      dueOn: this.date(this.today.plus({ days: 3 })),
     })
 
     for (const [species, scientificName, quantity, counted] of [

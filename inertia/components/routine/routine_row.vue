@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Check } from '@lucide/vue'
+import { Link } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
@@ -41,6 +42,11 @@ const props = defineProps<{
    */
   fullInstructions?: boolean
   readOnly?: boolean
+  /**
+   * On the population: the displayed name of its inhabitant, in its
+   * title, is a link to its page (docs/features/18-planned-inhabitants.md).
+   */
+  linkInhabitant?: boolean
   returnTo: RoutineReturn
 }>()
 const emit = defineEmits<{ done: []; edit: [] }>()
@@ -59,6 +65,26 @@ const details = computed(() => {
     return t('routine.row.planned')
   }
   return props.entry!.dueOn ? dayLabel(props.entry!.dueOn) : t('routine.row.no_date')
+})
+
+/**
+ * The title cut around the displayed name of its inhabitant, when it is
+ * a link: null otherwise.
+ */
+const titleParts = computed(() => {
+  const name = template.value.inhabitantName
+  if (!props.linkInhabitant || !template.value.inhabitantId || !name) return null
+  // The title is « movement or category · name[ · quantity] »: the name
+  // follows the first separator, and may itself contain one.
+  const title = template.value.title
+  const at = title.indexOf(' · ') + ' · '.length
+  const rest = title.slice(at)
+  if (at < ' · '.length || !(rest === name || rest.startsWith(`${name} · `))) return null
+  return {
+    before: title.slice(0, at),
+    name,
+    after: rest.slice(name.length),
+  }
 })
 
 const mark = computed(() =>
@@ -90,7 +116,16 @@ const canComplete = computed(
       />
       <div class="flex min-w-0 flex-1 flex-col gap-0.5">
         <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span class="font-medium break-words" data-title>{{ template.title }}</span>
+          <span v-if="titleParts" class="font-medium break-words" data-title
+            >{{ titleParts.before
+            }}<Link
+              route="inhabitants.show"
+              :params="{ id: template.vivariumId, inhabitantId: template.inhabitantId! }"
+              class="underline-offset-4 hover:underline"
+              >{{ titleParts.name }}</Link
+            >{{ titleParts.after }}</span
+          >
+          <span v-else class="font-medium break-words" data-title>{{ template.title }}</span>
           <Badge v-if="projection" as="span" variant="outline" class="text-muted-foreground">{{
             t('routine.row.projection')
           }}</Badge>
@@ -151,6 +186,7 @@ const canComplete = computed(
         :kind="props.kind === 'planned' ? 'planned' : 'recurring'"
         :vivarium-id="template.vivariumId"
         :title="template.title"
+        :deletes-inhabitant="props.entry?.dropDeletesInhabitant ? props.entry.inhabitantName : null"
         :return-to="props.returnTo"
         @edit="emit('edit')"
       />

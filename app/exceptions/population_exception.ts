@@ -34,6 +34,14 @@ export type PopulationCode =
   | 'E_INHABITANT_UNCOUNTED_ENTRIES'
   | 'E_INHABITANT_HAS_ENTRIES'
   | 'E_INHABITANT_DESIGNATED'
+  /**
+   * A planned inhabitant (docs/features/18-planned-inhabitants.md): only
+   * its arrival or its birth is planned or recorded, and its planned
+   * arrival keeps its category and its inhabitant.
+   */
+  | 'E_INHABITANT_NOT_ARRIVED_PLAN'
+  | 'E_INHABITANT_NOT_ARRIVED'
+  | 'E_PLANNED_INHABITANT_FIXED'
 
 /**
  * A change of the population refused by its rules, checked under lock in

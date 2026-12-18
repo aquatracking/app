@@ -7,8 +7,9 @@ import type { TaskView } from '#services/agenda_service'
  * A recurring task of the routine (docs/features/15-routine.md): its
  * template, its instructions and its title, its recurrence and its summary, its dates
  * ("YYYY-MM-DD"), the local date of its last linked entry and where it
- * stands for the viewer. On an archived vivarium, neither due date, nor
- * mark, nor "Done".
+ * stands for the viewer, and the displayed name of its inhabitant, which
+ * the pages of the population link to its page. On an archived vivarium,
+ * neither due date, nor mark, nor "Done".
  */
 export default class RecurringTaskTransformer extends BaseTransformer<TaskView> {
   constructor(
@@ -37,6 +38,7 @@ export default class RecurringTaskTransformer extends BaseTransformer<TaskView> 
         'monthDay',
         'monthWeek',
       ]),
+      inhabitantName: task.inhabitant?.displayName ?? null,
       summary: recurrenceSummary(task.recurrence, period, this.i18n),
       startsOn: period.startsOn,
       endsOn: period.endsOn,

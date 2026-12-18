@@ -28,7 +28,10 @@ export interface CompletionOption {
  * candidate, when it has none. For the inhabitants
  * (docs/features/17-population.md), the candidate whose inhabitant and
  * movement are those entered; failing that, the only one whose inhabitant
- * and movement, for those it has, are those entered. For the other
+ * and movement, for those it has, are those entered. For a planned
+ * inhabitant (docs/features/18-planned-inhabitants.md, "Journal"), first
+ * its arrivals and births planned whatever their date whose movement is
+ * the one entered, the first in the order of the field. For the other
  * categories, the only candidate. Several, or none: null ("None").
  */
 export function preselectCompletion(input: {
@@ -38,8 +41,18 @@ export function preselectCompletion(input: {
   task: string
   productName: string
   inhabitantId?: string
+  /**
+   * Whether the inhabitant entered is a planned one.
+   */
+  inhabitantPlanned?: boolean
   movement?: string
 }): Completion | null {
+  if (input.category === 'inhabitants' && input.inhabitantPlanned && input.movement) {
+    const own = input.planned.find(
+      (option) => option.inhabitantId === input.inhabitantId && option.movement === input.movement
+    )
+    if (own) return { kind: 'planned', id: own.id }
+  }
   const candidates = [
     ...input.tasks
       .filter(({ ended }) => !ended)

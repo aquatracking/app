@@ -41,7 +41,7 @@ Prévoir l'arrivée, ou la naissance, d'un habitant qui n'est pas encore dans le
 - Dans les autres cas, la réalisation supprime la prévision, comme avant : une arrivée prévue **sans nombre** ; une arrivée d'un nombre **égal ou supérieur** ; une réalisation par un autre mouvement qu'une arrivée ; une **naissance prévue**, qui n'a jamais de reste ; toute prévision d'une autre catégorie ou d'un autre mouvement.
 - La prévision est modifiée dans la transaction qui crée l'entrée, après l'avoir verrouillée, comme la suppression ([15](15-routine.md#réaliser)) : le reste se calcule sur son nombre relu sous verrou.
 - Comme pour toute réalisation, rien ne relie ensuite l'entrée et la prévision : modifier ou supprimer l'arrivée de 6 ne change pas les 4 qui restent prévus. Si c'était la seule entrée d'un habitant, il redevient prévu, avec 4.
-- Après enregistrement, la notification de l'entrée est suivie de « **N restent prévus** » (« 4 restent prévus »), accordé au nombre.
+- Après enregistrement, « **N restent prévus** » complète le texte de la notification de l'entrée, sans notification de plus (« Entrée ajoutée au journal. 4 restent prévus. »), accordé au nombre.
 
 ### Renoncer
 - Renoncer à une arrivée ou naissance prévue la supprime, comme toute entrée prévue ([15](15-routine.md)).
@@ -62,9 +62,10 @@ Prévoir l'arrivée, ou la naissance, d'un habitant qui n'est pas encore dans le
 - Dans le champ habitant de cette fenêtre, la liste a les trois groupes du formulaire du journal ([Journal](#journal)) ; le groupe « Prévus » n'est proposé qu'en « Une fois », et un habitant prévu n'y propose que l'arrivée et la naissance. Passer en « Régulièrement » avec un habitant prévu choisi vide le champ habitant.
 
 ### Page « Population » (`/vivariums/:id/population`)
-- Un habitant prévu n'apparaît que dans la section « **Prévu** » ([17](17-population.md#page--population--vivariumsidpopulation)), par ses arrivées et naissances prévues. Il n'est ni sous « Faune » ou « Flore », ni dans « Anciens habitants », ni dans « N habitants ».
+- Un habitant prévu apparaît dans la section « **Prévu** » ([17](17-population.md#page--population--vivariumsidpopulation)) par ses arrivées et naissances prévues, et sous « **Faune** » ou « **Flore** », à son rang par nom affiché, avec les habitants actuels. Il n'est ni dans « Anciens habitants », ni dans « N habitants ».
+- Sa ligne, lien vers sa page comme celle de tout habitant, montre à la place du nombre actuel le nombre prévu, « **7 prévus** » (accordé, en gris), somme des nombres de ses arrivées et naissances prévues ; « **Prévu** » quand aucune n'a de nombre. À la place de « Depuis le », la première d'entre elles dans l'ordre de la section « Prévu » : « **Arrivée jeudi 24 décembre** », « Naissance samedi 26 décembre » ou « Arrivée sans date ».
 - Dans la section « Prévu », le nom affiché d'un habitant, dans le titre d'une ligne qui en désigne un, est un lien vers sa page, prévu ou non, comme dans le journal.
-- Sans habitant actuel ni ancien, mais avec un habitant prévu, la page affiche, sous la section « Prévu », « Aucun habitant pour l'instant », comme avec seulement des anciens habitants, et non l'état vide.
+- Sans habitant actuel ni ancien, mais avec un habitant prévu, la page n'affiche ni l'état vide ni « Aucun habitant pour l'instant » : les habitants prévus sont sous « Faune » ou « Flore ».
 
 ### Page d'un habitant prévu (`/vivariums/:id/population/:inhabitantId`)
 - Même en-tête que tout habitant ([17](17-population.md#page-dun-habitant-vivariumsidpopulationinhabitantid)), **sans** l'action principale « Nouvelle entrée » ; le menu `⋯` ne contient que « Modifier la fiche ». « Supprimer » n'y est jamais : une fiche prévue se supprime par le renoncement.
@@ -137,7 +138,7 @@ Les pages qui reçoivent les habitants du vivarium pour le formulaire d'entrée 
 ## Critères d'acceptation
 
 ### Habitant prévu et création
-- **PLI-1** Prévoir l'habitant « Néon bleu » (faune, compté), arrivée de 10 le 20 décembre, avec des consignes, crée dans la même transaction la fiche et une entrée prévue « habitants » `arrival` de 10, datée, avec ses consignes, et aucune entrée du journal ; la page Population, rendue par le serveur (SSR), l'affiche dans « Prévu » (« Arrivée · Néon bleu · 10 »), ni sous « Faune » ni dans « Anciens habitants », et « N habitants » ne le compte pas.
+- **PLI-1** Prévoir l'habitant « Néon bleu » (faune, compté), arrivée de 10 le 20 décembre, avec des consignes, crée dans la même transaction la fiche et une entrée prévue « habitants » `arrival` de 10, datée, avec ses consignes, et aucune entrée du journal ; la page Population, rendue par le serveur (SSR), l'affiche dans « Prévu » (« Arrivée · Néon bleu · 10 ») et sous « Faune » avec « 10 prévus » et « Arrivée » suivi du jour et de la date, pas dans « Anciens habitants », et « N habitants » ne le compte pas.
 - **PLI-2** Prévoir sans nombre ni date est accepté ; une naissance prévue pour la flore, « Déjà présent » (`census`) en mode Prévoir, une date passée, un nombre de 0 ou de 100 000 sont refusés avec un message sur le champ, et rien n'est créé.
 - **PLI-3** Un habitant prévu « Néon bleu » sans nom fait refuser un deuxième « néon bleu » sans nom sur le même bac, ajouté ou prévu ; son espèce figure dans les suggestions d'espèces.
 - **PLI-4** Une tâche récurrente, un comptage prévu ou une entrée prévue sans mouvement qui désigne un habitant prévu sont refusés avec le message sur le champ habitant ; une deuxième arrivée prévue pour lui est acceptée.
@@ -160,7 +161,7 @@ Les pages qui reçoivent les habitants du vivarium pour le formulaire d'entrée 
 
 ### Pages et journal
 - **PLI-15** La page d'un habitant prévu, rendue par le serveur (SSR), affiche « Pas encore arrivé » (« Pas encore né » avec seulement une naissance prévue), la section « Prévu » dont chaque ligne a « Fait » et le menu `⋯` avec « Modifier » et « Renoncer », sans liste d'entrées ni « Nouvelle entrée », et son menu n'a que « Modifier la fiche », pour le propriétaire comme pour un membre. « Fait » depuis cette page y revient avec le nombre.
-- **PLI-16** Dans « Prévu » de la page Population, le nom affiché d'une ligne qui désigne un habitant est un lien vers sa page ; avec seulement un habitant prévu, la page affiche la section « Prévu » puis « Aucun habitant pour l'instant », sans l'état vide.
+- **PLI-16** Dans « Prévu » de la page Population, le nom affiché d'une ligne qui désigne un habitant est un lien vers sa page ; avec seulement un habitant prévu, la page affiche la section « Prévu » puis l'habitant sous son groupe, sans l'état vide ni « Aucun habitant pour l'instant ». Un habitant prévu sans nombre affiche « Prévu », et sa date est celle de sa première arrivée ou naissance prévue.
 - **PLI-17** Les pages qui ont le formulaire d'entrée, rendues par le serveur (SSR), reçoivent les habitants actuels, prévus puis anciens, chacun marqué prévu ou non ; le nombre de requêtes de l'agenda global est le même avec 1 et 10 habitants prévus par vivarium, et celui de la page Population avec 1 et 10 prévisions.
 - **PLI-18** La présélection du champ « Réalise » choisit, pour un habitant prévu et une arrivée saisie, son arrivée prévue sans date ou à venir, la première de deux dans l'ordre du champ ; une naissance saisie sur cet habitant ne la présélectionne pas ; pour un habitant actuel, une arrivée prévue à venir n'est toujours pas présélectionnée.
 - **PLI-19** Un habitant actuel dont toutes les entrées sont supprimées alors qu'une arrivée prévue le désigne devient prévu : il quitte « Anciens habitants » et sa page affiche « Pas encore arrivé ».
@@ -177,4 +178,4 @@ Les pages qui reçoivent les habitants du vivarium pour le formulaire d'entrée 
 - **PLI-24** Prévoir un habitant émet `InhabitantCreated` et `PlannedEntryCreated`, un renoncement qui supprime la fiche `PlannedEntryDropped` et `InhabitantDeleted`, une arrivée partielle seulement `LogEntryRecorded`, chacun après la validation de la transaction ; une écriture refusée n'émet rien.
 
 ### Langues
-- **PLI-25** Les libellés « Ajouter », « Prévoir », « Comment va-t-il arriver ? », « Date prévue », « Prévus », « prévu », « Pas encore arrivé », « Pas encore né », « N restent prévus » (accordé au nombre), l'avertissement du renoncement et les messages de refus existent en `fr` et en `en`.
+- **PLI-25** Les libellés « Ajouter », « Prévoir », « Comment va-t-il arriver ? », « Date prévue », « Prévus », « prévu », « Pas encore arrivé », « Pas encore né », « N restent prévus » et « N prévus » (accordés au nombre), l'avertissement du renoncement et les messages de refus existent en `fr` et en `en`.

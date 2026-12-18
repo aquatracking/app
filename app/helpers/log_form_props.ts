@@ -37,7 +37,8 @@ export function routineOptions(routine: VivariumRoutine | undefined, locale: str
 /**
  * The options of the "Inhabitant" field of the form of a log entry
  * (docs/features/17-population.md): the inhabitants of the vivariums, the
- * current ones by displayed name, then the former ones, the most recent
+ * current ones by displayed name, the planned ones by displayed name
+ * (docs/features/18-planned-inhabitants.md), then the former ones, the most recent
  * departure first, in one query whatever their number. None on an
  * archived vivarium, which has no form.
  */
@@ -49,8 +50,10 @@ export async function inhabitantOptions(
   const inhabitants = await service.list(
     vivariums.filter((vivarium) => !vivarium.isArchived).map(({ id }) => id)
   )
-  const { current, former } = service.sorted(inhabitants, locale)
-  return InhabitantTransformer.transform([...current, ...former]).useVariant('forOption')
+  const { current, planned, former } = service.sorted(inhabitants, locale)
+  return InhabitantTransformer.transform([...current, ...planned, ...former]).useVariant(
+    'forOption'
+  )
 }
 
 /**

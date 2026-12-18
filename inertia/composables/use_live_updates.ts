@@ -312,9 +312,10 @@ function routineChanged(topics: Set<LiveTopic>) {
 /**
  * Props of the form of a log entry to reload on a change of the log or of
  * the routine: the options of the "Completes" field, those of the
- * "Inhabitant" field on a change of the log
- * (docs/features/17-population.md), and the suggestions of the log only
- * when the window has already loaded them.
+ * "Inhabitant" field (docs/features/17-population.md), whose planned
+ * inhabitants also change with the routine
+ * (docs/features/18-planned-inhabitants.md), and the suggestions of the
+ * log only when the window has already loaded them.
  */
 export function logFormLiveProps(
   topics: Set<LiveTopic>,
@@ -324,7 +325,7 @@ export function logFormLiveProps(
   return [
     'recurringTaskOptions',
     'plannedEntryOptions',
-    ...(topics.has('log') ? ['inhabitantOptions'] : []),
+    'inhabitantOptions',
     ...(props.productSuggestions !== undefined ? ['productSuggestions'] : []),
     ...(props.taskSuggestions !== undefined ? ['taskSuggestions'] : []),
   ]

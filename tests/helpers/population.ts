@@ -199,6 +199,7 @@ export async function populationProps(client: ApiClient, user: User, vivarium: V
   response.assertStatus(200)
   return response.inertiaProps as unknown as {
     inhabitants: InhabitantProps[]
+    plannedInhabitants: InhabitantProps[]
     formerInhabitants: InhabitantProps[]
     speciesSuggestions?: unknown
   }

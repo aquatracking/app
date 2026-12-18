@@ -20,6 +20,8 @@
     "agenda_past": "The period cannot start before today: the past is in the log (list_log_entries).",
     "agenda_too_long": "The period cannot last more than {days} days.",
     "inhabitant_not_found": "Inhabitant not found.",
-    "inhabitant_fixed": "The inhabitant of an entry does not change: the entry is deleted in the app and entered again."
+    "inhabitant_fixed": "The inhabitant of an entry does not change: the entry is deleted in the app and entered again.",
+    "planned_occurred_at": "A planned inhabitant has no entry yet: send dueOn, its planned date, instead of occurredAt.",
+    "not_planned_fields": "dueOn and instructions are only sent with planned: true, for a planned inhabitant."
   }
 }

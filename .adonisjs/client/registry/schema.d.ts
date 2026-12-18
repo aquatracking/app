@@ -779,10 +779,10 @@ export interface Registry {
     methods: ["POST"]
     pattern: '/vivariums/:id/population'
     types: {
-      body: ExtractBody<InferInput<(typeof import('#validators/inhabitant').createInhabitantValidator)>>
+      body: ExtractBody<InferInput<(typeof import('#validators/inhabitant').planInhabitantValidator)>|InferInput<(typeof import('#validators/inhabitant').createInhabitantValidator)>>
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
-      query: ExtractQuery<InferInput<(typeof import('#validators/inhabitant').createInhabitantValidator)>>
+      query: ExtractQuery<InferInput<(typeof import('#validators/inhabitant').planInhabitantValidator)>|InferInput<(typeof import('#validators/inhabitant').createInhabitantValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['store']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/inhabitants_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }

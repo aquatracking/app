@@ -37,6 +37,9 @@
     "only_former": "Aucun habitant pour l'instant"
   },
   "planned": "Prévu",
+  "planned_count": "{count, plural, one {# prévu} other {# prévus}}",
+  "planned_on": "{movement} {date}",
+  "planned_undated": "{movement} sans date",
   "entries": {
     "title": "Entrées",
     "count_after": "Nombre après l'entrée"
@@ -56,7 +59,10 @@
     "comment": "Commentaire",
     "optional": "facultatif",
     "submit": "Enregistrer",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "how_planned": "Comment va-t-il arriver ?",
+    "due_on": "Date prévue",
+    "comment_hint": "Repris dans l'entrée du journal"
   },
   "entry_form": {
     "inhabitant": "Habitant",
@@ -67,7 +73,9 @@
     "removal_hint": "Sans nombre, tout le groupe est retiré.",
     "optional_hint": "Facultatif : cet habitant n'est pas compté.",
     "no_inhabitant": "Ce bac n'a pas encore d'habitant.",
-    "none": "Aucun"
+    "none": "Aucun",
+    "planned_group": "Prévus",
+    "planned_option": "{name} · prévu"
   },
   "actions": {
     "edit": "Modifier la fiche",
@@ -79,7 +87,15 @@
   "notifications": {
     "created": "Habitant ajouté.",
     "updated": "Fiche modifiée.",
-    "deleted": "Habitant supprimé."
+    "deleted": "Habitant supprimé.",
+    "remaining_planned": "{entry} {count, plural, one {# reste prévu.} other {# restent prévus.}}"
   },
-  "former_group": "Anciens habitants"
+  "former_group": "Anciens habitants",
+  "modes": {
+    "add": "Ajouter",
+    "plan": "Prévoir"
+  },
+  "not_arrived": "Pas encore arrivé",
+  "not_born": "Pas encore né",
+  "drop_deletes": "La fiche de {name} sera aussi supprimée"
 }

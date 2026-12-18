@@ -3,16 +3,22 @@ import type User from '#models/user'
 import LogEntry from '#models/log_entry'
 import type Vivarium from '#models/vivarium'
 import Inhabitant from '#models/inhabitant'
+import PlannedEntry from '#models/planned_entry'
 import db from '@adonisjs/lucid/services/db'
 import { errors as lucidErrors } from '@adonisjs/lucid'
 import type { Movement } from '#catalog/log_categories'
 import InhabitantCreated from '#events/inhabitant_created'
 import InhabitantUpdated from '#events/inhabitant_updated'
 import InhabitantDeleted from '#events/inhabitant_deleted'
+import PlannedEntryCreated from '#events/planned_entry_created'
 import PopulationException from '#exceptions/population_exception'
 import { visibleVivariumIds } from '#helpers/visible_vivariums'
-import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
-import type { CreateInhabitantData, UpdateInhabitantData } from '#validators/inhabitant'
+import type { QueryClientContract, TransactionClientContract } from '@adonisjs/lucid/types/database'
+import type {
+  CreateInhabitantData,
+  PlanInhabitantData,
+  UpdateInhabitantData,
+} from '#validators/inhabitant'
 
 /**
  * Entries per page of an inhabitant.
@@ -153,16 +159,18 @@ export class InhabitantService {
   }
 
   /**
-   * The current inhabitants by displayed name, then the former ones, the
-   * most recent departure first, those without entry last
-   * (docs/features/17-population.md, "Page « Population »").
+   * The current inhabitants by displayed name, the planned ones by
+   * displayed name (docs/features/18-planned-inhabitants.md), then the
+   * former ones, the most recent departure first, those without entry
+   * last (docs/features/17-population.md, "Page « Population »").
    */
   sorted(inhabitants: Inhabitant[], locale: string) {
     const byName = (one: Inhabitant, other: Inhabitant) =>
       one.displayName.localeCompare(other.displayName, locale)
     const departure = (inhabitant: Inhabitant) => inhabitant.departedAt?.toMillis() ?? -Infinity
     return {
-      current: inhabitants.filter((one) => !one.isFormer).sort(byName),
+      current: inhabitants.filter((one) => !one.isFormer && !one.isPlanned).sort(byName),
+      planned: inhabitants.filter((one) => one.isPlanned).sort(byName),
       former: inhabitants
         .filter((one) => one.isFormer)
         .sort((one, other) => departure(other) - departure(one) || byName(one, other)),
@@ -256,6 +264,51 @@ export class InhabitantService {
   }
 
   /**
+   * Plans a new inhabitant (docs/features/18-planned-inhabitants.md,
+   * ADR 0016): its card and an arrival or a birth planned that designates
+   * it, with its quantity, its date, its comment and its instructions,
+   * both or neither. Emits one event per topic once committed.
+   *
+   * @throws PopulationException when its displayed name is taken on the
+   * vivarium
+   */
+  async plan(vivarium: Vivarium, data: PlanInhabitantData) {
+    const created = await this.withUniqueName(() =>
+      db.transaction(async (trx) => {
+        await vivarium.lockUnarchived(trx)
+        const inhabitant = await Inhabitant.create(
+          {
+            vivariumId: vivarium.id,
+            species: data.species,
+            scientificName: data.scientificName ?? null,
+            name: data.name ?? null,
+            kind: data.kind,
+            counted: data.counted ?? true,
+          },
+          { client: trx }
+        )
+        const planned = await PlannedEntry.create(
+          {
+            vivariumId: vivarium.id,
+            category: 'inhabitants',
+            inhabitantId: inhabitant.id,
+            movement: data.movement ?? 'arrival',
+            quantity: data.quantity ?? null,
+            comment: data.comment ?? null,
+            instructions: data.instructions ?? null,
+            dueOn: data.dueOn ? DateTime.fromISO(data.dueOn, { zone: 'utc' }) : null,
+          },
+          { client: trx }
+        )
+        return { inhabitant, planned }
+      })
+    )
+    await InhabitantCreated.dispatch(vivarium)
+    await PlannedEntryCreated.dispatch(vivarium)
+    return created
+  }
+
+  /**
    * Saves the edited card of an inhabitant; fauna or flora does not
    * change. Counting it again is refused while one of its entries is a
    * birth or a death without quantity, which a counted inhabitant does not
@@ -334,13 +387,42 @@ export class InhabitantService {
    * planned entry designates it. One query.
    */
   async isDeletable(inhabitant: Inhabitant) {
-    const { rows } = await db.rawQuery<{ rows: { designated: boolean }[] }>(
-      `select exists (select 1 from log_entries where inhabitant_id = :id)
-        or exists (select 1 from recurring_tasks where inhabitant_id = :id)
-        or exists (select 1 from planned_entries where inhabitant_id = :id) as designated`,
-      { id: inhabitant.id }
+    return !(await this.isDesignated(db.connection(), inhabitant.id))
+  }
+
+  /**
+   * Whether the inhabitant is planned, read in the transaction of a
+   * write that holds the lock of its row: no entry, and an arrival or a
+   * birth planned designates it. One query.
+   */
+  async isPlannedIn(trx: TransactionClientContract, inhabitantId: string) {
+    const { rows } = await trx.rawQuery<{ rows: { planned: boolean }[] }>(
+      `select not exists (select 1 from log_entries where inhabitant_id = :id)
+        and exists (select 1 from planned_entries where inhabitant_id = :id
+          and movement in ('arrival', 'birth')) as planned`,
+      { id: inhabitantId }
     )
-    return !rows[0].designated
+    return rows[0].planned
+  }
+
+  /**
+   * Deletes the card of an inhabitant after its arrival or birth planned
+   * was dropped in the transaction (docs/features/18-planned-inhabitants.md,
+   * "Renoncer"), when it has no entry and nothing else designates it: its
+   * row is locked for update after the vivarium and the planned entry,
+   * then its entries and what designates it are read again. A write that
+   * designates it meanwhile wins or waits. Whether it was deleted.
+   */
+  async deleteIfAbandoned(trx: TransactionClientContract, vivarium: Vivarium, id: string) {
+    const locked = await this.lock(trx, vivarium, id, 'update')
+    if (!locked) {
+      return false
+    }
+    if (await this.isDesignated(trx, locked.id)) {
+      return false
+    }
+    await trx.from('inhabitants').where('id', locked.id).delete()
+    return true
   }
 
   /**
@@ -445,19 +527,30 @@ export class InhabitantService {
   }
 
   /**
-   * The inhabitants matched, with the summary of their entries.
+   * The inhabitants matched, with the summary of their entries, and,
+   * for those without entry, whether arrivals or births planned
+   * designate them, only births or not: in the same query.
    */
   private withNumber(condition: string, bindings: unknown[]) {
     return Inhabitant.query()
       .joinRaw(
-        `left join (${summarySql(condition)}) as population on population.inhabitant_id = inhabitants.id`,
+        `left join (${summarySql(condition)}) as population on population.inhabitant_id = inhabitants.id
+        left join lateral (
+          select bool_and(planned_entries.movement = 'birth') as births_only
+          from planned_entries
+          where planned_entries.inhabitant_id = inhabitants.id
+            and planned_entries.movement in ('arrival', 'birth')
+            and population.inhabitant_id is null
+          having count(*) > 0
+        ) as expected on true`,
         bindings as any[]
       )
       .select(
         'inhabitants.*',
         'population.current_count',
         'population.first_at',
-        'population.departed_at'
+        'population.departed_at',
+        'expected.births_only as planned_births_only'
       )
   }
 
@@ -478,6 +571,20 @@ export class InhabitantService {
       query.forUpdate()
     }
     return query.first()
+  }
+
+  /**
+   * Whether an entry, a recurring task or a planned entry designates the
+   * inhabitant: one query.
+   */
+  private async isDesignated(client: QueryClientContract, id: string) {
+    const { rows } = await client.rawQuery<{ rows: { designated: boolean }[] }>(
+      `select exists (select 1 from log_entries where inhabitant_id = :id)
+        or exists (select 1 from recurring_tasks where inhabitant_id = :id)
+        or exists (select 1 from planned_entries where inhabitant_id = :id) as designated`,
+      { id }
+    )
+    return rows[0].designated
   }
 
   /**

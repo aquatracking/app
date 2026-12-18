@@ -37,6 +37,9 @@
     "only_former": "No inhabitants for now"
   },
   "planned": "Planned",
+  "planned_count": "{count} planned",
+  "planned_on": "{movement} {date}",
+  "planned_undated": "{movement}, no date",
   "entries": {
     "title": "Entries",
     "count_after": "Count after the entry"
@@ -56,7 +59,10 @@
     "comment": "Comment",
     "optional": "optional",
     "submit": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "how_planned": "How will it arrive?",
+    "due_on": "Planned date",
+    "comment_hint": "Copied to the log entry"
   },
   "entry_form": {
     "inhabitant": "Inhabitant",
@@ -67,7 +73,9 @@
     "removal_hint": "Without a count, the whole group is removed.",
     "optional_hint": "Optional: this inhabitant is not counted.",
     "no_inhabitant": "This tank has no inhabitants yet.",
-    "none": "None"
+    "none": "None",
+    "planned_group": "Planned",
+    "planned_option": "{name} · planned"
   },
   "actions": {
     "edit": "Edit card",
@@ -79,7 +87,15 @@
   "notifications": {
     "created": "Inhabitant added.",
     "updated": "Card edited.",
-    "deleted": "Inhabitant deleted."
+    "deleted": "Inhabitant deleted.",
+    "remaining_planned": "{entry} {count, plural, one {# remains planned.} other {# remain planned.}}"
   },
-  "former_group": "Former inhabitants"
+  "former_group": "Former inhabitants",
+  "modes": {
+    "add": "Add",
+    "plan": "Plan"
+  },
+  "not_arrived": "Not arrived yet",
+  "not_born": "Not born yet",
+  "drop_deletes": "The card of {name} will be deleted too"
 }

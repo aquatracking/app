@@ -52,6 +52,11 @@ export interface PlanVivarium {
  * "Edit" opens it filled from the page: a task keeps its category and
  * stays recurring, a planned entry stays "Once". On the global agenda,
  * it starts with the "Tank" field, and stays empty until one is chosen.
+ *
+ * A planned inhabitant (docs/features/18-planned-inhabitants.md) is
+ * offered "Once" only: "Regularly" empties it. The arrival or birth
+ * planned of a planned inhabitant is edited without the category, its
+ * inhabitant shown and not modifiable.
  */
 const props = defineProps<{
   vivariums: PlanVivarium[]
@@ -227,6 +232,21 @@ watch(
 )
 
 const recurring = computed(() => form.when === 'regularly')
+
+/**
+ * The edited planned entry designates a planned inhabitant: its category
+ * and its inhabitant do not change.
+ */
+const ofPlannedInhabitant = computed(
+  () =>
+    props.editing?.kind === 'planned' &&
+    props.editing.template.inhabitantId !== null &&
+    (props.editing.template.movement === 'arrival' ||
+      props.editing.template.movement === 'birth') &&
+    (page.props.inhabitantOptions?.find(({ id }) => id === props.editing!.template.inhabitantId)
+      ?.planned ??
+      false)
+)
 const title = computed(() =>
   props.editing?.kind === 'recurring'
     ? t('routine.form.edit_task')
@@ -341,7 +361,10 @@ watch(
         </Field>
 
         <template v-if="vivarium">
-          <Field v-if="props.editing?.kind !== 'recurring'" :data-invalid="!!formErrors.category">
+          <Field
+            v-if="props.editing?.kind !== 'recurring' && !ofPlannedInhabitant"
+            :data-invalid="!!formErrors.category"
+          >
             <FieldLabel for="plan-category">{{ t('log.filter.label') }}</FieldLabel>
             <NativeSelect
               id="plan-category"
@@ -373,6 +396,9 @@ watch(
               v-model:quantity="form.quantity"
               :vivarium-id="form.vivariumId"
               template
+              :fixed="ofPlannedInhabitant"
+              :edited="props.editing !== null"
+              :without-planned="recurring"
               :errors="formErrors"
             />
             <Field v-if="has('volumeLiters')" :data-invalid="!!formErrors.volumeLiters">

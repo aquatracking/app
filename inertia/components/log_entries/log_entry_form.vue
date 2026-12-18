@@ -231,6 +231,7 @@ watch(
         :vivarium-id="props.vivarium.id"
         :fixed="inhabitantFixed"
         :edited="props.entry !== undefined"
+        :without-planned="props.entry !== undefined"
         :errors="errors"
       />
       <Field v-if="!noInhabitant" :data-invalid="!!errors.occurredAt">

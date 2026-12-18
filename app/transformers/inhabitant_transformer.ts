@@ -7,7 +7,10 @@ import { BaseTransformer } from '@adonisjs/core/transformers'
  * its displayed name and its number, read by InhabitantService ("count",
  * an estimate when it is not counted), with the instant of its first
  * entry and of its departure (null while it is current, or without
- * entry).
+ * entry), and, for a planned inhabitant
+ * (docs/features/18-planned-inhabitants.md), whether it is expected to
+ * arrive or to be born ("plannedMovement": "birth" when all its arrivals
+ * and births planned are births, null when it is not planned).
  */
 export default class InhabitantTransformer extends BaseTransformer<Inhabitant> {
   toObject() {
@@ -17,6 +20,7 @@ export default class InhabitantTransformer extends BaseTransformer<Inhabitant> {
       ...this.pick(this.resource, ['species', 'scientificName', 'name']),
       firstAt: firstAt ? iso(firstAt) : null,
       departedAt: departedAt ? iso(departedAt) : null,
+      plannedMovement: this.resource.plannedMovement,
     }
   }
 
@@ -29,6 +33,7 @@ export default class InhabitantTransformer extends BaseTransformer<Inhabitant> {
       ...this.pick(this.resource, ['id', 'vivariumId', 'displayName', 'kind', 'counted']),
       count: this.resource.currentCount,
       former: this.resource.isFormer,
+      planned: this.resource.isPlanned,
     }
   }
 }

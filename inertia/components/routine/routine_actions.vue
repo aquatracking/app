@@ -26,13 +26,18 @@ import {
  * The "⋯" menu of a recurring task or a planned entry
  * (docs/features/15-routine.md): "Edit", which the page opens, and
  * "Delete" for a task or "Drop" for a planned entry, confirmed with its
- * title.
+ * title, and with the warning that the card of its inhabitant will be
+ * deleted too (docs/features/18-planned-inhabitants.md, "Renoncer").
  */
 const props = defineProps<{
   kind: 'recurring' | 'planned'
   vivariumId: string
   id: string
   title: string
+  /**
+   * The displayed name of the inhabitant whose card dropping deletes.
+   */
+  deletesInhabitant?: string | null
   returnTo: RoutineReturn
 }>()
 const emit = defineEmits<{ edit: [] }>()
@@ -88,6 +93,14 @@ const recurring = props.kind === 'recurring'
               ? t('routine.confirm.delete_description', { title: props.title })
               : t('routine.confirm.drop_description', { title: props.title })
           }}</AlertDialogDescription>
+          <AlertDialogDescription
+            v-if="!recurring && props.deletesInhabitant"
+            class="font-medium text-destructive"
+            data-drop-deletes
+            >{{
+              t('population.drop_deletes', { name: props.deletesInhabitant })
+            }}</AlertDialogDescription
+          >
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel type="button">{{ t('routine.confirm.cancel') }}</AlertDialogCancel>

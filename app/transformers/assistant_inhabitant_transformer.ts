@@ -8,7 +8,9 @@ import { BaseTransformer } from '@adonisjs/core/transformers'
  * "Assistants"): its id, its displayed name and its card, fauna or flora
  * with its label, whether it is counted, its current number (an estimate
  * when it is not counted), the instant of its first entry, whether it is
- * a former inhabitant and the instant of its departure.
+ * a former inhabitant and the instant of its departure. A planned
+ * inhabitant (docs/features/18-planned-inhabitants.md) has no number,
+ * no first entry and no departure.
  */
 export default class AssistantInhabitantTransformer extends BaseTransformer<Inhabitant> {
   constructor(
@@ -21,10 +23,17 @@ export default class AssistantInhabitantTransformer extends BaseTransformer<Inha
 
   toObject() {
     const { kind, firstAt, departedAt } = this.resource
-    return {
+    const card = {
       ...this.pick(this.resource, ['id', 'displayName', 'species', 'scientificName', 'name']),
       kind: { code: kind, label: this.i18n.t(`population.kinds.${kind}`) },
       counted: this.resource.counted,
+    }
+    if (this.resource.isPlanned) {
+      return { ...card, planned: true }
+    }
+    return {
+      ...card,
+      planned: false,
       count: this.resource.currentCount,
       firstAt: firstAt ? assistantInstant(firstAt, this.timezone) : null,
       former: this.resource.isFormer,
