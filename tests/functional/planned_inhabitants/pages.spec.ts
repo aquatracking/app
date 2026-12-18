@@ -190,6 +190,24 @@ test.group('Planned inhabitants: pages', (group) => {
     assert.notInclude(html, 'data-former')
   })
 
+  test('PLI-16 with planned and former inhabitants but none current, the former inhabitants stay folded', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    await plannedInhabitant(vivarium)
+    const guppy = await storeInhabitant(vivarium, { species: 'Guppy' })
+    await storeMovement(guppy, '2026-01-10T18:00:00Z', 'arrival', 3)
+    await storeMovement(guppy, '2026-02-10T18:00:00Z', 'death', 3)
+
+    const page = await client.get(populationUrl(vivarium)).loginAs(user)
+
+    const html = renderedPage(page)
+    assert.match(html, /<details[^>]*data-former/)
+    assert.notMatch(html, /<details[^>]*open[^>]*data-former/)
+    assert.notInclude(textOf(html), 'No inhabitants for now')
+  })
+
   test('PLI-25 the page of a planned inhabitant is in the language of the user', async ({
     client,
     assert,

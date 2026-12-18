@@ -234,7 +234,7 @@ const creating = ref(false)
     <details
       v-if="props.formerInhabitants.length > 0"
       class="group flex flex-col gap-2"
-      :open="props.inhabitants.length === 0"
+      :open="props.inhabitants.length === 0 && props.plannedInhabitants.length === 0"
       data-former
     >
       <summary class="cursor-pointer text-sm font-medium text-muted-foreground">

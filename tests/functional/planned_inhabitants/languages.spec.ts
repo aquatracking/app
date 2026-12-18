@@ -39,6 +39,18 @@ test.group('Planned inhabitants: languages', () => {
         { entry: 'OK.', count: 4 },
         ['OK. 4 restent prévus.', 'OK. 4 remain planned.'],
       ],
+      ['population.planned_count', { count: 1 }, ['1 prévu', '1 planned']],
+      ['population.planned_count', { count: 4 }, ['4 prévus', '4 planned']],
+      [
+        'population.planned_on',
+        { movement: 'Arrivée', date: 'jeudi 24 décembre' },
+        ['Arrivée jeudi 24 décembre', 'Arrivée jeudi 24 décembre'],
+      ],
+      [
+        'population.planned_undated',
+        { movement: 'Arrivée' },
+        ['Arrivée sans date', 'Arrivée, no date'],
+      ],
       [
         'population.drop_deletes',
         { name: 'Néon' },
