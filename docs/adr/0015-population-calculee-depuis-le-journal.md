@@ -1,6 +1,6 @@
 # 0015 — Population : nombre calculé depuis le journal, une catégorie « habitants »
 
-- **Statut** : acceptée (2026-12)
+- **Statut** : acceptée (2026-12), amendée par l'[ADR 0016](0016-habitant-prevu-fiche-des-la-prevision.md) : un habitant sans entrée est **prévu** quand une arrivée ou naissance prévue le désigne
 
 ## Contexte
 La population ([17](../features/17-population.md)) dit qui vit dans un bac et combien. Le nombre d'individus change par des faits datés (une arrivée, une naissance, une mort, un retrait) et se constate de temps en temps par un comptage. Le journal ([13](../features/13-log.md)) note déjà les faits datés d'un bac, dans une table à colonnes typées par catégorie ([ADR 0011](0011-entree-journal-table-unique.md)).

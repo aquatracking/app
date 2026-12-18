@@ -58,13 +58,13 @@ Les mouvements sont des entrées du journal d'une catégorie unique, **habitants
 - **Concurrence** : toute écriture d'une entrée d'un habitant, et le passage de sa fiche en compté, verrouillent la ligne de l'habitant dans la transaction, puis relisent ses entrées pour la vérification : deux morts simultanées ne peuvent pas passer chacune sur le même nombre. L'ordre des verrous est fixe, pour éviter un interblocage avec la routine : le bac (partagé), la tâche récurrente ou l'entrée prévue réalisée, l'habitant, puis l'entrée ([data-model](../data-model.md#inhabitants)).
 
 ### Habitant actuel et ancien habitant
-- Un habitant est **actuel** quand son nombre actuel est supérieur à 0, estimation comprise. Il est un **ancien habitant** quand son nombre actuel est 0, ou qu'il n'a aucune entrée.
+- Un habitant est **actuel** quand son nombre actuel est supérieur à 0, estimation comprise. Il est un **ancien habitant** quand son nombre actuel est 0, ou qu'il n'a aucune entrée sans être **prévu** : un habitant sans entrée qu'une arrivée ou naissance prévue désigne est un habitant prévu, ni actuel ni ancien ([18](18-planned-inhabitants.md#habitant-prévu-context-adr-0016)).
 - La **population** d'un vivarium est l'ensemble de ses habitants actuels.
 - Un ancien habitant reste consultable avec ses entrées. Une nouvelle arrivée, une naissance ou un comptage non nul le fait revenir dans la population : c'est le même habitant.
 - Son **départ** est l'instant de la première des entrées qui terminent sa liste avec un nombre de 0 après elles (« Parti le 3 décembre ») : une mort de 10 le 3 décembre puis un comptage de 0 le 10 décembre donnent un départ le 3 décembre. Sans entrée, il n'a pas de départ (« Aucune entrée »).
 
 ### Créer un habitant
-- Un habitant se crée **avec sa première entrée**, dans une seule fenêtre, depuis la page Population : sa fiche, puis « **Comment est-il arrivé ?** » avec trois choix :
+- Un habitant se crée **avec sa première entrée**, ou avec son arrivée prévue ([18](18-planned-inhabitants.md#prévoir-un-nouvel-habitant)), dans une seule fenêtre, depuis la page Population : sa fiche, puis « **Comment est-il arrivé ?** » avec trois choix :
   - « **Arrivée** » (par défaut) : arrivée dans le bac, avec un nombre ;
   - « **Naissance** » : né dans le bac, des alevins suivis à part par exemple, avec un nombre ; faune seulement ;
   - « **Déjà présent** » : un comptage, pour des individus qui étaient là avant d'être notés, avec un nombre au moins égal à 1.
@@ -145,7 +145,7 @@ Les mouvements sont des entrées du journal d'une catégorie unique, **habitants
 - **Présélection** du champ « Réalise » pour la catégorie « habitants » : la candidate dont l'habitant **et** le mouvement sont ceux saisis ; à défaut, s'il n'y a qu'une candidate dont l'habitant et le mouvement, pour ceux qu'elle a, sont ceux saisis (« Comptage » sans habitant pour un comptage des néons), celle-là ; sinon « Aucune ».
 - « Fait » sur une tâche ou une prévision « habitants » ouvre la fenêtre d'entrée préremplie : si le modèle a un habitant, il est choisi et non modifiable, comme à la modification d'une entrée. À la création, le serveur refuse, avec un message sur le champ « Réalise », une entrée liée à une tâche ou réalisant une prévision dont le modèle désigne un autre habitant ; un modèle sans habitant accepte tout habitant. Une entrée déjà liée garde son lien si l'habitant de la tâche change ensuite, et se modifie sans ce contrôle.
 - Une entrée prévue « habitants » peut changer de catégorie, comme toute entrée prévue : l'habitant, le mouvement et le nombre sont alors vidés. La catégorie d'une tâche récurrente ne change toujours pas.
-- L'**arrivée prévue d'un nouvel habitant**, dont la réalisation créerait sa fiche, n'est pas dans cette spec : elle viendra avec « Habitants prévus ». Une prévision ne désigne qu'un habitant qui existe.
+- L'**arrivée prévue d'un nouvel habitant** et l'**arrivée partielle** d'une arrivée prévue sont décrites par la [18](18-planned-inhabitants.md) : la fiche d'un habitant prévu existe dès la prévision, et une prévision ne désigne toujours qu'un habitant qui existe.
 
 ### Ajouts à la feature 16
 - La catégorie « habitants » est du journal : ses entrées émettent les events du journal, sujet `log`.
