@@ -10,6 +10,7 @@ import { storePlanned } from '#tests/helpers/routine'
 import {
   movementForm,
   populationUrl,
+  renderedItems,
   storeInhabitant,
   storeMovement,
 } from '#tests/helpers/population'
@@ -151,21 +152,41 @@ test.group('Planned inhabitants: pages', (group) => {
     assert.include(textOf(planned), 'Arrival · Blue neon · 10')
   })
 
-  test('PLI-16 with only a planned inhabitant, the population shows "Planned" then "No inhabitants for now", without the empty state', async ({
+  test('PLI-16 with only planned inhabitants, the population shows "Planned" then each under its group with its number planned, without the empty state', async ({
     client,
     assert,
   }) => {
     const { user, vivarium } = await vivariumWithLog()
-    await plannedInhabitant(vivarium)
+    const { inhabitant } = await plannedInhabitant(vivarium)
+    await storePlanned(
+      vivarium,
+      {
+        category: 'inhabitants',
+        inhabitantId: inhabitant.id,
+        movement: 'arrival',
+        quantity: 5,
+      },
+      '2099-03-04'
+    )
+    const guppy = await storeInhabitant(vivarium, { species: 'Guppy' })
+    await storePlanned(vivarium, {
+      category: 'inhabitants',
+      inhabitantId: guppy.id,
+      movement: 'birth',
+    })
 
     const page = await client.get(populationUrl(vivarium)).loginAs(user)
 
     const html = renderedPage(page)
     const text = textOf(html)
-    assert.isBelow(html.indexOf('data-section="planned"'), html.indexOf('data-only-former'))
-    assert.include(text, 'No inhabitants for now')
+    assert.isBelow(html.indexOf('data-section="planned"'), html.indexOf('data-group="fauna"'))
+    assert.deepEqual(renderedItems(page, 'data-inhabitant'), [
+      'Blue neon 15 planned Arrival Wednesday, March 4',
+      'Guppy Planned Birth, no date',
+    ])
+    assert.include(text, 'Population No inhabitants')
+    assert.notInclude(text, 'No inhabitants for now')
     assert.notInclude(html, 'data-empty-action')
-    assert.notInclude(html, 'data-group=')
     assert.notInclude(html, 'data-former')
   })
 

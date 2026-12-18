@@ -37,6 +37,9 @@
     "only_former": "No inhabitants for now"
   },
   "planned": "Planned",
+  "planned_count": "{count} planned",
+  "planned_on": "{movement} {date}",
+  "planned_undated": "{movement}, no date",
   "entries": {
     "title": "Entries",
     "count_after": "Count after the entry"

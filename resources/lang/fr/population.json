@@ -37,6 +37,9 @@
     "only_former": "Aucun habitant pour l'instant"
   },
   "planned": "Prévu",
+  "planned_count": "{count, plural, one {# prévu} other {# prévus}}",
+  "planned_on": "{movement} {date}",
+  "planned_undated": "{movement} sans date",
   "entries": {
     "title": "Entrées",
     "count_after": "Nombre après l'entrée"

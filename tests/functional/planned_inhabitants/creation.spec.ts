@@ -57,7 +57,7 @@ async function plannedOf(inhabitant: { id: string }) {
 test.group('Planned inhabitants: creation', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
 
-  test('PLI-1 planning an inhabitant creates its card and its planned arrival without log entry; the population shows it in "Planned" only, not counted', async ({
+  test('PLI-1 planning an inhabitant creates its card and its planned arrival without log entry; the population shows it in "Planned" and under its group with its number planned, not counted', async ({
     client,
     assert,
   }) => {
@@ -99,12 +99,29 @@ test.group('Planned inhabitants: creation', (group) => {
     const lines = renderedItems(page, 'data-line')
     assert.lengthOf(lines, 1)
     assert.match(lines[0], /^Arrival · Blue neon · 10 /)
-    assert.deepEqual(renderedItems(page, 'data-inhabitant'), ['Guppy 3 Since January 10, 2026'])
+    const day = new Intl.DateTimeFormat('en', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      timeZone: 'UTC',
+    }).format(new Date(`${dueOn}T00:00:00Z`))
+    assert.deepEqual(renderedItems(page, 'data-inhabitant'), [
+      `Blue neon 10 planned Arrival ${day}`,
+      'Guppy 3 Since January 10, 2026',
+    ])
     assert.notInclude(text, 'Former inhabitants')
-    const { inhabitants, formerInhabitants } = await populationProps(client, user, vivarium)
+    const { inhabitants, plannedInhabitants, formerInhabitants } = await populationProps(
+      client,
+      user,
+      vivarium
+    )
     assert.deepEqual(
       [...inhabitants, ...formerInhabitants].map(({ displayName }) => displayName),
       ['Guppy']
+    )
+    assert.deepEqual(
+      plannedInhabitants.map(({ displayName }) => displayName),
+      ['Blue neon']
     )
   })
 

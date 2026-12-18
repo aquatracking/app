@@ -42,8 +42,8 @@ export default class InhabitantsController {
   ) {}
 
   /**
-   * The current inhabitants, then the former ones, under what is planned
-   * for the population. The suggestions of species are absent from the
+   * The current and planned inhabitants, then the former ones, under what
+   * is planned for the population. The suggestions of species are absent from the
    * first render, loaded by a partial reload when the "New inhabitant"
    * window opens.
    */
@@ -51,7 +51,7 @@ export default class InhabitantsController {
     const vivarium = await this.findVivarium(params.id)
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
     const user = auth.getUserOrFail()
-    const { current, former } = this.inhabitantService.sorted(
+    const { current, planned, former } = this.inhabitantService.sorted(
       await this.inhabitantService.list([vivarium.id]),
       i18n.locale
     )
@@ -59,6 +59,7 @@ export default class InhabitantsController {
     return inertia.render('inhabitants/index', {
       vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forViewer'),
       inhabitants: InhabitantTransformer.transform(current),
+      plannedInhabitants: InhabitantTransformer.transform(planned),
       formerInhabitants: InhabitantTransformer.transform(former),
       speciesSuggestions: inertia.optional(async () =>
         SpeciesSuggestionTransformer.transform(
