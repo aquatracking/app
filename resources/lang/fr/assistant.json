@@ -20,6 +20,8 @@
     "agenda_past": "La période ne peut pas commencer avant aujourd'hui : le passé est dans le journal (list_log_entries).",
     "agenda_too_long": "La période ne peut pas dépasser {days} jours.",
     "inhabitant_not_found": "Habitant introuvable.",
-    "inhabitant_fixed": "L'habitant d'une entrée ne change pas : l'entrée se supprime dans l'application et se saisit de nouveau."
+    "inhabitant_fixed": "L'habitant d'une entrée ne change pas : l'entrée se supprime dans l'application et se saisit de nouveau.",
+    "planned_occurred_at": "Un habitant prévu n'a pas encore d'entrée : envoyez dueOn, sa date prévue, au lieu d'occurredAt.",
+    "not_planned_fields": "dueOn et instructions ne s'envoient qu'avec planned: true, pour un habitant prévu."
   }
 }

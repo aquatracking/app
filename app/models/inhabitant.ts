@@ -18,7 +18,10 @@ export type InhabitantKind = (typeof INHABITANT_KINDS)[number]
  *
  * Read by InhabitantService with its number: "$extras.current_count"
  * (null without entry), "$extras.first_at" (instant of its first entry)
- * and "$extras.departed_at" (its departure, null while it is current).
+ * and "$extras.departed_at" (its departure, null while it is current),
+ * and, without entry, "$extras.planned_births_only" (null unless an
+ * arrival or a birth planned designates it; true when all of them are
+ * births), never stored (ADR 0016).
  */
 export default class Inhabitant extends compose(InhabitantSchema, withUuidV7) {
   declare kind: InhabitantKind
@@ -39,11 +42,34 @@ export default class Inhabitant extends compose(InhabitantSchema, withUuidV7) {
   }
 
   /**
+   * A planned inhabitant has no entry, and an arrival or a birth planned
+   * designates it (docs/features/18-planned-inhabitants.md): neither
+   * current nor former.
+   */
+  get isPlanned() {
+    return (
+      this.$extras.planned_births_only !== null && this.$extras.planned_births_only !== undefined
+    )
+  }
+
+  /**
+   * How a planned inhabitant is expected: "birth" when all its arrivals
+   * and births planned are births, "arrival" otherwise; null when it is
+   * not planned.
+   */
+  get plannedMovement(): 'arrival' | 'birth' | null {
+    if (!this.isPlanned) {
+      return null
+    }
+    return this.$extras.planned_births_only ? 'birth' : 'arrival'
+  }
+
+  /**
    * A current inhabitant has individuals, an estimate included; a former
-   * one has none, or no entry.
+   * one has none, or no entry without being planned.
    */
   get isFormer() {
-    return this.currentCount === 0
+    return this.currentCount === 0 && !this.isPlanned
   }
 
   get firstAt(): DateTime | null {

@@ -13,7 +13,7 @@ import LogEntryRecorded from '#events/log_entry_recorded'
 import LogEntryCorrected from '#events/log_entry_corrected'
 import LogEntryDeleted from '#events/log_entry_deleted'
 import PopulationException from '#exceptions/population_exception'
-import { InhabitantService } from '#services/inhabitant_service'
+import { InhabitantService, PLANNED_ARRIVALS } from '#services/inhabitant_service'
 import { visibleVivariumIds } from '#helpers/visible_vivariums'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import { logCategoriesFor, type DoseUnit, type LogCategory } from '#catalog/log_categories'
@@ -179,13 +179,19 @@ export class LogEntryService {
    * Linked to the recurring task it completes, or completing a planned
    * entry, which is deleted in the same transaction
    * (docs/features/15-routine.md): both are read under lock, after the
-   * vivarium.
+   * vivarium. An arrival fewer than its planned arrival with a quantity
+   * leaves the difference planned instead, computed on the quantity read
+   * under lock (docs/features/18-planned-inhabitants.md, "Arrivée
+   * partielle"): the quantity still planned, null otherwise.
+   *
+   * A planned inhabitant only arrives or is born.
    *
    * @throws RoutineLinkException when the task or the planned entry is
    * not of the vivarium, not of the category of the entry, or no longer
    * exists, or designates another inhabitant: nothing is created
    * @throws PopulationException when the inhabitant is not one of the
-   * vivarium, or the entry breaks a rule of its number
+   * vivarium, has not arrived yet, or the entry breaks a rule of its
+   * number
    */
   async create(vivarium: Vivarium, author: User, data: LogEntryData) {
     const created = await db.transaction(async (trx) => {
@@ -204,6 +210,13 @@ export class LogEntryService {
         )
       }
       await this.lockInhabitant(trx, vivarium, data)
+      if (
+        data.inhabitantId &&
+        !(PLANNED_ARRIVALS as readonly (string | undefined)[]).includes(data.movement) &&
+        (await this.inhabitantService.isPlannedIn(trx, data.inhabitantId))
+      ) {
+        throw new PopulationException('movement', 'E_INHABITANT_NOT_ARRIVED')
+      }
       const entry = await LogEntry.create(
         {
           vivariumId: vivarium.id,
@@ -216,11 +229,32 @@ export class LogEntryService {
       if (entry.inhabitantId) {
         await this.inhabitantService.checkNumber(trx, entry.inhabitantId, entry)
       }
-      await planned?.delete()
-      return entry
+      const remainingPlanned = planned ? await this.complete(planned, entry) : null
+      return { entry, remainingPlanned }
     })
     await LogEntryRecorded.dispatch(vivarium)
     return created
+  }
+
+  /**
+   * Completes a planned entry locked by an entry: deleted, or, for an
+   * arrival fewer than its planned arrival with a quantity, left with the
+   * difference. The quantity still planned, null when deleted.
+   */
+  private async complete(planned: PlannedEntry, entry: LogEntry) {
+    const remaining =
+      planned.movement === 'arrival' &&
+      planned.quantity !== null &&
+      entry.movement === 'arrival' &&
+      entry.quantity !== null
+        ? planned.quantity - entry.quantity
+        : 0
+    if (remaining <= 0) {
+      await planned.delete()
+      return null
+    }
+    await planned.merge({ quantity: remaining }).save()
+    return remaining
   }
 
   /**

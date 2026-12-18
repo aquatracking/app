@@ -3,6 +3,8 @@ import type { Infer } from '@vinejs/vine/types'
 import { INHABITANT_KINDS } from '#models/inhabitant'
 import { QUANTITY_MAX } from '#catalog/log_categories'
 import { localDateTime, resolveLocalDateTime } from '#validators/rules/local_date_time'
+import { localDate } from '#validators/rules/local_date'
+import { instructionsField } from '#validators/recurring_task'
 
 /**
  * Movements of the first entry of an inhabitant: arrived, born in the
@@ -75,6 +77,35 @@ export const createInhabitantValidator = vine.withMetaData<Meta>().create({
 })
 
 export type CreateInhabitantData = Infer<typeof createInhabitantValidator>
+
+/**
+ * Movements of the arrival or birth planned of a new inhabitant, an
+ * arrival by default (docs/features/18-planned-inhabitants.md, "Prévoir
+ * un nouvel habitant").
+ */
+export const PLANNED_MOVEMENTS = ['arrival', 'birth'] as const
+
+/**
+ * A new inhabitant planned, in the same window: its card, fauna or flora,
+ * then how it will arrive, an optional quantity of 1 to 99,999, an
+ * optional date, today or later in the time zone of the user, an
+ * optional comment and optional instructions.
+ */
+export const planInhabitantValidator = vine.withMetaData<Meta>().create({
+  ...card,
+  kind: vine.enum(INHABITANT_KINDS),
+  movement: vine.enum(PLANNED_MOVEMENTS).use(faunaBirth()).optional(),
+  quantity: vine.number().withoutDecimals().range([1, QUANTITY_MAX]).optional(),
+  dueOn: vine
+    .string()
+    .trim()
+    .use(localDate({ timezone: (meta: Meta) => meta.timezone, kept: () => null }))
+    .optional(),
+  comment: text(2000).optional(),
+  instructions: instructionsField(),
+})
+
+export type PlanInhabitantData = Infer<typeof planInhabitantValidator>
 
 /**
  * Refuses a field sent that cannot change.

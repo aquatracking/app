@@ -16,7 +16,7 @@ export function registerListInhabitants(server: McpServer, context: AssistantCon
     {
       title: 'List inhabitants',
       description:
-        'Returns the population of a tank: its current inhabitants (fauna and flora, a group of one species or a single named individual), each with its number of individuals, computed from the "inhabitants" entries of the log (an estimate when it is not counted), and, with includeFormer, its former inhabitants (number 0), the most recent departure first. Also returns the species already entered on the user\'s tanks, to reuse their name as is. The "id" of an inhabitant identifies it for create_log_entry and update_inhabitant.',
+        'Returns the population of a tank: its current inhabitants (fauna and flora, a group of one species or a single named individual), each with its number of individuals, computed from the "inhabitants" entries of the log (an estimate when it is not counted), then its planned inhabitants (planned: true), expected but not in the tank yet, without number until their planned arrival or birth is done, and, with includeFormer, its former inhabitants (number 0), the most recent departure first. Also returns the species already entered on the user\'s tanks, to reuse their name as is. The "id" of an inhabitant identifies it for create_log_entry and update_inhabitant.',
       inputSchema: z.object({
         vivariumId: z.string().describe('Id from list_vivariums'),
         includeFormer: z
@@ -30,13 +30,13 @@ export function registerListInhabitants(server: McpServer, context: AssistantCon
       runTool(context, 'list_inhabitants', async () => {
         const vivarium = await findVivarium(context, vivariumId, 'view')
         const service = await app.container.make(InhabitantService)
-        const { current, former } = service.sorted(
+        const { current, planned, former } = service.sorted(
           await service.list([vivarium.id]),
           context.i18n.locale
         )
         return {
           inhabitants: AssistantInhabitantTransformer.transform(
-            [...current, ...(includeFormer ? former : [])],
+            [...current, ...planned, ...(includeFormer ? former : [])],
             context.timezone,
             context.i18n
           ),

@@ -19,7 +19,12 @@ import LogEntryTransformer from '#transformers/log_entry_transformer'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import InhabitantTransformer from '#transformers/inhabitant_transformer'
 import SpeciesSuggestionTransformer from '#transformers/species_suggestion_transformer'
-import { createInhabitantValidator, updateInhabitantValidator } from '#validators/inhabitant'
+import vine from '@vinejs/vine'
+import {
+  createInhabitantValidator,
+  planInhabitantValidator,
+  updateInhabitantValidator,
+} from '#validators/inhabitant'
 
 /**
  * Population of a vivarium (docs/features/17-population.md): its
@@ -70,20 +75,26 @@ export default class InhabitantsController {
   }
 
   /**
-   * Creates an inhabitant with its first entry, then goes back to the
-   * population.
+   * Creates an inhabitant with its first entry, or, with "planned", with
+   * its arrival or birth planned (docs/features/18-planned-inhabitants.md),
+   * then goes back to the population.
    */
   async store({ params, auth, bouncer, request, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('record', vivarium)
     const user = auth.getUserOrFail()
-    const data = await request.validateUsing(createInhabitantValidator, {
-      meta: { timezone: user.timezone, startedOn: vivarium.startedOn.toISODate()! },
-    })
+    const meta = { timezone: user.timezone, startedOn: vivarium.startedOn.toISODate()! }
 
-    await this.inhabitantService.create(vivarium, user, data)
+    if (vine.helpers.isTrue(request.input('planned'))) {
+      const data = await request.validateUsing(planInhabitantValidator, { meta })
+      await this.inhabitantService.plan(vivarium, data)
+      session.notify('success', i18n.t('routine.notifications.planned_created'))
+    } else {
+      const data = await request.validateUsing(createInhabitantValidator, { meta })
+      await this.inhabitantService.create(vivarium, user, data)
+      session.notify('success', i18n.t('population.notifications.created'))
+    }
 
-    session.notify('success', i18n.t('population.notifications.created'))
     return response.redirect().withQs(false).toRoute('inhabitants.index', { id: vivarium.id })
   }
 

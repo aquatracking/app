@@ -4,7 +4,9 @@ import type { PlannedView } from '#services/agenda_service'
 /**
  * A planned entry (docs/features/15-routine.md): its template, its
  * instructions and its title, its date ("YYYY-MM-DD", null without one) and its mark for the
- * viewer, none on an archived vivarium.
+ * viewer, none on an archived vivarium; whether dropping it would also
+ * delete the card of its inhabitant (docs/features/18-planned-inhabitants.md,
+ * "Renoncer"), read with it.
  */
 export default class PlannedEntryTransformer extends BaseTransformer<PlannedView> {
   constructor(
@@ -25,6 +27,7 @@ export default class PlannedEntryTransformer extends BaseTransformer<PlannedView
         'comment',
         'instructions',
       ]),
+      dropDeletesInhabitant: this.resource.entry.dropDeletesInhabitant,
     }
   }
 

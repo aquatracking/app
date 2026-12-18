@@ -60,9 +60,18 @@ export default class PlannedEntriesController {
     await bouncer.with(VivariumPolicy).authorize('record', vivarium)
     const entry = await this.findEntryOrFail(vivarium, params.plannedEntryId)
 
-    await this.routineService.dropPlannedEntry(vivarium, entry)
+    const { inhabitantDeleted } = await this.routineService.dropPlannedEntry(vivarium, entry)
 
     session.notify('success', i18n.t('routine.notifications.planned_dropped'))
+    if (
+      inhabitantDeleted &&
+      request.input('from') === 'inhabitant' &&
+      request.input('inhabitant') === entry.inhabitantId
+    ) {
+      // The page of the inhabitant no longer exists
+      // (docs/features/18-planned-inhabitants.md, "Renoncer").
+      return response.redirect().withQs(false).toRoute('inhabitants.index', { id: vivarium.id })
+    }
     return backToRoutine({ request, response }, vivarium)
   }
 

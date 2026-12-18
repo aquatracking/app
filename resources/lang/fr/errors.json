@@ -45,5 +45,8 @@
   "E_POPULATION_FIRST_WITHOUT_QUANTITY": "La plus ancienne entrée d'un habitant doit avoir un nombre",
   "E_INHABITANT_UNCOUNTED_ENTRIES": "Des entrées n'ont pas de nombre : complétez-les avant de compter cet habitant",
   "E_INHABITANT_HAS_ENTRIES": "Supprimez d'abord ses entrées du journal.",
-  "E_INHABITANT_DESIGNATED": "Une tâche ou une entrée prévue désigne cet habitant."
+  "E_INHABITANT_DESIGNATED": "Une tâche ou une entrée prévue désigne cet habitant.",
+  "E_INHABITANT_NOT_ARRIVED_PLAN": "Cet habitant n'est pas encore arrivé : seule son arrivée ou sa naissance se prévoit",
+  "E_INHABITANT_NOT_ARRIVED": "Cet habitant n'est pas encore arrivé : notez son arrivée ou sa naissance",
+  "E_PLANNED_INHABITANT_FIXED": "Cet habitant n'est pas encore arrivé : son arrivée prévue garde sa catégorie et son habitant"
 }
