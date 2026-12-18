@@ -27,7 +27,9 @@ defineOptions({ layout: AppLayout })
  * inhabitants, fauna then flora, each a link to its page, then its former
  * inhabitants, folded, under what is planned for them ("Planned"), which
  * comes back here. "New inhabitant" opens the window of the card and of
- * the first entry. Read-only on an archived vivarium.
+ * the first entry. A planned inhabitant
+ * (docs/features/18-planned-inhabitants.md) is only under "Planned".
+ * Read-only on an archived vivarium.
  */
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forViewer']
@@ -72,6 +74,15 @@ const groups = computed(() =>
     .filter(({ inhabitants }) => inhabitants.length > 0)
 )
 
+/**
+ * Whether a line of "Planned" designates an inhabitant neither current
+ * nor former: a planned one.
+ */
+const hasPlanned = computed(() => {
+  const known = new Set([...props.inhabitants, ...props.formerInhabitants].map(({ id }) => id))
+  return props.planned.some(({ entry }) => entry?.inhabitantId && !known.has(entry.inhabitantId))
+})
+
 const creating = ref(false)
 </script>
 
@@ -105,7 +116,7 @@ const creating = ref(false)
     />
 
     <Empty
-      v-if="props.inhabitants.length === 0 && props.formerInhabitants.length === 0"
+      v-if="props.inhabitants.length === 0 && props.formerInhabitants.length === 0 && !hasPlanned"
       class="border border-dashed"
     >
       <EmptyHeader>

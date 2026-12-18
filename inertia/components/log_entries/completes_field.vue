@@ -4,6 +4,7 @@ import { usePage } from '@inertiajs/vue3'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
 import { useRoutine } from '~/composables/use_routine'
+import type { InhabitantOption } from '~/composables/use_population'
 import { preselectCompletion, type Completion } from '#helpers/completion'
 import { Field, FieldDescription, FieldError, FieldLabel } from '~/components/ui/field'
 import {
@@ -55,6 +56,7 @@ const { shortDate } = useRoutine()
 const page = usePage<{
   recurringTaskOptions?: TaskOption[]
   plannedEntryOptions?: PlannedOption[]
+  inhabitantOptions?: InhabitantOption[]
 }>()
 
 const taskOptions = page.props.recurringTaskOptions ?? []
@@ -84,6 +86,17 @@ const value = (completion: Completion | null) =>
   completion ? `${completion.kind}:${completion.id}` : ''
 
 /**
+ * Whether the inhabitant entered is a planned one: its arrivals and
+ * births planned are preselected whatever their date
+ * (docs/features/18-planned-inhabitants.md, "Journal").
+ */
+const inhabitantPlanned = computed(
+  () =>
+    (page.props.inhabitantOptions ?? []).find(({ id }) => id === props.inhabitantId)?.planned ??
+    false
+)
+
+/**
  * The candidate that what is entered designates (app/helpers/completion.ts, shared with the tests).
  */
 const preselected = computed((): Completion | null =>
@@ -99,6 +112,7 @@ const preselected = computed((): Completion | null =>
         task: props.task,
         productName: props.productName,
         inhabitantId: props.inhabitantId,
+        inhabitantPlanned: inhabitantPlanned.value,
         movement: props.movement,
       })
 )

@@ -88,6 +88,7 @@ function complete(item: Data.AgendaItem) {
           :task="item.task"
           :entry="item.entry"
           :read-only="archived"
+          :link-inhabitant="props.returnTo.from === 'population'"
           :return-to="props.returnTo"
           @done="complete(item)"
           @edit="edit(item)"

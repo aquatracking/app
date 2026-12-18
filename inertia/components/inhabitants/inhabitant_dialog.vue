@@ -27,9 +27,13 @@ import {
  * The window of the card of an inhabitant (docs/features/17-population.md).
  *
  * Without "inhabitant", "New inhabitant", with its button, floating at
- * the bottom of the screen on mobile: the card, fauna or flora, then
- * "How did it arrive?" (an arrival, a birth for the fauna, or already
- * present), its number, date and time, and comment. The species suggests
+ * the bottom of the screen on mobile: "Add" or "Plan"
+ * (docs/features/18-planned-inhabitants.md), the card, fauna or flora,
+ * then, to add, "How did it arrive?" (an arrival, a birth for the fauna,
+ * or already present), its number, date and time, and comment; to plan,
+ * "How will it arrive?" (an arrival, a birth for the fauna), its
+ * optional number and date, its comment and its instructions. Changing
+ * from one to the other keeps what is entered. The species suggests
  * those already entered, loaded when it opens; choosing one pre-fills
  * its scientific name and fauna or flora, as long as the user has not
  * changed them.
@@ -57,6 +61,7 @@ const { localNow } = useMeasures()
 const page = usePage()
 
 const defaults = () => ({
+  mode: 'add' as 'add' | 'plan',
   species: props.inhabitant?.species ?? '',
   scientificName: props.inhabitant?.scientificName ?? '',
   name: props.inhabitant?.name ?? '',
@@ -66,6 +71,8 @@ const defaults = () => ({
   quantity: '',
   occurredAt: localNow(),
   comment: '',
+  dueOn: '',
+  instructions: '',
   prefilled: { scientificName: '', kind: 'fauna' as 'fauna' | 'flora' },
 })
 const form = reactive(defaults())
@@ -130,17 +137,16 @@ watch(
   }
 )
 
+const planning = computed(() => form.mode === 'plan')
 const movements = computed(() =>
   (['arrival', 'birth', 'census'] as const).filter(
-    (movement) => movement !== 'birth' || form.kind === 'fauna'
+    (movement) =>
+      (movement !== 'birth' || form.kind === 'fauna') && (movement !== 'census' || !planning.value)
   )
 )
-watch(
-  () => form.kind,
-  (kind) => {
-    if (kind === 'flora' && form.movement === 'birth') form.movement = 'arrival'
-  }
-)
+watch(movements, (offered) => {
+  if (!offered.includes(form.movement)) form.movement = 'arrival'
+})
 
 const title = computed(() =>
   props.inhabitant ? t('population.actions.edit') : t('population.new')
@@ -171,6 +177,19 @@ const title = computed(() =>
       @success="open = false"
     >
       <FieldGroup class="min-h-0 flex-1 overflow-y-auto px-1">
+        <div v-if="!props.inhabitant" class="grid grid-cols-2 gap-2" role="radiogroup">
+          <label
+            v-for="mode in ['add', 'plan'] as const"
+            :key="mode"
+            class="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-primary/5"
+            :data-mode="mode"
+          >
+            <input v-model="form.mode" type="radio" :value="mode" class="accent-primary" />
+            {{ t(`population.modes.${mode}`) }}
+          </label>
+        </div>
+        <input v-if="planning && !props.inhabitant" type="hidden" name="planned" value="1" />
+
         <Field :data-invalid="!!errors.species">
           <FieldLabel for="inhabitant-species">{{ t('population.form.species') }}</FieldLabel>
           <SuggestionInput
@@ -260,8 +279,14 @@ const title = computed(() =>
           <Separator />
 
           <FieldSet :data-invalid="!!errors.movement">
-            <FieldLegend variant="label">{{ t('population.form.how') }}</FieldLegend>
-            <div class="grid gap-2 sm:grid-cols-3" role="radiogroup">
+            <FieldLegend variant="label">{{
+              planning ? t('population.form.how_planned') : t('population.form.how')
+            }}</FieldLegend>
+            <div
+              class="grid gap-2"
+              :class="planning ? 'sm:grid-cols-2' : 'sm:grid-cols-3'"
+              role="radiogroup"
+            >
               <label
                 v-for="movement in movements"
                 :key="movement"
@@ -280,7 +305,7 @@ const title = computed(() =>
                       ? t('population.already_present')
                       : t(`population.movements.${movement}`)
                   }}</span>
-                  <span class="text-muted-foreground">{{
+                  <span v-if="!planning" class="text-muted-foreground">{{
                     t(`population.first_movements.${movement}`)
                   }}</span>
                 </span>
@@ -291,7 +316,12 @@ const title = computed(() =>
 
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field :data-invalid="!!errors.quantity">
-              <FieldLabel for="inhabitant-quantity">{{ t('population.form.quantity') }}</FieldLabel>
+              <FieldLabel for="inhabitant-quantity">
+                {{ t('population.form.quantity') }}
+                <span v-if="planning" class="font-normal text-muted-foreground">{{
+                  t('population.form.optional')
+                }}</span>
+              </FieldLabel>
               <Input
                 id="inhabitant-quantity"
                 v-model="form.quantity"
@@ -299,12 +329,28 @@ const title = computed(() =>
                 type="text"
                 inputmode="numeric"
                 autocomplete="off"
-                required
+                :required="!planning"
                 :aria-invalid="!!errors.quantity"
               />
               <FieldError :errors="[errors.quantity]" />
             </Field>
-            <Field :data-invalid="!!errors.occurredAt">
+            <Field v-if="planning" :data-invalid="!!errors.dueOn">
+              <FieldLabel for="inhabitant-due-on">
+                {{ t('population.form.due_on') }}
+                <span class="font-normal text-muted-foreground">{{
+                  t('population.form.optional')
+                }}</span>
+              </FieldLabel>
+              <Input
+                id="inhabitant-due-on"
+                v-model="form.dueOn"
+                name="dueOn"
+                type="date"
+                :aria-invalid="!!errors.dueOn"
+              />
+              <FieldError :errors="[errors.dueOn]" />
+            </Field>
+            <Field v-else :data-invalid="!!errors.occurredAt">
               <FieldLabel for="inhabitant-occurred-at">{{
                 t('population.form.occurred_at')
               }}</FieldLabel>
@@ -335,7 +381,29 @@ const title = computed(() =>
               maxlength="2000"
               :aria-invalid="!!errors.comment"
             />
+            <FieldDescription v-if="planning">{{
+              t('population.form.comment_hint')
+            }}</FieldDescription>
             <FieldError :errors="[errors.comment]" />
+          </Field>
+
+          <Field v-if="planning" :data-invalid="!!errors.instructions">
+            <FieldLabel for="inhabitant-instructions">
+              {{ t('routine.form.instructions') }}
+              <span class="font-normal text-muted-foreground">{{
+                t('population.form.optional')
+              }}</span>
+            </FieldLabel>
+            <Textarea
+              id="inhabitant-instructions"
+              v-model="form.instructions"
+              name="instructions"
+              rows="3"
+              maxlength="2000"
+              :aria-invalid="!!errors.instructions"
+            />
+            <FieldDescription>{{ t('routine.form.instructions_hint') }}</FieldDescription>
+            <FieldError :errors="[errors.instructions]" />
           </Field>
         </template>
       </FieldGroup>

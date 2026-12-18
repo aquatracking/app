@@ -24,9 +24,14 @@ import {
  * The fields of the category "inhabitants" (docs/features/17-population.md),
  * in the form of a log entry and in the template of the routine: the
  * inhabitant, among those of the vivarium the page received
- * ("inhabitantOptions"), current ones then a group of the former ones;
- * the movement, a group of choices without default, without "Birth" for
- * the flora; the number, with its help.
+ * ("inhabitantOptions"), current ones, then a group of the planned ones
+ * (docs/features/18-planned-inhabitants.md), then a group of the former
+ * ones; the movement, a group of choices without default, without
+ * "Birth" for the flora, only "Arrival" and "Birth" for a planned
+ * inhabitant; the number, with its help, required for a planned
+ * inhabitant. "withoutPlanned": the planned inhabitants are not offered
+ * (an edited entry, a recurring task), and a planned one chosen is
+ * emptied.
  *
  * "fixed": the inhabitant is shown and not modifiable (an edited entry,
  * "New entry" of the page of an inhabitant, "Done" on a template that
@@ -42,6 +47,7 @@ const props = defineProps<{
   fixed?: boolean
   template?: boolean
   edited?: boolean
+  withoutPlanned?: boolean
   errors: Record<string, string | undefined>
 }>()
 
@@ -56,16 +62,30 @@ const page = usePage<{ inhabitantOptions?: InhabitantOption[] }>()
 const options = computed(() =>
   (page.props.inhabitantOptions ?? []).filter((option) => option.vivariumId === props.vivariumId)
 )
-const current = computed(() => options.value.filter((option) => !option.former))
+const current = computed(() => options.value.filter((option) => !option.former && !option.planned))
+const planned = computed(() =>
+  props.withoutPlanned ? [] : options.value.filter((option) => option.planned)
+)
 const former = computed(() => options.value.filter((option) => option.former))
 const chosen = computed(() => options.value.find(({ id }) => id === inhabitantId.value))
 
 const movements = computed(() =>
-  MOVEMENTS.filter((code) => code !== 'birth' || chosen.value?.kind !== 'flora')
+  MOVEMENTS.filter(
+    (code) =>
+      (code !== 'birth' || chosen.value?.kind !== 'flora') &&
+      (!chosen.value?.planned || code === 'arrival' || code === 'birth')
+  )
 )
-watch(chosen, (inhabitant) => {
-  if (inhabitant?.kind === 'flora' && movement.value === 'birth') movement.value = ''
-})
+watch(
+  [chosen, movements, () => props.withoutPlanned],
+  ([inhabitant]) => {
+    if (movement.value !== '' && !movements.value.includes(movement.value as never)) {
+      movement.value = ''
+    }
+    if (inhabitant?.planned && props.withoutPlanned) inhabitantId.value = ''
+  },
+  { immediate: true }
+)
 
 /**
  * What the number was pre-filled with: changed by the user, it is left
@@ -105,14 +125,17 @@ const hint = computed(() => {
 const quantityRequired = computed(
   () =>
     !props.template &&
-    (movement.value === 'arrival' ||
+    (chosen.value?.planned === true ||
+      movement.value === 'arrival' ||
       movement.value === 'census' ||
       (chosen.value?.counted === true &&
         (movement.value === 'birth' || movement.value === 'death')))
 )
 
 const optionLabel = (option: InhabitantOption) =>
-  t('population.entry_form.option', { name: option.displayName, count: countLabel(option) })
+  option.planned
+    ? t('population.entry_form.planned_option', { name: option.displayName })
+    : t('population.entry_form.option', { name: option.displayName, count: countLabel(option) })
 </script>
 
 <template>
@@ -153,6 +176,14 @@ const optionLabel = (option: InhabitantOption) =>
         <NativeSelectOption v-for="option in current" :key="option.id" :value="option.id">{{
           optionLabel(option)
         }}</NativeSelectOption>
+        <NativeSelectOptGroup
+          v-if="planned.length > 0"
+          :label="t('population.entry_form.planned_group')"
+        >
+          <NativeSelectOption v-for="option in planned" :key="option.id" :value="option.id">{{
+            optionLabel(option)
+          }}</NativeSelectOption>
+        </NativeSelectOptGroup>
         <NativeSelectOptGroup v-if="former.length > 0" :label="t('population.former_group')">
           <NativeSelectOption v-for="option in former" :key="option.id" :value="option.id">{{
             optionLabel(option)
@@ -179,7 +210,7 @@ const optionLabel = (option: InhabitantOption) =>
           :variant="movement === code ? 'default' : 'outline'"
           :aria-pressed="movement === code"
           :data-movement="code"
-          @click="movement = props.template && movement === code ? '' : code"
+          @click="movement = props.template && !chosen?.planned && movement === code ? '' : code"
           >{{ movementLabel(code) }}</Button
         >
       </div>
