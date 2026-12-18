@@ -4,6 +4,7 @@ import type User from '#models/user'
 import LogEntry from '#models/log_entry'
 import Inhabitant from '#models/inhabitant'
 import PlannedEntry from '#models/planned_entry'
+import RecurringTask from '#models/recurring_task'
 import logger from '@adonisjs/core/services/logger'
 import limiter from '@adonisjs/limiter/services/main'
 import testUtils from '@adonisjs/core/services/test_utils'
@@ -166,6 +167,84 @@ test.group('Assistants: planned inhabitants', (group) => {
     for (const name of await listTools(client, token)) {
       assert.notMatch(name, /delete|drop|remove/, name)
     }
+  })
+
+  test('PLI-4 PLI-22 the tools refuse a death, a recurring task or a planned count for a planned inhabitant, and a change of category of its planned arrival', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const { token } = await connectApp(user)
+    const inhabitant = await storeInhabitant(vivarium, { species: 'Blue neon' })
+    const entry = await storePlanned(vivarium, {
+      category: 'inhabitants',
+      inhabitantId: inhabitant.id,
+      movement: 'arrival',
+      quantity: 10,
+    })
+
+    const death = await callTool(client, token, 'create_log_entry', {
+      vivariumId: vivarium.id,
+      category: 'inhabitants',
+      inhabitantId: inhabitant.id,
+      movement: 'death',
+      quantity: 1,
+      occurredAt: '2026-01-20T18:00',
+    })
+    const task = await callTool(client, token, 'create_recurring_task', {
+      vivariumId: vivarium.id,
+      category: 'inhabitants',
+      inhabitantId: inhabitant.id,
+      movement: 'census',
+      recurrence: { frequency: 'week', interval: 1, weekdays: [7] },
+    })
+    const count = await callTool(client, token, 'create_planned_entry', {
+      vivariumId: vivarium.id,
+      category: 'inhabitants',
+      inhabitantId: inhabitant.id,
+      movement: 'census',
+    })
+    const category = await callTool(client, token, 'update_planned_entry', {
+      vivariumId: vivarium.id,
+      plannedEntryId: entry.id,
+      category: 'note',
+    })
+
+    for (const [refused, field] of [
+      [death, 'movement: This inhabitant has not arrived yet'],
+      [task, 'inhabitantId: This inhabitant has not arrived yet'],
+      [count, 'inhabitantId: This inhabitant has not arrived yet'],
+      [category, 'The category cannot change'],
+    ] as const) {
+      assert.isTrue(refused.isError, refused.text)
+      assert.include(refused.text, field)
+    }
+    assert.lengthOf(await movementsOf(inhabitant), 0)
+    assert.lengthOf(await RecurringTask.query().where('vivarium_id', vivarium.id), 0)
+    assert.lengthOf(await PlannedEntry.query().where('vivarium_id', vivarium.id), 1)
+    await entry.refresh()
+    assert.equal(entry.category, 'inhabitants')
+  })
+
+  test('PLI-22 list_agenda returns the planned entry of a planned inhabitant with its identifier and its displayed name', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const { token } = await connectApp(user)
+    const inhabitant = await storeInhabitant(vivarium, { species: 'Blue neon' })
+    await storePlanned(
+      vivarium,
+      { category: 'inhabitants', inhabitantId: inhabitant.id, movement: 'arrival', quantity: 10 },
+      inDays(user, 2)
+    )
+
+    const agenda = await callTool(client, token, 'list_agenda', { vivariumId: vivarium.id })
+
+    assert.isFalse(agenda.isError, agenda.text)
+    const text = JSON.stringify(agenda.data)
+    assert.include(text, `"inhabitantId":"${inhabitant.id}"`)
+    assert.include(text, '"inhabitantName":"Blue neon"')
   })
 
   test('PLI-6 PLI-22 create_log_entry with plannedEntryId and a partial arrival returns the quantity still planned', async ({

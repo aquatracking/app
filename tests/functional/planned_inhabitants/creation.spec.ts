@@ -11,7 +11,7 @@ import { UserFactory } from '#database/factories/user_factory'
 import { countQueries } from '#tests/helpers/schedule'
 import { fieldErrors, renderedPage, textOf } from '#tests/helpers/responses'
 import { deleteEntry, logUrl, postEntry, reloadedProp, vivariumWithLog } from '#tests/helpers/log'
-import { plannedUrl, sendForm, storePlanned, tasksUrl } from '#tests/helpers/routine'
+import { plannedUrl, sendForm, storePlanned, storeTask, tasksUrl } from '#tests/helpers/routine'
 import {
   type InhabitantProps,
   inhabitantProps,
@@ -221,6 +221,51 @@ test.group('Planned inhabitants: creation', (group) => {
     })
     assert.deepEqual(fieldErrors(second, 'inhabitantId'), [])
     assert.lengthOf(await plannedOf(inhabitant), 2)
+  })
+
+  test('PLI-4 editing a recurring task or a planned entry to designate a planned inhabitant is refused on the inhabitant and nothing changes', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    await postInhabitant(client, user, vivarium, planned({ quantity: 10 }))
+    const expected = await Inhabitant.findByOrFail('species', 'Blue neon')
+    const current = await storeInhabitant(vivarium, { species: 'Guppy' })
+    await storeMovement(current, '2026-01-10T18:00:00Z', 'arrival', 2)
+    const message =
+      'This inhabitant has not arrived yet: only its arrival or its birth can be planned'
+    const task = await storeTask(
+      vivarium,
+      { category: 'inhabitants', inhabitantId: current.id, movement: 'census' },
+      { frequency: 'day', startsOn: inDays(user, 1) }
+    )
+    const entry = await storePlanned(vivarium, {
+      category: 'inhabitants',
+      inhabitantId: current.id,
+      movement: 'census',
+    })
+
+    const editedTask = await sendForm(client, user, 'put', tasksUrl(vivarium, task), {
+      category: 'inhabitants',
+      inhabitantId: expected.id,
+      movement: 'census',
+      frequency: 'day',
+      interval: 1,
+      startsOn: inDays(user, 1),
+    })
+    const editedEntry = await sendForm(client, user, 'put', plannedUrl(vivarium, entry), {
+      category: 'inhabitants',
+      inhabitantId: expected.id,
+      movement: 'census',
+    })
+
+    for (const refused of [editedTask, editedEntry]) {
+      assert.deepEqual(fieldErrors(refused, 'inhabitantId'), [message])
+    }
+    await task.refresh()
+    await entry.refresh()
+    assert.equal(task.inhabitantId, current.id)
+    assert.equal(entry.inhabitantId, current.id)
   })
 
   test('PLI-17 the pages with the form of an entry receive the current, planned then former inhabitants, each marked planned or not', async ({
