@@ -35,7 +35,7 @@ Savoir ce qu'il y a à faire sur un bac, en plus des paramètres à mesurer ([14
   - entretien : la tâche, sinon « Entretien » ;
   - taille : « Taille » ; note : « Note ».
   Le commentaire s'affiche sous le titre, comme dans le journal.
-- La catégorie d'une **tâche récurrente** ne se change pas après sa création : ses entrées liées sont de sa catégorie. Celle d'une **entrée prévue** se change : les champs que la nouvelle catégorie n'a pas sont vidés, comme à la modification d'une entrée du journal.
+- La catégorie d'une **tâche récurrente** ne se change pas après sa création : ses entrées liées sont de sa catégorie. Celle d'une **entrée prévue** se change, sauf pour l'arrivée ou la naissance prévue d'un habitant prévu ([18](18-planned-inhabitants.md#modifier-la-prévision-dun-habitant-prévu)) : les champs que la nouvelle catégorie n'a pas sont vidés, comme à la modification d'une entrée du journal.
 
 ### Récurrence
 Une tâche récurrente a l'une de ces formes :
@@ -138,7 +138,7 @@ Une tâche récurrente a l'une de ces formes :
 - Après enregistrement : notification « Tâche ajoutée à la routine » ou « Entrée prévue », et retour sur la page « À faire », ou sur l'agenda global quand la fenêtre en vient (`from=agenda`).
 - **Modifier** ouvre la même fenêtre, préremplie depuis les données de la page :
   - une tâche récurrente garde sa catégorie (le choix n'est pas proposé) et reste récurrente ; si l'on modifie sa récurrence alors que sa date de début est passée, le champ « À partir du » est prérempli avec aujourd'hui, et reste modifiable ;
-  - une entrée prévue peut changer de catégorie et reste « une fois » ; sa date peut être vidée, ou déplacée à aujourd'hui ou plus tard. Une date **inchangée** n'est pas revalidée : une prévision en retard reste modifiable sans changer sa date.
+  - une entrée prévue peut changer de catégorie, sauf celle d'un habitant prévu ([18](18-planned-inhabitants.md#modifier-la-prévision-dun-habitant-prévu)), et reste « une fois » ; sa date peut être vidée, ou déplacée à aujourd'hui ou plus tard. Une date **inchangée** n'est pas revalidée : une prévision en retard reste modifiable sans changer sa date.
   - « Une fois » et « Régulièrement » ne se convertissent pas l'un en l'autre : on crée l'autre et on supprime le premier.
 - Notification « Tâche modifiée » ou « Entrée prévue modifiée ». Une tâche ou une prévision qui n'existe plus au moment d'enregistrer répond 404.
 
@@ -152,8 +152,8 @@ Une tâche récurrente a l'une de ces formes :
 
 ### Rattacher une entrée du journal à une tâche ou une prévision
 - Le formulaire d'une entrée du journal (fenêtres « Ajouter » et « Nouvelle entrée », « Modifier » une entrée) a un champ « **Réalise** » (« Completes ») quand la catégorie choisie a, sur ce vivarium, au moins une tâche récurrente ou, à la création, une entrée prévue. Il propose « Aucune », puis deux groupes : « Routine » (les tâches récurrentes de la catégorie en cours ; une tâche terminée n'y figure que si l'entrée modifiée lui est déjà liée) et « Prévu » (les entrées prévues de la catégorie, dues d'abord, puis par date, puis sans date), chaque option par son titre, suivi de la date pour une prévision datée. Il n'est pas affiché sinon.
-- Choisir une **tâche récurrente** lie l'entrée à la tâche. Choisir une **entrée prévue** la réalise : l'entrée est créée et la prévision supprimée dans la même transaction, comme par « Fait », et rien ne relie les deux ensuite. Si la prévision n'existe plus, la requête est refusée avec un message sur le champ, et aucune entrée n'est créée.
-- **Présélection**, à la création seulement, sauf depuis « Fait », qui règle déjà le champ. Les candidates sont les tâches récurrentes en cours de la catégorie et ses entrées prévues **dues** (aujourd'hui ou en retard) ; une prévision à venir ou sans date est proposée mais jamais présélectionnée :
+- Choisir une **tâche récurrente** lie l'entrée à la tâche. Choisir une **entrée prévue** la réalise : l'entrée est créée et la prévision supprimée dans la même transaction (sauf [arrivée partielle](18-planned-inhabitants.md#arrivée-partielle)), comme par « Fait », et rien ne relie les deux ensuite. Si la prévision n'existe plus, la requête est refusée avec un message sur le champ, et aucune entrée n'est créée.
+- **Présélection**, à la création seulement, sauf depuis « Fait », qui règle déjà le champ. Les candidates sont les tâches récurrentes en cours de la catégorie et ses entrées prévues **dues** (aujourd'hui ou en retard) ; une prévision à venir ou sans date est proposée mais jamais présélectionnée, sauf l'arrivée ou la naissance prévue d'un habitant prévu ([18](18-planned-inhabitants.md#journal)) :
   - entretien : la candidate dont la tâche est égale à la tâche saisie, sans tenir compte de la casse ; à défaut, s'il n'y a qu'une candidate et qu'elle n'a pas de tâche, celle-là ;
   - ajout de produit : la candidate dont le produit est égal au produit saisi, sans tenir compte de la casse ; à défaut, s'il n'y a qu'une candidate et qu'elle n'a pas de produit, celle-là ;
   - autres catégories : la candidate de la catégorie s'il n'y en a qu'une ;
@@ -201,7 +201,7 @@ Mêmes validators, policy et services que l'interface. Les dates d'échéance so
 - `update_recurring_task` et `update_planned_entry` suivent les règles de `update_log_entry` ([13](13-log.md#assistants-08)) : un argument fourni remplace, un argument absent laisse inchangé, rien ne se vide (ni champ, ni date) sauf le commentaire et les consignes, effacés par un `null` explicite (refusé pour le commentaire d'une note) ; un texte vide ou fait d'espaces reste refusé. La catégorie ne change pas (un argument `category` est accepté s'il est celui de la tâche ou de la prévision, refusé sinon), un argument étranger à la catégorie est refusé. `recurrence` se remplace en entier.
 - `create_log_entry` accepte `recurringTaskId` ou `plannedEntryId`, pas les deux :
   - avec `recurringTaskId`, l'entrée est liée à la tâche, qui doit être du vivarium et de la catégorie envoyés ;
-  - avec `plannedEntryId`, la catégorie doit être celle de la prévision, et l'entrée créée la remplace ;
+  - avec `plannedEntryId`, la catégorie doit être celle de la prévision, et l'entrée créée la remplace, ou en laisse le reste pour une [arrivée partielle](18-planned-inhabitants.md#arrivée-partielle) ;
   - aucun champ n'est prérempli : l'assistant envoie les champs de l'entrée, et les consignes ne sont pas copiées.
 - `update_log_entry` accepte `recurringTaskId` pour lier une entrée, jamais pour retirer un lien.
 - `frequency` et `monthWeek` sont validés par l'application, pas par le schéma de l'outil, pour que le refus soit dans la langue de l'utilisateur. `weekdays` est une liste de jours ISO (1 = lundi, 7 = dimanche).
