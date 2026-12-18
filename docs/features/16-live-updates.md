@@ -14,7 +14,7 @@ Une page ouverte se met à jour toute seule quand un bac change ailleurs : une m
 ### Changements d'un bac ([ADR 0014](../adr/0014-events-metier-signal-sans-donnees.md))
 - Un **changement** d'un vivarium relève de l'un de trois **sujets** :
   - **mesures** (`measures`) : un relevé enregistré, corrigé ou supprimé ([06](06-measures.md)) ; un envoi de capteur qui enregistre au moins une mesure ; une mesure de capteur supprimée ; une période de mesures de capteur supprimée ([12](12-sensors.md)) ;
-  - **journal** (`log`) : une entrée du journal enregistrée, corrigée ou supprimée ([13](13-log.md)), y compris celle qui réalise une tâche récurrente ou une entrée prévue ([15](15-routine.md)) ; un habitant créé, modifié ou supprimé ([17](17-population.md#ajouts-à-la-feature-16)) ;
+  - **journal** (`log`) : une entrée du journal enregistrée, corrigée ou supprimée ([13](13-log.md)), y compris celle qui réalise une tâche récurrente ou une entrée prévue ([15](15-routine.md)) ; un habitant créé, modifié ou supprimé ([17](17-population.md#ajouts-à-la-feature-16)), y compris un habitant prévu ([18](18-planned-inhabitants.md#ajouts-à-la-feature-16)) ;
   - **routine** (`routine`) : une tâche récurrente créée, modifiée ou supprimée ; une entrée prévue créée, modifiée ou abandonnée ([15](15-routine.md)).
 - Un changement compte quelle que soit son origine : l'interface, un assistant ([08](08-mcp.md)) ou un capteur. Il compte aussi pour son auteur, dont les autres onglets et appareils se mettent à jour.
 - Une écriture qui ne change rien n'est pas un changement. C'est le cas d'un envoi de capteur dont aucune mesure n'est enregistrée (toutes refusées ou ignorées, ou envoi refusé en entier), et d'une suppression qui ne trouve plus rien à supprimer (déjà supprimé par une requête simultanée, période vide).
@@ -33,7 +33,7 @@ Une page ouverte se met à jour toute seule quand un bac change ailleurs : une m
 | routine | `RecurringTaskCreated`, `RecurringTaskUpdated`, `RecurringTaskDeleted` | `RoutineService` |
 | routine | `PlannedEntryCreated`, `PlannedEntryUpdated`, `PlannedEntryDropped` | `RoutineService` |
 
-- Une écriture émet un seul event, même si elle touche plusieurs lignes : un relevé de cinq mesures émet un `ReadingRecorded`, une période de capteur supprimée émet un `DeviceMeasuresPurged`. Une entrée du journal qui réalise une entrée prévue émet seulement `LogEntryRecorded` : la prévision disparaît avec elle, dans la même transaction.
+- Une écriture émet un seul event par sujet, même si elle touche plusieurs lignes : un relevé de cinq mesures émet un `ReadingRecorded`, une période de capteur supprimée émet un `DeviceMeasuresPurged`. Une entrée du journal qui réalise une entrée prévue émet seulement `LogEntryRecorded` : la prévision disparaît avec elle (ou garde le reste d'une arrivée partielle), dans la même transaction. Deux écritures touchent deux sujets et émettent deux events : prévoir un nouvel habitant (`InhabitantCreated` et `PlannedEntryCreated`) et renoncer à la dernière prévision d'un habitant prévu, qui supprime sa fiche (`PlannedEntryDropped` et `InhabitantDeleted`) ([18](18-planned-inhabitants.md#ajouts-à-la-feature-16)).
 - L'échec d'un listener ne fait jamais échouer l'écriture, qui est déjà validée : l'erreur est journalisée (`emitter.onError`) et la réponse reste celle de l'écriture.
 
 ### Signal

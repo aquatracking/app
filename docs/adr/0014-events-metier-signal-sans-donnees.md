@@ -1,6 +1,6 @@
 # 0014 — Mise à jour en direct : events métier internes et signal sans données
 
-- **Statut** : acceptée (2026-12)
+- **Statut** : acceptée (2026-12), amendée par la [18](../features/18-planned-inhabitants.md#ajouts-à-la-feature-16) : un event par sujet touché
 
 ## Contexte
 La mise à jour en direct ([16](../features/16-live-updates.md)) rafraîchit une page ouverte quand son bac change ailleurs : un capteur envoie une mesure, un autre membre ou un assistant saisit quelque chose, ou l'utilisateur agit depuis un autre appareil. Quatre questions sont difficiles à défaire, parce que d'autres features s'appuieront sur la réponse.
@@ -13,7 +13,7 @@ La mise à jour en direct ([16](../features/16-live-updates.md)) rafraîchit une
 ## Décision
 - **Events métier** de l'emitter d'Adonis (`node ace make:event`, `make:listener`, `start/events.ts`), un par type de changement (`ReadingRecorded`, `DeviceMeasuresReceived`, `LogEntryCorrected`, `PlannedEntryDropped`…).
   - Les **services** les émettent **après la validation** de leur transaction.
-  - Une écriture émet un seul event, quel que soit le nombre de lignes touchées.
+  - Une écriture émet un seul event par sujet, quel que soit le nombre de lignes touchées. Une écriture qui touche deux sujets en émet deux, un par sujet : prévoir un habitant, renoncer à la prévision qui supprime sa fiche ([18](../features/18-planned-inhabitants.md#ajouts-à-la-feature-16)).
   - L'event ne porte que le vivarium. Une feature qui aura besoin de plus l'ajoutera.
   - L'échec d'un listener est journalisé (`emitter.onError`) et ne fait jamais échouer l'écriture.
 - Un **listener** traduit chaque event en **signal** Transmit. Il le diffuse sur le canal `users/<id>` de chaque utilisateur qui voit le bac au moment de l'émission, propriétaire et membres, qu'il lit en une seule requête. Le signal ne porte que le vivarium et le sujet (`measures`, `log`, `routine`), **jamais de données**.
