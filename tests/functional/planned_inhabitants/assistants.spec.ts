@@ -207,14 +207,14 @@ test.group('Assistants: planned inhabitants', (group) => {
     const category = await callTool(client, token, 'update_planned_entry', {
       vivariumId: vivarium.id,
       plannedEntryId: entry.id,
-      category: 'note',
+      movement: 'census',
     })
 
     for (const [refused, field] of [
       [death, 'movement: This inhabitant has not arrived yet'],
       [task, 'inhabitantId: This inhabitant has not arrived yet'],
       [count, 'inhabitantId: This inhabitant has not arrived yet'],
-      [category, 'The category cannot change'],
+      [category, 'movement: This inhabitant has not arrived yet'],
     ] as const) {
       assert.isTrue(refused.isError, refused.text)
       assert.include(refused.text, field)
@@ -223,7 +223,7 @@ test.group('Assistants: planned inhabitants', (group) => {
     assert.lengthOf(await RecurringTask.query().where('vivarium_id', vivarium.id), 0)
     assert.lengthOf(await PlannedEntry.query().where('vivarium_id', vivarium.id), 1)
     await entry.refresh()
-    assert.equal(entry.category, 'inhabitants')
+    assert.equal(entry.movement, 'arrival')
   })
 
   test('PLI-22 list_agenda returns the planned entry of a planned inhabitant with its identifier and its displayed name', async ({

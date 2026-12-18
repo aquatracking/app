@@ -74,19 +74,16 @@ const details = computed(() => {
 const titleParts = computed(() => {
   const name = template.value.inhabitantName
   if (!props.linkInhabitant || !template.value.inhabitantId || !name) return null
-  const segments = template.value.title.split(' · ')
-  const at = segments.indexOf(name)
-  if (at < 0) return null
+  // The title is « movement or category · name[ · quantity] »: the name
+  // follows the first separator, and may itself contain one.
+  const title = template.value.title
+  const at = title.indexOf(' · ') + ' · '.length
+  const rest = title.slice(at)
+  if (at < ' · '.length || !(rest === name || rest.startsWith(`${name} · `))) return null
   return {
-    before: segments
-      .slice(0, at)
-      .map((segment) => `${segment} · `)
-      .join(''),
+    before: title.slice(0, at),
     name,
-    after: segments
-      .slice(at + 1)
-      .map((segment) => ` · ${segment}`)
-      .join(''),
+    after: rest.slice(name.length),
   }
 })
 
