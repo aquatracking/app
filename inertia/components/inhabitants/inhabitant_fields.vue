@@ -69,11 +69,19 @@ const planned = computed(() =>
 const former = computed(() => options.value.filter((option) => option.former))
 const chosen = computed(() => options.value.find(({ id }) => id === inhabitantId.value))
 
+// The movement an edited planned entry opened with, kept for the planned
+// inhabitant it designates (a census left on an inhabitant that became
+// planned again): the server only checks it when the inhabitant changes.
+const opened = props.edited ? { id: inhabitantId.value, movement: movement.value } : null
+
 const movements = computed(() =>
   MOVEMENTS.filter(
     (code) =>
       (code !== 'birth' || chosen.value?.kind !== 'flora') &&
-      (!chosen.value?.planned || code === 'arrival' || code === 'birth')
+      (!chosen.value?.planned ||
+        code === 'arrival' ||
+        code === 'birth' ||
+        (opened !== null && chosen.value.id === opened.id && code === opened.movement))
   )
 )
 watch(
@@ -115,7 +123,8 @@ const hint = computed(() => {
   if (
     (movement.value === 'birth' || movement.value === 'death') &&
     chosen.value &&
-    !chosen.value.counted
+    !chosen.value.counted &&
+    !chosen.value.planned
   ) {
     return t('population.entry_form.optional_hint')
   }
@@ -197,7 +206,7 @@ const optionLabel = (option: InhabitantOption) =>
     <FieldSet :data-invalid="!!props.errors.movement">
       <FieldLegend variant="label">
         {{ t('population.entry_form.movement') }}
-        <span v-if="props.template" class="font-normal text-muted-foreground">{{
+        <span v-if="props.template && !chosen?.planned" class="font-normal text-muted-foreground">{{
           t('population.form.optional')
         }}</span>
       </FieldLegend>

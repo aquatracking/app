@@ -241,6 +241,8 @@ const ofPlannedInhabitant = computed(
   () =>
     props.editing?.kind === 'planned' &&
     props.editing.template.inhabitantId !== null &&
+    (props.editing.template.movement === 'arrival' ||
+      props.editing.template.movement === 'birth') &&
     (page.props.inhabitantOptions?.find(({ id }) => id === props.editing!.template.inhabitantId)
       ?.planned ??
       false)
@@ -395,6 +397,7 @@ watch(
               :vivarium-id="form.vivariumId"
               template
               :fixed="ofPlannedInhabitant"
+              :edited="props.editing !== null"
               :without-planned="recurring"
               :errors="formErrors"
             />

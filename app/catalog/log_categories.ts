@@ -50,6 +50,13 @@ export const MOVEMENTS = ['arrival', 'birth', 'death', 'removal', 'census'] as c
 export type Movement = (typeof MOVEMENTS)[number]
 
 /**
+ * Movements of a planned entry that make an inhabitant without entry a
+ * planned one, and the only ones offered to plan a new inhabitant
+ * (docs/features/18-planned-inhabitants.md, ADR 0016).
+ */
+export const PLANNED_MOVEMENTS = ['arrival', 'birth'] as const
+
+/**
  * Bounds of the quantity of a movement: 0 only for a count.
  */
 export const QUANTITY_MAX = 99_999

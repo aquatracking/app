@@ -8,9 +8,9 @@ import { INHABITANT_KINDS } from '#models/inhabitant'
 import { InhabitantService } from '#services/inhabitant_service'
 import { LogEntryService } from '#services/log_entry_service'
 import { assistantLogEntry } from '#mcp/tools/log_entry_input'
+import { PLANNED_MOVEMENTS } from '#catalog/log_categories'
 import {
   FIRST_MOVEMENTS,
-  PLANNED_MOVEMENTS,
   createInhabitantValidator,
   planInhabitantValidator,
 } from '#validators/inhabitant'

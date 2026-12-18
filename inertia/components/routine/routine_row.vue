@@ -73,12 +73,20 @@ const details = computed(() => {
  */
 const titleParts = computed(() => {
   const name = template.value.inhabitantName
-  const at = name ? template.value.title.indexOf(name) : -1
-  if (!props.linkInhabitant || !template.value.inhabitantId || !name || at < 0) return null
+  if (!props.linkInhabitant || !template.value.inhabitantId || !name) return null
+  const segments = template.value.title.split(' · ')
+  const at = segments.indexOf(name)
+  if (at < 0) return null
   return {
-    before: template.value.title.slice(0, at),
+    before: segments
+      .slice(0, at)
+      .map((segment) => `${segment} · `)
+      .join(''),
     name,
-    after: template.value.title.slice(at + name.length),
+    after: segments
+      .slice(at + 1)
+      .map((segment) => ` · ${segment}`)
+      .join(''),
   }
 })
 

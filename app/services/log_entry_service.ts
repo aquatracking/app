@@ -13,10 +13,15 @@ import LogEntryRecorded from '#events/log_entry_recorded'
 import LogEntryCorrected from '#events/log_entry_corrected'
 import LogEntryDeleted from '#events/log_entry_deleted'
 import PopulationException from '#exceptions/population_exception'
-import { InhabitantService, PLANNED_ARRIVALS } from '#services/inhabitant_service'
+import { InhabitantService } from '#services/inhabitant_service'
 import { visibleVivariumIds } from '#helpers/visible_vivariums'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
-import { logCategoriesFor, type DoseUnit, type LogCategory } from '#catalog/log_categories'
+import {
+  PLANNED_MOVEMENTS,
+  logCategoriesFor,
+  type DoseUnit,
+  type LogCategory,
+} from '#catalog/log_categories'
 
 /**
  * Days with at least one entry per page of the log.
@@ -212,7 +217,7 @@ export class LogEntryService {
       await this.lockInhabitant(trx, vivarium, data)
       if (
         data.inhabitantId &&
-        !(PLANNED_ARRIVALS as readonly (string | undefined)[]).includes(data.movement) &&
+        !(PLANNED_MOVEMENTS as readonly (string | undefined)[]).includes(data.movement) &&
         (await this.inhabitantService.isPlannedIn(trx, data.inhabitantId))
       ) {
         throw new PopulationException('movement', 'E_INHABITANT_NOT_ARRIVED')

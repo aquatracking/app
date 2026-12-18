@@ -41,7 +41,7 @@ Prévoir l'arrivée, ou la naissance, d'un habitant qui n'est pas encore dans le
 - Dans les autres cas, la réalisation supprime la prévision, comme avant : une arrivée prévue **sans nombre** ; une arrivée d'un nombre **égal ou supérieur** ; une réalisation par un autre mouvement qu'une arrivée ; une **naissance prévue**, qui n'a jamais de reste ; toute prévision d'une autre catégorie ou d'un autre mouvement.
 - La prévision est modifiée dans la transaction qui crée l'entrée, après l'avoir verrouillée, comme la suppression ([15](15-routine.md#réaliser)) : le reste se calcule sur son nombre relu sous verrou.
 - Comme pour toute réalisation, rien ne relie ensuite l'entrée et la prévision : modifier ou supprimer l'arrivée de 6 ne change pas les 4 qui restent prévus. Si c'était la seule entrée d'un habitant, il redevient prévu, avec 4.
-- Après enregistrement, la notification de l'entrée est suivie de « **N restent prévus** » (« 4 restent prévus »), accordé au nombre.
+- Après enregistrement, « **N restent prévus** » complète le texte de la notification de l'entrée, sans notification de plus (« Entrée ajoutée au journal. 4 restent prévus. »), accordé au nombre.
 
 ### Renoncer
 - Renoncer à une arrivée ou naissance prévue la supprime, comme toute entrée prévue ([15](15-routine.md)).

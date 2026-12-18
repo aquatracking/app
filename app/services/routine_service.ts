@@ -16,7 +16,8 @@ import PlannedEntryUpdated from '#events/planned_entry_updated'
 import PlannedEntryDropped from '#events/planned_entry_dropped'
 import InhabitantDeleted from '#events/inhabitant_deleted'
 import PopulationException from '#exceptions/population_exception'
-import { InhabitantService, PLANNED_ARRIVALS } from '#services/inhabitant_service'
+import { PLANNED_MOVEMENTS } from '#catalog/log_categories'
+import { InhabitantService } from '#services/inhabitant_service'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 
 /**
@@ -55,7 +56,7 @@ function templateAttributes(
  * a planned inhabitant (docs/features/18-planned-inhabitants.md).
  */
 function isArrival(movement: string | null | undefined) {
-  return (PLANNED_ARRIVALS as readonly (string | null | undefined)[]).includes(movement)
+  return (PLANNED_MOVEMENTS as readonly (string | null | undefined)[]).includes(movement)
 }
 
 /**

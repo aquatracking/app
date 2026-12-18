@@ -107,12 +107,6 @@ function summarySql(condition: string) {
 }
 
 /**
- * Movements of a planned entry that make an inhabitant without entry a
- * planned one (docs/features/18-planned-inhabitants.md, ADR 0016).
- */
-export const PLANNED_ARRIVALS = ['arrival', 'birth'] as const
-
-/**
  * Placeholders of a list of bindings.
  */
 function placeholders(values: unknown[]) {

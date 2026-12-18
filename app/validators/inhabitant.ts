@@ -1,7 +1,7 @@
 import vine from '@vinejs/vine'
 import type { Infer } from '@vinejs/vine/types'
 import { INHABITANT_KINDS } from '#models/inhabitant'
-import { QUANTITY_MAX } from '#catalog/log_categories'
+import { PLANNED_MOVEMENTS, QUANTITY_MAX } from '#catalog/log_categories'
 import { localDateTime, resolveLocalDateTime } from '#validators/rules/local_date_time'
 import { localDate } from '#validators/rules/local_date'
 import { instructionsField } from '#validators/recurring_task'
@@ -77,13 +77,6 @@ export const createInhabitantValidator = vine.withMetaData<Meta>().create({
 })
 
 export type CreateInhabitantData = Infer<typeof createInhabitantValidator>
-
-/**
- * Movements of the arrival or birth planned of a new inhabitant, an
- * arrival by default (docs/features/18-planned-inhabitants.md, "Prévoir
- * un nouvel habitant").
- */
-export const PLANNED_MOVEMENTS = ['arrival', 'birth'] as const
 
 /**
  * A new inhabitant planned, in the same window: its card, fauna or flora,
