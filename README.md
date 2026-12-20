@@ -2,7 +2,7 @@
 
 Suivi des paramètres de vos aquariums, terrariums et paludariums : relevés rapides, historique et graphes. Application auto-hébergée.
 
-La version **2.6** est livrée. La v2 est une réécriture complète (AdonisJS 7, Vue, PostgreSQL), qui succède à la 1.x.
+La version **2.7** est livrée. La v2 est une réécriture complète (AdonisJS 7, Vue, PostgreSQL), qui succède à la 1.x.
 
 ## Fonctionnalités
 
@@ -20,6 +20,7 @@ La version **2.6** est livrée. La v2 est une réécriture complète (AdonisJS 7
 - **Routine et entrées prévues** : tâches récurrentes (« changer 15 L chaque dimanche ») et actions ponctuelles, réunies avec les paramètres à mesurer sur la page « À faire » de chaque bac et dans l'agenda de tous les bacs.
 - **Mise à jour en direct** : une page ouverte suit sans rechargement les relevés d'un capteur, d'un membre ou d'un assistant et les tâches cochées depuis un autre appareil.
 - **Population** de chaque bac : habitants, faune et flore, groupe d'une espèce ou individu nommé, dont le nombre suit les arrivées, naissances, morts et retraits notés au journal.
+- **Habitants prévus** : un habitant attendu se prévoit avant son arrivée ou sa naissance, avec un nombre et une date ; il rejoint la population quand son arrivée est notée, et une arrivée moins nombreuse que prévu laisse le reste prévu.
 - **Assistants IA** (Claude, ChatGPT…) branchés par un serveur MCP intégré : consulter ses bacs et saisir des relevés en conversation.
 - **Application installable** sur l'écran d'accueil du téléphone.
 - Interface en français et en anglais, affichage dans le fuseau horaire de chaque utilisateur.

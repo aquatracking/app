@@ -41,7 +41,7 @@ AquaTracking permet de **noter ses relevés en quelques secondes et de visualise
 | 15 | Routine, entrées prévues et agenda | [15-routine](features/15-routine.md) | 2.5.0 |
 | 16 | Mise à jour en direct | [16-live-updates](features/16-live-updates.md) | 2.6.0 |
 | 17 | Population | [17-population](features/17-population.md) | 2.6.0 |
-| 18 | Habitants prévus | [18-planned-inhabitants](features/18-planned-inhabitants.md) | non publiée |
+| 18 | Habitants prévus | [18-planned-inhabitants](features/18-planned-inhabitants.md) | 2.7.0 |
 
 Les features 1 à 7 forment le périmètre 2.0, implémenté dans cet ordre : chaque feature est livrable et testable seule.
 
