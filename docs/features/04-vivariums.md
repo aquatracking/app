@@ -1,5 +1,7 @@
 # 04 — Vivariums
 
+> La [refonte de l'interface](19-interface-redesign.md) change l'accueil, la navigation, le tableau de bord et les réglages. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+
 ## Objectif
 Permettre à chaque utilisateur de décrire ses bacs (aquariums, terrariums, paludariums), d'y associer une photo et d'archiver ceux qui ne sont plus en service.
 

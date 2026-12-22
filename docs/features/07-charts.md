@@ -1,5 +1,7 @@
 # 07 — Tableau de bord du vivarium et graphes
 
+> La [refonte de l'interface](19-interface-redesign.md) change la présentation du tableau de bord et du graphe. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+
 ## Objectif
 Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramètre dans le temps.
 

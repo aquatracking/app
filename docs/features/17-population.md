@@ -1,5 +1,7 @@
 # 17 — Population
 
+> La [refonte de l'interface](19-interface-redesign.md) change la page Population et celle d'un habitant. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+
 ## Objectif
 Savoir qui vit dans un bac, faune et flore, et combien : les **habitants** d'un bac et leur nombre, calculé à partir de ce que le journal ([13](13-log.md)) en dit (arrivées, naissances, morts, retraits) et recalé par les **comptages**. C'est la base des habitants prévus, de la conception d'un bac et du conseiller ([vision](../vision.md#vie-du-bac)).
 

@@ -1,6 +1,6 @@
 # 0009 — Navigation par barre latérale
 
-- **Statut** : acceptée (2026-12), complétée par la [15](../features/15-routine.md) : groupe de navigation global
+- **Statut** : acceptée (2026-12), complétée par la [15](../features/15-routine.md) : groupe de navigation global ; amendée par l'[ADR 0017](0017-barre-du-bas-et-sections-regroupees.md) : barre du bas sur mobile et cinq sections
 
 ## Contexte
 L'interface 2.0 a un header global (Administration, profil, déconnexion) et, dans le tableau de bord d'un vivarium, une rangée de boutons : Historique, Partage, Modifier, Paramètres suivis, Archiver, Nouveau relevé. La plupart de ces boutons mènent à une autre page du vivarium : ce sont des liens de navigation présentés comme des actions.

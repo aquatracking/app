@@ -1,64 +1,106 @@
 # Interface
 
-Règles de mise en page des pages Inertia. Elles s'appliquent à toute nouvelle page ; une page qui n'entre dans aucun gabarit demande d'abord de modifier ce document. Le choix de la navigation est expliqué dans l'[ADR 0009](adr/0009-navigation-sidebar.md).
+Règles de mise en page des pages Inertia. Elles s'appliquent à toute nouvelle page ; une page qui n'entre dans aucun gabarit demande d'abord de modifier ce document. Le choix de la navigation est expliqué dans les ADR [0009](adr/0009-navigation-sidebar.md) et [0017](adr/0017-barre-du-bas-et-sections-regroupees.md).
+
+> Ce document décrit la **cible** de la [refonte de l'interface](features/19-interface-redesign.md), livrée [par étapes](features/19-interface-redesign.md#étapes). Une page dont l'étape n'est pas livrée garde sa présentation actuelle, décrite par sa spec : un correctif n'a pas à l'amener à la cible. Les règles d'[actions](#actions) sur la confirmation, les droits et l'archivage valent dès maintenant.
+
+## Principes
+
+- **On reconnaît un bac, pas un tableau de chiffres.** Le vivarium est vu de face : sa cuve, posée sur son meuble. C'est la seule fantaisie de l'interface ; le reste est sobre.
+- **L'état normal est neutre.** Seul un problème est en couleur.
+- **Le téléphone d'abord** pour saisir et cocher, le grand écran pour lire.
 
 ## Ossature
 
-Les pages d'un utilisateur connecté utilisent le layout `app` :
+Les pages d'un utilisateur connecté utilisent le layout `app`. Un vivarium a cinq **sections** : Tableau de bord, À faire, Activité, Population, Réglages. Une page de détail sans entrée propre garde active celle d'où elle dépend : Population pour un habitant, Tableau de bord pour un graphe. Une page de configuration devient un onglet des Réglages ; une page consultée régulièrement (matériel) s'insère après Population.
 
-- **Barre latérale** (`Sidebar`), repliable en icônes sur desktop (raccourci Ctrl/⌘+B), ouverte dans un `Sheet` depuis la barre supérieure sur mobile.
-  - **Sélecteur de bac** en haut. Il montre le vivarium ouvert, ou « Choisir un bac » hors d'un vivarium. Son menu liste les vivariums en service (photo ou illustration, nom), puis « Archivés » et « Nouveau bac ». Un vivarium archivé ouvert y apparaît avec un badge.
-  - **Groupe global** sous le sélecteur, toujours affiché : Accueil, Agenda ([15](features/15-routine.md#agenda-global-agenda)). L'entrée de la page ouverte est active.
-  - **Sections du contexte** ensuite :
-    - dans un vivarium, sous un intertitre au nom du bac : Tableau de bord, À faire, Historique, Journal, Population, Paramètres suivis, Capteurs, Partage, Réglages. Paramètres suivis et Réglages sont réservés au propriétaire et masqués sur un vivarium archivé ; À faire, Capteurs, Journal et Population sont visibles des membres et sur un vivarium archivé ([12](features/12-sensors.md), [13](features/13-log.md), [15](features/15-routine.md), [17](features/17-population.md)). Une page de détail sans entrée propre (la page d'un habitant) garde active l'entrée de sa liste. Les futures pages d'un vivarium (matériel) s'insèrent entre Population et Paramètres suivis ;
-    - dans l'administration : Utilisateurs, Invitations ;
-    - ailleurs (accueil, agenda, archivés, création, profil) : aucune section.
-  - En bas : Administration (administrateurs seulement) et le menu de l'utilisateur (nom, profil, déconnexion).
-- **Barre supérieure** dans le contenu : bouton d'ouverture de la barre latérale et fil d'Ariane (`Breadcrumb`). Sur un graphe, `Bac › pH` ; sur un habitant, `Bac › Population › Rex`.
-- Les notifications flash restent des toasts (`Sonner`).
+### Desktop (à partir de 768 px)
+**Barre latérale** (`Sidebar`, 256 px), repliable en icônes (Ctrl/⌘+B), sans barre supérieure :
+- **sélecteur de bac** : mini-cuve et nom du vivarium ouvert, ou « Choisir un bac » ;
+- **groupe global** : Accueil, Agenda, avec le total dû hors d'un vivarium ;
+- **sections du contexte** : dans un vivarium, ses cinq sections, « À faire » avec le nombre dû ; dans l'administration, Utilisateurs et Invitations ; ailleurs, aucune ;
+- en bas : Administration (administrateurs) et le menu de l'utilisateur (nom, profil, déconnexion).
 
-Les pages isolées (connexion, inscription, mot de passe oublié, réinitialisation, installation, autorisation OAuth) utilisent le layout `isolated`, sans barre latérale. Les pages d'erreur utilisent le layout `app` : avec la barre latérale pour un utilisateur connecté, pour qu'il retrouve ses bacs, isolées sinon.
+### Mobile
+- **Dans un vivarium** : en haut, une barre avec ⌂ (accueil) et le sélecteur de bac ; en bas, une barre d'onglets Bac, À faire, Ajouter, Activité, Plus. « Plus » ouvre une feuille : Population et Réglages, puis Agenda, Administration (administrateurs) et le compte.
+- **Hors d'un vivarium** : pas de barre du bas. L'accueil a son titre et son menu `⋯` (agenda, archivés, administration, compte) ; les autres pages, une barre avec ⌂ et leur titre. Les pages de l'administration ont des onglets Utilisateurs et Invitations.
+- La barre du bas respecte la zone de sécurité de l'appareil et s'efface quand le clavier est ouvert.
+
+### Sélecteur de bac
+Il liste les vivariums en service (mini-cuve, nom, type · profil · volume), le courant coché, puis « Archivés » et « Nouveau bac ». Un vivarium archivé ouvert y apparaît avec un badge. Choisir un bac garde la [section ouverte](features/19-interface-redesign.md#navigation-04-adr-0017).
+
+### Autres pages
+Les pages isolées (connexion, inscription, mot de passe oublié, réinitialisation, installation, autorisation OAuth) utilisent le layout `isolated`, sans navigation. Les pages d'erreur utilisent le layout `app` pour un utilisateur connecté, pour qu'il retrouve ses bacs, et sont isolées sinon. Les notifications flash sont des toasts (`Sonner`), au-dessus de la barre du bas.
 
 ## Gabarits de page
 
-1. **Page de données** (tableau de bord, à faire, agenda, historique, journal, population, habitant, graphe, accueil, archivés, partage, listes de l'administration) : toute la largeur utile (`max-w-6xl`). Les cartes et tuiles sont en grille dont le nombre de colonnes suit la largeur. L'accueil commence par la liste « À faire » quand elle n'est pas vide ([14](features/14-measure-schedule.md)). Une page de données peut finir par une zone sensible (partage : « Quitter ce bac » pour un membre).
-2. **Page de réglages** (profil, réglages d'un vivarium, paramètres suivis, création d'un vivarium) : une suite de **sections** séparées par un `Separator`, pas une pile de `Card`. Sur desktop, chaque section a deux colonnes : titre et description à gauche (1/3), contenu à droite (2/3) ; sur mobile, une seule. Une section a son propre bouton d'enregistrement. Les actions irréversibles ou qui retirent quelque chose (archiver, quitter) sont dans une dernière section « Zone sensible ».
+1. **Page de données** (tableau de bord, à faire, agenda, activité, population, habitant, graphe, accueil, archivés, listes de l'administration) : une colonne principale et, si besoin, une colonne de droite qui passe au-dessus ou au-dessous sur mobile, selon la spec.
+2. **Page de réglages** (onglets des Réglages, profil, création d'un vivarium) : une suite de **sections** séparées par un filet, chacune en deux colonnes sur desktop (titre et description 1/3, contenu 2/3), en une sur mobile. Une section a son propre bouton d'enregistrement. Les actions irréversibles ou qui retirent quelque chose (archiver, quitter) sont dans une dernière section.
 3. **Page isolée** : une carte étroite centrée. C'est le seul gabarit en colonne étroite.
 
-Chaque page commence par un **en-tête** (`PageHeader`) : titre, description facultative et actions. Les sections d'une page de réglages sont des `SettingsSection` (`danger` pour la zone sensible).
+Chaque page commence par un **en-tête** (`PageHeader`) : titre, description facultative et actions. Le fil d'Ariane, ou le lien de retour sur mobile, est au-dessus du titre, sur les seules pages de détail (graphe, habitant). Sur le tableau de bord mobile, le sélecteur de bac est le titre. Toute page a un et un seul `h1`, y compris dans le HTML du serveur.
+
+Le HTML du serveur contient les deux ossatures, mobile et desktop, et le CSS choisit : rien ne saute au chargement. `useIsMobile` ne sert qu'aux fenêtres, qui s'ouvrent dans le navigateur.
+
+### Alignements
+- **Mêmes bords gauche et droit** pour tout le contenu et sur toutes les pages : la largeur maximale est celle du layout, jamais celle d'une page. Une cuve a la largeur de son meuble, filets compris.
+- L'**action principale** est la dernière à droite de l'en-tête, à la même hauteur sur toutes les pages, le menu `⋯` juste avant.
+- **Contrôles de 44 px** de haut, contour compris. Le `⋯` n'a pas de fond : sa cible fait 44 px, ses points s'alignent sur la marge intérieure.
+- Dans une liste, les **colonnes de droite** (bac, date, retard, nombre, actions) ont une largeur fixe et gardent leur place quand elles sont vides. Un nom trop long est coupé par « … », jamais la valeur.
+- Les blocs d'une même rangée ont la même hauteur, leur dernière ligne calée en bas.
+- Le meuble a 3 colonnes à partir de 1280 px, 2 à partir de 1024 px ; sur mobile, les tuiles sont des lignes.
 
 ## Actions
 
-- **Navigation** : passer d'une page d'un vivarium à une autre se fait par la barre latérale, jamais par un bouton dans la page. Une page peut avoir des **onglets** (`Tabs`) quand ce sont des vues de ses propres données, avec l'onglet dans l'URL (`?tab=`) : Agenda, Routine et Prévu de la page « À faire » ([15](features/15-routine.md)). Un lien lié au contexte reste permis : action d'un état vide (« Ajouter des paramètres »), entrée d'un menu `⋯` (« Voir le graphe », « Plages et rythme »).
-- **En-tête** : au plus **une** action principale visible (« Ajouter », « Partager », « Inviter »). Les autres actions de la page sont dans un menu `⋯` (`DropdownMenu`).
-- **Lignes d'une liste ou d'un tableau** : un menu `⋯` par ligne plutôt qu'une suite de boutons. Une seule action peut rester un bouton si la ligne n'en a pas d'autre, ou si c'est l'action pour laquelle la liste existe, à côté du menu (« Fait » d'une ligne de la page « À faire », [15](features/15-routine.md)). Une ligne qui n'a qu'une destination peut être un lien tout entière, avec un libellé qui l'annonce (« Relevé » ou « Voir » d'une ligne « À faire » de l'accueil, [14](features/14-measure-schedule.md#accueil-04), [15](features/15-routine.md) ; un habitant de la page Population, [17](features/17-population.md)).
-- **Actions destructives** (supprimer, retirer, quitter, révoquer) : dans un menu, une zone sensible ou seules sur leur ligne, confirmées par un `AlertDialog`. Exceptions écrites dans les specs : la suppression d'un compte se confirme en saisissant son email ([03](features/03-admin.md)), et ne plus suivre un paramètre sans plage ni durée modifiée est immédiat car rien n'est perdu ([10](features/10-target-ranges.md), [14](features/14-measure-schedule.md)).
+- **Navigation** : passer d'une page à une autre se fait par la navigation, jamais par un bouton dans la page. Une page peut avoir des **onglets** quand ce sont des vues de ses propres données, avec l'onglet dans l'URL (`?tab=`) : Agenda, Routine et Prévu de la page « À faire ». Les onglets des Réglages sont des liens entre des pages distinctes, de même apparence. Un lien lié au contexte reste permis : action d'un état vide, entrée d'un menu `⋯`, « Tout voir » d'un bloc.
+- **En-tête** : au plus **une** action principale visible. Les autres actions de la page sont dans un menu `⋯`. Les pages des Réglages n'en ont pas : leurs actions sont dans leur section.
+- **Ajouter** (relevé, entrée du journal, prévision) : action principale de toutes les pages d'un vivarium qui montrent ce qu'elle crée. Desktop : bouton de l'en-tête et `Dialog` ; mobile : barre du bas et `Drawer`. La fenêtre propose Relevé, Entrée du journal ou Prévoir ([19](features/19-interface-redesign.md#fenêtre--ajouter--13-15)). `?add=reading` ouvre le tableau de bord avec cette fenêtre.
+- **Action propre à une page** (« Nouvel habitant », « Nouvelle entrée » d'un habitant, « Prévoir » de l'agenda global) : bouton de l'en-tête sur desktop, bouton flottant sur mobile, au-dessus de la barre du bas s'il y en a une.
+- **Fenêtre** : titre, contenu qui défile, pied fixe « Annuler » et action.
+- **Lignes d'une liste ou d'un tableau** : un menu `⋯` par ligne plutôt qu'une suite de boutons. Une seule action peut rester visible si la ligne n'en a pas d'autre, ou si c'est celle pour laquelle la liste existe : le rond « Fait » ou le « + » d'une ligne « À faire ». Une ligne qui n'a qu'une destination est un lien tout entière.
+- **Actions destructives** (supprimer, retirer, quitter, révoquer) : dans un menu, une dernière section ou seules sur leur ligne, confirmées par un `AlertDialog`. Exceptions écrites dans les specs : la suppression d'un compte se confirme en saisissant son email ([03](features/03-admin.md)), et ne plus suivre un paramètre sans plage ni durée modifiée est immédiat car rien n'est perdu ([10](features/10-target-ranges.md), [14](features/14-measure-schedule.md)).
 - **Actions réservées au propriétaire** : masquées pour un membre. La policy reste la garde ([11](features/11-sharing.md)).
-- **Vivarium archivé** : un bandeau en haut de chaque page du vivarium, avec « Désarchiver » pour le propriétaire. Les actions d'écriture sont masquées ([04](features/04-vivariums.md)).
-- **Ajouter** (relevé ou entrée du journal) : action principale du tableau de bord et des graphes. Sur mobile, bouton flottant en bas de l'écran et formulaire dans un `Drawer` ; sur desktop, bouton principal de l'en-tête et `Dialog`. La fenêtre propose « Relevé » puis les catégories du journal, et s'ouvre sur « Relevé ». Une ligne « À faire » de l'accueil qui n'a que des paramètres ouvre le tableau de bord avec cette fenêtre déjà ouverte (`?add=reading`, [14](features/14-measure-schedule.md#accueil-04)) ; une ligne qui a une tâche ou une prévision mène à la page « À faire » du bac ([15](features/15-routine.md)). Sur la page Journal, l'action principale est « Nouvelle entrée » : même présentation et même fenêtre, sans « Relevé » ([06](features/06-measures.md), [13](features/13-log.md)).
-- **Mise à jour en direct** : le tableau de bord, les graphes, l'accueil, la page « À faire » et l'agenda se mettent à jour sans indicateur ni mise en valeur ; une fenêtre ouverte reste ouverte et garde sa saisie ([16](features/16-live-updates.md)).
-- **Prévoir** (tâche récurrente ou entrée prévue) : action principale de la page « À faire » et de l'agenda global, avec la même présentation qu'« Ajouter » ; la fenêtre choisit « Une fois » ou « Régulièrement ». Une ligne de tâche ou de prévision y garde le bouton « Fait », qui ouvre la fenêtre d'entrée du journal préremplie ([15](features/15-routine.md)).
+- **Vivarium archivé** : un bandeau en haut de chaque page du vivarium, avec « Désarchiver » pour le propriétaire. Les actions d'écriture sont masquées, « Ajouter » compris ([04](features/04-vivariums.md)).
+- **Mise à jour en direct** : sans indicateur ni mise en valeur ; une fenêtre ouverte reste ouverte et garde sa saisie ([16](features/16-live-updates.md)).
 
 ## Identité visuelle
 
-- **Accent unique** (`--primary`, indigo) pour toute l'application, dans les deux thèmes. Les couleurs des graphes (`--chart-*`) s'accordent avec lui.
-- **Couleurs d'état** réservées aux plages cibles ([10](features/10-target-ranges.md)) : vert dans la plage, orange à surveiller, rouge hors limites. Rien d'autre ne les emploie : la marque d'un paramètre à mesurer ou périmé ([14](features/14-measure-schedule.md)) est un badge neutre, en contour ou plein, avec son icône et son libellé, sans ces couleurs ni l'accent.
-- **Couleur du type de vivarium** (aquarium bleu ciel, terrarium ambre, paludarium émeraude) réservée à ce qui représente le vivarium : illustration par défaut, avatar du sélecteur. Elle ne colore ni les boutons ni les états.
-- Le thème clair ou sombre suit le réglage du système (`prefers-color-scheme`).
-- Un vivarium est représenté par sa photo ou, sans photo, par l'illustration de son type (`VivariumPicture`), jamais par des initiales.
+- **Cuve** : la photo du bac ou, sans photo, le dessin de son type (`VivariumPicture`), posée sur un **plateau** sombre. Le plateau n'existe que sous une cuve : grand sur le tableau de bord, petit sur l'accueil. Un vivarium n'est jamais représenté par des initiales.
+- **Mini-cuve** : le vivarium en petit, dans le sélecteur et partout où une liste mêle plusieurs bacs, où elle prend la place de l'icône de catégorie.
+- **Tiroir** : le bloc de contenu, blanc, droit en haut et arrondi en bas, ses lignes séparées par des filets. Pas de carte dans une carte.
+- **Accent unique** (`--primary`, bleu-vert) dans les deux thèmes, pour les actions, la sélection et les courbes.
+- **Couleurs d'état** réservées aux plages cibles ([10](features/10-target-ranges.md)) : orange à surveiller, rouge hors limites. « Dans la cible » est **gris**, avec sa coche. Un état a toujours une icône et un libellé, jamais la couleur seule. Un retard, une mesure périmée ou à mesurer sont **neutres** : une étiquette grise, pleine et sombre au-delà de 7 jours de retard. Le rouge sert aussi aux actions destructives.
+- **Couleur du type de vivarium** (aquarium bleu ciel, terrarium ambre, paludarium émeraude) réservée au dessin de la cuve.
+- **Police** : Figtree, servie par l'instance, avec la police du système en repli. Corps 400, libellés 500, titres et valeurs 600 à 700. Chiffres à chasse fixe dans les colonnes.
+- **Contraste** : au moins 4,5:1 pour tout texte, dans les deux thèmes. Le thème suit le réglage du système (`prefers-color-scheme`).
+- Couleurs, rayons et ombres viennent des jetons de `inertia/css/app.css`, jamais d'une valeur écrite dans un composant.
 
 ## Composants
 
-Composants de shadcn-vue (`inertia/components/ui/`, ajoutés avec `pnpm shadcn-vue add`) à préférer à un équivalent écrit à la main :
+Composants de shadcn-vue (`inertia/components/ui/`, ajoutés avec `pnpm shadcn-vue add`), **personnalisés dans le dépôt** : ce sont eux le design system. À préférer à un équivalent écrit à la main. `/dev/styleguide` les montre, en développement seulement.
 
 | Besoin | Composant |
 |---|---|
-| Navigation, sélecteur de bac, menu utilisateur | `Sidebar`, `DropdownMenu` (bac représenté par `VivariumPicture`) |
+| Navigation desktop, menu utilisateur | `Sidebar`, `DropdownMenu` |
+| Bouton | `Button`, quatre variantes : principale, neutre, discrète, destructive |
+| Onglets, choix exclusif court | `Tabs`, en segments |
 | Fil d'Ariane | `Breadcrumb` |
 | Actions secondaires | `DropdownMenu` |
 | Confirmation d'une action destructive | `AlertDialog` |
-| Formulaire court sur desktop / mobile | `ResponsiveDialog` (`Dialog` / `Drawer`) |
+| Formulaire court sur desktop / mobile | `ResponsiveDialog` (`Dialog` / `Drawer`), pied fixe |
+| Bloc de contenu | `Card`, dessinée en tiroir |
 | Liste sans contenu | `Empty` |
 | Info-bulle d'une icône seule | `Tooltip` |
-| Section de formulaire | `Field`, `FieldSet`, `Separator` |
+| Section de formulaire | `Field`, `FieldSet`, `Separator` ; unité à droite dans le champ |
 | Champ libre avec suggestions de valeurs déjà saisies | `SuggestionInput` (`Autocomplete` de reka-ui et liste du `Combobox`), jamais un `datalist` : sa liste, dessinée par le navigateur, se place mal sur mobile. Entrée envoie le texte saisi, et ne choisit une suggestion qu'après un déplacement dans la liste avec les flèches |
+
+Composants propres à l'application, un seul de chaque :
+
+| Besoin | Rôle |
+|---|---|
+| Cuve, mini-cuve | Représenter un vivarium, à partir de `VivariumPicture` |
+| Meuble et tuile | Paramètres suivis du tableau de bord |
+| État de mesure | Icône, libellé et couleur d'un état ou d'un niveau : **seul** composant qui connaît les couleurs d'état |
+| Rangée d'agenda | Une ligne de tâche, de prévision, de projection ou de mesure due, partagée par À faire, l'agenda global, le tableau de bord et Population |
+| Barre du bas, sélecteur de bac | Navigation |
+| Courbe en escalier | Nombre d'un habitant |
