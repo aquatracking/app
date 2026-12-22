@@ -38,7 +38,7 @@ Les pages isolées (connexion, inscription, mot de passe oublié, réinitialisat
 2. **Page de réglages** (onglets des Réglages, profil, création d'un vivarium) : une suite de **sections** séparées par un filet, chacune en deux colonnes sur desktop (titre et description 1/3, contenu 2/3), en une sur mobile. Une section a son propre bouton d'enregistrement. Les actions irréversibles ou qui retirent quelque chose (archiver, quitter) sont dans une dernière section.
 3. **Page isolée** : une carte étroite centrée. C'est le seul gabarit en colonne étroite.
 
-Chaque page commence par un **en-tête** (`PageHeader`) : titre, description facultative et actions. Le fil d'Ariane, ou le lien de retour sur mobile, est au-dessus du titre, sur les seules pages de détail (graphe, habitant). Sur le tableau de bord mobile, le sélecteur de bac est le titre. Toute page a un et un seul `h1`, y compris dans le HTML du serveur.
+Chaque page commence par un **en-tête** (`PageHeader`) : titre, description facultative et actions. Le fil d'Ariane, ou le lien de retour sur mobile, est au-dessus du titre, sur les seules pages de détail (graphe, habitant). Sur le tableau de bord mobile, le sélecteur de bac tient lieu de titre visible : le `h1` reste celui de l'en-tête, gardé pour les lecteurs d'écran (`sr-only`), et le sélecteur n'est pas un titre dans le HTML. Toute page a un et un seul `h1`, y compris dans le HTML du serveur.
 
 Le HTML du serveur contient les deux ossatures, mobile et desktop, et le CSS choisit : rien ne saute au chargement. `useIsMobile` ne sert qu'aux fenêtres, qui s'ouvrent dans le navigateur.
 
