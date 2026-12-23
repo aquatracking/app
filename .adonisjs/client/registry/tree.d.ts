@@ -14,6 +14,9 @@ export interface ApiDefinition {
   offline: {
     show: typeof routes['offline.show']
   }
+  styleguide: {
+    show: typeof routes['styleguide.show']
+  }
   oauth: {
     protectedResource: typeof routes['oauth.protected_resource']
     protectedResourceRoot: typeof routes['oauth.protected_resource_root']

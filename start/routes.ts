@@ -27,6 +27,13 @@ router.get('/sw.js', [controllers.ServiceWorker, 'show'])
 router.get('/offline', [controllers.Offline, 'show'])
 
 /**
+ * Showcase of the interface components
+ * (docs/features/19-interface-redesign.md), for a guest too; its
+ * controller answers 404 in production.
+ */
+router.get('/dev/styleguide', [controllers.Styleguide, 'show'])
+
+/**
  * Assistants (docs/features/08-mcp.md): OAuth discovery and tokens, and
  * the MCP server, authenticated by an access token of a connected app.
  * The consent page is with the pages of signed-in users.

@@ -86,6 +86,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/offline_controller').default['show']>>>
     }
   }
+  'styleguide.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/dev/styleguide'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/styleguide_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/styleguide_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/styleguide_controller').default['show']>>>
+    }
+  }
   'oauth.protected_resource': {
     methods: ["GET","HEAD"]
     pattern: '/.well-known/oauth-protected-resource/mcp'

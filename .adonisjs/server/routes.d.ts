@@ -10,6 +10,7 @@ export type ScannedRoutes = {
     'health_checks.live': { paramsTuple?: []; params?: {} }
     'service_worker.show': { paramsTuple?: []; params?: {} }
     'offline.show': { paramsTuple?: []; params?: {} }
+    'styleguide.show': { paramsTuple?: []; params?: {} }
     'oauth.protected_resource': { paramsTuple?: []; params?: {} }
     'oauth.protected_resource_root': { paramsTuple?: []; params?: {} }
     'oauth.authorization_server': { paramsTuple?: []; params?: {} }
@@ -103,6 +104,7 @@ export type ScannedRoutes = {
     'health_checks.live': { paramsTuple?: []; params?: {} }
     'service_worker.show': { paramsTuple?: []; params?: {} }
     'offline.show': { paramsTuple?: []; params?: {} }
+    'styleguide.show': { paramsTuple?: []; params?: {} }
     'oauth.protected_resource': { paramsTuple?: []; params?: {} }
     'oauth.protected_resource_root': { paramsTuple?: []; params?: {} }
     'oauth.authorization_server': { paramsTuple?: []; params?: {} }
@@ -140,6 +142,7 @@ export type ScannedRoutes = {
     'health_checks.live': { paramsTuple?: []; params?: {} }
     'service_worker.show': { paramsTuple?: []; params?: {} }
     'offline.show': { paramsTuple?: []; params?: {} }
+    'styleguide.show': { paramsTuple?: []; params?: {} }
     'oauth.protected_resource': { paramsTuple?: []; params?: {} }
     'oauth.protected_resource_root': { paramsTuple?: []; params?: {} }
     'oauth.authorization_server': { paramsTuple?: []; params?: {} }
