@@ -53,6 +53,12 @@ test.group('Styleguide', (group) => {
     for (const state of ['due', 'stale']) {
       assert.include(html, `data-due-status="${state}"`)
     }
+    for (const slot of ['input', 'input-group-control', 'native-select', 'textarea', 'checkbox']) {
+      const fields = html.match(new RegExp(`<[a-z]+ [^>]*data-slot="${slot}"[^>]*>`, 'gi')) ?? []
+      const has = (attribute: RegExp) => fields.some((field) => attribute.test(field))
+      assert.isTrue(has(/ disabled(=""|>| )/), `${slot} disabled`)
+      assert.isTrue(has(/ aria-invalid="true"/), `${slot} in error`)
+    }
   })
 
   test('UIX-3 the styleguide does not exist in production', async ({ client, cleanup }) => {

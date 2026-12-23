@@ -165,13 +165,13 @@ const reading = ref(false)
         <TabsTrigger value="routine" as-child>
           <Link route="todo.index" :params="{ id: props.vivarium.id }" :qs="{ tab: 'routine' }"
             >{{ t('routine.tabs.routine') }}
-            <span class="text-muted-foreground">{{ props.recurringTasks.length }}</span></Link
+            <span class="font-normal">{{ props.recurringTasks.length }}</span></Link
           >
         </TabsTrigger>
         <TabsTrigger value="planned" as-child>
           <Link route="todo.index" :params="{ id: props.vivarium.id }" :qs="{ tab: 'planned' }"
             >{{ t('routine.tabs.planned') }}
-            <span class="text-muted-foreground">{{ props.plannedEntries.length }}</span></Link
+            <span class="font-normal">{{ props.plannedEntries.length }}</span></Link
           >
         </TabsTrigger>
       </TabsList>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { router } from '@inertiajs/vue3'
+import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { useIsMobile } from '~/composables/use_is_mobile'
 import {
   Dialog,
@@ -30,10 +31,30 @@ const open = defineModel<boolean>('open', { default: false })
 const isMobile = useIsMobile()
 
 /**
- * The scroll padding keeps a focused field above the footer.
+ * The scroll padding keeps a focused field, or its error, above the footer.
  */
 const BODY =
   'min-h-0 flex-1 scroll-pb-24 overflow-y-auto overscroll-contain px-4 pt-1 not-has-data-[slot=dialog-footer]:pb-[calc(1rem+env(safe-area-inset-bottom))]'
+
+/**
+ * A refused form shows its messages below the fields, maybe out of view or
+ * behind the footer: the first one is scrolled into view once rendered.
+ */
+const body = useTemplateRef<HTMLElement>('body')
+
+function showFirstError() {
+  requestAnimationFrame(() => {
+    const messages = body.value?.querySelectorAll('[data-slot="field-error"]') ?? []
+    const first = [...messages].find((message) => message.textContent.trim())
+    first?.scrollIntoView({ block: 'nearest' })
+  })
+}
+
+let stopListening: (() => void) | undefined
+onMounted(() => {
+  stopListening = router.on('error', showFirstError)
+})
+onBeforeUnmount(() => stopListening?.())
 
 /**
  * Without description, nothing describes the content.
@@ -51,7 +72,7 @@ const describedBy = computed(() => (props.description ? {} : { 'aria-describedby
         <DrawerTitle>{{ props.title }}</DrawerTitle>
         <DrawerDescription v-if="props.description">{{ props.description }}</DrawerDescription>
       </DrawerHeader>
-      <div :class="BODY">
+      <div ref="body" :class="BODY">
         <slot />
       </div>
     </DrawerContent>
@@ -65,7 +86,7 @@ const describedBy = computed(() => (props.description ? {} : { 'aria-describedby
         <DialogTitle>{{ props.title }}</DialogTitle>
         <DialogDescription v-if="props.description">{{ props.description }}</DialogDescription>
       </DialogHeader>
-      <div :class="BODY">
+      <div ref="body" :class="BODY">
         <slot />
       </div>
     </DialogContent>

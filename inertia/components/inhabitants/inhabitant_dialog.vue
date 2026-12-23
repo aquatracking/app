@@ -179,7 +179,7 @@ const title = computed(() =>
           <label
             v-for="mode in ['add', 'plan'] as const"
             :key="mode"
-            class="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-primary/5"
+            class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-primary/5"
             :data-mode="mode"
           >
             <input v-model="form.mode" type="radio" :value="mode" class="accent-primary" />
@@ -288,7 +288,7 @@ const title = computed(() =>
               <label
                 v-for="movement in movements"
                 :key="movement"
-                class="flex cursor-pointer items-start gap-2 rounded-md border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-primary/5"
+                class="flex min-h-11 cursor-pointer items-start gap-2 rounded-md border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-primary/5"
               >
                 <input
                   v-model="form.movement"

@@ -17,6 +17,7 @@ import SpecimenRow from '~/components/styleguide/specimen_row.vue'
 
 const timezone = ref('Europe/Paris')
 const product = ref('')
+const frequency = ref('week')
 </script>
 
 <template>
@@ -52,7 +53,7 @@ const product = ref('')
         </Field>
         <Field>
           <FieldLabel for="sg-select">Fréquence</FieldLabel>
-          <NativeSelect id="sg-select" default-value="week">
+          <NativeSelect id="sg-select" v-model="frequency">
             <NativeSelectOption value="week">Toutes les semaines</NativeSelectOption>
             <NativeSelectOption value="month">Tous les mois</NativeSelectOption>
           </NativeSelect>
@@ -103,6 +104,49 @@ const product = ref('')
           <Checkbox id="sg-check-disabled" disabled />
           <Label for="sg-check-disabled">Désactivée</Label>
         </div>
+        <div class="flex min-h-11 items-center gap-3">
+          <Checkbox id="sg-check-invalid" aria-invalid="true" />
+          <Label for="sg-check-invalid">En erreur</Label>
+        </div>
+      </SpecimenRow>
+      <SpecimenRow title="Désactivés">
+        <Field data-disabled="true">
+          <FieldLabel for="sg-unit-disabled">Nitrates</FieldLabel>
+          <UnitInput id="sg-unit-disabled" unit="mg/L" default-value="12,5" disabled />
+        </Field>
+        <Field data-disabled="true">
+          <FieldLabel for="sg-select-disabled">Fréquence</FieldLabel>
+          <NativeSelect id="sg-select-disabled" v-model="frequency" disabled>
+            <NativeSelectOption value="week">Toutes les semaines</NativeSelectOption>
+          </NativeSelect>
+        </Field>
+        <Field data-disabled="true">
+          <FieldLabel for="sg-textarea-disabled">Note</FieldLabel>
+          <Textarea id="sg-textarea-disabled" default-value="Eau légèrement trouble." disabled />
+        </Field>
+      </SpecimenRow>
+      <SpecimenRow title="En erreur">
+        <Field data-invalid="true">
+          <FieldLabel for="sg-input-invalid">Nom du bac</FieldLabel>
+          <Input id="sg-input-invalid" aria-invalid="true" />
+          <FieldError :errors="['Le nom est obligatoire.']" />
+        </Field>
+        <Field data-invalid="true">
+          <FieldLabel for="sg-select-invalid">Fréquence</FieldLabel>
+          <NativeSelect id="sg-select-invalid" v-model="frequency" aria-invalid="true">
+            <NativeSelectOption value="week">Toutes les semaines</NativeSelectOption>
+          </NativeSelect>
+          <FieldError :errors="['Choisissez une fréquence.']" />
+        </Field>
+        <Field data-invalid="true">
+          <FieldLabel for="sg-textarea-invalid">Note</FieldLabel>
+          <Textarea
+            id="sg-textarea-invalid"
+            default-value="Une note trop longue."
+            aria-invalid="true"
+          />
+          <FieldError :errors="['La note est trop longue.']" />
+        </Field>
       </SpecimenRow>
     </div>
   </SpecimenGroup>

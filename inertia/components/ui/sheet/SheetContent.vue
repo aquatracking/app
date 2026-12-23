@@ -7,6 +7,7 @@ import { reactiveOmit } from '@vueuse/core'
 import { cn } from 'cn'
 import { DialogClose, DialogContent, DialogPortal, useForwardPropsEmits } from 'reka-ui'
 import { Button } from '~/components/ui/button'
+import { useI18n } from '~/composables/use_i18n'
 import SheetOverlay from './SheetOverlay.vue'
 
 interface SheetContentProps extends DialogContentProps {
@@ -24,6 +25,8 @@ const props = withDefaults(defineProps<SheetContentProps>(), {
   showCloseButton: true,
 })
 const emits = defineEmits<DialogContentEmits>()
+
+const { t } = useI18n()
 
 const delegatedProps = reactiveOmit(props, 'class', 'side', 'showCloseButton')
 
@@ -49,7 +52,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       <DialogClose v-if="showCloseButton" data-slot="sheet-close" as-child>
         <Button variant="ghost" class="absolute top-1.5 right-1.5" size="icon">
           <XIcon />
-          <span class="sr-only">Close</span>
+          <span class="sr-only">{{ t('app.close') }}</span>
         </Button>
       </DialogClose>
     </DialogContent>

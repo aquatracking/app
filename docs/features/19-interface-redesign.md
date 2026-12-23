@@ -125,7 +125,7 @@ Les trois onglets et leurs URL ne changent pas. L'agenda montre la semaine en en
 Aucune table ni colonne, sauf la note de relevé, ajoutée par la [20](20-activity.md#données).
 
 ## Routes et pages
-`GET /dev/styleguide` (étape 3) : vitrine des composants, accessible sans connexion, 404 décidé à chaque requête quand l'application tourne en production (la même page qu'une URL inconnue). Elle réutilise les vrais composants, sans copie. C'est un outil de développement : ses propres textes sont en français, écrits dans la page et non dans `resources/lang`, seule exception à la règle des deux langues. La route d'Activité est décrite dans la [20](20-activity.md#routes-et-pages). Aucune autre route nouvelle. `todo/index` et `agenda/index` n'acceptent plus `?slice=` ni `?slices=`.
+`GET /dev/styleguide` (étape 3) : vitrine des composants, accessible sans connexion, 404 décidé à chaque requête quand l'application tourne en production (la même page qu'une URL inconnue ; avant la première installation, elle y renvoie comme toute page). Elle réutilise les vrais composants, sans copie. C'est un outil de développement : ses propres textes sont en français, écrits dans la page et non dans `resources/lang`, seule exception à la règle des deux langues. La route d'Activité est décrite dans la [20](20-activity.md#routes-et-pages). Aucune autre route nouvelle. `todo/index` et `agenda/index` n'acceptent plus `?slice=` ni `?slices=`.
 
 Les écritures faites depuis une **fenêtre** (entrée, relevé, prévision, tâche récurrente) reviennent à la page qui l'a ouverte. Le champ `from` désigne cette page par une valeur d'une liste fixe, étendue aux nouvelles pages (tableau de bord, graphe et son paramètre, Activité et ses filtres, Réglages…), jamais par une URL ; le serveur construit l'adresse, sur le vivarium concerné ou, pour `agenda`, celle de l'agenda global. Une valeur absente ou inconnue donne le retour d'avant.
 
@@ -134,7 +134,7 @@ Les écritures faites depuis une **fenêtre** (entrée, relevé, prévision, tâ
 ### Jetons et composants
 - **UIX-1** Aucun fichier de l'interface n'emploie un jeton supprimé (`--chart-2` à `--chart-5`), et `--status-on-target` a la valeur du texte secondaire dans les deux thèmes.
 - **UIX-2** La police est servie par l'instance : aucune page ne charge une ressource d'un autre domaine.
-- **UIX-3** `/dev/styleguide` montre chaque composant dans ses états, et répond 404 en production.
+- **UIX-3** `/dev/styleguide` montre chaque composant dans ses états (pour un champ : normal, désactivé, en erreur), et répond 404 en production.
 
 ### Navigation
 - **UIX-4** Toute page d'un vivarium, rendue par le serveur (SSR), a dans la barre latérale Accueil, Agenda et les cinq sections, dans l'ordre, avec la bonne entrée active ; « Population » l'est sur un habitant, « Tableau de bord » sur un graphe, « Réglages » sur ses quatre onglets.

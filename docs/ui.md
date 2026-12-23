@@ -104,7 +104,7 @@ Composants propres à l'application, un seul de chaque :
 |---|---|
 | Cuve, mini-cuve | Représenter un vivarium, à partir de `VivariumPicture` |
 | Meuble et tuile | Paramètres suivis du tableau de bord |
-| État de mesure (`MeasureState`) | Icône, libellé et couleur d'un état ou d'un niveau : **seul** composant qui connaît les couleurs d'état |
+| État de mesure (`MeasureState`) | Icône, libellé et couleur d'un état ou d'un niveau : **seul** composant qui connaît les couleurs d'état, avec les limites d'alerte tracées sur un graphe |
 | Rangée d'agenda | Une ligne de tâche, de prévision, de projection ou de mesure due, partagée par À faire, l'agenda global, le tableau de bord et Population |
 | Barre du bas, sélecteur de bac | Navigation |
 | Courbe en escalier | Nombre d'un habitant |
