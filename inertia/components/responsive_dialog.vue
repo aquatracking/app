@@ -38,7 +38,7 @@ const BODY =
 
 /**
  * A refused form shows its messages below the fields, maybe out of view or
- * behind the footer: the first one is scrolled into view once rendered.
+ * behind the footer: the first one is scrolled into view once rendered, with its field.
  */
 const body = useTemplateRef<HTMLElement>('body')
 
@@ -46,6 +46,7 @@ function showFirstError() {
   requestAnimationFrame(() => {
     const messages = body.value?.querySelectorAll('[data-slot="field-error"]') ?? []
     const first = [...messages].find((message) => message.textContent.trim())
+    first?.closest('[data-slot="field"]')?.scrollIntoView({ block: 'nearest' })
     first?.scrollIntoView({ block: 'nearest' })
   })
 }

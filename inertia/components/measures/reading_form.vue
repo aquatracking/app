@@ -86,7 +86,7 @@ function hint(field: Data.MeasureTypeDefinition) {
         <FieldError :errors="[errors.measuredAt]" />
       </Field>
 
-      <p v-if="errors.values" class="text-sm text-destructive" role="alert">{{ errors.values }}</p>
+      <FieldError v-if="errors.values" :errors="[errors.values]" />
 
       <div class="grid grid-cols-2 gap-4">
         <Field

@@ -214,9 +214,7 @@ watch(
     @success="emit('success')"
   >
     <input type="hidden" name="category" :value="props.category.code" />
-    <p v-if="errors.category" class="px-1 text-sm text-destructive" role="alert">
-      {{ errors.category }}
-    </p>
+    <FieldError v-if="errors.category" :errors="[errors.category]" class="px-1" />
 
     <FieldGroup>
       <!-- Shown above the fields, in the scrolling area: the instructions of "Done". -->
