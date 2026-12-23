@@ -53,6 +53,9 @@ importers:
       '@adonisjs/vite':
         specifier: ^6.0.5
         version: 6.0.5(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@adonisjs/core@7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@vinejs/vine@4.4.0)(edge.js@6.5.2)(pino-pretty@13.2.0)(youch@4.1.1))(@adonisjs/shield@9.0.1(0bd55ed8194f762f97ec0c73422bff6c))(edge.js@6.5.2)(vite@8.4.3(@types/node@26.6.11)(jiti@2.7.0)(stylus@0.57.0))
+      '@fontsource-variable/figtree':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@inertiajs/core':
         specifier: ^3.7.1
         version: 3.11.0
@@ -850,6 +853,9 @@ packages:
     resolution: {integrity: sha512-043dyEKD9TDSfz080YH2vobubgg+NIo/9Fw4RAl7sEMpD8Am1DNrrSTl/GpMBjyGHoD/FbJY2QLawY+HSQsEIA==}
     peerDependencies:
       vue: '>=3.3.0'
+
+  '@fontsource-variable/figtree@5.3.1':
+    resolution: {integrity: sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw==}
 
   '@formatjs/fast-memoize@3.1.8':
     resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
@@ -5533,6 +5539,8 @@ snapshots:
       '@floating-ui/dom': 1.8.0
       '@floating-ui/utils': 0.2.12
       vue: 3.5.47(typescript@6.0.3)
+
+  '@fontsource-variable/figtree@5.3.1': {}
 
   '@formatjs/fast-memoize@3.1.8': {}
 

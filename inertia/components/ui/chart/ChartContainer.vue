@@ -52,6 +52,7 @@ provideChartContext({
       '--vis-tooltip-backdrop-filter': 'none',
       '--vis-crosshair-circle-stroke-color': '#0000',
       '--vis-crosshair-line-stroke-width': cursor ? '1px' : '0px',
+      '--vis-axis-domain-color': 'var(--border)',
       '--vis-font-family': 'var(--font-sans)',
     }"
   >

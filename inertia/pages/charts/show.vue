@@ -438,7 +438,7 @@ function changeType(event: Event) {
               v-if="targetBand"
               :from="targetBand.from"
               :to="targetBand.to"
-              color="color-mix(in oklch, var(--status-on-target) 15%, transparent)"
+              color="var(--band)"
             />
             <VisPlotline
               v-for="line in alertLines"

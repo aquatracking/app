@@ -14,8 +14,8 @@ type ManifestIcon = { src: string; sizes: string; type: string; purpose: string 
 const LAYOUT_TAGS = [
   '<link rel="manifest" href="/manifest.webmanifest" />',
   '<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />',
-  '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />',
-  '<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />',
+  '<meta name="theme-color" content="#f5f7f7" media="(prefers-color-scheme: light)" />',
+  '<meta name="theme-color" content="#0c0f10" media="(prefers-color-scheme: dark)" />',
 ]
 
 /**
@@ -50,8 +50,8 @@ test.group('Installable app', (group) => {
       start_url: '/',
       scope: '/',
       display: 'standalone',
-      background_color: '#ffffff',
-      theme_color: '#ffffff',
+      background_color: '#f5f7f7',
+      theme_color: '#f5f7f7',
     })
     assert.sameDeepMembers(
       manifest.icons.map(({ sizes, purpose }: ManifestIcon) => ({ sizes, purpose })),

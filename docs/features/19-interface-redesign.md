@@ -19,7 +19,7 @@ Une PR par étape, dans cet ordre. Une étape ne laisse jamais l'application ent
 | Étape | Contenu | Critères |
 |---|---|---|
 | 1. Activité (livrée) | Historique et Journal deviennent une seule page, avec les mesures de capteur agrégées par jour. Elle a sa propre spec, la [20](20-activity.md), qui ajoute aussi la note de relevé | ACT-1 à 28 |
-| 2. Jetons | Couleurs, police, rayons | UIX-1, 2 |
+| 2. Jetons (livrée) | Couleurs, police, rayon des fenêtres. Le plateau et le tiroir arrivent avec leurs composants | UIX-1, 2 |
 | 3. Composants | Composants de [ui.md](../ui.md#composants) et page de développement `/dev/styleguide` qui les montre | UIX-3 |
 | 4. Navigation | Barre du bas, barre latérale, sélecteur, fenêtre « Ajouter », onglets des Réglages | UIX-4 à 13 |
 | 5. Accueil et tableau de bord | | UIX-14 à 19 |
@@ -27,7 +27,7 @@ Une PR par étape, dans cet ordre. Une étape ne laisse jamais l'application ent
 | 7. Population | | UIX-30 à 35 |
 | 8. Graphes et réglages | | UIX-36, 37 |
 
-**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place ; l'étape 1 est livrée.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
+**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place ; les étapes 1 et 2 sont livrées.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
 
 ## Règles métier
 

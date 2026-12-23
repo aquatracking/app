@@ -22,13 +22,13 @@ Ouvrir AquaTracking depuis l'écran d'accueil du téléphone, comme une applicat
   - `name` et `short_name` : `AquaTracking`. C'est un nom de marque : pas de traduction, pas de `lang` ni de `description` (le manifest est lu à l'installation, souvent avant toute connexion, donc sans langue d'utilisateur connue) ;
   - `start_url` : `/` (redirige vers la page d'accueil ou la connexion) ; `scope` : `/` ;
   - `display` : `standalone` ;
-  - `background_color` et `theme_color` : `#ffffff`, la couleur de fond du thème clair (`--background`) ;
+  - `background_color` et `theme_color` : `#f5f7f7`, la couleur de fond du thème clair (`--background`) ;
   - `icons` : PNG 192 × 192 et 512 × 512 (`purpose: any`), et PNG 512 × 512 `purpose: maskable`.
 
 ### Icônes
 - Générées une seule fois depuis `public/favicon.svg`, puis committées dans `public/icons/` :
   - `icon-192.png`, `icon-512.png` ;
-  - `icon-maskable-512.png` : le logo tient dans le cercle central de 80 % (zone de sécurité), le reste est rempli de la couleur de fond ;
+  - `icon-maskable-512.png` : le logo tient dans le cercle central de 80 % (zone de sécurité), le reste est blanc ;
   - `apple-touch-icon.png` : 180 × 180, sans transparence.
 - L'outil de génération n'est pas une dépendance du projet. Si le logo rend mal en maskable, une variante dessinée à la main le remplace.
 
@@ -36,7 +36,7 @@ Ouvrir AquaTracking depuis l'écran d'accueil du téléphone, comme une applicat
 `resources/views/inertia_layout.edge` ajoute, pour toutes les pages :
 - `<link rel="manifest" href="/manifest.webmanifest">` ;
 - `<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">` ;
-- `<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">` et `<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">`, les couleurs de fond (`--background`) des thèmes clair et sombre, pour la barre d'état de l'app installée.
+- `<meta name="theme-color" content="#f5f7f7" media="(prefers-color-scheme: light)">` et `<meta name="theme-color" content="#0c0f10" media="(prefers-color-scheme: dark)">`, les couleurs de fond (`--background`) des thèmes clair et sombre, pour la barre d'état de l'app installée.
 
 ### Service worker
 - Écrit à la main (pas de Workbox ni de `vite-plugin-pwa` : l'application n'a pas d'`index.html` produit par Vite, et un service worker ne contrôle que les URL situées sous son propre chemin, donc pas les pages s'il était servi depuis `/assets/`).

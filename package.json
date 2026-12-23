@@ -86,6 +86,7 @@
     "@adonisjs/transmit": "^3.0.3",
     "@adonisjs/transmit-client": "^1.1.0",
     "@adonisjs/vite": "^6.0.5",
+    "@fontsource-variable/figtree": "^5.3.1",
     "@inertiajs/core": "^3.7.1",
     "@inertiajs/vue3": "^3.7.1",
     "@lucide/vue": "^1.89.0",

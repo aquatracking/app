@@ -1,12 +1,13 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import '@fontsource-variable/figtree';
 @import 'shadcn-vue/tailwind.css';
 
 /* Dark theme follows the operating system setting */
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme inline {
-  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -16,13 +17,11 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
+  --color-field: var(--field);
+  --color-overlay: var(--overlay);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-status-on-target: var(--status-on-target);
@@ -49,85 +48,73 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-window: 20px;
 }
 
 :root {
   color-scheme: light dark;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.17 0.015 275);
+  --background: oklch(0.975 0.002 200);
+  --foreground: oklch(0.24 0.01 215);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.17 0.015 275);
+  --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.17 0.015 275);
-  /* Single accent of the application, a deep indigo (docs/ui.md) */
-  --primary: oklch(0.48 0.15 277);
-  --primary-foreground: oklch(0.985 0.005 277);
-  --secondary: oklch(0.965 0.012 277);
-  --secondary-foreground: oklch(0.25 0.05 277);
-  --muted: oklch(0.965 0.008 277);
-  --muted-foreground: oklch(0.52 0.02 277);
-  --accent: oklch(0.95 0.025 277);
-  --accent-foreground: oklch(0.32 0.09 277);
-  --destructive: oklch(0.577 0.245 27.325);
-  /* Status of a tracked measure (docs/features/10-target-ranges.md) */
-  --status-on-target: oklch(0.596 0.145 163.225);
-  --status-watch: oklch(0.666 0.179 58.318);
-  --status-alert: oklch(0.577 0.245 27.325);
-  --border: oklch(0.915 0.008 277);
-  --input: oklch(0.9 0.01 277);
-  --ring: oklch(0.62 0.12 277);
-  --chart-1: oklch(0.48 0.15 277);
-  --chart-2: oklch(0.62 0.14 262);
-  --chart-3: oklch(0.4 0.12 290);
-  --chart-4: oklch(0.72 0.1 277);
-  --chart-5: oklch(0.33 0.08 285);
+  --popover-foreground: var(--foreground);
+  /* Single accent of the application, a blue-green (docs/ui.md) */
+  --primary: oklch(0.41 0.062 205);
+  --primary-foreground: oklch(0.99 0.003 200);
+  --secondary: oklch(0.95 0.003 200);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.95 0.003 200);
+  --muted-foreground: oklch(0.49 0.01 215);
+  --accent: oklch(0.94 0.006 200);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.52 0.2 27);
+  /* Status of a tracked measure (docs/features/10-target-ranges.md): only a problem is coloured */
+  --status-on-target: var(--muted-foreground);
+  --status-watch: oklch(0.52 0.13 55);
+  --status-alert: var(--destructive);
+  --border: oklch(0.915 0.003 210);
+  /* Outline and background of the fields */
+  --input: oklch(0.7 0.008 210);
+  --field: oklch(1 0 0);
+  --ring: oklch(0.52 0.08 205);
+  --chart-1: var(--primary);
+  /* Target range on a chart */
+  --band: oklch(0.94 0.006 200);
+  /* Behind a window */
+  --overlay: oklch(0.2 0.015 210 / 42%);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
   --radius: 0.625rem;
-  --sidebar: oklch(0.982 0.006 277);
-  --sidebar-foreground: oklch(0.25 0.02 277);
-  --sidebar-primary: oklch(0.48 0.15 277);
-  --sidebar-primary-foreground: oklch(0.985 0.005 277);
-  --sidebar-accent: oklch(0.94 0.028 277);
-  --sidebar-accent-foreground: oklch(0.3 0.09 277);
-  --sidebar-border: oklch(0.915 0.008 277);
-  --sidebar-ring: oklch(0.62 0.12 277);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.975 0.005 277);
-    --card: oklch(0.19 0.01 277);
-    --card-foreground: oklch(0.975 0.005 277);
-    --popover: oklch(0.19 0.01 277);
-    --popover-foreground: oklch(0.975 0.005 277);
-    --primary: oklch(0.74 0.13 277);
-    --primary-foreground: oklch(0.2 0.04 277);
-    --secondary: oklch(0.26 0.014 277);
-    --secondary-foreground: oklch(0.975 0.005 277);
-    --muted: oklch(0.25 0.012 277);
-    --muted-foreground: oklch(0.71 0.018 277);
-    --accent: oklch(0.28 0.04 277);
-    --accent-foreground: oklch(0.96 0.012 277);
-    --destructive: oklch(0.704 0.191 22.216);
-    --status-on-target: oklch(0.765 0.177 163.223);
-    --status-watch: oklch(0.828 0.189 84.429);
-    --status-alert: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.58 0.11 277);
-    --chart-1: oklch(0.74 0.13 277);
-    --chart-2: oklch(0.7 0.13 260);
-    --chart-3: oklch(0.65 0.12 292);
-    --chart-4: oklch(0.84 0.07 277);
-    --chart-5: oklch(0.55 0.09 285);
-    --sidebar: oklch(0.175 0.01 277);
-    --sidebar-foreground: oklch(0.95 0.006 277);
-    --sidebar-primary: oklch(0.74 0.13 277);
-    --sidebar-primary-foreground: oklch(0.2 0.04 277);
-    --sidebar-accent: oklch(0.26 0.04 277);
-    --sidebar-accent-foreground: oklch(0.96 0.012 277);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.58 0.11 277);
+    --background: oklch(0.165 0.005 215);
+    --foreground: oklch(0.94 0.004 200);
+    --card: oklch(0.215 0.006 215);
+    --popover: oklch(0.225 0.006 215);
+    --primary: oklch(0.82 0.062 198);
+    --primary-foreground: oklch(0.22 0.03 205);
+    --secondary: oklch(0.285 0.007 215);
+    --muted: oklch(0.275 0.006 215);
+    --muted-foreground: oklch(0.74 0.008 210);
+    --accent: oklch(0.3 0.01 210);
+    --destructive: oklch(0.74 0.16 24);
+    --status-watch: oklch(0.83 0.15 80);
+    --border: oklch(0.31 0.007 215);
+    --input: oklch(0.5 0.01 215);
+    --field: oklch(0.19 0.005 215);
+    --ring: oklch(0.75 0.08 200);
+    --band: oklch(0.29 0.01 210);
+    --overlay: oklch(0 0 0 / 62%);
+    --sidebar: oklch(0.19 0.005 215);
   }
 }
 

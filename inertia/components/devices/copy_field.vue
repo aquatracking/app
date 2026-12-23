@@ -44,7 +44,7 @@ async function copy() {
       :value="props.value"
       :aria-label="props.label"
       readonly
-      class="h-9 min-w-0 flex-1 rounded-md border bg-transparent px-3 font-mono text-sm"
+      class="h-9 min-w-0 flex-1 rounded-md border bg-field px-3 font-mono text-sm"
       @focus="($event.target as HTMLInputElement).select()"
     />
     <Button
