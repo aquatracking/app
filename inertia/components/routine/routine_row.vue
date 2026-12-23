@@ -101,7 +101,7 @@ const canComplete = computed(
 <template>
   <li
     class="flex items-start gap-3 px-4 py-3"
-    :class="{ 'opacity-60': projection }"
+    :class="{ 'text-muted-foreground': projection }"
     :data-line="props.kind"
     :data-id="template.id"
   >

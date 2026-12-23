@@ -74,7 +74,7 @@ test.group('Design tokens', (group) => {
 
     for (const response of pages) {
       response.assertStatus(200)
-      const tags = response.text().match(/<(?:link|script|img|source|iframe)\b[^>]*>/g) ?? []
+      const tags = response.text().match(/<(?:link|script|img|source|iframe)\b[^>]*>/gi) ?? []
       for (const tag of tags) {
         const url = tag.match(/\s(?:href|src|srcset)="([^"]*)"/)?.[1] ?? ''
         assert.notMatch(url, /^(?:https?:)?\/\//, tag)
