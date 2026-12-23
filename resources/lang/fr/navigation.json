@@ -1,7 +1,5 @@
 {
-  "toggle": "Afficher ou masquer le menu",
   "breadcrumb": "Fil d'Ariane",
-  "vivariums": "Bacs",
   "choose_vivarium": "Choisir un bac",
   "archived": "Archivé",
   "sections": {
@@ -9,8 +7,25 @@
     "todo": "À faire",
     "settings": "Réglages"
   },
-  "menu": "Menu de navigation",
   "more_actions": "Plus d'actions",
   "home": "Accueil",
-  "agenda": "Agenda"
+  "agenda": "Agenda",
+  "due": "{count, plural, one {# élément dû} other {# éléments dus}}",
+  "change_vivarium": "Changer de bac",
+  "change_vivarium_from": "Changer de bac : {name}",
+  "archived_vivariums": "Archivés",
+  "all_vivariums": "Tous les bacs",
+  "collapse": "Réduire le menu",
+  "expand": "Agrandir le menu",
+  "bar": {
+    "label": "Barre du bac",
+    "dashboard": "Bac",
+    "more": "Plus"
+  },
+  "settings": {
+    "general": "Général",
+    "tracked_measures": "Paramètres",
+    "devices": "Capteurs",
+    "members": "Partage"
+  }
 }

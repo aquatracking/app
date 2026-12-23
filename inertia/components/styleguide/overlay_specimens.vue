@@ -33,14 +33,6 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from '~/components/ui/drawer'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '~/components/ui/sheet'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
 import SpecimenGroup from '~/components/styleguide/specimen_group.vue'
 import SpecimenRow from '~/components/styleguide/specimen_row.vue'
@@ -99,17 +91,6 @@ const formOpen = ref(false)
             </DrawerHeader>
           </DrawerContent>
         </Drawer>
-        <Sheet>
-          <SheetTrigger as-child>
-            <Button variant="secondary">Panneau</Button>
-          </SheetTrigger>
-          <SheetContent>
-            <SheetHeader>
-              <SheetTitle>Panneau</SheetTitle>
-              <SheetDescription>Celui de la navigation sur mobile.</SheetDescription>
-            </SheetHeader>
-          </SheetContent>
-        </Sheet>
         <AlertDialog>
           <AlertDialogTrigger as-child>
             <Button variant="destructive">Supprimer</Button>

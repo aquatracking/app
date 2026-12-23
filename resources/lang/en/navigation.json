@@ -1,7 +1,5 @@
 {
-  "toggle": "Show or hide the menu",
   "breadcrumb": "Breadcrumb",
-  "vivariums": "Tanks",
   "choose_vivarium": "Choose a tank",
   "archived": "Archived",
   "sections": {
@@ -9,8 +7,25 @@
     "todo": "To do",
     "settings": "Settings"
   },
-  "menu": "Navigation menu",
   "more_actions": "More actions",
   "home": "Home",
-  "agenda": "Agenda"
+  "agenda": "Agenda",
+  "due": "{count, plural, one {# item due} other {# items due}}",
+  "change_vivarium": "Change tank",
+  "change_vivarium_from": "Change tank: {name}",
+  "archived_vivariums": "Archived",
+  "all_vivariums": "All tanks",
+  "collapse": "Collapse the menu",
+  "expand": "Expand the menu",
+  "bar": {
+    "label": "Tank bar",
+    "dashboard": "Tank",
+    "more": "More"
+  },
+  "settings": {
+    "general": "General",
+    "tracked_measures": "Parameters",
+    "devices": "Sensors",
+    "members": "Sharing"
+  }
 }

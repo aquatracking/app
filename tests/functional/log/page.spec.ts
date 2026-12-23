@@ -184,7 +184,7 @@ test.group('Log page', (group) => {
     ])
   })
 
-  test('LOG-30 the dashboard, a chart and the activity have "Add" as their main action, none on an archived vivarium', async ({
+  test('LOG-30 the dashboard, a chart and the activity have "Add" as their main action, in the header and in the bottom bar, none on an archived vivarium', async ({
     client,
     assert,
   }) => {
@@ -199,12 +199,12 @@ test.group('Log page', (group) => {
       )
     }
 
-    assert.deepEqual(await actions(''), ['Add'])
-    assert.deepEqual(await actions('/charts/ph'), ['Add'])
-    assert.deepEqual(await actions('/activity'), ['Add', 'Add'])
+    assert.deepEqual(await actions(''), ['Add', 'Add'])
+    assert.deepEqual(await actions('/charts/ph'), ['Add', 'Add'])
+    assert.deepEqual(await actions('/activity'), ['Add', 'Add', 'Add'])
 
     await storeEntry(vivarium, user, 'pruning', '2026-01-15T18:00:00Z')
-    assert.deepEqual(await actions('/activity'), ['Add'])
+    assert.deepEqual(await actions('/activity'), ['Add', 'Add'])
 
     vivarium.archivedAt = DateTime.now()
     await vivarium.save()

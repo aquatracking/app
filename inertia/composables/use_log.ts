@@ -73,6 +73,19 @@ export interface LogEntryDraft {
   prefilled: { dose: string; doseUnit: string }
 }
 
+type EntryFields = Pick<
+  Data.LogEntry,
+  | 'volumeLiters'
+  | 'productName'
+  | 'dose'
+  | 'doseUnit'
+  | 'task'
+  | 'inhabitantId'
+  | 'movement'
+  | 'quantity'
+  | 'comment'
+>
+
 /**
  * The volume a text of the form stands for, null when the server would
  * refuse it: not a number, not above 0, too large or with too many
@@ -126,9 +139,10 @@ export function useLog() {
   }
 
   /**
-   * The fields of the form of an entry, empty for a new one.
+   * The fields of the form of an entry, empty for a new one, or those of a
+   * recurring task or a planned entry (docs/features/15-routine.md).
    */
-  function entryDraft(entry?: Data.LogEntry): LogEntryDraft {
+  function entryDraft(entry?: EntryFields): LogEntryDraft {
     return {
       volume: inputQuantity(entry?.volumeLiters ?? null),
       productName: entry?.productName ?? '',

@@ -1,27 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, type Component } from 'vue'
-import { router, usePage } from '@inertiajs/vue3'
-import {
-  CalendarDays,
-  ChevronsUpDown,
-  History,
-  House,
-  LayoutDashboard,
-  ListChecks,
-  LogOut,
-  Mail,
-  Radio,
-  Settings,
-  Shield,
-  Shrimp,
-  SquareCheckBig,
-  UserRound,
-  Users,
-} from '@lucide/vue'
+import { computed } from 'vue'
+import { usePage } from '@inertiajs/vue3'
+import { ChevronsUpDown, LogOut, Mail, PanelLeft, Shield, UserRound, Users } from '@lucide/vue'
 import { Link } from '@adonisjs/inertia/vue'
 import { urlFor } from '~/client'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
+import { SECTIONS, sectionOf } from '#helpers/navigation'
+import { useSections, type NavigationItem } from '~/composables/use_sections'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,152 +25,105 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarRail,
   useSidebar,
 } from '~/components/ui/sidebar'
+import DueText from '~/components/navigation/due_text.vue'
 import VivariumSwitcher from '~/components/navigation/vivarium_switcher.vue'
 
 /**
  * Sidebar of the pages of a signed-in user (docs/ui.md,
- * docs/adr/0009-navigation-sidebar.md): the vivarium selector, the
- * global group (home, agenda), the sections of the context (a vivarium or the administration), then the
- * administration and the menu of the user.
+ * docs/adr/0009-navigation-sidebar.md), from 768 px: the vivarium
+ * selector, the global group (home, agenda), the sections of the context
+ * (a vivarium or the administration), then the administration, its
+ * collapsing into icons and the menu of the user.
  */
 const props = defineProps<{ vivarium: Data.Vivarium.Variants['forViewer'] | null }>()
 
 const { t } = useI18n()
 const page = usePage()
-const { isMobile, setOpenMobile } = useSidebar()
+const { open, toggleSidebar } = useSidebar()
+const { sectionItems, globalItems } = useSections()
 
-type Section = {
+interface Entry extends NavigationItem {
+  current: boolean
+  due?: number | null
+}
+interface Group {
   label: string
-  icon: Component
-  href: string
-  /** Pages of the section, to mark it as the current one */
-  pages: string[]
+  global?: boolean
+  items: Entry[]
 }
 
 /**
- * The pages of all the vivariums, always shown.
+ * The number due is that of the open vivarium, on "To do", or the total
+ * of the vivariums in service, on "Agenda", outside a vivarium.
  */
-const globalItems = computed<Section[]>(() => [
-  {
-    label: t('navigation.home'),
-    icon: House,
-    href: urlFor('vivariums.index'),
-    pages: ['vivariums/index'],
-  },
-  {
-    label: t('navigation.agenda'),
-    icon: CalendarDays,
-    href: urlFor('agenda.index'),
-    pages: ['agenda/index'],
-  },
-])
-
-const sections = computed<{ label: string; items: Section[] } | null>(() => {
+const groups = computed<Group[]>(() => {
+  const { home, agenda } = globalItems()
+  const global: Group = {
+    label: t('navigation.all_vivariums'),
+    global: true,
+    items: [
+      { ...home, current: page.component === 'vivariums/index' },
+      {
+        ...agenda,
+        current: page.component === 'agenda/index',
+        due: props.vivarium ? null : page.props.dueCount,
+      },
+    ],
+  }
   if (props.vivarium) {
-    const params = { id: props.vivarium.id }
-    const ownerOnly = props.vivarium.isOwner && !props.vivarium.isArchived
-    return {
-      label: props.vivarium.name,
-      items: [
-        {
-          label: t('navigation.sections.dashboard'),
-          icon: LayoutDashboard,
-          href: urlFor('vivariums.show', params),
-          pages: ['vivariums/show', 'charts/show'],
-        },
-        {
-          label: t('navigation.sections.todo'),
-          icon: SquareCheckBig,
-          href: urlFor('todo.index', params),
-          pages: ['todo/index'],
-        },
-        {
-          label: t('activity.title'),
-          icon: History,
-          href: urlFor('activity.index', params),
-          pages: ['activity/index'],
-        },
-        {
-          label: t('population.title'),
-          icon: Shrimp,
-          href: urlFor('inhabitants.index', params),
-          pages: ['inhabitants/index', 'inhabitants/show'],
-        },
-        ...(ownerOnly
-          ? [
-              {
-                label: t('tracked_measures.link'),
-                icon: ListChecks,
-                href: urlFor('tracked_measures.index', params),
-                pages: ['tracked_measures/index'],
-              },
-            ]
-          : []),
-        {
-          label: t('devices.link'),
-          icon: Radio,
-          href: urlFor('devices.index', params),
-          pages: ['devices/index'],
-        },
-        {
-          label: t('vivarium_members.link'),
-          icon: Users,
-          href: urlFor('vivarium_members.index', params),
-          pages: ['vivarium_members/index'],
-        },
-        ...(ownerOnly
-          ? [
-              {
-                label: t('navigation.sections.settings'),
-                icon: Settings,
-                href: urlFor('vivariums.edit', params),
-                pages: ['vivariums/edit'],
-              },
-            ]
-          : []),
-      ],
-    }
+    const items = sectionItems(props.vivarium)
+    return [
+      global,
+      {
+        label: props.vivarium.name,
+        items: SECTIONS.map((section) => ({
+          ...items[section],
+          current: sectionOf(page.component) === section,
+          due: section === 'todo' ? page.props.dueCount : null,
+        })),
+      },
+    ]
   }
   if (page.component.startsWith('admin/')) {
-    return {
-      label: t('admin.title'),
-      items: [
-        {
-          label: t('admin.users.title'),
-          icon: Users,
-          href: urlFor('admin.users.index'),
-          pages: ['admin/users/index'],
-        },
-        {
-          label: t('admin.invitations.title'),
-          icon: Mail,
-          href: urlFor('admin.invitations.index'),
-          pages: ['admin/invitations/index'],
-        },
-      ],
-    }
+    return [
+      global,
+      {
+        label: t('admin.title'),
+        items: [
+          {
+            label: t('admin.users.title'),
+            icon: Users,
+            href: urlFor('admin.users.index'),
+            current: page.component === 'admin/users/index',
+          },
+          {
+            label: t('admin.invitations.title'),
+            icon: Mail,
+            href: urlFor('admin.invitations.index'),
+            current: page.component === 'admin/invitations/index',
+          },
+        ],
+      },
+    ]
   }
-  return null
+  return [global]
 })
+
+/**
+ * Collapsed, the number due is only in the tooltip.
+ */
+function tooltip({ label, due }: Entry) {
+  return due ? `${label} · ${t('navigation.due', { count: due })}` : label
+}
 
 const user = computed(() => page.props.user!)
 
-/**
- * On mobile, the sidebar is a sheet over the page: it closes once a link
- * of it is followed.
- */
-let removeListener: (() => void) | undefined
-onMounted(() => {
-  removeListener = router.on('navigate', () => {
-    if (isMobile.value) setOpenMobile(false)
-  })
-})
-onUnmounted(() => removeListener?.())
+const collapseLabel = computed(() => t(open.value ? 'navigation.collapse' : 'navigation.expand'))
 </script>
 
 <template>
@@ -194,50 +133,32 @@ onUnmounted(() => removeListener?.())
     </SidebarHeader>
 
     <SidebarContent>
-      <SidebarGroup>
-        <SidebarGroupContent>
-          <SidebarMenu>
-            <SidebarMenuItem v-for="item in globalItems" :key="item.href">
-              <SidebarMenuButton
-                as-child
-                :is-active="item.pages.includes(page.component)"
-                :tooltip="item.label"
-              >
-                <Link
-                  :href="item.href"
-                  :aria-current="item.pages.includes(page.component) ? 'page' : undefined"
-                  data-global
-                >
-                  <component :is="item.icon" />
-                  <span>{{ item.label }}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroupContent>
-      </SidebarGroup>
-      <SidebarGroup v-if="sections">
-        <SidebarGroupLabel class="truncate">{{ sections.label }}</SidebarGroupLabel>
-        <SidebarGroupContent>
-          <SidebarMenu>
-            <SidebarMenuItem v-for="section in sections.items" :key="section.href">
-              <SidebarMenuButton
-                as-child
-                :is-active="section.pages.includes(page.component)"
-                :tooltip="section.label"
-              >
-                <Link
-                  :href="section.href"
-                  :aria-current="section.pages.includes(page.component) ? 'page' : undefined"
-                >
-                  <component :is="section.icon" />
-                  <span>{{ section.label }}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroupContent>
-      </SidebarGroup>
+      <nav v-for="group in groups" :key="group.label" :aria-label="group.label">
+        <SidebarGroup>
+          <SidebarGroupLabel v-if="!group.global" class="truncate">{{
+            group.label
+          }}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem v-for="item in group.items" :key="item.href">
+                <SidebarMenuButton as-child :is-active="item.current" :tooltip="tooltip(item)">
+                  <Link
+                    :href="item.href"
+                    :aria-current="item.current ? 'page' : undefined"
+                    :data-global="group.global ? '' : undefined"
+                  >
+                    <component :is="item.icon" />
+                    <span>{{ item.label }}<DueText :due="item.due ?? null" /></span>
+                  </Link>
+                </SidebarMenuButton>
+                <SidebarMenuBadge v-if="item.due" aria-hidden="true">{{
+                  item.due
+                }}</SidebarMenuBadge>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </nav>
     </SidebarContent>
 
     <SidebarFooter>
@@ -248,9 +169,16 @@ onUnmounted(() => removeListener?.())
             :is-active="page.component.startsWith('admin/')"
             :tooltip="t('admin.title')"
           >
-            <Link route="admin.users.index"
+            <Link
+              route="admin.users.index"
+              :aria-current="page.component.startsWith('admin/') ? 'true' : undefined"
               ><Shield /><span>{{ t('admin.title') }}</span></Link
             >
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton :tooltip="collapseLabel" @click="toggleSidebar">
+            <PanelLeft /><span>{{ collapseLabel }}</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
@@ -274,7 +202,7 @@ onUnmounted(() => removeListener?.())
             </DropdownMenuTrigger>
             <DropdownMenuContent
               class="w-(--reka-dropdown-menu-trigger-width) min-w-56"
-              :side="isMobile ? 'top' : 'right'"
+              side="right"
               align="end"
               :side-offset="4"
             >
@@ -295,6 +223,5 @@ onUnmounted(() => removeListener?.())
         </SidebarMenuItem>
       </SidebarMenu>
     </SidebarFooter>
-    <SidebarRail />
   </Sidebar>
 </template>

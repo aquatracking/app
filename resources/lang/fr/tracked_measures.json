@@ -1,6 +1,5 @@
 {
   "title": "Paramètres suivis",
-  "link": "Paramètres suivis",
   "description": "Les paramètres suivis forment les tuiles du tableau de bord et les champs du relevé, dans cet ordre. Retirer un paramètre ne supprime aucune mesure.",
   "empty": "Ce bac ne suit aucun paramètre. Ajoutez-en un pour commencer vos relevés.",
   "add": {

@@ -3,6 +3,7 @@ import { pageQs } from '#helpers/page_qs'
 import type Vivarium from '#models/vivarium'
 import { MEASURE_TYPES } from '#catalog/measure_types'
 import type { HttpContext } from '@adonisjs/core/http'
+import { SETTINGS_ROUTES } from '#helpers/navigation'
 import { CHART_RANGES } from '#services/measure_series_service'
 import { activityQs, requestedActivity, type ActivityContext } from '#helpers/activity_context'
 
@@ -17,17 +18,6 @@ export type TodoTab = (typeof TODO_TABS)[number]
 export function todoTab(value: unknown): TodoTab {
   return TODO_TABS.find((tab) => tab === value) ?? 'agenda'
 }
-
-/**
- * The tabs of the settings of a vivarium, each a page, as "from=settings"
- * designates them.
- */
-const SETTINGS_ROUTES = {
-  general: 'vivariums.edit',
-  tracked_measures: 'tracked_measures.index',
-  devices: 'devices.index',
-  members: 'vivarium_members.index',
-} as const
 
 type Context = Pick<HttpContext, 'request' | 'response'>
 

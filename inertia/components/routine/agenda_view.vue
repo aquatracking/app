@@ -4,7 +4,8 @@ import { router } from '@inertiajs/vue3'
 import { TestTubeDiagonal } from '@lucide/vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
-import { type RoutineReturn, useRoutine } from '~/composables/use_routine'
+import { useRoutine } from '~/composables/use_routine'
+import type { WindowReturn } from '~/composables/use_window_return'
 import RoutineRow from '~/components/routine/routine_row.vue'
 import MeasureRow from '~/components/routine/measure_row.vue'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
@@ -25,7 +26,7 @@ const props = defineProps<{
   next: number | null
   limit: string
   global?: boolean
-  returnTo: RoutineReturn
+  returnTo: WindowReturn
 }>()
 const emit = defineEmits<{
   done: [item: Data.AgendaItem]

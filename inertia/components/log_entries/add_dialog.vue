@@ -1,146 +1,174 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { Plus } from '@lucide/vue'
+import { computed, reactive, ref, watch } from 'vue'
+import { usePage } from '@inertiajs/vue3'
 import { Link } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Button } from '~/components/ui/button'
-import FloatingButton from '~/components/floating_button.vue'
+import { useLog } from '~/composables/use_log'
+import { useNow } from '~/composables/use_now'
 import { useI18n } from '~/composables/use_i18n'
-import { READING_CHOICE } from '~/composables/use_log'
+import { dateIn } from '~/composables/use_vivarium'
 import { useMeasures } from '~/composables/use_measures'
+import PlanForm from '~/components/routine/plan_form.vue'
+import WindowLoading from '~/components/window_loading.vue'
 import ReadingForm from '~/components/measures/reading_form.vue'
 import { provideWindowData } from '~/composables/use_window_data'
-import WindowLoading from '~/components/window_loading.vue'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
-import EntryChoice from '~/components/log_entries/entry_choice.vue'
+import VivariumMini from '~/components/vivariums/vivarium_mini.vue'
 import LogEntryForm from '~/components/log_entries/log_entry_form.vue'
+import CategoryField from '~/components/log_entries/category_field.vue'
+import { ADD_CHOICES, type AddChoice } from '~/composables/use_add_window'
+import { returnQs, type WindowReturn } from '~/composables/use_window_return'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs'
 
 /**
- * The primary action of the dashboard, the charts and the activity
- * (docs/ui.md, docs/features/13-log.md): a button, floating at the bottom
- * of the screen on mobile, that opens a window, or a panel from the
- * bottom on mobile, to create a reading or an entry of the log.
+ * The "Add" window of a vivarium
+ * (docs/features/19-interface-redesign.md, "Fenêtre « Ajouter »"): a
+ * reading, an entry of the log or a plan. The layout holds the one of the
+ * open vivarium; the global agenda, that of the vivarium of a line.
  *
- * "Add": the choice starts with "Reading", on which the window opens,
- * unless the page gives another choice. Without tracked measures, it
- * invites to add some instead (docs/features/06-measures.md), or to ask
- * the owner, who alone changes them. With "inhabitant" (its page), "New
- * entry": the categories only.
+ * Without tracked measures, the reading invites to add some instead
+ * (docs/features/06-measures.md), or to ask the owner, who alone changes
+ * them. With "inhabitant" (its page), "New entry" on this inhabitant
+ * (docs/features/17-population.md), without choice.
  */
 const props = defineProps<{
-  vivarium: Pick<Data.Vivarium.Variants['forViewer'], 'id' | 'isOwner' | 'volumeLiters'>
+  vivarium: Data.Vivarium.Variants['forViewer']
   /**
-   * Choice the window opens on: "reading", a category, or null for none.
-   * By default the reading, or none with "inhabitant".
+   * The choice the window opens on, a reading by default.
    */
-  initialChoice?: string | null
+  initialChoice?: AddChoice
+  initialCategory?: string
   /**
-   * What the server needs to go back to the page: "activity" from the
-   * activity page (docs/features/20-activity.md), or the page of the
-   * routine (docs/features/15-routine.md).
+   * The page to go back to.
    */
-  qs?: Record<string, string | number>
-  /**
-   * Opened by the page ("Reading" of a line of the "To do" page), without
-   * a button of its own.
-   */
-  withoutTrigger?: boolean
-  /**
-   * "New entry" of the page of an inhabitant
-   * (docs/features/17-population.md): the category "inhabitants" with
-   * this inhabitant, without choice.
-   */
+  returnTo: WindowReturn
   inhabitant?: string
 }>()
-const open = defineModel<boolean>('open', { default: false })
+const open = defineModel<boolean>('open', { required: true })
 
 const { t } = useI18n()
+const page = usePage()
+const now = useNow()
+const { entryDraft } = useLog()
 const { localNow } = useMeasures()
 const { data, ready, failed, load } = provideWindowData(() =>
   open.value ? props.vivarium.id : null
 )
 
-const withReading = computed(() => props.inhabitant === undefined)
-const label = computed(() => (withReading.value ? t('log.add') : t('log.new')))
+const today = computed(() => dateIn(now.value, page.props.timezone))
+const qs = computed(() => returnQs(props.returnTo))
 
-const choice = ref<string | null>(null)
+const choice = ref<AddChoice>('reading')
 const occurredAt = ref<string>()
 
 /**
- * Each opening starts over: the first choice, and now. Changing the
- * choice then keeps the date and time; the other fields and the errors
- * start over with the form of the new choice.
+ * What an entry and a plan have in common, kept when the choice or the
+ * category changes, like the date and time of a reading and an entry.
  */
+const draft = reactive({ ...entryDraft(), category: '' })
+
 watch(
   open,
   (isOpen) => {
-    if (isOpen) {
-      choice.value =
-        props.initialChoice === undefined
-          ? withReading.value
-            ? READING_CHOICE
-            : null
-          : props.initialChoice
-      occurredAt.value = localNow()
-    }
+    if (!isOpen) return
+    choice.value = props.inhabitant ? 'entry' : (props.initialChoice ?? 'reading')
+    occurredAt.value = localNow()
+    Object.assign(draft, entryDraft(), {
+      category: props.inhabitant ? 'inhabitants' : (props.initialCategory ?? ''),
+    })
   },
   { immediate: true }
 )
 
-const category = computed(() => data.logCategories?.find(({ code }) => code === choice.value))
+const category = computed(() => data.logCategories?.find(({ code }) => code === draft.category))
+const LABELS = {
+  reading: 'log.reading',
+  entry: 'log.entry_choice',
+  plan: 'routine.plan',
+} as const
 </script>
 
 <template>
-  <ResponsiveDialog v-model:open="open" :title="label">
-    <template v-if="!props.withoutTrigger" #trigger>
-      <FloatingButton> <Plus />{{ label }} </FloatingButton>
+  <ResponsiveDialog
+    v-model:open="open"
+    :title="props.inhabitant ? t('log.new') : t('log.add')"
+    :description="props.vivarium.name"
+  >
+    <template #picture>
+      <VivariumMini :vivarium="props.vivarium" class="size-10" />
     </template>
-    <WindowLoading v-if="open && !ready" :failed="failed" @retry="load" />
-    <div v-else-if="open" class="flex flex-col gap-4">
-      <EntryChoice
-        v-if="!props.inhabitant"
-        v-model="choice"
-        :categories="data.logCategories!"
-        :with-reading="withReading"
-      />
-
-      <template v-if="withReading && choice === READING_CHOICE">
-        <ReadingForm
-          v-if="data.readingFields!.length > 0"
-          v-model:measured-at="occurredAt"
-          :vivarium="props.vivarium"
-          :fields="data.readingFields!"
-          :qs="props.qs"
-          @success="open = false"
-          @cancel="open = false"
-        />
-        <template v-else>
-          <p class="text-sm text-muted-foreground">
-            {{
-              props.vivarium.isOwner
-                ? t('measures.reading.no_tracked_measures')
-                : t('measures.reading.no_tracked_measures_member')
-            }}
-          </p>
-          <Button v-if="props.vivarium.isOwner" as-child>
-            <Link route="tracked_measures.index" :params="{ id: props.vivarium.id }">{{
-              t('measures.reading.add_tracked_measures')
-            }}</Link>
-          </Button>
-        </template>
+    <Tabs v-if="open" v-model="choice" class="gap-4">
+      <TabsList v-if="!props.inhabitant" class="md:w-full" :aria-label="t('log.choice')">
+        <TabsTrigger
+          v-for="option in ADD_CHOICES"
+          :key="option"
+          :value="option"
+          :data-choice="option"
+          >{{ t(LABELS[option]) }}</TabsTrigger
+        >
+      </TabsList>
+      <WindowLoading v-if="!ready" :failed="failed" @retry="load" />
+      <template v-else>
+        <TabsContent value="reading" class="flex flex-col gap-4">
+          <ReadingForm
+            v-if="data.readingFields!.length > 0"
+            v-model:measured-at="occurredAt"
+            :vivarium="props.vivarium"
+            :fields="data.readingFields!"
+            :qs="qs"
+            @success="open = false"
+            @cancel="open = false"
+          />
+          <template v-else>
+            <p class="text-sm text-muted-foreground">
+              {{
+                props.vivarium.isOwner
+                  ? t('measures.reading.no_tracked_measures')
+                  : t('measures.reading.no_tracked_measures_member')
+              }}
+            </p>
+            <Button v-if="props.vivarium.isOwner" as-child>
+              <Link
+                route="tracked_measures.index"
+                :params="{ id: props.vivarium.id }"
+                @click="open = false"
+                >{{ t('measures.reading.add_tracked_measures') }}</Link
+              >
+            </Button>
+          </template>
+        </TabsContent>
+        <TabsContent value="entry" class="flex flex-col gap-4">
+          <CategoryField
+            v-if="!props.inhabitant"
+            v-model="draft.category"
+            :categories="data.logCategories!"
+          />
+          <LogEntryForm
+            v-if="category"
+            :key="category.code"
+            v-model:occurred-at="occurredAt"
+            :vivarium="props.vivarium"
+            :category="category"
+            :draft="draft"
+            :qs="qs"
+            :inhabitant="props.inhabitant"
+            @success="open = false"
+            @cancel="open = false"
+          />
+        </TabsContent>
+        <TabsContent value="plan">
+          <PlanForm
+            :vivarium-id="props.vivarium.id"
+            :vivariums="[props.vivarium]"
+            :today="today"
+            :draft="draft"
+            :return-to="props.returnTo"
+            @success="open = false"
+            @cancel="open = false"
+          />
+        </TabsContent>
       </template>
-      <LogEntryForm
-        v-else-if="category"
-        :key="category.code"
-        v-model:occurred-at="occurredAt"
-        :vivarium="props.vivarium"
-        :category="category"
-        :qs="props.qs"
-        :inhabitant="props.inhabitant"
-        @success="open = false"
-        @cancel="open = false"
-      />
-      <p v-else class="text-sm text-muted-foreground">{{ t('log.form.choose_category') }}</p>
-    </div>
+    </Tabs>
   </ResponsiveDialog>
 </template>

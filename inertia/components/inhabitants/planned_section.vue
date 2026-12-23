@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { CalendarClock } from '@lucide/vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
-import type { RoutineReturn } from '~/composables/use_routine'
+import type { WindowReturn } from '~/composables/use_window_return'
 import RoutineRow from '~/components/routine/routine_row.vue'
 import PlanDialog, { type PlanEditing } from '~/components/routine/plan_dialog.vue'
 import CompleteDialog, { type Completing } from '~/components/routine/complete_dialog.vue'
@@ -20,7 +20,7 @@ const props = defineProps<{
   items: Data.AgendaItem[]
   vivarium: Pick<Data.Vivarium, 'id' | 'name' | 'volumeLiters' | 'isArchived'>
   today: string
-  returnTo: RoutineReturn
+  returnTo: WindowReturn
 }>()
 
 const { t } = useI18n()

@@ -56,12 +56,12 @@ export default class VivariumsController {
         this.agendaService.todo(vivariums, overviews, routines),
         user
       ).useVariant('forTodo'),
-      hasArchived: async () => {
-        const archived = await Vivarium.query()
+      archivedCount: async () => {
+        const [archived] = await Vivarium.query()
           .withScopes((scopes) => scopes.accessibleBy(user))
           .withScopes((scopes) => scopes.archived())
-          .first()
-        return archived !== null
+          .count('* as total')
+        return Number(archived.$extras.total)
       },
     })
   }

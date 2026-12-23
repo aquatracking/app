@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import type { SidebarProps } from '.'
 import { cn } from 'cn'
-import { Sheet, SheetContent } from '~/components/ui/sheet'
-import SheetDescription from '~/components/ui/sheet/SheetDescription.vue'
-import SheetHeader from '~/components/ui/sheet/SheetHeader.vue'
-import SheetTitle from '~/components/ui/sheet/SheetTitle.vue'
-import { useI18n } from '~/composables/use_i18n'
-import { SIDEBAR_WIDTH_MOBILE, useSidebar } from './utils'
+import { useSidebar } from './utils'
 
 defineOptions({
   inheritAttrs: false,
@@ -18,9 +13,7 @@ const props = withDefaults(defineProps<SidebarProps>(), {
   collapsible: 'offcanvas',
 })
 
-const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
-// Local change to the generated code: translated title of the mobile sheet (docs/architecture.md)
-const { t } = useI18n()
+const { state } = useSidebar()
 </script>
 
 <template>
@@ -33,27 +26,7 @@ const { t } = useI18n()
     <slot />
   </div>
 
-  <Sheet v-else-if="isMobile" :open="openMobile" v-bind="$attrs" @update:open="setOpenMobile">
-    <SheetContent
-      data-sidebar="sidebar"
-      data-slot="sidebar"
-      data-mobile="true"
-      :side="side"
-      class="bg-sidebar text-sidebar-foreground w-(--sidebar-width) p-0 [&>button]:hidden"
-      :style="{
-        '--sidebar-width': SIDEBAR_WIDTH_MOBILE,
-      }"
-    >
-      <SheetHeader class="sr-only">
-        <SheetTitle>{{ t('app.name') }}</SheetTitle>
-        <SheetDescription>{{ t('navigation.menu') }}</SheetDescription>
-      </SheetHeader>
-      <div class="flex h-full w-full flex-col">
-        <slot />
-      </div>
-    </SheetContent>
-  </Sheet>
-
+  <!-- Local change to the generated code: no sheet on mobile, which has its own bars (docs/architecture.md) -->
   <div
     v-else
     class="group peer text-sidebar-foreground hidden md:block"
@@ -84,7 +57,7 @@ const { t } = useI18n()
         cn(
           'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex',
           side === 'left'
-            ? 'left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]'
+            ? 'left-[env(safe-area-inset-left)] group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]'
             : 'right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]',
           // Adjust the padding for floating and inset variants.
           variant === 'floating' || variant === 'inset'

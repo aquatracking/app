@@ -103,8 +103,7 @@ const creating = ref(false)
 
 <template>
   <Head :title="t('population.title')" />
-  <!-- On mobile, room for the floating "New inhabitant" button at the end of the page -->
-  <div class="flex flex-col gap-6" :class="{ 'pb-16 md:pb-0': !props.vivarium.isArchived }">
+  <div class="flex flex-col gap-6">
     <PageHeader
       :title="t('population.title')"
       :description="t('population.description', { count: props.inhabitants.length })"

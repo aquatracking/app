@@ -6,7 +6,7 @@ import { type LogEntryDraft, useLog } from '~/composables/use_log'
 import { provideWindowData } from '~/composables/use_window_data'
 import WindowLoading from '~/components/window_loading.vue'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
-import EntryChoice from '~/components/log_entries/entry_choice.vue'
+import CategoryField from '~/components/log_entries/category_field.vue'
 import LogEntryForm from '~/components/log_entries/log_entry_form.vue'
 
 /**
@@ -36,7 +36,7 @@ const { data, ready, failed, load } = provideWindowData(() =>
   props.entry ? props.vivarium.id : null
 )
 
-const choice = ref<string | null>(null)
+const choice = ref('')
 const occurredAt = ref<string>()
 const draft = ref<LogEntryDraft>()
 
@@ -48,7 +48,7 @@ const draft = ref<LogEntryDraft>()
 watch(
   () => props.entry?.id,
   () => {
-    choice.value = props.entry?.category ?? null
+    choice.value = props.entry?.category ?? ''
     occurredAt.value = props.entry?.localOccurredAt
     draft.value = props.entry ? entryDraft(props.entry) : undefined
   },
@@ -70,12 +70,7 @@ const category = computed(() => data.logCategories?.find(({ code }) => code === 
   >
     <WindowLoading v-if="props.entry && !ready" :failed="failed" @retry="load" />
     <div v-else-if="props.entry" class="flex flex-col gap-4">
-      <EntryChoice
-        v-if="!inhabitants"
-        v-model="choice"
-        :categories="choices"
-        :label="t('log.filter.label')"
-      />
+      <CategoryField v-if="!inhabitants" v-model="choice" :categories="choices" />
       <LogEntryForm
         v-if="category"
         :key="`${props.entry.id}-${category.code}`"

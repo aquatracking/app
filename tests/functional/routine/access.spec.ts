@@ -58,7 +58,7 @@ test.group('Routine: access', (group) => {
     assert.equal(task.comment, 'Stems')
     const page = renderedPage(await client.get(todoUrl(vivarium)).loginAs(member))
     assert.include(page, 'Stems')
-    assert.include(page, 'data-plan')
+    assert.include(page, 'data-add')
     assert.include(page, 'data-done')
     const done = await postEntry(
       client,

@@ -22,7 +22,7 @@ import {
 /**
  * A short form over the page (docs/ui.md): a window on desktop, a panel
  * from the bottom of the screen on mobile. "trigger" is the button that
- * opens it, if any. The content scrolls under the title; its buttons go
+ * opens it, if any, "picture" goes beside the title. The content scrolls under the title; its buttons go
  * in a DialogFooter, at the end of the form, which stays in view.
  */
 const props = defineProps<{ title: string; description?: string }>()
@@ -69,9 +69,12 @@ const describedBy = computed(() => (props.description ? {} : { 'aria-describedby
       <slot name="trigger" />
     </DrawerTrigger>
     <DrawerContent v-bind="describedBy">
-      <DrawerHeader>
-        <DrawerTitle>{{ props.title }}</DrawerTitle>
-        <DrawerDescription v-if="props.description">{{ props.description }}</DrawerDescription>
+      <DrawerHeader class="flex-row items-center gap-3">
+        <slot name="picture" />
+        <div class="flex min-w-0 flex-col gap-1.5">
+          <DrawerTitle>{{ props.title }}</DrawerTitle>
+          <DrawerDescription v-if="props.description">{{ props.description }}</DrawerDescription>
+        </div>
       </DrawerHeader>
       <div ref="body" :class="BODY">
         <slot />
@@ -83,9 +86,12 @@ const describedBy = computed(() => (props.description ? {} : { 'aria-describedby
       <slot name="trigger" />
     </DialogTrigger>
     <DialogContent v-bind="describedBy">
-      <DialogHeader>
-        <DialogTitle>{{ props.title }}</DialogTitle>
-        <DialogDescription v-if="props.description">{{ props.description }}</DialogDescription>
+      <DialogHeader class="flex-row items-center gap-3">
+        <slot name="picture" />
+        <div class="flex min-w-0 flex-col gap-1.5">
+          <DialogTitle>{{ props.title }}</DialogTitle>
+          <DialogDescription v-if="props.description">{{ props.description }}</DialogDescription>
+        </div>
       </DialogHeader>
       <div ref="body" :class="BODY">
         <slot />

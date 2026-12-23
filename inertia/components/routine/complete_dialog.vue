@@ -4,7 +4,7 @@ import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
 import { useMeasures } from '~/composables/use_measures'
 import { type LogEntryDraft, useLog } from '~/composables/use_log'
-import { type RoutineReturn, returnQs } from '~/composables/use_routine'
+import { returnQs, type WindowReturn } from '~/composables/use_window_return'
 import { provideWindowData } from '~/composables/use_window_data'
 import WindowLoading from '~/components/window_loading.vue'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
@@ -48,13 +48,13 @@ export interface Completing {
  */
 const props = defineProps<{
   completing: Completing | null
-  returnTo: RoutineReturn
+  returnTo: WindowReturn
 }>()
 const emit = defineEmits<{ close: [] }>()
 
 const { t } = useI18n()
 const { localNow } = useMeasures()
-const { inputQuantity } = useLog()
+const { entryDraft } = useLog()
 const { data, ready, failed, load } = provideWindowData(() => props.completing?.vivarium.id ?? null)
 
 const occurredAt = ref<string>()
@@ -69,20 +69,7 @@ watch(
   () => {
     const template = props.completing?.template
     occurredAt.value = localNow()
-    draft.value = template
-      ? reactive({
-          volume: inputQuantity(template.volumeLiters),
-          productName: template.productName ?? '',
-          dose: inputQuantity(template.dose),
-          doseUnit: template.doseUnit ?? '',
-          task: template.task ?? '',
-          inhabitantId: template.inhabitantId ?? '',
-          movement: template.movement ?? '',
-          quantity: template.quantity === null ? '' : String(template.quantity),
-          comment: template.comment ?? '',
-          prefilled: { dose: '', doseUnit: '' },
-        })
-      : undefined
+    draft.value = template ? reactive(entryDraft(template)) : undefined
   },
   { immediate: true }
 )

@@ -5,7 +5,7 @@ import { Form } from '@adonisjs/inertia/vue'
 import { Button } from '~/components/ui/button'
 import MoreButton from '~/components/more_button.vue'
 import { useI18n } from '~/composables/use_i18n'
-import { type RoutineReturn, returnQs } from '~/composables/use_routine'
+import { returnQs, type WindowReturn } from '~/composables/use_window_return'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -39,7 +39,7 @@ const props = defineProps<{
    * The displayed name of the inhabitant whose card dropping deletes.
    */
   deletesInhabitant?: string | null
-  returnTo: RoutineReturn
+  returnTo: WindowReturn
 }>()
 const emit = defineEmits<{ edit: [] }>()
 

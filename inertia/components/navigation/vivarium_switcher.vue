@@ -1,111 +1,136 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { usePage } from '@inertiajs/vue3'
-import { Archive, Check, ChevronsUpDown, Fish, Plus } from '@lucide/vue'
 import { Link } from '@adonisjs/inertia/vue'
+import { Archive, Check, ChevronsUpDown, Fish, Plus } from '@lucide/vue'
+import { urlFor } from '~/client'
 import type { Data } from '@generated/data'
+import { switchRoute } from '#helpers/navigation'
 import { Badge } from '~/components/ui/badge'
 import { useI18n } from '~/composables/use_i18n'
 import { useVivarium } from '~/composables/use_vivarium'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '~/components/ui/dropdown-menu'
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from '~/components/ui/sidebar'
-import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
+import ResponsiveDialog from '~/components/responsive_dialog.vue'
+import VivariumMini from '~/components/vivariums/vivarium_mini.vue'
+import { SidebarMenuButton } from '~/components/ui/sidebar'
 
 /**
- * Selector of the sidebar (docs/ui.md): the open vivarium, archived or
- * not, else "Choose a tank", and in its menu the vivariums in service of
- * the user, then the archived vivariums and the creation of a vivarium.
- * The home page is in the global group of the sidebar.
+ * The selector (docs/ui.md, "Sélecteur de bac"), in the sidebar or in the
+ * top bar of a mobile screen: the open vivarium, archived or not, else
+ * "Choose a tank". Its window lists the vivariums in service of the user,
+ * and the open one when it is archived, then the archived vivariums and
+ * the creation of a vivarium. Choosing one keeps the section of the page.
  */
-const props = defineProps<{ current: Data.Vivarium | null }>()
+const props = defineProps<{
+  current: Data.Vivarium.Variants['forViewer'] | null
+  vivariums?: Data.Vivarium.Variants['forNavigation'][]
+  bar?: boolean
+}>()
 
 const { t } = useI18n()
 const page = usePage()
-const { isMobile } = useSidebar()
-const { profileLabel } = useVivarium()
+const { profileLabel, volumeLabel } = useVivarium()
 
-const vivariums = computed(() => page.props.navigationVivariums ?? [])
+const open = ref(false)
+
+const rows = computed(() => {
+  const inService = props.vivariums ?? page.props.navigationVivariums ?? []
+  const archived = props.current?.isArchived ? [{ ...props.current }] : []
+  return [
+    ...inService.map((vivarium) => ({ vivarium, isArchived: false })),
+    ...archived.map((vivarium) => ({ vivarium, isArchived: true })),
+  ].map(({ vivarium, isArchived }) => ({
+    vivarium,
+    isArchived,
+    isCurrent: vivarium.id === props.current?.id,
+    href: urlFor(switchRoute(page.component, { isOwner: vivarium.isOwner, isArchived }), {
+      id: vivarium.id,
+    }),
+  }))
+})
+
+const triggerLabel = computed(() =>
+  props.current
+    ? t('navigation.change_vivarium_from', { name: props.current.name })
+    : t('navigation.choose_vivarium')
+)
+
+const ROW =
+  'flex min-h-15 items-center gap-3 rounded-lg px-3 py-2 outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50'
 </script>
 
 <template>
-  <SidebarMenu>
-    <SidebarMenuItem>
-      <DropdownMenu>
-        <DropdownMenuTrigger as-child>
-          <SidebarMenuButton
-            size="lg"
-            class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+  <ResponsiveDialog v-model:open="open" :title="t('navigation.change_vivarium')">
+    <template #trigger>
+      <button
+        v-if="props.bar"
+        type="button"
+        class="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        :aria-label="triggerLabel"
+        data-switcher
+      >
+        <VivariumMini v-if="props.current" :vivarium="props.current" class="size-8.5" />
+        <Fish v-else class="size-6 shrink-0" aria-hidden="true" />
+        <span class="min-w-0 truncate text-[1.05rem] font-semibold">{{
+          props.current ? props.current.name : t('navigation.choose_vivarium')
+        }}</span>
+        <ChevronsUpDown class="ml-auto size-4.5 shrink-0 text-muted-foreground" />
+      </button>
+      <SidebarMenuButton
+        v-else
+        size="lg"
+        class="h-15"
+        :aria-label="triggerLabel"
+        :title="triggerLabel"
+        data-switcher
+      >
+        <VivariumMini v-if="props.current" :vivarium="props.current" class="size-8!" />
+        <span v-else class="flex size-8 shrink-0 items-center justify-center"><Fish /></span>
+        <span class="grid flex-1 text-left leading-tight">
+          <span class="truncate font-semibold">{{
+            props.current ? props.current.name : t('navigation.choose_vivarium')
+          }}</span>
+          <span v-if="props.current" class="truncate text-xs text-muted-foreground">{{
+            props.current.isArchived ? t('navigation.archived') : profileLabel(props.current)
+          }}</span>
+        </span>
+        <ChevronsUpDown class="ml-auto text-muted-foreground" />
+      </SidebarMenuButton>
+    </template>
+
+    <div class="flex flex-col gap-1">
+      <ul v-if="rows.length > 0" class="flex flex-col gap-1 border-b pb-2">
+        <li v-for="{ vivarium, isArchived, isCurrent, href } in rows" :key="vivarium.id">
+          <Link
+            :href="href"
+            :class="[ROW, { 'bg-accent': isCurrent }]"
+            :aria-current="isCurrent ? 'true' : undefined"
+            @click="open = false"
           >
-            <span
-              class="flex aspect-square size-8 shrink-0 items-center justify-center overflow-hidden rounded-md"
-              :class="{ 'bg-primary text-primary-foreground': !props.current }"
-            >
-              <VivariumPicture v-if="props.current" :vivarium="props.current" avatar />
-              <Fish v-else class="size-4" />
-            </span>
-            <span class="grid flex-1 text-left text-sm leading-tight">
-              <span class="truncate font-medium">{{
-                props.current ? props.current.name : t('navigation.choose_vivarium')
-              }}</span>
-              <span v-if="props.current" class="truncate text-xs text-muted-foreground">
-                <template v-if="props.current.isArchived">{{ t('navigation.archived') }}</template>
-                <template v-else>{{ profileLabel(props.current) }}</template>
+            <VivariumMini :vivarium="vivarium" class="size-10" />
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span class="truncate text-base font-semibold">{{ vivarium.name }}</span>
+              <span class="truncate text-sm text-muted-foreground">
+                {{ profileLabel(vivarium)
+                }}<template v-if="vivarium.volumeLiters !== null">
+                  · {{ volumeLabel(vivarium.volumeLiters) }}</template
+                >
               </span>
             </span>
-            <ChevronsUpDown class="ml-auto" />
-          </SidebarMenuButton>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          class="w-(--reka-dropdown-menu-trigger-width) min-w-60"
-          :side="isMobile ? 'bottom' : 'right'"
-          align="start"
-          :side-offset="4"
-        >
-          <DropdownMenuLabel v-if="vivariums.length > 0" class="text-xs text-muted-foreground">
-            {{ t('navigation.vivariums') }}
-          </DropdownMenuLabel>
-          <DropdownMenuGroup>
-            <DropdownMenuItem v-for="vivarium in vivariums" :key="vivarium.id" as-child>
-              <Link route="vivariums.show" :params="{ id: vivarium.id }">
-                <span class="flex size-7 shrink-0 overflow-hidden rounded-sm">
-                  <VivariumPicture :vivarium="vivarium" avatar />
-                </span>
-                <span class="truncate">{{ vivarium.name }}</span>
-                <Check v-if="props.current?.id === vivarium.id" class="ml-auto" />
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem v-if="props.current?.isArchived" as-child>
-              <Link route="vivariums.show" :params="{ id: props.current.id }">
-                <span class="flex size-7 shrink-0 overflow-hidden rounded-sm">
-                  <VivariumPicture :vivarium="props.current" avatar />
-                </span>
-                <span class="truncate">{{ props.current.name }}</span>
-                <Badge variant="outline" class="ml-auto">{{ t('navigation.archived') }}</Badge>
-              </Link>
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator v-if="vivariums.length > 0 || props.current?.isArchived" />
-          <DropdownMenuItem as-child>
-            <Link route="vivariums.archived"><Archive />{{ t('vivariums.archived_title') }}</Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem as-child>
-            <Link route="vivariums.create"><Plus />{{ t('vivariums.create') }}</Link>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </SidebarMenuItem>
-  </SidebarMenu>
+            <Badge v-if="isArchived" variant="outline">{{ t('navigation.archived') }}</Badge>
+            <Check v-if="isCurrent" class="size-5 shrink-0" aria-hidden="true" />
+          </Link>
+        </li>
+      </ul>
+      <Link
+        route="vivariums.archived"
+        :class="[ROW, 'text-base font-medium']"
+        @click="open = false"
+      >
+        <Archive class="mx-2.5 size-5 shrink-0" />{{ t('navigation.archived_vivariums') }}
+      </Link>
+      <Link route="vivariums.create" :class="[ROW, 'text-base font-medium']" @click="open = false">
+        <Plus class="mx-2.5 size-5 shrink-0" />{{ t('vivariums.create') }}
+      </Link>
+    </div>
+  </ResponsiveDialog>
 </template>

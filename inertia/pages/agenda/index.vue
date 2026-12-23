@@ -94,7 +94,7 @@ const readingOpen = computed({
 
 <template>
   <Head :title="t('navigation.agenda')" />
-  <div class="flex flex-col gap-6" :class="{ 'pb-16 md:pb-0': props.vivariums.length > 0 }">
+  <div class="flex flex-col gap-6">
     <PageHeader :title="t('navigation.agenda')">
       <template v-if="props.vivariums.length > 0" #actions>
         <FloatingButton data-plan @click="plan">
@@ -156,8 +156,7 @@ const readingOpen = computed({
         v-if="readingVivarium"
         v-model:open="readingOpen"
         :vivarium="readingVivarium"
-        :qs="returnTo"
-        without-trigger
+        :return-to="returnTo"
       />
     </template>
   </div>

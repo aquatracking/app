@@ -1,7 +1,7 @@
 {
   "title": "Mes bacs",
   "archived_title": "Bacs archivés",
-  "archived_link": "Bacs archivés",
+  "archived_link": "Bacs archivés ({count})",
   "archived_empty": "Aucun bac archivé.",
   "create": "Nouveau bac",
   "empty": {
@@ -79,7 +79,6 @@
   "shared_by": "Partagé par {name}",
   "shared_with": "{count, plural, one {Partagé avec # personne} other {Partagé avec # personnes}}",
   "settings": {
-    "description": "Informations, photo et archivage du bac.",
     "information": {
       "title": "Informations",
       "description": "Nom, eau ou climat, dimensions et date de mise en service. Le type ne peut pas être modifié."

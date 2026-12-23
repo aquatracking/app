@@ -6,7 +6,7 @@ import { useI18n } from '~/composables/use_i18n'
 /**
  * Date ("YYYY-MM-DD") of an instant in the time zone of the user.
  */
-function dateIn(instant: number, timezone: string) {
+export function dateIn(instant: number, timezone: string) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(instant)
 }
 

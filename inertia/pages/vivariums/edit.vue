@@ -3,7 +3,7 @@ import { Head } from '@inertiajs/vue3'
 import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
-import PageHeader from '~/components/page_header.vue'
+import SettingsHeader from '~/components/vivariums/settings_header.vue'
 import SettingsSection from '~/components/settings_section.vue'
 import { Separator } from '~/components/ui/separator'
 import VivariumForm from '~/components/vivariums/vivarium_form.vue'
@@ -29,10 +29,7 @@ const { t } = useI18n()
 
 <template>
   <Head :title="`${t('navigation.sections.settings')} · ${props.vivarium.name}`" />
-  <PageHeader
-    :title="t('navigation.sections.settings')"
-    :description="t('vivariums.settings.description')"
-  />
+  <SettingsHeader :vivarium="props.vivarium" />
   <div>
     <SettingsSection
       :title="t('vivariums.settings.information.title')"

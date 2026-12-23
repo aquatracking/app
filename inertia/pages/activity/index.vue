@@ -11,10 +11,11 @@ import { Link, useRouter } from '@adonisjs/inertia/vue'
 import PageHeader from '~/components/page_header.vue'
 import { useMeasures } from '~/composables/use_measures'
 import EntryRow from '~/components/activity/entry_row.vue'
-import { READING_CHOICE, useLog } from '~/composables/use_log'
+import { useLog } from '~/composables/use_log'
 import ReadingRow from '~/components/activity/reading_row.vue'
 import { DropdownMenuItem } from '~/components/ui/dropdown-menu'
-import AddDialog from '~/components/log_entries/add_dialog.vue'
+import AddButton from '~/components/add_button.vue'
+import { useAddWindow } from '~/composables/use_add_window'
 import ReadingForm from '~/components/measures/reading_form.vue'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
 import DeviceDayRow from '~/components/activity/device_day_row.vue'
@@ -71,13 +72,13 @@ const router = useRouter()
 const { typeLabel } = useMeasures()
 const { categoryLabel } = useLog()
 const { dayHeading } = useActivity()
+const { openAdd } = useAddWindow()
 
 /**
  * What goes with each change, for the server to come back here: never a
  * filter under its own name, which would win over a field of the form.
  */
 const writeQs = computed(() => ({ activity: props.activity }))
-const addQs = computed(() => ({ from: 'activity', ...writeQs.value }))
 
 const filtered = computed(() => Object.values(props.filters).some((filter) => filter !== null))
 
@@ -171,15 +172,6 @@ function goTo(event: Event) {
   visit(given({ ...props.filters, date: field.value }))
 }
 
-const adding = ref(false)
-const initialChoice = computed(() => {
-  const category = known(
-    offeredCategories.value.map(({ code }) => code),
-    props.filters.category
-  )
-  return category || (props.tab === 'log' ? null : READING_CHOICE)
-})
-
 const editedId = ref<string | null>(null)
 const editedEntry = computed(
   () =>
@@ -204,17 +196,9 @@ function closeReading() {
 
 <template>
   <Head :title="t('activity.title')" />
-  <!-- On mobile, room for the floating "Add" button at the end of the page -->
-  <div class="flex flex-col gap-6" :class="{ 'pb-16 md:pb-0': !props.vivarium.isArchived }">
+  <div class="flex flex-col gap-6">
     <PageHeader :title="t('activity.title')">
-      <template v-if="!props.vivarium.isArchived" #actions>
-        <AddDialog
-          v-model:open="adding"
-          :vivarium="props.vivarium"
-          :initial-choice="initialChoice"
-          :qs="addQs"
-        />
-      </template>
+      <template v-if="!props.vivarium.isArchived" #actions><AddButton /></template>
       <template v-if="chartType" #menu>
         <DropdownMenuItem as-child>
           <Link route="charts.show" :params="{ id: props.vivarium.id, code: chartType.code }"
@@ -337,9 +321,7 @@ function closeReading() {
         </template>
       </EmptyHeader>
       <EmptyContent v-if="!filtered && props.tab !== 'devices' && !props.vivarium.isArchived">
-        <Button variant="secondary" data-empty-action @click="adding = true">{{
-          t('log.add')
-        }}</Button>
+        <Button variant="secondary" data-empty-action @click="openAdd()">{{ t('log.add') }}</Button>
       </EmptyContent>
     </Empty>
 

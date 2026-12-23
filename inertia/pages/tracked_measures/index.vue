@@ -11,7 +11,7 @@ import { Form, useRouter } from '@adonisjs/inertia/vue'
 import { GripVertical, ListChecks, Plus } from '@lucide/vue'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { Field, FieldError, FieldLabel } from '~/components/ui/field'
-import PageHeader from '~/components/page_header.vue'
+import SettingsHeader from '~/components/vivariums/settings_header.vue'
 import SettingsSection from '~/components/settings_section.vue'
 import { Separator } from '~/components/ui/separator'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '~/components/ui/empty'
@@ -29,7 +29,7 @@ defineOptions({ layout: AppLayout })
  * (docs/features/05-tracked-measures.md).
  */
 const props = defineProps<{
-  vivarium: Data.Vivarium
+  vivarium: Data.Vivarium.Variants['forViewer']
   trackedMeasures: Data.TrackedMeasure[]
   addableTypes: Data.MeasureType[]
 }>()
@@ -94,7 +94,7 @@ function move(index: number, offset: number) {
 
 <template>
   <Head :title="t('tracked_measures.title')" />
-  <PageHeader :title="t('tracked_measures.title')" />
+  <SettingsHeader :vivarium="props.vivarium" />
   <div>
     <SettingsSection
       :title="t('tracked_measures.list_title')"

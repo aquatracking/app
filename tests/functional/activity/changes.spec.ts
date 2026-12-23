@@ -280,6 +280,9 @@ test.group('Activity: changes', (group) => {
     await storeMeasures(vivarium, at, { ph: 7 })
     const entry = await storeEntry(vivarium, user, 'pruning', at)
     const [measure] = await storeDeviceMeasures(device, at, { temperature: 25 })
+    /**
+     * "Add" is in the header and in the bottom bar.
+     */
     const actions = async (tab: string) => {
       const page = await activityPage(client, user, vivarium, { tab })
       return {
@@ -287,8 +290,8 @@ test.group('Activity: changes', (group) => {
         menus: [...renderedPage(page).matchAll(/aria-label="Actions (?:for|of) the /g)].length,
       }
     }
-    assert.deepEqual(await actions('all'), { add: 1, menus: 2 })
-    assert.deepEqual(await actions('devices'), { add: 1, menus: 0 })
+    assert.deepEqual(await actions('all'), { add: 2, menus: 2 })
+    assert.deepEqual(await actions('devices'), { add: 2, menus: 0 })
     await vivarium.merge({ archivedAt: DateTime.now() }).save()
 
     for (const tab of ['all', 'readings', 'log', 'devices']) {

@@ -294,13 +294,15 @@ test.group('Sharing', (group) => {
     }
 
     /**
-     * Nor does the chart page show the link to the target ranges, which
-     * its owner sees.
+     * Nor does the chart page show the menu whose only entry is the link
+     * to the target ranges, which its owner sees.
      */
     const chart = `${base}/charts/ph`
-    const trackedMeasuresPage = `${base}/tracked-measures`
-    assert.include(renderedPage(await client.get(chart).loginAs(owner)), trackedMeasuresPage)
-    assert.notInclude(renderedPage(await client.get(chart).loginAs(member)), trackedMeasuresPage)
+    const menu = 'aria-label="More actions"'
+    assert.include(renderedPage(await client.get(chart).loginAs(owner)), menu)
+    const ofMember = renderedPage(await client.get(chart).loginAs(member))
+    assert.notInclude(ofMember, menu)
+    assert.notInclude(ofMember, `${base}/tracked-measures`)
   })
 
   test('SHR-7 the members page lists the owner and the members, with emails for the owner only', async ({

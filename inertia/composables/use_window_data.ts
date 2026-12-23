@@ -4,6 +4,7 @@ import {
   type InjectionKey,
   onMounted,
   provide,
+  type Ref,
   ref,
   shallowReactive,
   watch,
@@ -47,6 +48,9 @@ const NAMES: (keyof WindowData)[] = [...NEEDED, 'productSuggestions', 'taskSugge
 
 interface WindowSource {
   data: Partial<WindowData>
+  ready: Ref<boolean>
+  failed: Ref<boolean>
+  load: () => void
   /**
    * Loads the suggestions, once their category is chosen. Without
    * network, the fields stay free ones.
@@ -138,8 +142,9 @@ export function provideWindowData(vivariumId: () => string | null) {
     load()
   })
 
-  provide(windowKey, { data, request })
-  return { data, ready, failed, load, request }
+  const source = { data, ready, failed, load, request }
+  provide(windowKey, source)
+  return source
 }
 
 /**

@@ -1,6 +1,5 @@
 {
   "title": "Tracked parameters",
-  "link": "Tracked parameters",
   "description": "Tracked parameters make the tiles of the dashboard and the fields of a reading, in this order. Removing a parameter deletes no measure.",
   "empty": "This tank tracks no parameter. Add one to start taking readings.",
   "add": {

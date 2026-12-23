@@ -163,7 +163,7 @@ test.group('Routine: the "To do" page', (group) => {
 
     const agenda = await client.get(todoUrl(vivarium)).loginAs(user)
     assert.include(pageText(agenda), 'Archived tank: no due date')
-    assert.notInclude(renderedPage(agenda), 'data-plan')
+    assert.notInclude(renderedPage(agenda), 'data-add')
     const props = await todoProps(client, user, vivarium)
     assert.deepEqual(props.agendaDue, [])
     assert.deepEqual(props.agendaDays, [])
