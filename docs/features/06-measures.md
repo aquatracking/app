@@ -1,6 +1,6 @@
 # 06 — Mesures : relevé, historique, correction
 
-> La [refonte de l'interface](19-interface-redesign.md) change « Ajouter » et l'historique, réuni au journal dans « Activité ». Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La [refonte de l'interface](19-interface-redesign.md) change « Ajouter » et l'historique, réuni au journal dans « [Activité](20-activity.md) », qui ajoute la note de relevé. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
 
 ## Objectif
 Saisir en quelques secondes les valeurs d'un test, retrouver tous les relevés passés et corriger une erreur de saisie.
