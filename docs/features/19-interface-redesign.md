@@ -21,17 +21,17 @@ Une PR par étape, dans cet ordre. Une étape ne laisse jamais l'application ent
 | 1. Activité (livrée) | Historique et Journal deviennent une seule page, avec les mesures de capteur agrégées par jour. Elle a sa propre spec, la [20](20-activity.md), qui ajoute aussi la note de relevé | ACT-1 à 28 |
 | 2. Jetons (livrée) | Couleurs, police, rayon des fenêtres. Le plateau et le tiroir arrivent avec leurs composants | UIX-1, 2 |
 | 3. Composants (livrée) | Composants de shadcn-vue et « État de mesure » de [ui.md](../ui.md#composants), page de développement `/dev/styleguide` qui les montre. Les autres composants propres à l'application arrivent avec la première étape qui s'en sert, et s'ajoutent alors à cette page : barre du bas, sélecteur et mini-cuve (4), cuve, meuble et tuile (5), rangée d'agenda (6), courbe en escalier (7) | UIX-3 |
-| 4. Navigation | Barre du bas, barre latérale, sélecteur, fenêtre « Ajouter », onglets des Réglages | UIX-4 à 13 |
+| 4. Navigation (livrée) | Barre du bas, barre latérale, sélecteur, fenêtre « Ajouter », onglets des Réglages | UIX-4 à 13 |
 | 5. Accueil et tableau de bord | | UIX-14 à 19 |
 | 6. À faire et agenda | | UIX-20 à 29 |
 | 7. Population | | UIX-30 à 35 |
 | 8. Graphes et réglages | | UIX-36, 37 |
 
-**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place ; les étapes 1 à 3 sont livrées.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
+**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place ; les étapes 1 à 4 sont livrées.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
 
 ## Règles métier
 
-### Navigation ([04](04-vivariums.md#navigation-adr-0009), [ADR 0017](../adr/0017-barre-du-bas-et-sections-regroupees.md))
+### Navigation ([04](04-vivariums.md#navigation-adr-0009-adr-0017), [ADR 0017](../adr/0017-barre-du-bas-et-sections-regroupees.md))
 - Un vivarium a **cinq sections** : Tableau de bord, À faire, Activité, Population, Réglages. La section Réglages est visible des membres et sur un vivarium archivé, puisqu'elle contient Capteurs et Partage.
 - **Desktop** (à partir de 768 px) : la barre latérale, avec le sélecteur de bac, Accueil et Agenda, puis les cinq sections. Elle se replie toujours en icônes.
 - **Mobile, dans un vivarium** : une barre en bas, « **Bac** », « **À faire** », « **Ajouter** », « **Activité** », « **Plus** », et une barre en haut avec l'accueil (⌂) et le sélecteur de bac. « Plus » ouvre une feuille : Population et Réglages sous le nom du bac ; Agenda, Administration (administrateurs) et le compte sous « Tous les bacs ». « Plus » est actif sur Population, un habitant et Réglages.
@@ -144,7 +144,7 @@ Les écritures faites depuis une **fenêtre** (entrée, relevé, prévision, tâ
 - **UIX-8** *(à la main)* Agenda est dans le menu `⋯` de l'accueil et dans la feuille « Plus », même quand rien n'est dû. Administration est dans le menu `⋯` de l'accueil et dans la feuille « Plus » pour un administrateur, et n'y est pas pour un autre utilisateur.
 - **UIX-9** Avec une tâche en retard, une prévision d'aujourd'hui, un paramètre périmé et un à mesurer, « À faire » porte 4 ; une projection, une tâche de demain et un paramètre dû plus tard aujourd'hui ne comptent pas. Un vivarium archivé n'a pas de nombre.
 - **UIX-10** Hors d'un vivarium, « Agenda » porte la somme des nombres des vivariums en service que l'utilisateur voit, dont ceux dont il est membre ; aucun élément d'un vivarium qu'il ne voit pas n'y compte. Le nombre de requêtes d'une page est le même avec 1 et 10 vivariums.
-- **UIX-11** *(à la main ; la liste des bacs reçue par les pages dit, pour chacun, si l'utilisateur en est propriétaire)* Le sélecteur ouvert depuis « À faire » mène à « À faire » de l'autre bac ; depuis un graphe, à son tableau de bord ; depuis un habitant, à sa page Population ; depuis Général, à Capteurs pour un bac dont l'utilisateur n'est que membre.
+- **UIX-11** *(à la main ; la règle qui choisit la page et la liste des bacs reçue par les pages ont un test)* Le sélecteur ouvert depuis « À faire » mène à « À faire » de l'autre bac ; depuis un graphe, à son tableau de bord ; depuis un habitant, à sa page Population ; depuis Général, à Capteurs pour un bac dont l'utilisateur n'est que membre.
 - **UIX-12** Les données de la fenêtre « Ajouter » sont absentes du premier rendu de toute page d'un vivarium et présentes après leur rechargement partiel, avec les seules catégories valables pour lui. *(À la main)* Elle s'ouvre sur « Prévoir » depuis « À faire », sur « Relevé » depuis le tableau de bord ; un refus garde la saisie ; hors ligne, elle propose « Réessayer ».
 - **UIX-13** Une entrée, un relevé ou une prévision créés depuis une page du vivarium reviennent sur cette page ; depuis Activité, au début de la liste, sans le filtre s'il cache l'élément créé. Une valeur `from` inconnue, ou une URL, donne le retour par défaut.
 

@@ -1,6 +1,6 @@
 # 15 — Routine et entrées prévues
 
-> La [refonte de l'interface](19-interface-redesign.md) change la page « À faire », l'agenda global, l'accueil et la fenêtre « Prévoir ». Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La [refonte de l'interface](19-interface-redesign.md) change la page « À faire », l'agenda global et l'accueil. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
 
 ## Objectif
 Savoir ce qu'il y a à faire sur un bac, en plus des paramètres à mesurer ([14](14-measure-schedule.md)) : les **tâches récurrentes** de sa routine (« changer 15 L chaque dimanche », « entretenir la pompe le premier samedi du mois ») et les **entrées prévues**, à faire une fois, à une date ou un jour (« entretien supplémentaire de la pompe samedi prochain », « ajouter 6 néons »). Les deux se font en saisissant une entrée du journal ([13](13-log.md)), préremplie.
@@ -91,8 +91,8 @@ Une tâche récurrente a l'une de ces formes :
 - **Vivarium archivé** : page consultable ; création, modification, réalisation, suppression et renoncement refusés avec la notification « bac archivé ». Une requête envoyée pendant l'archivage est refusée de même : sa transaction verrouille le bac en lecture et revérifie qu'il n'est pas archivé, comme un relevé ([06](06-measures.md#vivarium-archivé)).
 
 ### Page « À faire » (`/vivariums/:id/todo`)
-- Section « À faire » de la barre latérale, **juste après le Tableau de bord**, visible du propriétaire et des membres, et sur un vivarium archivé ([ui.md](../ui.md)). Page de données ; fil d'Ariane `Bac › À faire`.
-- En-tête : titre « À faire », action principale « **Prévoir** » (bouton flottant sur mobile), masquée sur un vivarium archivé.
+- Section « À faire » du vivarium, **juste après le Tableau de bord**, visible du propriétaire et des membres, et sur un vivarium archivé ([ui.md](../ui.md)). Son entrée porte le nombre d'éléments dus ([19](19-interface-redesign.md#navigation-04-adr-0017)). Page de données.
+- En-tête : titre « À faire », action principale « **Ajouter** », dont la fenêtre s'ouvre sur « Prévoir » ([13](13-log.md#fenêtre--ajouter-)), masquée sur un vivarium archivé.
 - Trois **onglets**, vues de la même page, sous l'en-tête : « **Agenda** » (par défaut), « **Routine** » et « **Prévu** », ces deux derniers suivis de leur nombre d'éléments. L'onglet est dans l'URL (`?tab=routine`, `?tab=planned`) ; une valeur inconnue affiche l'agenda. Changer d'onglet est une visite Inertia qui garde la position dans l'historique du navigateur.
 
 #### Lignes
@@ -124,11 +124,11 @@ Une tâche récurrente a l'une de ces formes :
 - **Vivarium archivé** : l'agenda affiche seulement « Bac archivé : pas d'échéance » ; les onglets « Routine » et « Prévu » listent les tâches et les prévisions sans marque, ni bouton, ni menu.
 
 ### Fenêtre « Prévoir »
-- Ouverte par « Prévoir » : `Dialog` sur desktop, `Drawer` sur mobile (`ResponsiveDialog`), comme la fenêtre « Ajouter ».
+- C'est le choix « Prévoir » de la fenêtre « Ajouter » d'un bac ([13](13-log.md#fenêtre--ajouter-)), sur lequel elle s'ouvre depuis la page « À faire » et ses états vides. L'agenda global garde son action « Prévoir », qui ouvre le même formulaire dans sa propre fenêtre.
 - Elle contient :
-  - la **catégorie**, puis les champs de la catégorie et le commentaire, avec les suggestions de produits et de tâches du journal ([13](13-log.md#suggestions-de-produits)) ; le commentaire a pour aide « Repris dans l'entrée du journal » ;
+  - la **catégorie**, dans une liste déroulante, puis les champs de la catégorie et le commentaire, avec les suggestions de produits et de tâches du journal ([13](13-log.md#suggestions-de-produits)) ; le commentaire a pour aide « Repris dans l'entrée du journal » ;
   - les **consignes** (zone de texte de plusieurs lignes), avec l'aide « Affichées sur la tâche, jamais copiées dans le journal » ;
-  - **« Quand »** : « **Une fois** » ou « **Régulièrement** », « Une fois » par défaut.
+  - **« Quand »** : « **Une fois** » ou « **Régulièrement** », en segments en haut du formulaire, « Une fois » par défaut.
 - « Une fois » : un champ **date** facultatif, vide = sans date. La date est aujourd'hui ou plus tard dans le fuseau de l'utilisateur.
 - « Régulièrement » : « Tous les [N] [jours | semaines | mois] », N valant 1 par défaut, puis selon l'unité :
   - semaines : les sept jours, à cocher, au moins un, le jour d'aujourd'hui coché par défaut ;
@@ -176,7 +176,7 @@ Une tâche récurrente a l'une de ces formes :
 - Le nombre de requêtes de l'accueil reste constant ([data-model](../data-model.md#requêtes-clés)).
 
 ### Agenda global (`/agenda`)
-- Entrée « **Agenda** » du groupe global de la barre latérale, sous « Accueil » ([ui.md](../ui.md#ossature), [ADR 0009](../adr/0009-navigation-sidebar.md)). Page de données ; fil d'Ariane `Agenda`.
+- Entrée « **Agenda** » du groupe global de la barre latérale, sous « Accueil » ([ui.md](../ui.md#ossature), [ADR 0009](../adr/0009-navigation-sidebar.md)). Sur mobile, elle est dans le menu `⋯` de l'accueil et dans la feuille « Plus » d'un bac. Hors d'un vivarium, l'entrée porte le total dû ([19](19-interface-redesign.md#navigation-04-adr-0017)). Page de données.
 - Même contenu et mêmes règles que l'onglet Agenda d'un vivarium (section « À faire », jours, intertitres, projections, défilement infini par 4 semaines, 12 mois au plus), pour **tous les vivariums en service** que l'utilisateur voit, propriétaire ou membre. Les vivariums archivés n'y figurent pas. Pas de filtre par vivarium.
 - Chaque ligne de tâche, de prévision, de projection ou de paramètre porte la vignette (`VivariumPicture`) et le nom de son vivarium. Dans un jour, les lignes sont regroupées par vivarium, par nom, puis dans l'ordre de l'agenda d'un vivarium ; les paramètres à mesurer d'un vivarium y tiennent sur une ligne, avec sa vignette et son nom sous le titre « À mesurer », comme une tâche. Dans « À faire », l'ordre reste celui des marques (les plus en retard d'abord), chaque ligne avec son vivarium.
 - « Fait », « Relevé » et le menu `⋯` agissent sur le vivarium de la ligne, avec les mêmes fenêtres que sur sa page « À faire ». Après enregistrement, retour sur l'agenda global (champ `from=agenda`).
@@ -313,7 +313,7 @@ Mêmes validators, policy et services que l'interface. Les dates d'échéance so
 - **RTN-47** Dans un jour de l'agenda global, les lignes sont regroupées par vivarium, par nom ; les paramètres à mesurer d'un vivarium sont sur une ligne.
 - **RTN-48** « Prévoir » depuis l'agenda global avec un vivarium dont l'utilisateur n'est ni propriétaire ni membre répond 404 ; avec un terrarium et un changement d'eau, est refusé ; réaliser une tâche ou faire un relevé depuis l'agenda global revient à l'agenda global, un relevé depuis la page « À faire » revient à cette page, et sans `from` au tableau de bord.
 - **RTN-49** Le nombre de requêtes de l'agenda global et d'une de ses tranches est le même avec 1 et 10 vivariums.
-- **RTN-50** Toute page connectée, rendue par le serveur (SSR), a dans sa barre latérale le groupe global (Accueil, Agenda), avec l'entrée active sur l'accueil et l'agenda ; le menu du sélecteur n'a plus « Tous les bacs ».
+- **RTN-50** Toute page connectée, rendue par le serveur (SSR), a dans sa barre latérale le groupe global (Accueil, Agenda), avec l'entrée active sur l'accueil et l'agenda, puis, dans un vivarium, ses cinq sections ; le sélecteur n'a pas d'entrée « Tous les bacs ».
 
 ### Assistants
 - **RTN-33** `create_recurring_task` puis `list_recurring_tasks` renvoient la tâche avec sa récurrence, son récapitulatif, son échéance et sa marque ; `create_planned_entry` sans `dueOn` crée une prévision sans date.

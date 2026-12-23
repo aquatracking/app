@@ -1,6 +1,6 @@
 # 06 — Mesures : relevé, historique, correction
 
-> L'historique des relevés est réuni au journal dans « [Activité](20-activity.md) », qui ajoute la note de relevé. La [refonte de l'interface](19-interface-redesign.md) change encore « Ajouter » : cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> L'historique des relevés est réuni au journal dans « [Activité](20-activity.md) », qui ajoute la note de relevé.
 
 ## Objectif
 Saisir en quelques secondes les valeurs d'un test et corriger une erreur de saisie. Les relevés passés se retrouvent dans Activité ([20](20-activity.md)).
@@ -14,7 +14,7 @@ Saisir en quelques secondes les valeurs d'un test et corriger une erreur de sais
 ## Règles métier
 
 ### Relevé ([ADR 0006](../adr/0006-releve-sans-entite.md))
-- Accessible depuis le tableau de bord du vivarium et depuis la page du graphe d'un type ([07](07-charts.md)) et depuis Activité ([20](20-activity.md#ajouter)), par l'action « Ajouter », commune au relevé et au journal et ouverte sur « Relevé » ([13](13-log.md#fenêtre--ajouter-)), toujours visible (action principale de l'en-tête sur desktop, bouton flottant sur mobile), sauf sur un vivarium archivé. S'ouvre dans une fenêtre sur desktop et dans un panneau qui monte du bas de l'écran sur mobile, avec les mêmes champs sur les deux pages.
+- Accessible par l'action « Ajouter », commune au relevé, au journal et aux prévisions ([13](13-log.md#fenêtre--ajouter-)) : dans l'en-tête du tableau de bord, du graphe d'un type ([07](07-charts.md)), de « À faire » et d'Activité ([20](20-activity.md#ajouter)) sur desktop, dans la barre du bas de toutes les pages du bac sur mobile, sauf sur un vivarium archivé. S'ouvre dans une fenêtre sur desktop et dans un panneau qui monte du bas de l'écran sur mobile, avec les mêmes champs partout.
 - Champs : date et heure (défaut maintenant), saisies et affichées dans le **fuseau de l'utilisateur** ([CONTEXT](../CONTEXT.md)), puis un champ numérique par **mesure suivie**, dans l'ordre des mesures suivies, avec l'unité affichée et au plus le nombre de décimales du type ([05](05-tracked-measures.md), sens de `decimals`), puis un champ « Note » facultatif ([20](20-activity.md#note-dun-relevé)).
 - Les champs vides sont ignorés. Il faut au moins une valeur.
 - Un nouveau relevé ne peut contenir que des types **suivis** par le vivarium (la modification accepte en plus les types déjà présents dans le groupe, voir plus bas).

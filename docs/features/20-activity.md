@@ -15,7 +15,7 @@ C'est la première étape de la [refonte de l'interface](19-interface-redesign.m
 ## Règles métier
 
 ### Page « Activité » (`/vivariums/:id/activity`)
-- Page de données ([ui.md](../ui.md)), pour le propriétaire et les membres, consultable sur un vivarium archivé. Dans la barre latérale actuelle, « Activité » (en : « Activity ») prend la place d'Historique, et Journal disparaît.
+- Page de données ([ui.md](../ui.md)), pour le propriétaire et les membres, consultable sur un vivarium archivé. « Activité » (en : « Activity ») est la troisième section du vivarium, entre À faire et Population.
 - Quatre **onglets**, vues de la même page, dans l'URL (`?tab=`) :
 
 | Onglet | `?tab=` | Contenu |
@@ -79,7 +79,7 @@ C'est la première étape de la [refonte de l'interface](19-interface-redesign.m
 
 ### Ajouter
 - « **Ajouter** » est l'action principale de la page, dans tous les onglets, et remplace « Nouvelle entrée ». Absente d'un vivarium archivé.
-- C'est la fenêtre actuelle ([13](13-log.md#fenêtre--ajouter-)), ouverte sur « Relevé » ; sur la catégorie du filtre s'il y en a un ; sans choix fait dans l'onglet Journal sans filtre. L'étape 4 de la refonte la remplacera ([19](19-interface-redesign.md)).
+- La fenêtre ([13](13-log.md#fenêtre--ajouter-)) s'ouvre sur « Relevé », ou sur « Entrée du journal » dans l'onglet Journal ou avec un filtre de catégorie, qui est alors choisie.
 - Après une création depuis Activité, retour sur Activité, **au début de la liste**, avec l'onglet et le filtre s'ils laissent voir ce qui vient d'être créé, sinon sur « Tout » sans filtre. Un élément daté d'un jour ancien peut ne pas être sur cette page.
 - Après une modification ou une suppression, retour avec le même onglet, le même filtre et la même date.
 - Le **contexte de retour** (onglet, filtres, date) accompagne l'écriture dans un seul paramètre, `activity`, dont la présence dit qu'on vient de cette page. Le serveur le relit avec les règles de la page ; ce n'est jamais une URL. Les filtres ne sont **jamais** envoyés sous leur propre nom à une route d'écriture : `type`, `category` et `from` y sont aussi des champs, et dans Adonis la query string l'emporte sur le corps de la requête.
@@ -184,6 +184,6 @@ La PR de la feature modifie ces critères et les passages correspondants :
 | SNS-21, 22 | ACT-17, 20 |
 | TGT-19 | ACT-13 |
 | MCP-17, LOG-32 | `list_readings` (20 relevés) et `list_log_entries` (20 jours) gardent leurs pages, qui ne sont plus décrites « comme » celles de l'interface |
-| POP-23 | « Population » entre Activité et Paramètres suivis |
+| POP-23 | « Population » juste après Activité |
 
 Autres passages à mettre à jour : [03](03-admin.md) (données supprimées avec un compte), [04](04-vivariums.md) (barre latérale, bac archivé), [06](06-measures.md) (formulaire, historique, retours), [07](07-charts.md) (accès au graphe), [08](08-mcp.md) (arguments des outils, « ne retire rien »), [10](10-target-ranges.md), [11](11-sharing.md) (droits, SHR-1, SHR-15), [12](12-sensors.md) et [13](13-log.md) (pages remplacées, retours), [14](14-measure-schedule.md), [16](16-live-updates.md) (pages sans flux) et [17](17-population.md) (barre latérale, lien d'une entrée) ; [architecture](../architecture.md) (contrôleurs) ; requêtes clés de [data-model](../data-model.md) ; Capteur, Historique et Activité du [glossaire](../CONTEXT.md).
