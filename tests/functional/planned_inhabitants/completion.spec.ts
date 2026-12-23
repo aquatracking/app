@@ -140,7 +140,7 @@ test.group('Planned inhabitants: completion', (group) => {
     const neons = await storeInhabitant(vivarium, { species: 'Neon tetra' })
     await storeMovement(neons, '2026-01-10T18:00:00Z', 'arrival', 12)
 
-    for (const from of [{}, { from: 'log' }] as Record<string, string>[]) {
+    for (const from of [{}, { activity: 'tab=log' }] as Record<string, string>[]) {
       const entry = await storePlanned(vivarium, {
         category: 'inhabitants',
         inhabitantId: neons.id,

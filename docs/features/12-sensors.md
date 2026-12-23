@@ -1,6 +1,6 @@
 # 12 — Capteurs
 
-> La [refonte de l'interface](19-interface-redesign.md) change la place de la page « Capteurs », onglet des Réglages, et l'affichage des mesures de capteur, déplacé dans « [Activité](20-activity.md#mesures-de-capteur) ». Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> Les mesures de capteur se lisent dans « [Activité](20-activity.md#mesures-de-capteur) ». La [refonte de l'interface](19-interface-redesign.md) change encore la place de la page « Capteurs », onglet des Réglages : cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
 
 ## Objectif
 Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, sonde pH…), par exemple depuis Home Assistant, sans saisie à la main : elles s'ajoutent aux tuiles et aux graphes, et une sonde défectueuse se repère et se corrige.
@@ -10,14 +10,14 @@ Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, so
 - En tant que propriétaire, je veux voir quand un capteur a envoyé pour la dernière fois et pourquoi un envoi a été refusé, sans lire les logs de Home Assistant.
 - En tant que propriétaire, je veux désactiver une sonde que je n'utilise plus, puis la réactiver des mois plus tard, sans perdre ce qu'elle a mesuré.
 - En tant que propriétaire ou membre, je veux retrouver les valeurs envoyées par une sonde défectueuse et les supprimer, une par une ou sur une période.
-- En tant qu'utilisateur, je veux que mes relevés restent lisibles dans l'historique, sans être noyés sous les valeurs d'un capteur.
+- En tant qu'utilisateur, je veux que mes relevés restent lisibles, sans être noyés sous les valeurs d'un capteur : elles sont agrégées par jour dans Activité.
 - En tant qu'utilisateur, je veux que mon assistant sache quels capteurs équipent un bac.
 
 ## Règles métier
 
 ### Capteur ([CONTEXT](../CONTEXT.md#mesures))
 - Un **capteur** (`Device`) appartient à un seul vivarium, pour toujours : il ne change jamais de bac. Pour brancher la sonde ailleurs, on en crée un autre.
-- Il a un **nom**, obligatoire, de 100 caractères au plus, unique sur le vivarium sans tenir compte de la casse, capteurs désactivés compris : une ligne de l'historique le désigne sans ambiguïté. Pas de limite au nombre de capteurs.
+- Il a un **nom**, obligatoire, de 100 caractères au plus, unique sur le vivarium sans tenir compte de la casse, capteurs désactivés compris : une ligne d'Activité le désigne sans ambiguïté. Pas de limite au nombre de capteurs.
 - Il a au plus **un jeton** à la fois, sans expiration, qui l'authentifie. Le jeton n'est affiché **qu'une fois**, à sa création ; seul son hash est gardé. Remplacer un jeton (réactivation, régénération) se fait dans une transaction qui verrouille le capteur (`FOR UPDATE`) : deux demandes simultanées ne laissent qu'un jeton, celui de la dernière, qui est celui affiché.
 - Il est **actif** ou **désactivé** :
   - **désactiver** rend son jeton inutilisable : les envois suivants sont refusés (401). Le jeton est **gardé** en base, pour que ces refus ne comptent pas comme des échecs d'authentification : une sonde désactivée mais encore branchée dans Home Assistant ne fait pas bloquer l'adresse IP des autres capteurs ([limitation de débit](#limitation-de-débit)). Le capteur reste dans la liste avec ses mesures, qui continuent de le désigner ;
@@ -33,7 +33,7 @@ Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, so
 | Voir les capteurs : nom, état, dernier envoi et ses motifs de refus | oui | oui | oui (`get_vivarium`) |
 | Voir le guide Home Assistant | oui | non | non |
 | Créer, renommer, désactiver, réactiver, supprimer un capteur, régénérer son jeton | oui | non | non |
-| Voir les mesures de capteur dans l'historique (filtre « Source ») | oui | oui | non (`list_readings` ne liste que les relevés) |
+| Voir les mesures de capteur dans Activité (onglet « Capteurs ») | oui | oui | non (`list_readings` ne liste que les relevés) |
 | Supprimer une mesure de capteur ou une période | oui | oui | non |
 
 - Toutes les routes passent par `VivariumPolicy`, avec les réponses du partage ([11](11-sharing.md)) : 404 pour qui n'est ni propriétaire ni membre ; un membre qui tente une action du propriétaire est refusé avec la notification « Réservé au propriétaire du bac ». Supprimer des mesures de capteur utilise la même action de la policy que les relevés.
@@ -96,20 +96,20 @@ Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, so
 - Les graphes gagnent une plage **24 heures** glissantes ([07](07-charts.md)), pour suivre une journée de mesures de capteur.
 - **Variation** d'une tuile dont la dernière valeur vient d'un capteur : écart avec la dernière mesure du même type (toutes sources) prise **entre 48 h et 24 h** avant la dernière valeur (bornes comprises), affiché « sur 24 h ». Sans mesure dans cette fenêtre (capteur récent, coupure), pas de variation : un écart avec une valeur plus ancienne ne serait pas « sur 24 h ». Une dernière valeur manuelle garde la variation par rapport à la mesure précédente.
 - **Mini-courbe** : si un type a plus de 100 mesures sur les 30 jours de la tuile, elle affiche la moyenne d'intervalles de 12 heures (la plus petite durée de la liste des graphes qui découpe 30 jours en 100 intervalles au plus), sans bande min–max ; sinon les valeurs brutes. Toujours une seule requête pour toutes les tuiles.
-- Le **dernier relevé** (cartes de l'accueil et des archivés, `list_vivariums`) ne compte que les mesures manuelles : un capteur ne cache pas l'absence de test. La **plus ancienne mesure**, qui borne la date de mise en service ([04](04-vivariums.md)), compte toutes les sources : le message de refus parle de « mesure » et non de « relevé », pour désigner aussi une mesure de capteur absente de l'historique des relevés. Depuis [13](13-log.md#ajouts-à-la-feature-04), il parle de « mesure ou entrée du journal ».
+- Le **dernier relevé** (cartes de l'accueil et des archivés, `list_vivariums`) ne compte que les mesures manuelles : un capteur ne cache pas l'absence de test. La **plus ancienne mesure**, qui borne la date de mise en service ([04](04-vivariums.md)), compte toutes les sources : le message de refus parle de « mesure » et non de « relevé », pour désigner aussi une mesure de capteur, qui n'est pas un relevé. Depuis [13](13-log.md#ajouts-à-la-feature-04), il parle de « mesure ou entrée du journal ».
 - **Indicateur de capteur** : une dernière valeur qui vient d'un capteur est suivie d'une icône discrète (la même que la section Capteurs de la barre latérale), sans couleur ni badge, sur la tuile (à côté de l'ancienneté) et dans la « dernière valeur » des statistiques du graphe. Une infobulle (au survol, et au clavier sur le graphe ; pas au toucher), aussi lue par les lecteurs d'écran, nomme le capteur : « Envoyée par le capteur Thermomètre », désactivé compris. Une valeur manuelle n'a pas d'icône. L'indicateur ne dit pas si le capteur s'est tu (le niveau « à mesurer » d'une mesure suivie non plus, [14](14-measure-schedule.md) : le silence d'un capteur est une feature de la [feuille de route](../vision.md#mesures)) ; `get_series` ne donne pas la source de la dernière valeur (`get_vivarium` la donne).
 - Le graphe lui-même ne distingue pas encore la source des points ([feuille de route](../vision.md#feuille-de-route)).
 
-### Historique ([06](06-measures.md))
-- L'historique gagne un filtre **Source**, dans l'URL (`?source=`) : « Relevés » (défaut, `manual`), « Tous les capteurs » (`devices`) ou un capteur précis (son identifiant), désactivés compris. Il se combine avec le filtre par type ; changer de source retire le type choisi, qui peut ne pas avoir de mesure de la nouvelle source. Une source inconnue renvoie une liste vide. Le filtre n'est proposé que si le vivarium a au moins un capteur.
-- « Relevés » est l'historique actuel, inchangé : les mesures de capteur n'y apparaissent jamais.
-- Le filtre par type propose les types qui ont au moins une mesure **de la source choisie** : un type mesuré seulement par un capteur n'est pas proposé avec « Relevés ».
-- Avec une source capteur, l'historique n'est **pas groupé par minute** : une ligne par mesure (date et heure, paramètre, valeur, nom du capteur), de la plus récente à la plus ancienne, **50 par page**. Deux capteurs, ou deux types d'un même capteur, à la même minute donnent plusieurs lignes.
-- Chaque ligne a une seule action, **Supprimer**, confirmée : une valeur de capteur ne se corrige pas. Après suppression, l'historique revient avec les mêmes filtres et la même page.
-- Les valeurs sont colorées selon la plage cible actuelle, comme les relevés ([10](10-target-ranges.md#historique-06)).
+### Mesures de capteur dans Activité ([20](20-activity.md#mesures-de-capteur))
+- Les mesures de capteur sont dans l'onglet « Capteurs » d'Activité, agrégées par jour, capteur et paramètre. Elles n'apparaissent dans aucun autre onglet : les relevés ne contiennent jamais de mesure de capteur.
+- Les valeurs sont colorées selon la plage cible actuelle, comme les relevés ([10](10-target-ranges.md#activité-20)).
+
+### Supprimer une mesure de capteur
+- Une valeur de capteur ne se corrige pas : sa seule action est « **Supprimer** », confirmée. Après suppression, retour sur Activité avec le même onglet, les mêmes filtres et la même date ([20](20-activity.md#mesures-de-capteur)).
+- Ne supprime que cette mesure : les autres mesures de la même minute (autre type, autre capteur, relevé) restent.
 
 ### Supprimer une période
-- Sur la page des capteurs, l'action « Supprimer des mesures » d'un capteur ouvre une fenêtre : début et fin (date et heure, dans le fuseau de l'utilisateur, fin comprise) et, facultativement, un paramètre.
+- Sur la page des capteurs, l'action « Supprimer des mesures » d'un capteur ouvre une fenêtre (Activité ouvre la même, sur place, depuis une journée de capteur : [20](20-activity.md#mesures-de-capteur)) : début et fin (date et heure, dans le fuseau de l'utilisateur, fin comprise) et, facultativement, un paramètre.
 - Avant d'envoyer, la fenêtre affiche le **nombre de mesures** de ce capteur qui seront supprimées, calculé par le serveur pour la période choisie ; « Supprimer » reste inactif tant que ce nombre n'est pas connu ou qu'il vaut zéro. La suppression est ensuite confirmée par un `AlertDialog` qui rappelle ce nombre.
 - Ne supprime que les mesures **de ce capteur** : ni les relevés, ni les mesures d'un autre capteur.
 - Début après la fin : refusé avec un message sur le champ. Heure inexistante ou ambiguë au changement d'heure : mêmes règles que le relevé ([06](06-measures.md)).
@@ -200,7 +200,7 @@ Chaque envoi est journalisé dans les logs JSON : capteur, vivarium, nombre de m
 | DELETE | `/vivariums/:id/devices/:deviceId/measures` | `device_measures.destroy_period` | — |
 | DELETE | `/vivariums/:id/device-measures/:measureId` | `device_measures.destroy` | — |
 
-`:deviceId` et `:measureId` sont contraints au format UUID. Le nombre de mesures d'une période est envoyé par `devices.index` (rechargement partiel avec la période en paramètres). L'historique filtré par source reste `measures.index` ([06](06-measures.md)).
+`:deviceId` et `:measureId` sont contraints au format UUID. Le nombre de mesures d'une période est envoyé par `devices.index` (rechargement partiel avec la période en paramètres) ou, depuis Activité, par `activity.index` ([20](20-activity.md#routes-et-pages)). Les mesures de capteur sont listées par `activity.index`.
 
 ## Interface
 - Textes dans `resources/lang/{fr,en}`, y compris les motifs de refus (`reason`) de la réponse de l'API et du dernier envoi.
@@ -229,7 +229,7 @@ Chaque envoi est journalisé dans les logs JSON : capteur, vivarium, nombre de m
 ### Relevés et capteurs
 - **SNS-15** Un envoi de capteur sur une minute où le type a une mesure manuelle est `ignored` : la mesure manuelle reste inchangée, la réponse est 200, et le dernier envoi est `accepted`.
 - **SNS-16** Un relevé (création, modification qui ajoute le type ou déplace le relevé, `create_reading`, `update_reading`) sur une minute où un capteur a envoyé le même type remplace la mesure du capteur sans conflit ; supprimer ou modifier un autre type de ce relevé ne touche pas les mesures de capteur de la minute. Modifier ou supprimer le « relevé » d'une minute qui n'a que des mesures de capteur répond 404 sans rien modifier. Un envoi de capteur sur la même minute et le même type, concurrent d'un relevé, ne fait jamais échouer le relevé : à la fin, la minute a la valeur manuelle.
-- **SNS-17** L'historique par défaut et `list_readings` ne contiennent aucune mesure de capteur ; la date du dernier relevé de l'accueil et de `list_vivariums` ignore les mesures de capteur.
+- **SNS-17** `list_readings` ne contient aucune mesure de capteur ; la date du dernier relevé de l'accueil et de `list_vivariums` ignore les mesures de capteur. Pour la page, voir [ACT-2 et ACT-9](20-activity.md#critères-dacceptation).
 
 ### Affichage
 - **SNS-18** Une tuile dont la dernière valeur vient d'un capteur montre la variation par rapport à la dernière mesure prise entre 48 h et 24 h plus tôt, marquée « sur 24 h » ; sans mesure dans cette fenêtre (seulement plus récentes, ou plus anciennes que 48 h), aucune variation. `get_vivarium` renvoie la même variation et la source de chaque dernière valeur.
@@ -237,9 +237,9 @@ Chaque envoi est journalisé dans les logs JSON : capteur, vivarium, nombre de m
 - **SNS-20** L'état d'une tuile et les pastilles de l'accueil tiennent compte d'une dernière valeur de capteur hors limites.
 - **SNS-28** Une tuile et les statistiques d'un graphe dont la dernière valeur vient d'un capteur reçoivent sa source et le nom du capteur, et la page rendue par le serveur montre une icône qui le nomme. Une dernière valeur manuelle n'a pas d'icône.
 
-### Historique et suppression
-- **SNS-21** L'historique filtré sur « Tous les capteurs » ou sur un capteur (désactivé compris) liste une ligne par mesure de capteur avec son nom, 50 par page, combinable avec le filtre par type ; le HTML rendu par le serveur montre la source choisie. Sans capteur, le filtre n'est pas proposé.
-- **SNS-22** Un membre supprime une mesure de capteur depuis l'historique ; les autres mesures de la même minute (autre type, autre capteur, relevé) restent. Un `:measureId` d'une mesure manuelle ou d'un autre vivarium répond 404.
+### Suppression
+- **SNS-21** *Remplacé par [ACT-17](20-activity.md#critères-dacceptation).*
+- **SNS-22** *Remplacé par [ACT-20](20-activity.md#critères-dacceptation).*
 - **SNS-23** La suppression d'une période d'un capteur, éventuellement limitée à un paramètre, supprime exactement les mesures de ce capteur entre le début et la fin inclus, et le nombre annoncé avant confirmation est celui des mesures supprimées ; les relevés et les mesures des autres capteurs de la période restent. Un début après la fin est refusé.
 - **SNS-24** Sur un vivarium archivé, la page des capteurs est consultable ; créer, renommer, réactiver, régénérer et supprimer des mesures sont refusés avec « bac archivé » ; désactiver et supprimer un capteur sans mesure sont acceptés.
 

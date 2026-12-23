@@ -5,7 +5,8 @@ import MeasureTransformer from '#transformers/measure_transformer'
 
 /**
  * A reading: its instant in UTC, which identifies it in the routes
- * ("2026-11-26T17:42:00Z"), and its measures.
+ * ("2026-11-26T17:42:00Z"), its measures
+ * and its note.
  */
 export default class ReadingTransformer extends BaseTransformer<Reading> {
   /**
@@ -24,7 +25,10 @@ export default class ReadingTransformer extends BaseTransformer<Reading> {
   toObject() {
     return {
       measuredAt: this.resource.measuredAt.toUTC().toISO({ suppressMilliseconds: true })!,
-      measures: MeasureTransformer.transform(this.resource.measures, this.targetRanges),
+      measures: this.resource.measures.map((measure) =>
+        new MeasureTransformer(measure, this.targetRanges).toObject()
+      ),
+      note: this.resource.note,
     }
   }
 

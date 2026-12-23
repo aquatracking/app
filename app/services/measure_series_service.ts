@@ -605,6 +605,17 @@ export class MeasureSeriesService {
       : null
   }
 
+  /**
+   * The shortest range of a chart that contains everything since an
+   * instant, "all" beyond the others: a whole day of a sensor
+   * (docs/features/20-activity.md).
+   */
+  shortestRangeFrom(start: DateTime, timezone: string, now: DateTime): ChartRange {
+    return CHART_RANGES.find(
+      (range) => range === 'all' || this.rangeStart(range, timezone, now) <= start
+    )!
+  }
+
   private rangeStart(range: Exclude<ChartRange, 'all'>, timezone: string, now: DateTime) {
     if (range === '24h') {
       return now.toUTC().minus({ hours: 24 }).startOf('minute')

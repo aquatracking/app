@@ -3,23 +3,23 @@ import Device from '#models/device'
 import Vivarium from '#models/vivarium'
 import type { HttpContext } from '@adonisjs/core/http'
 import VivariumPolicy from '#policies/vivarium_policy'
-import { historyQs } from '#helpers/history_qs'
+import { redirectToActivity, requestedActivity } from '#helpers/activity_context'
 import { devicePeriodValidator } from '#validators/device'
 import { DeviceMeasureService } from '#services/device_measure_service'
 
 /**
- * Deletion of the measures of the sensors (docs/features/12-sensors.md),
- * by the owner and the members, as the readings: one measure from the
- * history, or a period of one sensor from the sensors page. A measure of
- * a sensor is never edited.
+ * Deletion of the measures of the sensors (docs/features/12-sensors.md), by the
+ * owner and the members, as the readings: one measure from the activity, or a
+ * period of one sensor from there or from the sensors page. A measure of a
+ * sensor is never edited.
  */
 @inject()
 export default class DeviceMeasuresController {
   constructor(protected deviceMeasureService: DeviceMeasureService) {}
 
   /**
-   * Deletes one measure of a sensor, then goes back to the history with
-   * the same filters and page.
+   * Deletes one measure of a sensor, then goes back to the activity, with the
+   * same tab, filters and date.
    */
   async destroy({ params, bouncer, request, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
@@ -28,15 +28,13 @@ export default class DeviceMeasuresController {
     await this.deviceMeasureService.destroy(vivarium, params.measureId)
 
     session.notify('success', i18n.t('devices.measure_deleted'))
-    return response
-      .redirect()
-      .withQs(false)
-      .toRoute('measures.index', { id: vivarium.id }, { qs: historyQs(request.qs()) })
+    return redirectToActivity({ request, response }, vivarium)
   }
 
   /**
-   * Deletes the measures of a sensor over a period, optionally of one
-   * type, then goes back to the sensors page.
+   * Deletes the measures of a sensor over a period, optionally of one type,
+   * then goes back to the sensors page, or to the activity when the window was
+   * opened there.
    */
   async destroyPeriod({ params, auth, bouncer, request, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
@@ -56,6 +54,9 @@ export default class DeviceMeasuresController {
     })
 
     session.notify('success', i18n.t('devices.period_deleted', { count, name: device.name }))
+    if (requestedActivity(request)) {
+      return redirectToActivity({ request, response }, vivarium)
+    }
     return response.redirect().toRoute('devices.index', { id: vivarium.id })
   }
 }

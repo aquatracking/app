@@ -9,7 +9,8 @@ import VivariumMember from '#models/vivarium_member'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
-import { logUrl, reloadedProp, storeEntry, vivariumWithLog } from '#tests/helpers/log'
+import { activityUrl } from '#tests/helpers/activity'
+import { reloadedProp, storeEntry, vivariumWithLog } from '#tests/helpers/log'
 
 type ProductSuggestion = { name: string; dose: number | null; doseUnit: string | null }
 
@@ -18,7 +19,7 @@ type ProductSuggestion = { name: string; dose: number | null; doseUnit: string |
  */
 function formPages(vivarium: Vivarium) {
   return [
-    [logUrl(vivarium), 'log_entries/index'],
+    [activityUrl(vivarium), 'activity/index'],
     [`/vivariums/${vivarium.id}`, 'vivariums/show'],
     [`/vivariums/${vivarium.id}/charts/ph`, 'charts/show'],
   ]
@@ -28,8 +29,8 @@ function productSuggestions(client: ApiClient, user: User, vivarium: Vivarium) {
   return reloadedProp<ProductSuggestion[]>(
     client,
     user,
-    logUrl(vivarium),
-    'log_entries/index',
+    activityUrl(vivarium),
+    'activity/index',
     'productSuggestions'
   )
 }
@@ -38,8 +39,8 @@ function taskSuggestions(client: ApiClient, user: User, vivarium: Vivarium) {
   return reloadedProp<string[]>(
     client,
     user,
-    logUrl(vivarium),
-    'log_entries/index',
+    activityUrl(vivarium),
+    'activity/index',
     'taskSuggestions'
   )
 }

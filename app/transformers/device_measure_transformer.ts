@@ -4,8 +4,8 @@ import { BaseTransformer } from '@adonisjs/core/transformers'
 import { NO_TARGET_RANGE, targetStatus, type TargetRange } from '#models/tracked_measure'
 
 /**
- * A measure of a sensor in the history, one per line
- * (docs/features/12-sensors.md): its instant, its value, its type and its
+ * A measure of a sensor in the detail of its day
+ * (docs/features/20-activity.md): its instant, its value, its type and its
  * sensor. "measureType" and "device" must be preloaded.
  */
 export default class DeviceMeasureTransformer extends BaseTransformer<Measure> {

@@ -13,17 +13,17 @@ import EntryChoice from '~/components/log_entries/entry_choice.vue'
 import LogEntryForm from '~/components/log_entries/log_entry_form.vue'
 
 /**
- * The primary action of the dashboard, the charts and the log
+ * The primary action of the dashboard, the charts and the activity
  * (docs/ui.md, docs/features/13-log.md): a button, floating at the bottom
  * of the screen on mobile, that opens a window, or a panel from the
  * bottom on mobile, to create a reading or an entry of the log.
  *
- * With "readingFields" (dashboard, charts), "Add": the choice starts
- * with "Reading", on which the window opens, so that entering a reading
- * takes no more step than before. Without tracked measures, it invites
+ * With "readingFields", "Add": the choice starts with "Reading", on
+ * which the window opens, so that entering a reading takes no more step
+ * than before, unless the page gives another choice. Without tracked measures, it invites
  * to add some instead (docs/features/06-measures.md), or to ask the
- * owner, who alone changes them. Without "readingFields" (log), "New
- * entry": the categories only, opened on that of the filter.
+ * owner, who alone changes them. Without "readingFields" (page of an
+ * inhabitant), "New entry": the categories only.
  */
 const props = defineProps<{
   vivarium: Pick<Data.Vivarium.Variants['forViewer'], 'id' | 'isOwner' | 'volumeLiters'>
@@ -31,12 +31,14 @@ const props = defineProps<{
   doseUnits: string[]
   readingFields?: Data.MeasureTypeDefinition[]
   /**
-   * Category of the filter of the log, chosen when the window opens.
+   * Choice the window opens on: "reading", a category, or null for none.
+   * By default the reading, or none without "readingFields".
    */
-  initialCategory?: string | null
+  initialChoice?: string | null
   /**
-   * Filter of the log, or page of the routine (docs/features/15-routine.md),
-   * to go back to.
+   * What the server needs to go back to the page: "activity" from the
+   * activity page (docs/features/20-activity.md), or the page of the
+   * routine (docs/features/15-routine.md).
    */
   qs?: Record<string, string | number>
   productSuggestions?: Data.LogProductSuggestion[]
@@ -74,7 +76,12 @@ watch(
   open,
   (isOpen) => {
     if (isOpen) {
-      choice.value = withReading.value ? READING_CHOICE : (props.initialCategory ?? null)
+      choice.value =
+        props.initialChoice === undefined
+          ? withReading.value
+            ? READING_CHOICE
+            : null
+          : props.initialChoice
       occurredAt.value = localNow()
     }
   },
@@ -133,7 +140,6 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
         :vivarium="props.vivarium"
         :category="category"
         :dose-units="props.doseUnits"
-        :from-log="!withReading && !props.inhabitant"
         :qs="props.qs"
         :product-suggestions="props.productSuggestions"
         :task-suggestions="props.taskSuggestions"

@@ -351,7 +351,7 @@ test.group('Readings', (group) => {
     })
 
     response.assertStatus(303)
-    response.assertHeader('location', `/vivariums/${vivarium.id}/measures`)
+    response.assertHeader('location', `/vivariums/${vivarium.id}/activity`)
     assert.deepEqual(await measuresOf(vivarium), ['2027-10-31T01:30:00Z ph=7.2'])
   })
 
@@ -436,7 +436,7 @@ test.group('Readings', (group) => {
 
     response.assertHeader('location', `/vivariums/${vivarium.id}`)
     assert.deepEqual(fieldErrors(response, 'measuredAt'), [
-      'This reading already has a value of pH at this date and time. Edit the existing reading from the history.',
+      'This reading already has a value of pH at this date and time. Edit the existing reading from Activity.',
     ])
     assert.deepEqual(await measuresOf(vivarium), ['2026-01-15T18:42:00Z ph=7'])
 

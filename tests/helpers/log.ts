@@ -2,11 +2,11 @@ import { DateTime } from 'luxon'
 import type User from '#models/user'
 import LogEntry from '#models/log_entry'
 import type Vivarium from '#models/vivarium'
-import type { ApiClient, ApiResponse } from '@japa/api-client'
+import type { ApiClient } from '@japa/api-client'
 import { UserFactory } from '#database/factories/user_factory'
 import { VivariumFactory } from '#database/factories/vivarium_factory'
 import type { DoseUnit, LogCategory } from '#catalog/log_categories'
-import { renderedPage, textOf } from '#tests/helpers/responses'
+import { activityProps, activityUrl, itemsOf } from '#tests/helpers/activity'
 
 /**
  * Vivariums with a log and its entries, for the tests of the log
@@ -98,8 +98,8 @@ export function logUrl(vivarium: Vivarium) {
 }
 
 /**
- * Submits the form of a new entry, from the dashboard, or from the log
- * with "from: 'log'" in the form and its filter in the query string.
+ * Submits the form of a new entry, from the dashboard, or from the
+ * activity page with its context as "activity" in the query string.
  */
 export function postEntry(
   client: ApiClient,
@@ -112,7 +112,7 @@ export function postEntry(
     .post(logUrl(vivarium))
     .qs(qs)
     .withInertia()
-    .header('referer', form.from === 'log' ? logUrl(vivarium) : `/vivariums/${vivarium.id}`)
+    .header('referer', qs.activity ? activityUrl(vivarium) : `/vivariums/${vivarium.id}`)
     .json(form)
     .withCsrfToken()
     .loginAs(user)
@@ -120,8 +120,8 @@ export function postEntry(
 }
 
 /**
- * Submits the form of an edited entry, from the log with its filter and
- * page in the query string.
+ * Submits the form of an edited entry, from the activity page, with
+ * its context as "activity" in the query string.
  */
 export function putEntry(
   client: ApiClient,
@@ -135,7 +135,7 @@ export function putEntry(
     .put(`${logUrl(vivarium)}/${entryId}`)
     .qs(qs)
     .withInertia()
-    .header('referer', logUrl(vivarium))
+    .header('referer', activityUrl(vivarium))
     .json(form)
     .withCsrfToken()
     .loginAs(user)
@@ -153,88 +153,24 @@ export function deleteEntry(
     .delete(`${logUrl(vivarium)}/${entryId}`)
     .qs(qs)
     .withInertia()
-    .header('referer', logUrl(vivarium))
+    .header('referer', activityUrl(vivarium))
     .withCsrfToken()
     .loginAs(user)
     .redirects(0)
 }
 
 /**
- * An entry as the log page receives it.
- */
-export interface EntryProps {
-  id: string
-  category: string
-  occurredAt: string
-  localOccurredAt: string
-  volumeLiters: number | null
-  productName: string | null
-  dose: number | null
-  doseUnit: string | null
-  task: string | null
-  comment: string | null
-  waterChangePercent: number | null
-  author: { name: string | null } | null
-}
-
-export interface LogProps {
-  entries: EntryProps[]
-  pagination: { currentPage: number; lastPage: number }
-  category: string | null
-  filtered: boolean
-  logCategories: { code: string }[]
-  productSuggestions?: { name: string; dose: number | null; doseUnit: string | null }[]
-  taskSuggestions?: string[]
-}
-
-/**
- * Props of the log page of the vivarium, for the user.
- */
-export async function logProps(
-  client: ApiClient,
-  user: User,
-  vivarium: Vivarium,
-  qs: Record<string, string | number> = {}
-) {
-  const response = await client.get(logUrl(vivarium)).qs(qs).withInertia().loginAs(user)
-  response.assertStatus(200)
-  return response.inertiaProps as unknown as LogProps
-}
-
-/**
- * Entries of a page of the log of the vivarium, as the user receives
- * them.
+ * The entries of a page of the log tab of the activity of the vivarium,
+ * as the user receives them.
  */
 export async function logEntries(
   client: ApiClient,
   user: User,
   vivarium: Vivarium,
-  qs: Record<string, string | number> = {}
+  qs: Record<string, string> = {}
 ) {
-  const { entries } = await logProps(client, user, vivarium, qs)
-  return entries
-}
-
-/**
- * The log page as rendered by the server (SSR), for the user.
- */
-export function logPage(
-  client: ApiClient,
-  user: User,
-  vivarium: Vivarium,
-  qs: Record<string, string | number> = {}
-) {
-  return client.get(logUrl(vivarium)).qs(qs).loginAs(user)
-}
-
-/**
- * Text of each entry of the log as rendered by the server (SSR), from
- * the top of the page.
- */
-export function renderedEntries(response: ApiResponse) {
-  return [...renderedPage(response).matchAll(/<li[^>]*\sdata-entry[^>]*>([\s\S]*?)<\/li>/g)].map(
-    ([, entry]) => textOf(entry)
-  )
+  const { days } = await activityProps(client, user, vivarium, { tab: 'log', ...qs })
+  return itemsOf(days, 'entry')
 }
 
 /**

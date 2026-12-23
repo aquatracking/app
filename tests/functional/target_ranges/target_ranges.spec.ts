@@ -17,6 +17,7 @@ import { callTool, connectApp, listTools } from '#tests/helpers/assistants'
 import { createVivarium, sendDuringArchiving } from '#tests/helpers/vivariums'
 import { fieldErrors, renderedPage, textOf } from '#tests/helpers/responses'
 import { storeMeasures, vivariumTracking } from '#tests/helpers/measures'
+import { setRange } from '#tests/helpers/schedule'
 import { daysAgo } from '#tests/helpers/dates'
 
 /**
@@ -74,17 +75,6 @@ async function trackedMeasureOf(vivarium: Vivarium, code: string) {
 async function rangeOf(vivarium: Vivarium, code: string) {
   const trackedMeasure = await trackedMeasureOf(vivarium, code)
   return trackedMeasure.targetRange
-}
-
-async function setRange(vivarium: Vivarium, code: string, range: Partial<TargetRange>) {
-  const trackedMeasure = await trackedMeasureOf(vivarium, code)
-  const service = await app.container.make(TrackedMeasureService)
-  await service.setRangesAndSchedule(vivarium, trackedMeasure, {
-    ...trackedMeasure.schedule,
-    ...NO_TARGET_RANGE,
-    ...range,
-  })
-  return trackedMeasure
 }
 
 /**
@@ -716,63 +706,6 @@ test.group('Target ranges', (group) => {
       await vivariumWith(name, { temperature: 30, no2: 1, no3: 60, ph: 7 })
     }
     assert.equal(await countQueries(home), withTwo)
-  })
-
-  test('TGT-19 the history gives each value its status against the current range, with a constant number of queries', async ({
-    client,
-    assert,
-  }) => {
-    const { user, vivarium } = await vivariumTracking(['temperature', 'no2', 'ph', 'kh'])
-    await setRange(vivarium, 'temperature', { targetMin: 25, targetMax: 26, alertMax: 28 })
-    await setRange(vivarium, 'no2', { targetMax: 0, alertMax: 0.1 })
-    const kh = await setRange(vivarium, 'kh', { targetMin: 4, targetMax: 8 })
-    await storeMeasures(vivarium, daysAgo(2), { temperature: 29, no2: 0.05, ph: 7, kh: 2 })
-    await storeMeasures(vivarium, daysAgo(1), { temperature: 25.5 })
-    /**
-     * A type no longer tracked has no range, whatever it had.
-     */
-    const service = await app.container.make(TrackedMeasureService)
-    await service.remove(vivarium, kh)
-
-    const history = () =>
-      client.get(`/vivariums/${vivarium.id}/measures`).withInertia().loginAs(user)
-    const statuses = async () => {
-      const response = await history()
-      const { readings } = response.inertiaProps as {
-        readings: {
-          data: { measures: { measureType: { code: string }; status: string | null }[] }[]
-        }
-      }
-      return readings.data.map(({ measures }) =>
-        Object.fromEntries(measures.map(({ measureType, status }) => [measureType.code, status]))
-      )
-    }
-
-    assert.deepEqual(await statuses(), [
-      { temperature: 'on_target' },
-      { temperature: 'alert', no2: 'watch', ph: null, kh: null },
-    ])
-
-    /**
-     * As rendered by the server (SSR): a label, not only a colour.
-     */
-    const page = renderedPage(await client.get(`/vivariums/${vivarium.id}/measures`).loginAs(user))
-    assert.include(page, 'data-status="alert"')
-    assert.include(textOf(page), 'Out of limits')
-
-    /**
-     * The current range applies to past values.
-     */
-    await setRange(vivarium, 'temperature', { targetMin: 25, targetMax: 26, alertMax: 30 })
-    const [, older] = await statuses()
-    assert.equal(older.temperature, 'watch')
-
-    await history()
-    const withTwo = await countQueries(history)
-    for (const days of [3, 4, 5, 6, 7, 8]) {
-      await storeMeasures(vivarium, daysAgo(days), { temperature: 27, no2: 0.2, ph: 7 })
-    }
-    assert.equal(await countQueries(history), withTwo)
   })
 
   test('TGT-16 get_vivarium and get_series give the ranges and the status', async ({

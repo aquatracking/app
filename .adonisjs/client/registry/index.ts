@@ -302,17 +302,29 @@ const routes = {
     tokens: [[0,"vivariums"],[1,"id"],[0,"tracked-measures"],[1,"trackedMeasureId"]],
     types: placeholder as Registry['tracked_measures.destroy']['types'],
   },
+  'activity.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/vivariums/:id/activity',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"activity"]],
+    types: placeholder as Registry['activity.index']['types'],
+  },
+  'activity.readings': {
+    methods: ["GET","HEAD"],
+    pattern: '/vivariums/:id/measures',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"measures"]],
+    types: placeholder as Registry['activity.readings']['types'],
+  },
+  'activity.log': {
+    methods: ["GET","HEAD"],
+    pattern: '/vivariums/:id/log',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"log"]],
+    types: placeholder as Registry['activity.log']['types'],
+  },
   'measures.store_reading': {
     methods: ["POST"],
     pattern: '/vivariums/:id/readings',
     tokens: [[0,"vivariums"],[1,"id"],[0,"readings"]],
     types: placeholder as Registry['measures.store_reading']['types'],
-  },
-  'measures.index': {
-    methods: ["GET","HEAD"],
-    pattern: '/vivariums/:id/measures',
-    tokens: [[0,"vivariums"],[1,"id"],[0,"measures"]],
-    types: placeholder as Registry['measures.index']['types'],
   },
   'measures.edit_reading': {
     methods: ["GET","HEAD"],
@@ -331,12 +343,6 @@ const routes = {
     pattern: '/vivariums/:id/readings/:measuredAt',
     tokens: [[0,"vivariums"],[1,"id"],[0,"readings"],[1,"measuredAt"]],
     types: placeholder as Registry['measures.destroy_reading']['types'],
-  },
-  'log_entries.index': {
-    methods: ["GET","HEAD"],
-    pattern: '/vivariums/:id/log',
-    tokens: [[0,"vivariums"],[1,"id"],[0,"log"]],
-    types: placeholder as Registry['log_entries.index']['types'],
   },
   'log_entries.store': {
     methods: ["POST"],

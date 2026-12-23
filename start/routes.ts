@@ -148,14 +148,22 @@ router
           .where('trackedMeasureId', router.matchers.uuid())
 
         /**
-         * Readings and history (docs/features/06-measures.md). A reading
+         * Activity (docs/features/20-activity.md): "?tab=", the filters of
+         * the tab and "?date=". The addresses of the two pages it replaces
+         * lead to their tab.
+         */
+        router.get('/activity', [controllers.Activity, 'index'])
+        router.get('/measures', [controllers.Activity, 'readings'])
+        router.get('/log', [controllers.Activity, 'log'])
+
+        /**
+         * Readings (docs/features/06-measures.md). A reading
          * is identified by its instant in UTC ("2026-11-26T17:42:00Z"):
          * there is no route to change or delete one measure. URLs built by
          * the client encode its colons ("%3A"), which the router does
          * not decode before matching: both forms are accepted, decoded.
          */
         router.post('/readings', [controllers.Measures, 'storeReading'])
-        router.get('/measures', [controllers.Measures, 'index'])
         router
           .group(() => {
             router.get('/edit', [controllers.Measures, 'editReading'])
@@ -169,10 +177,8 @@ router
           })
 
         /**
-         * Log (docs/features/13-log.md): its page, "?category=" among
-         * the categories of the vivarium, and its entries.
+         * Entries of the log (docs/features/13-log.md).
          */
-        router.get('/log', [controllers.LogEntries, 'index'])
         router.post('/log', [controllers.LogEntries, 'store'])
         router
           .put('/log/:entryId', [controllers.LogEntries, 'update'])

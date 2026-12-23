@@ -34,7 +34,9 @@ test.group('Reading corrections', (group) => {
       .withInertia()
       .loginAs(user)
     assert.deepEqual(
-      (edit.inertiaProps as { fields: { code: string }[] }).fields.map(({ code }) => code),
+      (edit.inertiaProps as { editedFields: { code: string }[] }).editedFields.map(
+        ({ code }) => code
+      ),
       ['ph', 'no3']
     )
 
@@ -73,7 +75,7 @@ test.group('Reading corrections', (group) => {
       values: { temperature: '25', ph: '7,4', kh: '', no3: '10' },
     })
 
-    response.assertHeader('location', `/vivariums/${vivarium.id}/measures`)
+    response.assertHeader('location', `/vivariums/${vivarium.id}/activity`)
     response.assertFlashMessage('notification', { type: 'success', message: 'Reading updated.' })
     assert.deepEqual(await measuresOf(vivarium), [
       '2026-01-14T18:00:00Z ph=6.8',
@@ -173,108 +175,6 @@ test.group('Reading corrections', (group) => {
     assert.deepEqual(await measuresOf(vivarium), ['2026-01-15T18:00:00Z ph=7'])
   })
 
-  test('MEA-26 the history keeps its filter and page after an edit or a deletion', async ({
-    client,
-    assert,
-  }) => {
-    const { user, vivarium } = await vivariumTracking(['ph'])
-    await storeMeasures(vivarium, '2026-01-15T18:00:00Z', { ph: 7 })
-    await storeMeasures(vivarium, '2026-01-16T18:00:00Z', { ph: 7.2 })
-
-    const edited = await client
-      .put(`${readingUrl(vivarium, '2026-01-15T18:00:00Z')}?type=ph&page=2&other=1`)
-      .withInertia()
-      .header('referer', `/vivariums/${vivarium.id}/measures`)
-      .json({ measuredAt: '2026-01-15T18:00', values: { ph: '7.1' } })
-      .withCsrfToken()
-      .loginAs(user)
-      .redirects(0)
-    const editedInvalidPage = await client
-      .put(`${readingUrl(vivarium, '2026-01-15T18:00:00Z')}?page=abc`)
-      .withInertia()
-      .header('referer', `/vivariums/${vivarium.id}/measures`)
-      .json({ measuredAt: '2026-01-15T18:00', values: { ph: '7.1' } })
-      .withCsrfToken()
-      .loginAs(user)
-      .redirects(0)
-    const deleted = await client
-      .delete(`${readingUrl(vivarium, '2026-01-16T18:00:00Z')}?page=2&other=1`)
-      .withInertia()
-      .header('referer', `/vivariums/${vivarium.id}/measures`)
-      .withCsrfToken()
-      .loginAs(user)
-      .redirects(0)
-    await storeMeasures(vivarium, '2026-01-17T18:00:00Z', { ph: 7.3 })
-    const invalidPage = await client
-      .delete(`${readingUrl(vivarium, '2026-01-17T18:00:00Z')}?type=&page=abc`)
-      .withInertia()
-      .header('referer', `/vivariums/${vivarium.id}/measures`)
-      .withCsrfToken()
-      .loginAs(user)
-      .redirects(0)
-
-    // Only the filter and the page are carried back, cleaned
-    edited.assertHeader('location', `/vivariums/${vivarium.id}/measures?type=ph&page=2`)
-    editedInvalidPage.assertHeader('location', `/vivariums/${vivarium.id}/measures`)
-    deleted.assertHeader('location', `/vivariums/${vivarium.id}/measures?page=2`)
-    invalidPage.assertHeader('location', `/vivariums/${vivarium.id}/measures`)
-    assert.deepEqual(await measuresOf(vivarium), ['2026-01-15T18:00:00Z ph=7.1'])
-  })
-
-  test('MEA-26 a refused edit or deletion goes back to the page it came from, filter and page included', async ({
-    client,
-    assert,
-  }) => {
-    const { user, vivarium } = await vivariumTracking(['ph'])
-    await storeMeasures(vivarium, '2026-01-15T18:00:00Z', { ph: 7 })
-    await storeMeasures(vivarium, '2026-01-16T18:00:00Z', { ph: 7.2 })
-    const editPage = `${readingUrl(vivarium, '2026-01-15T18:00:00Z')}/edit?type=ph&page=2`
-    const historyPage = `/vivariums/${vivarium.id}/measures?type=ph&page=2`
-
-    /**
-     * Moved to the minute of the other reading: a conflict.
-     */
-    const conflict = await client
-      .put(`${readingUrl(vivarium, '2026-01-15T18:00:00Z')}?type=ph&page=2`)
-      .withInertia()
-      .header('referer', editPage)
-      .json({ measuredAt: '2026-01-16T18:00', values: { ph: '7.1' } })
-      .withCsrfToken()
-      .loginAs(user)
-      .redirects(0)
-    conflict.assertHeader('location', editPage)
-
-    await vivarium.merge({ archivedAt: DateTime.now() }).save()
-    const archivedEdit = await client
-      .put(`${readingUrl(vivarium, '2026-01-15T18:00:00Z')}?type=ph&page=2`)
-      .withInertia()
-      .header('referer', editPage)
-      .json({ measuredAt: '2026-01-15T18:00', values: { ph: '7.1' } })
-      .withCsrfToken()
-      .loginAs(user)
-      .redirects(0)
-    const archivedDeletion = await client
-      .delete(`${readingUrl(vivarium, '2026-01-15T18:00:00Z')}?page=2`)
-      .withInertia()
-      .header('referer', historyPage)
-      .withCsrfToken()
-      .loginAs(user)
-      .redirects(0)
-
-    archivedEdit.assertHeader('location', editPage)
-    archivedDeletion.assertHeader('location', historyPage)
-    for (const response of [archivedEdit, archivedDeletion]) {
-      response.assertFlashMessage('notification', {
-        type: 'error',
-        message: 'This tank is archived: unarchive it to change it.',
-      })
-    }
-    assert.deepEqual(await measuresOf(vivarium), [
-      '2026-01-15T18:00:00Z ph=7',
-      '2026-01-16T18:00:00Z ph=7.2',
-    ])
-  })
-
   test('MEA-27 the routes of a reading accept the instant with encoded colons, as built by the client', async ({
     client,
     assert,
@@ -315,7 +215,7 @@ test.group('Reading corrections', (group) => {
 
     const response = await deleteReading(client, user, vivarium, '2026-01-15T18:00:00Z')
 
-    response.assertHeader('location', `/vivariums/${vivarium.id}/measures`)
+    response.assertHeader('location', `/vivariums/${vivarium.id}/activity`)
     response.assertFlashMessage('notification', {
       type: 'success',
       message: 'Reading deleted (3 measures).',
@@ -338,7 +238,7 @@ test.group('Reading corrections', (group) => {
     })
 
     assert.deepEqual(fieldErrors(response, 'measuredAt'), [
-      'This reading already has a value of pH at this date and time. Edit the existing reading from the history.',
+      'This reading already has a value of pH at this date and time. Edit the existing reading from Activity.',
     ])
     assert.deepEqual(await measuresOf(vivarium), [
       '2026-01-15T18:00:00Z kh=6',

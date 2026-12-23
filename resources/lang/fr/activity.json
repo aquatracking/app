@@ -1,0 +1,79 @@
+{
+  "title": "Activité",
+  "tabs": {
+    "label": "Affichage",
+    "all": "Tout",
+    "readings": "Relevés",
+    "log": "Journal",
+    "devices": "Capteurs"
+  },
+  "chart": "Voir le graphe",
+  "filter": {
+    "label": "Paramètre ou catégorie",
+    "type": "Paramètre",
+    "device": "Capteur",
+    "types": "Paramètres",
+    "categories": "Catégories",
+    "all": "Tous les paramètres et catégories",
+    "all_types": "Tous les paramètres",
+    "all_categories": "Toutes les catégories",
+    "all_devices": "Tous les capteurs"
+  },
+  "go_to": "Aller au…",
+  "days": {
+    "today": "Aujourd'hui, {date}",
+    "yesterday": "Hier, {date}"
+  },
+  "reading": {
+    "parameters": "{count, plural, one {# paramètre} other {# paramètres}}"
+  },
+  "status": {
+    "min": {
+      "watch": "Min à surveiller",
+      "alert": "Min hors limites"
+    },
+    "max": {
+      "watch": "Max à surveiller",
+      "alert": "Max hors limites"
+    },
+    "both": {
+      "watch": "Min et max à surveiller",
+      "alert": "Min et max hors limites"
+    }
+  },
+  "device": {
+    "measures": "{count, plural, one {# mesure} other {# mesures}}",
+    "range": "{min} à {max}",
+    "average": "moy. {value}",
+    "loading": "Chargement…",
+    "failed": "Les mesures n'ont pas pu être chargées.",
+    "retry": "Réessayer",
+    "none": "Il n'y a plus de mesure ici.",
+    "chart": "Voir la courbe",
+    "delete_period": "Supprimer une période…"
+  },
+  "pagination": {
+    "label": "Autres jours",
+    "older": "Plus anciens",
+    "newer": "Plus récents"
+  },
+  "empty": {
+    "filtered": "Rien avec ce filtre",
+    "all": {
+      "title": "Aucune activité",
+      "description": "Les relevés et les entrées du journal de ce bac s'afficheront ici, jour par jour."
+    },
+    "readings": {
+      "title": "Aucun relevé",
+      "description": "Les valeurs que vous saisissez à la main s'afficheront ici."
+    },
+    "log": {
+      "title": "Aucune entrée",
+      "description": "Notez ici les changements d'eau, ajouts de produit, entretiens et tailles, pour retrouver ce qui a été fait et quand."
+    },
+    "devices": {
+      "title": "Aucune mesure de capteur",
+      "description": "Les mesures envoyées par les capteurs de ce bac s'afficheront ici, résumées par jour."
+    }
+  }
+}

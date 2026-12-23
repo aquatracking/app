@@ -132,7 +132,7 @@ test.group('Assistants: tools', (group) => {
     assert.deepEqual(await measuresOf(vivarium), ['2026-01-15T17:00:00Z ph=7'])
   })
 
-  test('MCP-17 the read tools return the values of the dashboard, the history and the chart', async ({
+  test('MCP-17 the read tools return the values of the dashboard, the activity and the chart', async ({
     client,
     assert,
   }) => {
@@ -439,7 +439,7 @@ test.group('Assistants: tools', (group) => {
       ],
       [
         { measuredAt: '2026-01-15T18:00', values: { temperature: 25, ph: 7.1 } },
-        "Ce relevé a déjà une valeur de pH à cette date et heure. Modifiez le relevé existant depuis l'historique.",
+        'Ce relevé a déjà une valeur de pH à cette date et heure. Modifiez le relevé existant depuis Activité.',
       ],
       [
         { measuredAt: '2026-01-15T18:00+01:00', values: { temperature: 25 } },

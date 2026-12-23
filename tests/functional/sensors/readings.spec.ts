@@ -58,7 +58,7 @@ test.group('Readings and sensors', (group) => {
       measuredAt: LOCAL,
       values: { ph: '7', temperature: '24' },
     })
-    added.assertHeader('location', `/vivariums/${vivarium.id}/measures`)
+    added.assertHeader('location', `/vivariums/${vivarium.id}/activity`)
     assert.deepEqual(await sourcedMeasuresOf(vivarium), [
       `${MINUTE} ph=7 manual`,
       `${MINUTE} temperature=24 manual`,
@@ -70,7 +70,7 @@ test.group('Readings and sensors', (group) => {
       measuredAt: '2026-01-15T19:00',
       values: { ph: '7', temperature: null },
     })
-    moved.assertHeader('location', `/vivariums/${vivarium.id}/measures`)
+    moved.assertHeader('location', `/vivariums/${vivarium.id}/activity`)
     assert.deepEqual(await sourcedMeasuresOf(vivarium), [
       `${LATER} ph=7 manual`,
       `${LATER} temperature=26 Thermometer`,
@@ -154,7 +154,7 @@ test.group('Readings and sensors', (group) => {
     ])
   })
 
-  test('SNS-17 the history, list_readings and the last reading ignore the measures of the sensors', async ({
+  test('SNS-17 list_readings and the last reading ignore the measures of the sensors', async ({
     client,
     assert,
   }) => {
@@ -162,17 +162,6 @@ test.group('Readings and sensors', (group) => {
     const { device } = await createDevice(vivarium)
     await storeMeasures(vivarium, MINUTE, { temperature: 24 })
     await storeDeviceMeasures(device, LATER, { temperature: 25 })
-
-    const history = await client
-      .get(`/vivariums/${vivarium.id}/measures`)
-      .withInertia()
-      .loginAs(user)
-    const readings = (history.inertiaProps.readings as { data: { measuredAt: string }[] }).data
-    assert.deepEqual(
-      readings.map(({ measuredAt }) => measuredAt),
-      [MINUTE]
-    )
-    assert.isNull(history.inertiaProps.deviceMeasures)
 
     const home = await client.get('/').withInertia().loginAs(user)
     const [card] = home.inertiaProps.vivariums as { lastMeasuredAt: string | null }[]

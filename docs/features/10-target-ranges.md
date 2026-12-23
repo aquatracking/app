@@ -74,10 +74,10 @@ Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire q
 - Le nombre de requêtes de l'accueil est constant, quel que soit le nombre de vivariums et de mesures suivies : une seule requête lit la dernière valeur de chaque mesure suivie des vivariums affichés.
 - Les vivariums archivés n'ont pas de pastille.
 
-### Historique ([06](06-measures.md))
-- Une valeur **à surveiller** ou **hors limites** prend la couleur de son état, avec son icône et un texte pour les lecteurs d'écran (« à surveiller : 7,2 »). Une valeur dans la cible ou sans état reste neutre : l'historique ne se colore que là où il faut regarder.
+### Activité ([20](20-activity.md))
+- Une valeur **à surveiller** ou **hors limites** prend la couleur de son état, avec son icône et un texte pour les lecteurs d'écran (« à surveiller : 7,2 »). Une valeur dans la cible ou sans état reste neutre : Activité ne se colore que là où il faut regarder.
 - L'état est calculé avec la plage **actuelle** de la mesure suivie, appliquée à des mesures passées, comme la bande du graphe : modifier la plage change la couleur des anciennes valeurs. Une valeur d'un type qui n'est plus suivi n'a pas d'état.
-- Le nombre de requêtes de l'historique ne dépend pas du nombre de valeurs affichées : les plages du vivarium sont lues une fois.
+- Les lignes de capteur suivent la même règle ([20](20-activity.md#mesures-de-capteur)). Le nombre de requêtes d'Activité ne dépend pas du nombre de valeurs affichées : les plages du vivarium sont lues une fois.
 
 ### Assistants ([08](08-mcp.md))
 - `get_vivarium` renvoie, pour chaque mesure suivie, ses quatre bornes (`null` si absente) et son état (`on_target`, `watch`, `alert` ou `null`).
@@ -128,7 +128,7 @@ Pages modifiées : `tracked_measures/index` (résumé, dialogue, confirmation du
 - **TGT-13** Le tableau de bord, rendu par le serveur (SSR), donne à chaque tuile l'état de sa mesure suivie, et aucun à une tuile sans borne ; le nombre de requêtes reste le même avec 2 et 15 mesures suivies.
 - **TGT-14** Le graphe d'un type suivi reçoit les quatre bornes de la mesure suivie ; celui d'un type qui n'est plus suivi n'en reçoit aucune.
 - **TGT-15** L'accueil, rendu par le serveur (SSR), donne à chaque vivarium le nombre de mesures suivies « hors limites » et « à surveiller » ; un vivarium dont tout est dans la cible ou sans état a zéro pour les deux. Le nombre de requêtes de l'accueil est le même avec 1 et 10 vivariums.
-- **TGT-19** L'historique, rendu par le serveur (SSR), donne à chaque valeur son état selon la plage actuelle (`alert`, `watch`, `on_target`), et aucun à une valeur d'un type sans borne ou qui n'est plus suivi ; après modification de la plage, l'état des anciennes valeurs suit la nouvelle plage.
+- **TGT-19** *Remplacé par [ACT-13](20-activity.md#critères-dacceptation).* L'historique, rendu par le serveur (SSR), donne à chaque valeur son état selon la plage actuelle (`alert`, `watch`, `on_target`), et aucun à une valeur d'un type sans borne ou qui n'est plus suivi ; après modification de la plage, l'état des anciennes valeurs suit la nouvelle plage.
 - **TGT-20** La page du graphe d'un type suivi, rendue par le serveur (SSR), affiche l'état de la dernière valeur à côté du titre, y compris sur une période qui ne la contient pas ; elle n'en affiche aucun pour un type sans borne ou qui n'est plus suivi.
 
 ### Assistants

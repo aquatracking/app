@@ -5,8 +5,8 @@ import { NO_TARGET_RANGE, targetStatus, type TargetRange } from '#models/tracked
 /**
  * A measure of a reading, its value as a number: shown without forced
  * trailing zeros. "measureType" must be preloaded. Its type is picked
- * here rather than by MeasureTypeTransformer: a reading would nest it at
- * a depth that transformers do not resolve by default.
+ * here rather than by MeasureTypeTransformer: a reading is nested in a day
+ * at a depth that transformers do not resolve by default.
  */
 export default class MeasureTransformer extends BaseTransformer<Measure> {
   /**

@@ -23,7 +23,7 @@
   "E_INVALID_IMAGE": "This image cannot be read. Try a JPEG, PNG or WebP file.",
   "E_TRACKED_MEASURE_ALREADY_EXISTS": "This parameter is already tracked on this tank.",
   "E_INVALID_TRACKED_MEASURE_ORDER": "The list changed in the meantime: reload the page and try again.",
-  "E_READING_CONFLICT": "This reading already has a value of {types} at this date and time. Edit the existing reading from the history.",
+  "E_READING_CONFLICT": "This reading already has a value of {types} at this date and time. Edit the existing reading from Activity.",
   "E_VIVARIUM_OWNER_ONLY": "Reserved to the owner of the tank.",
   "E_VIVARIUM_OWNER_CANNOT_LEAVE": "You own this tank: you cannot leave it. Archive it if it is no longer in service.",
   "E_VIVARIUM_MEMBER_ALREADY_EXISTS": "This person is already a member of this tank.",
@@ -48,5 +48,6 @@
   "E_INHABITANT_DESIGNATED": "A task or a planned entry is about this inhabitant.",
   "E_INHABITANT_NOT_ARRIVED_PLAN": "This inhabitant has not arrived yet: only its arrival or its birth can be planned",
   "E_INHABITANT_NOT_ARRIVED": "This inhabitant has not arrived yet: record its arrival or its birth",
-  "E_PLANNED_INHABITANT_FIXED": "This inhabitant has not arrived yet: its planned arrival keeps its category and its inhabitant"
+  "E_PLANNED_INHABITANT_FIXED": "This inhabitant has not arrived yet: its planned arrival keeps its category and its inhabitant",
+  "E_READING_NOTE_TOO_LONG": "The note of the merged reading is longer than {max, number} characters. Shorten it."
 }

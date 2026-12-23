@@ -18,13 +18,13 @@ function everyRoute(client: ApiClient, user: User, vivarium: Vivarium, measuredA
   const send = (request: ReturnType<ApiClient['get']>) =>
     request
       .withInertia()
-      .header('referer', `/vivariums/${vivarium.id}/measures`)
+      .header('referer', `/vivariums/${vivarium.id}/activity`)
       .withCsrfToken()
       .loginAs(user)
       .redirects(0)
   return {
     storeReading: () => send(client.post(`/vivariums/${vivarium.id}/readings`).json(FORM)),
-    index: () => send(client.get(`/vivariums/${vivarium.id}/measures`)),
+    index: () => send(client.get(`/vivariums/${vivarium.id}/activity`)),
     editReading: () => send(client.get(`${readingUrl(vivarium, measuredAt)}/edit`)),
     updateReading: () => send(client.put(readingUrl(vivarium, measuredAt)).json(FORM)),
     destroyReading: () => send(client.delete(readingUrl(vivarium, measuredAt))),
@@ -51,7 +51,7 @@ test.group('Readings access', (group) => {
       'destroyReading',
     ] as const) {
       const response = await routes[action]()
-      response.assertHeader('location', `/vivariums/${vivarium.id}/measures`)
+      response.assertHeader('location', `/vivariums/${vivarium.id}/activity`)
       response.assertFlashMessage('notification', {
         type: 'error',
         message: 'This tank is archived: unarchive it to change it.',
@@ -60,10 +60,10 @@ test.group('Readings access', (group) => {
     assert.deepEqual(await measuresOf(vivarium), [`${READING} ph=7`])
 
     /**
-     * The history stays readable, the dashboard has no reading field.
+     * The activity stays readable, the dashboard has no reading field.
      */
-    const history = await routes.index()
-    history.assertStatus(200)
+    const activity = await routes.index()
+    activity.assertStatus(200)
     const dashboard = await client.get(`/vivariums/${vivarium.id}`).withInertia().loginAs(user)
     assert.deepEqual((dashboard.inertiaProps as { readingFields: unknown[] }).readingFields, [])
   })

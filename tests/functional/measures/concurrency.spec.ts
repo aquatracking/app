@@ -72,7 +72,7 @@ test.group('Readings on several connections', (group) => {
       [
         [],
         [
-          'This reading already has a value of pH and Carbonate hardness (KH) at this date and time. Edit the existing reading from the history.',
+          'This reading already has a value of pH and Carbonate hardness (KH) at this date and time. Edit the existing reading from Activity.',
         ],
       ]
     )

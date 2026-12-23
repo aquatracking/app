@@ -75,8 +75,9 @@ app/
     vivariums_controller.ts
     vivarium_images_controller.ts
     tracked_measures_controller.ts
-    measures_controller.ts       # relevé, historique, correction
-    log_entries_controller.ts    # journal : page, création, modification, suppression
+    measures_controller.ts       # relevé, correction
+    log_entries_controller.ts    # journal : création, modification, suppression
+    activity_controller.ts       # page Activité (relevés, journal, capteurs) et redirections de /measures et /log
     charts_controller.ts
     oauth/…                      # metadata, authorizations, tokens
     connected_apps_controller.ts # révocation depuis le profil
@@ -84,8 +85,10 @@ app/
   exceptions/                    # handler.ts, NotifiedException et une classe par erreur métier (code E_…)
   helpers/instants.ts            # instants et points de séries envoyés aux pages (ISO, UTC), partagés par les transformers
   helpers/app_version.ts         # version de package.json (serveur MCP, cache du service worker)
-  helpers/log_qs.ts              # filtre et page du journal dans la query string
-  helpers/log_form_props.ts      # props du formulaire d'entrée, partagées par le journal, le tableau de bord et les graphes
+  helpers/activity_context.ts    # onglet, filtre et date d'Activité dans la query string, et le paramètre de retour `activity`
+  helpers/activity_page.ts       # rendu de la page Activité, partagé avec les redirections
+  helpers/page_qs.ts             # page d'une liste dans la query string
+  helpers/log_form_props.ts      # props du formulaire d'entrée, partagées par Activité, le tableau de bord et les graphes
   helpers/routine_labels.ts      # titre d'un modèle et récapitulatif d'une récurrence dans la langue de l'utilisateur
   helpers/routine_return.ts      # page où revenir après « Prévoir » ou « Fait » (page À faire, accueil, agenda global)
   helpers/completion.ts          # présélection du champ « Réalise », calculée par la page pendant la saisie : seul helper importé par les pages (option `allowed` de la règle ESLint)
@@ -95,7 +98,7 @@ app/
   mails/                         # invitation_notification, password_reset_notification
   mcp/                           # construction du serveur MCP et un fichier par outil (tools/)
   models/                        # user, invitation, password_reset_token, vivarium, measure_type, tracked_measure, measure,
-                                 # connected_app, oauth_authorization_code, device, log_entry, recurring_task, planned_entry
+                                 # connected_app, oauth_authorization_code, device, log_entry, reading_note, recurring_task, planned_entry
     mixins/                      # with_uuid_v7, with_one_time_token
   policies/                      # vivarium_policy, user_policy, invitation_policy
   transformers/                  # une classe par forme de données exposée
@@ -105,7 +108,7 @@ app/
                                  # setup, login, registration, invitation, password_reset, profile,
                                  # user_administration, vivarium, vivarium_image, tracked_measure,
                                  # reading, measure_series, measure_type_catalog, oauth, client_metadata, connected_app,
-                                 # device, device_measure, log_entry, routine, agenda
+                                 # device, device_measure, log_entry, routine, agenda, activity
   middleware/                    # dont setup, admin, last_seen, delete_uploaded_files
 inertia/
   pages/                         # un dossier par ressource, miroir des contrôleurs

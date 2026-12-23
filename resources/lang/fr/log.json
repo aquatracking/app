@@ -1,6 +1,4 @@
 {
-  "title": "Journal",
-  "description": "Ce qui a été fait au bac, en dehors des mesures.",
   "new": "Nouvelle entrée",
   "add": "Ajouter",
   "reading": "Relevé",
@@ -25,14 +23,8 @@
     "pump": "{count, plural, one {pression} other {pressions}}"
   },
   "filter": {
-    "label": "Catégorie",
-    "all": "Toutes les catégories"
+    "label": "Catégorie"
   },
-  "empty": {
-    "title": "Le journal est vide",
-    "description": "Notez ici les changements d'eau, ajouts de produit, entretiens et tailles, pour retrouver ce qui a été fait et quand."
-  },
-  "empty_filtered": "Aucune entrée de cette catégorie",
   "volume": "{volume} L",
   "percent": "{percent} %",
   "percent_below_one": "< 1 %",

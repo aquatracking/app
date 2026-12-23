@@ -62,6 +62,15 @@ export function textOf(html: string): string {
 }
 
 /**
+ * Texts of the buttons of a page as rendered by the server (SSR).
+ */
+export function renderedButtons(response: ApiResponse): string[] {
+  return [...renderedPage(response).matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map(
+    ([, button]) => textOf(button)
+  )
+}
+
+/**
  * Values of the options marked `selected` in a select of the page as
  * rendered by the server (SSR): what the browser shows before the
  * scripts run.

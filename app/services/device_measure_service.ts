@@ -27,11 +27,6 @@ export type DeviceMeasureResult =
   | { type: string; status: 'rejected'; reason: DeviceRejectionReason }
 
 /**
- * Measures of the sensors per page of the history.
- */
-const DEVICE_MEASURES_PER_PAGE = 50
-
-/**
  * Measures sent by the sensors, callable outside HTTP
  * (docs/features/12-sensors.md, ADR 0010). The caller authenticates the
  * sensor, or authorizes the user with VivariumPolicy. A change that
@@ -151,30 +146,6 @@ export class DeviceMeasureService {
    */
   async refuseInvalidBody(device: Device) {
     await device.recordSend('rejected', [{ reason: 'invalid_body' }])
-  }
-
-  /**
-   * A page of the measures of the sensors of the vivarium, or of one of
-   * them, one per line, from the most recent, optionally of one type.
-   */
-  async history(
-    vivarium: Vivarium,
-    options: { page: number; deviceId: string | null; code?: string | null; none?: boolean }
-  ) {
-    const type = options.code ? await MeasureType.findBy('code', options.code) : null
-    return Measure.query()
-      .where('vivarium_id', vivarium.id)
-      .where('source', 'device')
-      .if(options.none, (query) => query.whereRaw('false'))
-      .if(options.deviceId, (query) => query.where('device_id', options.deviceId!))
-      .if(options.code, (query) =>
-        type ? query.where('measure_type_id', type.id) : query.whereRaw('false')
-      )
-      .preload('measureType')
-      .preload('device')
-      .orderBy('measured_at', 'desc')
-      .orderBy('measure_type_id', 'asc')
-      .paginate(options.page, DEVICE_MEASURES_PER_PAGE)
   }
 
   /**

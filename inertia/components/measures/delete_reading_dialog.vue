@@ -15,12 +15,12 @@ import {
 } from '~/components/ui/alert-dialog'
 
 /**
- * Deletion of a whole reading, confirmed with its number of measures.
- * Opened from the menu of the reading.
+ * Deletion of a whole reading, confirmed with its number of measures
+ * and its note. Opened from the menu of the reading.
  */
 const props = defineProps<{
   vivarium: Pick<Data.Vivarium, 'id'>
-  reading: Pick<Data.Reading, 'measuredAt' | 'measures'>
+  reading: Pick<Data.Reading, 'measuredAt' | 'measures' | 'note'>
   qs?: Record<string, string | number>
 }>()
 const open = defineModel<boolean>('open', { default: false })
@@ -46,7 +46,10 @@ const { formatDateTime } = useDates()
             t('measures.reading.delete_title', { date: formatDateTime(props.reading.measuredAt) })
           }}</AlertDialogTitle>
           <AlertDialogDescription>{{
-            t('measures.reading.delete_description', { count: props.reading.measures.length })
+            t('measures.reading.delete_description', {
+              count: props.reading.measures.length,
+              note: props.reading.note ? 'yes' : 'no',
+            })
           }}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

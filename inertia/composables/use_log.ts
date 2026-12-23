@@ -91,8 +91,8 @@ export function parseVolume(text: string) {
 }
 
 /**
- * Labels and formatting of the entries of the log, in the language and
- * time zone of the user (docs/features/13-log.md).
+ * Labels and formatting of the entries of the log, in the language of the
+ * user (docs/features/13-log.md).
  */
 export function useLog() {
   const page = usePage()
@@ -193,28 +193,6 @@ export function useLog() {
     return parts.length > 0 ? parts.join(' · ') : null
   }
 
-  /**
-   * The local day of an instant, as the header of a day of the log:
-   * "Jeudi 3 décembre 2026".
-   */
-  function dayLabel(iso: string) {
-    const label = new Intl.DateTimeFormat(page.props.locale, {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      timeZone: page.props.timezone,
-    }).format(new Date(iso))
-    return label.charAt(0).toLocaleUpperCase(page.props.locale) + label.slice(1)
-  }
-
-  function timeLabel(iso: string) {
-    return new Intl.DateTimeFormat(page.props.locale, {
-      timeStyle: 'short',
-      timeZone: page.props.timezone,
-    }).format(new Date(iso))
-  }
-
   return {
     categoryLabel,
     formatQuantity,
@@ -224,7 +202,5 @@ export function useLog() {
     entryDetails,
     waterChangePercent,
     percentLabel,
-    dayLabel,
-    timeLabel,
   }
 }

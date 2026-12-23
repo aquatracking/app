@@ -1,6 +1,6 @@
 # 13 — Journal
 
-> La [refonte de l'interface](19-interface-redesign.md) change la fenêtre « Ajouter » et la page Journal, réunie à l'historique dans « [Activité](20-activity.md) ». Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La page Journal est réunie à l'historique dans « [Activité](20-activity.md) ». La [refonte de l'interface](19-interface-redesign.md) change encore la fenêtre « Ajouter » : cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
 
 ## Objectif
 Noter ce qui a été fait à un bac en dehors des mesures (changement d'eau, compensation d'évaporation, ajout de produit, entretien, taille, note), pour retrouver quand et comment, et préparer ce qui s'appuiera dessus : repères sur les graphes, population, matériel, routine ([vision](../vision.md#vie-du-bac)).
@@ -10,7 +10,7 @@ Noter ce qui a été fait à un bac en dehors des mesures (changement d'eau, com
 - En tant qu'utilisateur, je veux noter un ajout de produit avec sa dose, sans ressaisir à chaque fois le nom exact et l'unité.
 - En tant qu'utilisateur, je veux noter que j'ai complété le niveau d'eau après évaporation, sans forcément mesurer combien.
 - En tant qu'utilisateur, je veux noter un entretien en reprenant le nom d'une tâche déjà saisie, une taille ou une simple remarque sur mon bac.
-- En tant qu'utilisateur, je veux relire le journal de mon bac, jour par jour, et le filtrer par catégorie (« quand ai-je changé l'eau pour la dernière fois ? »).
+- En tant qu'utilisateur, je veux relire le journal de mon bac, jour par jour, dans Activité, et le filtrer par catégorie (« quand ai-je changé l'eau pour la dernière fois ? »).
 - En tant que membre d'un bac partagé, je veux tenir le journal comme le propriétaire, et voir qui a fait quoi.
 - En tant qu'utilisateur, je veux qu'un assistant puisse lire et tenir le journal de mon bac.
 
@@ -85,29 +85,24 @@ Liste fixe, définie dans le code (`app/catalog/log_categories.ts`) ; libellés 
 - Toute route passe par `VivariumPolicy` : 404 pour un utilisateur qui n'est ni propriétaire ni membre.
 - **Vivarium archivé** : journal consultable, création, modification et suppression refusées avec la notification « bac archivé ». Une requête envoyée pendant l'archivage est refusée de même : sa transaction verrouille le bac en lecture et revérifie qu'il n'est pas archivé, comme un relevé ([06](06-measures.md#vivarium-archivé)).
 
-### Page « Journal » (`/vivariums/:id/log`)
-- Section « Journal » de la barre latérale, entre Historique et Paramètres suivis, visible du propriétaire et des membres, et sur un vivarium archivé ([ui.md](../ui.md)). Page de données ; fil d'Ariane `Bac › Journal`.
-- En-tête : titre « Journal », action principale « Nouvelle entrée » (bouton flottant sur mobile), masquée sur un vivarium archivé.
-- **Filtre par catégorie** (`?category=water_change`) : « Toutes les catégories » ou une catégorie valable pour ce type de vivarium. Une catégorie inconnue, ou non valable pour ce vivarium (`water_change` ou `top_off` sur un terrarium), renvoie une liste vide, avec le message « Aucune entrée de cette catégorie ». Le filtre est rendu par le serveur avec la catégorie de l'URL si elle est valable, « Toutes les catégories » sinon.
-- Entrées de la plus récente à la plus ancienne, **regroupées par jour local** (fuseau de celui qui regarde), un en-tête par jour (« Jeudi 3 décembre 2026 »). Dans un jour, par instant décroissant, puis par identifiant décroissant (UUIDv7 : la dernière créée d'abord).
-- **Pagination par jours** : 20 jours ayant au moins une entrée par page. Un jour n'est jamais coupé entre deux pages. Filtré, ce sont 20 jours ayant une entrée de cette catégorie. Une page au-delà de la dernière redirige vers la dernière page, avec le même filtre.
+### Le journal dans Activité ([20](20-activity.md))
+- Le journal n'a plus de page : ses entrées sont dans « Activité », onglets « Tout » et « Journal », avec le filtre par catégorie, les jours locaux et la pagination par jours ([20](20-activity.md#filtres)). L'ancienne adresse `/vivariums/:id/log` redirige vers l'onglet « Journal » ([20](20-activity.md#anciennes-adresses)).
 - Chaque entrée affiche : icône et libellé de sa catégorie, heure, champs propres (« 20 L · 33 % » ; « 1,5 L » pour une compensation ; « Easy-Life Profito · 5 mL » ; « Rinçage du préfiltre »), commentaire, auteur selon la règle ci-dessus, et un menu `⋯` avec « Modifier » et « Supprimer » (masqué sur un vivarium archivé).
-- Sans entrée : un état vide qui explique le journal, avec « Nouvelle entrée » (sauf archivé). Filtré sans résultat : « Aucune entrée de cette catégorie ».
 - La page reçoit du serveur les catégories valables pour le vivarium et les unités de dose : le formulaire et le filtre n'en proposent pas d'autres.
 
 ### Fenêtre « Ajouter »
-- Le tableau de bord et la page d'un graphe ont pour action principale « **Ajouter** » (en : « Add »), qui remplace « Nouveau relevé » ([06](06-measures.md)) : bouton principal de l'en-tête sur desktop, bouton flottant sur mobile, masquée sur un vivarium archivé. Elle ouvre une fenêtre titrée « Ajouter » sur desktop, un panneau qui monte du bas de l'écran sur mobile (`ResponsiveDialog`).
-- En haut de la fenêtre, un choix : « **Relevé** », puis les catégories du journal valables pour ce type de vivarium, que les deux pages reçoivent du serveur avec les unités de dose. « Relevé » affiche le formulaire de relevé, inchangé, et crée des mesures ; une catégorie affiche ses champs, la date et l'heure et le commentaire, et crée une entrée du journal. La saisie est commune, pas les données : un relevé n'est pas une entrée ([ADR 0012](../adr/0012-journal-distinct-des-mesures.md)).
+- Le tableau de bord, la page d'un graphe et Activité ([20](20-activity.md#ajouter)) ont pour action principale « **Ajouter** » (en : « Add »), qui remplace « Nouveau relevé » ([06](06-measures.md)) : bouton principal de l'en-tête sur desktop, bouton flottant sur mobile, masquée sur un vivarium archivé. Elle ouvre une fenêtre titrée « Ajouter » sur desktop, un panneau qui monte du bas de l'écran sur mobile (`ResponsiveDialog`).
+- En haut de la fenêtre, un choix : « **Relevé** », puis les catégories du journal valables pour ce type de vivarium, que les pages reçoivent du serveur avec les unités de dose. « Relevé » affiche le formulaire de relevé, inchangé, et crée des mesures ; une catégorie affiche ses champs, la date et l'heure et le commentaire, et crée une entrée du journal. La saisie est commune, pas les données : un relevé n'est pas une entrée ([ADR 0012](../adr/0012-journal-distinct-des-mesures.md)).
 - La fenêtre s'ouvre sur « **Relevé** », pour que saisir un relevé ne demande aucun geste de plus qu'avant. Sur un vivarium qui ne suit aucun type, « Relevé » affiche l'invitation à ajouter des mesures suivies ([06](06-measures.md)) ; les catégories restent accessibles.
 - Changer de choix garde la date et l'heure saisies ; les autres champs et les erreurs affichées repartent de zéro.
-- **Sur la page Journal**, l'action principale est « **Nouvelle entrée** » (en : « New entry ») : la même fenêtre, titrée « Nouvelle entrée », **sans « Relevé »**, puisqu'on y est dans le journal. Elle s'ouvre sur la catégorie du filtre ; sans filtre, sur aucune, et le formulaire attend le choix.
+- **Sur Activité**, la fenêtre s'ouvre sur « Relevé », ou sur la catégorie du filtre, ou sans choix dans l'onglet Journal sans filtre ([20](20-activity.md#ajouter)).
 - La fenêtre ne sert qu'à créer. « Modifier le relevé » ouvre le formulaire de relevé sans ce choix, et « Modifier » une entrée ne propose que les catégories : un relevé ne se convertit pas en entrée, ni l'inverse.
 
 ### Créer une entrée
-- Par « Nouvelle entrée » sur la page Journal, ou par « Ajouter » sur le tableau de bord et les graphes, en choisissant une catégorie.
+- Par « Ajouter » sur le tableau de bord, les graphes et Activité, en choisissant une catégorie.
 - Après enregistrement, notification « Entrée ajoutée au journal » et :
   - depuis le tableau de bord ou un graphe : retour au **tableau de bord**, comme un relevé ([06](06-measures.md)) ;
-  - depuis la page Journal (le formulaire l'indique par un champ `from=log`) : retour au journal, **page 1**, avec le filtre si la catégorie créée est celle du filtre, sans filtre sinon ;
+  - depuis Activité : retour sur Activité, au début de la liste, avec l'onglet et le filtre s'ils laissent voir l'entrée créée ([20](20-activity.md#ajouter)) ;
   - depuis la page « À faire » d'un vivarium (`from=todo`) ou l'agenda global (`from=agenda`) : retour sur cette page ([15](15-routine.md#ajouts-à-la-feature-13)).
 - Deux envois du même formulaire créent deux entrées (pas d'unicité) : le bouton est désactivé pendant l'envoi.
 
@@ -116,19 +111,19 @@ Liste fixe, définie dans le code (`app/catalog/log_categories.ts`) ; libellés 
 - **La catégorie se change**, entre les catégories de cette spec : le formulaire affiche les champs de la nouvelle, et les colonnes que la nouvelle catégorie n'a pas sont vidées à l'enregistrement. Une colonne commune aux deux, le volume entre un changement d'eau et une compensation d'évaporation, garde la valeur envoyée. Ce qui a été saisi dans la fenêtre est gardé quand on change de catégorie, puis qu'on y revient : seules les erreurs affichées repartent de zéro. Toutes les règles de la nouvelle catégorie s'appliquent. Les features suivantes pourront interdire ce changement pour leurs catégories (une entrée qui désigne un habitant).
 - L'auteur est conservé.
 - Une entrée qui n'existe plus au moment d'enregistrer (supprimée entre-temps) répond 404.
-- Après enregistrement, retour au journal avec le même filtre et la même page.
+- Après enregistrement, retour sur Activité avec le même onglet, le même filtre et la même date ([20](20-activity.md#ajouter)).
 
 ### Supprimer une entrée
 - « Supprimer » dans le menu de l'entrée, confirmé par un `AlertDialog` qui rappelle la catégorie et la date. Suppression physique.
 - Une entrée déjà supprimée répond 404.
-- Retour au journal avec le même filtre et la même page (la dernière page, si celle-ci n'existe plus).
+- Retour sur Activité avec le même onglet, le même filtre et la même date ([20](20-activity.md#ajouter)).
 
 ### Assistants ([08](08-mcp.md))
 Mêmes validators, policy et services que l'interface. Instants renvoyés en ISO 8601 UTC et en heure locale ; dates saisies en heure **locale sans décalage**, comme `create_reading`. Un assistant ne supprime aucune entrée.
 
 | Outil | Droit | Arguments | Résultat |
 |---|---|---|---|
-| `list_log_entries` | `read` | `vivariumId`, `category` (facultatif), `from` et `to` (facultatifs, dates locales `YYYY-MM-DD` incluses), `page` (facultatif, défaut 1) | Les entrées, de la plus récente à la plus ancienne, 20 jours par page comme la page Journal : identifiant, catégorie (code et libellé), instant, champs propres, pourcentage du changement d'eau s'il se calcule, commentaire, nom de l'auteur ; nombre de pages |
+| `list_log_entries` | `read` | `vivariumId`, `category` (facultatif), `from` et `to` (facultatifs, dates locales `YYYY-MM-DD` incluses), `page` (facultatif, défaut 1) | Les entrées, de la plus récente à la plus ancienne, 20 jours par page : identifiant, catégorie (code et libellé), instant, champs propres, pourcentage du changement d'eau s'il se calcule, commentaire, nom de l'auteur ; nombre de pages |
 | `create_log_entry` | `write` | `vivariumId`, `category`, `occurredAt` (facultatif, défaut maintenant), `volumeLiters`, `productName`, `dose`, `doseUnit`, `task`, `comment` selon la catégorie | L'entrée créée |
 | `update_log_entry` | `write` | `vivariumId`, `entryId`, au moins un de `occurredAt`, `volumeLiters`, `productName`, `dose` avec `doseUnit`, `task`, `comment` (`null` pour l'effacer) | L'entrée modifiée |
 | `list_log_suggestions` | `read` | `vivariumId` | Les produits et les tâches déjà saisis, comme les suggestions du formulaire : pour chaque produit son nom, et la dose et l'unité que le formulaire préremplirait sur ce vivarium ; pour chaque tâche son nom |
@@ -170,19 +165,18 @@ Mêmes validators, policy et services que l'interface. Instants renvoyés en ISO
 ## Routes et pages
 | Méthode | Route | Action | Page |
 |---|---|---|---|
-| GET | `/vivariums/:id/log` | `log_entries.index` | `log_entries/index` |
-| POST | `/vivariums/:id/log` | `log_entries.store` | — (fenêtre sur `log_entries/index`, `vivariums/show` et `charts/show`) |
+| POST | `/vivariums/:id/log` | `log_entries.store` | — (fenêtre sur `activity/index`, `vivariums/show` et `charts/show`) |
 | PUT | `/vivariums/:id/log/:entryId` | `log_entries.update` | — |
 | DELETE | `/vivariums/:id/log/:entryId` | `log_entries.destroy` | — |
 
-`:entryId` est contraint au format UUID ; une entrée qui n'appartient pas au vivarium de l'URL répond 404.
+`:entryId` est contraint au format UUID ; une entrée qui n'appartient pas au vivarium de l'URL répond 404. `GET /vivariums/:id/log` redirige vers Activité ([20](20-activity.md#routes-et-pages)).
 
-Les trois pages reçoivent les catégories valables pour le vivarium et les unités de dose. Les suggestions de produits et celles de tâches sont deux props facultatives, absentes du premier rendu et chargées chacune par rechargement partiel. Sur `vivariums/show` et `charts/show`, les props coûteuses (tuiles, série) sont évaluées à la demande : présentes au premier rendu, elles ne sont pas recalculées par ce rechargement partiel.
+Les trois pages (`activity/index`, `vivariums/show`, `charts/show`) reçoivent les catégories valables pour le vivarium et les unités de dose. Les suggestions de produits et celles de tâches sont deux props facultatives, absentes du premier rendu et chargées chacune par rechargement partiel. Sur `vivariums/show` et `charts/show`, les props coûteuses (tuiles, série) sont évaluées à la demande : présentes au premier rendu, elles ne sont pas recalculées par ce rechargement partiel.
 
 ## Critères d'acceptation
 
 ### Création et validation
-- **LOG-1** Créer un changement d'eau de `20,5` L sur un aquarium de 60 L enregistre une entrée `water_change` de 20,5 L avec l'utilisateur comme auteur ; le journal rendu par le serveur (SSR) l'affiche avec « 20,5 L · 34 % ». `20.5` et `20,500` donnent la même entrée. Sur un bac sans volume net, seul « 20,5 L » est affiché.
+- **LOG-1** Créer un changement d'eau de `20,5` L sur un aquarium de 60 L enregistre une entrée `water_change` de 20,5 L avec l'utilisateur comme auteur ; Activité, rendue par le serveur (SSR), l'affiche avec « 20,5 L · 34 % ». `20.5` et `20,500` donnent la même entrée. Sur un bac sans volume net, seul « 20,5 L » est affiché.
 - **LOG-2** Un changement d'eau sur un terrarium est refusé ; les catégories envoyées aux pages d'un terrarium ne contiennent ni `water_change` ni `top_off`, celles d'un aquarium et d'un paludarium les contiennent.
 - **LOG-3** Un changement d'eau sans volume, avec un volume de 0, de `1000000` ou de `20,555` est refusé avec un message sur le champ, et rien n'est créé ; `999999,99` et `0,25` sont acceptés.
 - **LOG-4** Un champ étranger à la catégorie envoyée (un nom de produit avec `water_change`, un volume avec `note`) est refusé, à la création comme à la modification.
@@ -193,11 +187,11 @@ Les trois pages reçoivent les catégories valables pour le vivarium et les unit
 - **LOG-9** Deux entrées au même instant sont acceptées, de catégories différentes comme de la même catégorie, et toutes affichées, la dernière créée d'abord.
 - **LOG-10** Créer une entrée ne change ni l'historique des relevés, ni la date du dernier relevé du vivarium.
 
-### Page Journal
-- **LOG-11** Le journal affiche les entrées de la plus récente à la plus ancienne, groupées par jour local de l'utilisateur, 20 jours par page, et toutes les entrées d'un jour sont sur la même page même quand le jour en a plus de 20. Une page au-delà de la dernière redirige vers la dernière.
-- **LOG-12** Pour un utilisateur en `Europe/Paris`, une entrée stockée à `2026-12-03T23:30Z` apparaît sous le vendredi 4 décembre ; pour un utilisateur en `America/Toronto`, sous le jeudi 3 décembre.
-- **LOG-13** Le filtre `?category=water_change` ne renvoie que les changements d'eau, et pagine sur les jours qui en ont ; la page rendue par le serveur a cette catégorie comme choix du filtre. Une catégorie inconnue, ou `water_change` ou `top_off` sur un terrarium, renvoie une liste vide avec « Toutes les catégories » comme choix.
-- **LOG-14** Un journal sans entrée affiche l'état vide et « Nouvelle entrée » ; un filtre sans résultat affiche « Aucune entrée de cette catégorie ».
+### Journal dans Activité
+- **LOG-11** *Remplacé par [ACT-1, 10 et 12](20-activity.md#critères-dacceptation).*
+- **LOG-12** Dans Activité, pour un utilisateur en `Europe/Paris`, une entrée stockée à `2026-12-03T23:30Z` apparaît sous le vendredi 4 décembre ; pour un utilisateur en `America/Toronto`, sous le jeudi 3 décembre.
+- **LOG-13** *Remplacé par [ACT-7 et 8](20-activity.md#critères-dacceptation).*
+- **LOG-14** *Remplacé par [Listes vides](20-activity.md#listes-vides).*
 - **LOG-15** Un changement d'eau de 90 L sur un bac de 60 L affiche « 150 % », de 20,7 L « 35 % », de 0,4 L (0,67 %) « < 1 % », de 0,6 L « 1 % » ; après correction du volume du bac à 120 L, le changement de 90 L affiche « 75 % ».
 - **LOG-16** Sur un vivarium qui a un membre, chaque entrée affiche le nom de son auteur ; sur un vivarium sans membre, les entrées de l'utilisateur n'en affichent pas, mais celle d'un ancien membre affiche son nom. Après suppression du compte de l'auteur, l'entrée reste et affiche « compte supprimé ».
 
@@ -207,25 +201,25 @@ Les trois pages reçoivent les catégories valables pour le vivarium et les unit
 - **LOG-19** Modifier une entrée applique les règles de date de la création quand la date change : futur, mise en service et heure inexistante sont refusés, et l'entrée reste inchangée.
 - **LOG-20** Pour un utilisateur en `Europe/Paris`, une entrée stockée à `2027-10-31T01:30Z` (affichée « 02:30 ») et enregistrée sans changer sa date garde son instant. Une entrée dont la date locale, pour celui qui la modifie, précède la mise en service (créée par un membre d'un autre fuseau) est enregistrée si sa date n'est pas changée.
 - **LOG-21** Supprimer une entrée la supprime, et seulement elle. Modifier ou supprimer une entrée supprimée entre-temps répond 404.
-- **LOG-22** Après modification ou suppression, le journal revient avec le même filtre et la même page ; après la suppression de la seule entrée de la dernière page, avec la page précédente.
+- **LOG-22** *Remplacé par [ACT-14](20-activity.md#critères-dacceptation).*
 
 ### Accès
 - **LOG-23** Un utilisateur qui n'est ni propriétaire ni membre reçoit 404 sur toutes les routes du journal ; une entrée d'un autre vivarium désignée dans l'URL répond 404 et n'est ni modifiée ni supprimée.
-- **LOG-24** Sur un vivarium archivé, le journal est consultable sans « Nouvelle entrée » ni menu d'entrée ; création, modification et suppression sont refusées avec la notification « bac archivé » et rien n'est modifié. Une écriture envoyée pendant l'archivage, qui attend la fin de l'archivage, est refusée de même.
+- **LOG-24** *Remplacé par [ACT-16](20-activity.md#critères-dacceptation).*
 - **LOG-25** Supprimer le compte d'un propriétaire supprime le journal de ses vivariums ; supprimer celui d'un membre ou d'un ancien membre laisse ses entrées, sans auteur.
 - **LOG-26** Déplacer la mise en service après la date locale de la plus ancienne entrée du journal est refusé, avec cette date dans le message ; à cette date, c'est accepté. Avec une mesure plus ancienne que la première entrée, c'est la date de la mesure qui borne. Une modification qui garde la date enregistrée est acceptée.
 
 ### Suggestions de produits
-- **LOG-27** Les suggestions sont absentes du premier rendu des pages Journal, tableau de bord et graphe, et présentes après le rechargement partiel de cette prop.
+- **LOG-27** Les suggestions sont absentes du premier rendu des pages Activité, tableau de bord et graphe, et présentes après le rechargement partiel de cette prop.
 - **LOG-28** Les suggestions contiennent les noms des entrées des vivariums dont l'utilisateur est propriétaire ou membre, archivés compris, sans doublon de casse et avec la casse la plus récente, du plus récent au plus ancien, 100 au plus ; elles ne contiennent pas ceux d'un vivarium qu'il ne voit pas, ni d'un vivarium qu'il a quitté.
 - **LOG-29** Pour un produit dosé sur ce vivarium, la suggestion porte la dose et l'unité de sa plus récente entrée qui a une dose, même si une entrée plus récente n'en a pas ; pour un produit dosé seulement sur un autre vivarium, l'unité seule ; pour un produit jamais dosé, rien.
 
 ### Fenêtre « Ajouter »
-- **LOG-30** Le tableau de bord et la page d'un graphe rendus par le serveur ont « Ajouter » comme action principale, la page Journal « Nouvelle entrée » ; aucune des trois sur un vivarium archivé.
-- **LOG-31** Une entrée créée depuis le tableau de bord ou un graphe revient au tableau de bord avec la notification ; créée depuis la page Journal (`from=log`), elle revient au journal en page 1, avec le filtre si sa catégorie est celle du filtre, sans filtre sinon.
+- **LOG-30** Le tableau de bord, la page d'un graphe et Activité rendus par le serveur ont « Ajouter » comme action principale ; aucune sur un vivarium archivé.
+- **LOG-31** Une entrée créée depuis le tableau de bord ou un graphe revient au tableau de bord avec la notification ; depuis Activité, voir [ACT-15](20-activity.md#critères-dacceptation).
 
 ### Assistants
-- **LOG-32** `list_log_entries` renvoie les entrées comme la page (ordre, 20 jours par page, filtre de catégorie), limitées aux jours locaux de `from` à `to`, avec l'instant en UTC et en heure locale, le pourcentage du changement d'eau et le nom de l'auteur (`null` pour un compte supprimé) ; une date mal formée est refusée ; une catégorie inconnue renvoie une liste vide.
+- **LOG-32** `list_log_entries` renvoie les entrées (de la plus récente à la plus ancienne, 20 jours par page, filtre de catégorie), limitées aux jours locaux de `from` à `to`, avec l'instant en UTC et en heure locale, le pourcentage du changement d'eau et le nom de l'auteur (`null` pour un compte supprimé) ; une date mal formée est refusée ; une catégorie inconnue renvoie une liste vide.
 - **LOG-33** `create_log_entry` crée une entrée avec l'utilisateur de l'application connectée comme auteur ; une catégorie ou une unité inconnue, `water_change` sur un terrarium, un `occurredAt` avec `Z` et un champ requis par la catégorie manquant (le volume d'un `water_change`) sont refusés avec un message dans la langue de l'utilisateur. Un texte vide vaut un argument absent : un `comment` vide n'est pas enregistré, un `productName` vide sur un changement d'eau n'est pas refusé.
 - **LOG-34** `update_log_entry` remplace les arguments fournis et garde les autres ; `dose` sans `doseUnit`, un argument étranger à la catégorie, un `comment` vide et un appel sans argument à modifier sont refusés ; il n'accepte pas de catégorie. Un `entryId` qui n'est pas un UUID, ou d'un autre vivarium, donne « entrée introuvable ».
 - **LOG-35** Une application connectée en lecture seule ne voit ni `create_log_entry` ni `update_log_entry` ; aucun outil ne supprime une entrée. Sur un vivarium archivé, `list_log_entries` et `list_log_suggestions` fonctionnent et les deux outils d'écriture sont refusés (« bac archivé »).
@@ -240,4 +234,4 @@ Les trois pages reçoivent les catégories valables pour le vivarium et les unit
 - **LOG-42** `list_log_suggestions` renvoie les produits, avec la dose et l'unité préremplies par le formulaire sur ce vivarium, et les tâches ; disponible avec le droit `read`, « bac introuvable » pour un vivarium que l'utilisateur ne voit pas (LOG-36). Il ne renvoie aucun nom d'un vivarium que l'utilisateur ne voit pas ou a quitté. Les descriptions de `create_log_entry` et de `update_log_entry` citent `list_log_suggestions`. `create_log_entry` accepte `task` pour un entretien et le refuse sans ; `update_log_entry` refuse une `task` vide.
 
 ### Langues
-- **LOG-38** La page Journal rendue pour un utilisateur `en` affiche « Water change » et « New entry » ; un refus de validation est dans la langue de l'utilisateur.
+- **LOG-38** *Remplacé par [ACT-28](20-activity.md#critères-dacceptation).*

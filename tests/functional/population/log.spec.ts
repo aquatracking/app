@@ -7,16 +7,22 @@ import type { ApiClient } from '@japa/api-client'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { vivariumTracking } from '#tests/helpers/measures'
-import { fieldErrors, renderedPage, textOf } from '#tests/helpers/responses'
+import { fieldErrors, renderedPage } from '#tests/helpers/responses'
 import {
-  logProps,
-  logUrl,
+  logEntries,
   postEntry,
   putEntry,
   storeEntry,
   terrarium,
   vivariumWithLog,
 } from '#tests/helpers/log'
+import {
+  activityPage,
+  activityProps,
+  activityUrl,
+  itemsOf,
+  renderedEntries,
+} from '#tests/helpers/activity'
 import {
   type InhabitantProps,
   movementForm,
@@ -214,11 +220,16 @@ test.group('Population: log', (group) => {
     await storeMovement(gecko, '2026-01-10T18:00:00Z', 'arrival', 1)
     await storeEntry(dry, user, 'note', '2026-01-11T18:00:00Z', { comment: 'Shedding' })
 
-    const page = await client.get(logUrl(vivarium)).loginAs(user)
-    const html = renderedPage(page)
-    assert.include(textOf(html), 'Arrival · Neon tetra · 12')
+    const [, arrival] = await logEntries(client, user, vivarium)
+    assert.deepInclude(arrival, {
+      movement: 'arrival',
+      quantity: 12,
+      inhabitant: { id: inhabitant.id, displayName: 'Neon tetra' },
+    })
+    const page = await activityPage(client, user, vivarium)
+    assert.include(renderedEntries(page)[1], 'Arrival · Neon tetra · 12')
     assert.match(
-      html,
+      renderedPage(page),
       new RegExp(`<a[^>]*href="${populationUrl(vivarium, inhabitant)}"[^>]*>Neon tetra</a>`)
     )
 
@@ -226,11 +237,11 @@ test.group('Population: log', (group) => {
       [vivarium, inhabitant.id],
       [dry, gecko.id],
     ] as const) {
-      const { entries, logCategories } = await logProps(client, user, tank, {
+      const { days, logCategories } = await activityProps(client, user, tank, {
         category: 'inhabitants',
       })
       assert.deepEqual(
-        entries.map((entry) => (entry as unknown as { inhabitantId: string }).inhabitantId),
+        itemsOf(days, 'entry').map(({ inhabitantId }) => inhabitantId),
         [expected]
       )
       assert.include(
@@ -258,7 +269,7 @@ test.group('Population: log', (group) => {
     for (const url of [
       `/vivariums/${vivarium.id}`,
       `/vivariums/${vivarium.id}/charts/ph`,
-      logUrl(vivarium),
+      activityUrl(vivarium),
       `/vivariums/${vivarium.id}/todo`,
       populationUrl(vivarium, zebra),
     ]) {

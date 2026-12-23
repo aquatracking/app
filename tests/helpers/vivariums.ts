@@ -2,6 +2,7 @@ import type User from '#models/user'
 import type Vivarium from '#models/vivarium'
 import db from '@adonisjs/lucid/services/db'
 import type { ApiClient, ApiResponse } from '@japa/api-client'
+import { textOf } from '#tests/helpers/responses'
 import { waitForLockWaiters } from '#tests/helpers/locks'
 
 /**
@@ -43,4 +44,18 @@ export async function sendDuringArchiving(
       await archiving.rollback()
     }
   }
+}
+
+/**
+ * Links of the sections of the sidebar of a page rendered by the server
+ * (SSR): "<label>", with " active" for the current one.
+ */
+export function sidebarSections(html: string, vivarium: Vivarium) {
+  const sidebar = html.split('<main')[0]
+  return [...sidebar.matchAll(/<a([^>]*)>([\s\S]*?)<\/a>/g)]
+    .filter(([, attributes]) => attributes.includes(`href="/vivariums/${vivarium.id}`))
+    .map(
+      ([, attributes, label]) =>
+        `${textOf(label)}${/aria-current="page"/.test(attributes) ? ' active' : ''}`
+    )
 }

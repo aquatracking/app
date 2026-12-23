@@ -645,6 +645,45 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tracked_measures_controller').default['destroy']>>>
     }
   }
+  'activity.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/vivariums/:id/activity'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/activity_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/activity_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/activity_controller').default['index']>>>
+    }
+  }
+  'activity.readings': {
+    methods: ["GET","HEAD"]
+    pattern: '/vivariums/:id/measures'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/activity_controller').default['readings']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/activity_controller').default['readings']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/activity_controller').default['readings']>>>
+    }
+  }
+  'activity.log': {
+    methods: ["GET","HEAD"]
+    pattern: '/vivariums/:id/log'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/activity_controller').default['log']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/activity_controller').default['log']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/activity_controller').default['log']>>>
+    }
+  }
   'measures.store_reading': {
     methods: ["POST"]
     pattern: '/vivariums/:id/readings'
@@ -656,19 +695,6 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/measures_controller').default['storeReading']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/measures_controller').default['storeReading']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/measures_controller').default['storeReading']>>> | { status: 422; response: { errors: SimpleError[] } }
-    }
-  }
-  'measures.index': {
-    methods: ["GET","HEAD"]
-    pattern: '/vivariums/:id/measures'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/measures_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/measures_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/measures_controller').default['index']>>>
     }
   }
   'measures.edit_reading': {
@@ -708,19 +734,6 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/measures_controller').default['destroyReading']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/measures_controller').default['destroyReading']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/measures_controller').default['destroyReading']>>>
-    }
-  }
-  'log_entries.index': {
-    methods: ["GET","HEAD"]
-    pattern: '/vivariums/:id/log'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/log_entries_controller').default['index']>>>
     }
   }
   'log_entries.store': {

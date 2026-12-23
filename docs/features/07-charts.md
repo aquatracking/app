@@ -13,7 +13,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 ## Règles métier
 
 ### Tableau de bord (`/vivariums/:id`)
-- En-tête : créé par [04](04-vivariums.md) (image, nom, type et profil, volume, âge, bandeau archivé avec « Désarchiver »). Les autres pages du vivarium (historique, paramètres suivis, partage, réglages) sont des sections de la barre latérale ([04](04-vivariums.md#navigation-adr-0009)), pas des liens de l'en-tête.
+- En-tête : créé par [04](04-vivariums.md) (image, nom, type et profil, volume, âge, bandeau archivé avec « Désarchiver »). Les autres pages du vivarium (Activité, paramètres suivis, partage, réglages) sont des sections de la barre latérale ([04](04-vivariums.md#navigation-adr-0009)), pas des liens de l'en-tête.
 - Une **tuile par mesure suivie**, dans l'ordre des mesures suivies :
   - libellé, dernière valeur avec unité, ancienneté (« il y a 3 jours »), suivie d'une icône de capteur si la dernière valeur vient d'un capteur ([12](12-sensors.md#affichage-07-10)) ; la marque « à mesurer » ou « périmée », si la mesure suivie a un niveau, est sur la ligne de la pastille de l'état ([14](14-measure-schedule.md#tableau-de-bord-07)) ;
   - variation par rapport à la mesure précédente du même type (flèche et écart, ex. « ▲ 0,3 ») ; sur 24 h si la dernière valeur vient d'un capteur ([12](12-sensors.md#affichage-07-10)) ;
@@ -47,7 +47,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 - Les valeurs calculées (moyennes des intervalles, moyenne, variation) sont affichées arrondies à la précision maximale du type (`decimals`), sans zéros forcés.
 - Plage sans mesure : message qui renvoie au bouton « Ajouter » de la page ([06](06-measures.md), sauf si archivé ; après enregistrement, retour au tableau de bord).
 - Navigation vers les autres types suivis sans revenir au tableau de bord : liste déroulante des types suivis, dans leur ordre, plus le type affiché s'il n'est plus suivi. Le type affiché y est choisi dès la page rendue par le serveur.
-- Fonctionne aussi pour un type qui n'est plus suivi mais qui a des mesures : un bandeau le signale. Accès depuis l'historique filtré sur ce type (« Voir le graphe »).
+- Fonctionne aussi pour un type qui n'est plus suivi mais qui a des mesures : un bandeau le signale. Accès depuis Activité filtrée sur ce type (« Voir le graphe ») et, pour une journée de capteur, par « Voir la courbe » ([20](20-activity.md#mesures-de-capteur)).
 - Bande de la plage cible et lignes des limites d'alerte : ajoutées par [10](10-target-ranges.md). Marque « à mesurer » ou « périmée » à côté du titre : ajoutée par [14](14-measure-schedule.md#graphe-dun-type-07).
 - Lecture seule : consultable aussi sur un vivarium archivé.
 

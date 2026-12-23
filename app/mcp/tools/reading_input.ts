@@ -15,6 +15,13 @@ export const valuesSchema = z
   .describe('Values keyed by parameter code, e.g. {"ph": 7.2, "kh": 6}')
 
 /**
+ * The note of a reading, as free text.
+ */
+export const noteSchema = z
+  .string()
+  .describe('Note of the reading, up to 2000 characters, e.g. "Before the water change"')
+
+/**
  * A local date and time without offset, in the time zone of the user.
  */
 export const localDateTimeSchema = z
@@ -32,7 +39,7 @@ export const localDateTimeSchema = z
 export async function validateReading(
   context: AssistantContext,
   vivarium: Vivarium,
-  data: { measuredAt: string; values: Record<string, number> },
+  data: { measuredAt: string; values: Record<string, number>; note?: string | null },
   reading?: Reading
 ) {
   const service = await app.container.make(ReadingService)
@@ -42,6 +49,7 @@ export async function validateReading(
       values: Object.fromEntries(
         Object.entries(data.values).map(([code, value]) => [code, String(value)])
       ),
+      note: data.note,
     },
     {
       meta: {

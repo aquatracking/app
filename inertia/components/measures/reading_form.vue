@@ -3,6 +3,7 @@ import { Form } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Input } from '~/components/ui/input'
 import { Button } from '~/components/ui/button'
+import { Textarea } from '~/components/ui/textarea'
 import { useI18n } from '~/composables/use_i18n'
 import { useMeasures } from '~/composables/use_measures'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '~/components/ui/field'
@@ -10,7 +11,8 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '~/c
 /**
  * The reading form (docs/features/06-measures.md), new or edited: a date
  * and time in the time zone of the user, then one field per type. Empty
- * fields are ignored; on edit, emptying a field deletes its measure.
+ * fields are ignored; on edit, emptying a field deletes its measure. Then
+ * an optional note on the reading (docs/features/20-activity.md).
  * Bounds and decimals are checked again by the server. Its title is
  * that of the window or panel that holds it.
  */
@@ -19,7 +21,8 @@ const props = defineProps<{
   fields: Data.MeasureTypeDefinition[]
   reading?: Data.Reading.Variants['forEdit']
   /**
-   * Filter and page of the history to go back to after an edit.
+   * What the server needs to go back to the page: "activity" from the
+   * activity page (docs/features/20-activity.md).
    */
   qs?: Record<string, string | number>
 }>()
@@ -108,6 +111,22 @@ function hint(field: Data.MeasureTypeDefinition) {
           <FieldError :errors="[errors[`values.${field.code}`]]" />
         </Field>
       </div>
+
+      <Field :data-invalid="!!errors.note">
+        <FieldLabel for="reading-note">
+          {{ t('measures.reading.note') }}
+          <span class="font-normal text-muted-foreground">{{ t('log.form.optional') }}</span>
+        </FieldLabel>
+        <Textarea
+          id="reading-note"
+          name="note"
+          rows="3"
+          maxlength="2000"
+          :default-value="props.reading?.note ?? ''"
+          :aria-invalid="!!errors.note"
+        />
+        <FieldError :errors="[errors.note]" />
+      </Field>
 
       <p v-if="props.reading" class="text-sm text-muted-foreground">
         {{ t('measures.reading.edit_hint') }}

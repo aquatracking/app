@@ -7,6 +7,7 @@ import type { ApiClient, ApiResponse } from '@japa/api-client'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
 import TrackedMeasure, {
   NO_SCHEDULE,
+  NO_TARGET_RANGE,
   type DueStatus,
   type Schedule,
   type TargetRange,
@@ -61,6 +62,21 @@ export async function setSchedule(vivarium: Vivarium, code: string, schedule: Pa
     ...trackedMeasure.targetRange,
     ...NO_SCHEDULE,
     ...schedule,
+  })
+  return trackedMeasure
+}
+
+/**
+ * Gives a tracked type its target range and alert limits, none for those
+ * missing, and keeps its schedule.
+ */
+export async function setRange(vivarium: Vivarium, code: string, range: Partial<TargetRange>) {
+  const trackedMeasure = await trackedMeasureOf(vivarium, code)
+  const service = await app.container.make(TrackedMeasureService)
+  await service.setRangesAndSchedule(vivarium, trackedMeasure, {
+    ...trackedMeasure.schedule,
+    ...NO_TARGET_RANGE,
+    ...range,
   })
   return trackedMeasure
 }

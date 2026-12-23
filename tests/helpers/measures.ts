@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon'
 import type User from '#models/user'
 import Measure from '#models/measure'
+import ReadingNote from '#models/reading_note'
 import type Vivarium from '#models/vivarium'
 import app from '@adonisjs/core/services/app'
 import db from '@adonisjs/lucid/services/db'
@@ -77,6 +78,20 @@ export async function failWritesOf(code: string) {
 }
 
 /**
+ * Notes of the readings of the vivarium as "<UTC instant> <note>",
+ * sorted.
+ */
+export async function notesOf(vivarium: Vivarium) {
+  const notes = await ReadingNote.query().where('vivarium_id', vivarium.id)
+  return notes
+    .map(
+      ({ measuredAt, note }) =>
+        `${measuredAt.toUTC().toISO({ suppressMilliseconds: true })} ${note}`
+    )
+    .sort()
+}
+
+/**
  * Measures of the vivarium as "<UTC instant> <code>=<value>", sorted.
  */
 export async function measuresOf(vivarium: Vivarium) {
@@ -89,15 +104,26 @@ export async function measuresOf(vivarium: Vivarium) {
     .sort()
 }
 
+export interface ReadingForm {
+  measuredAt: string
+  values: Record<string, string | null>
+  note?: string | null
+}
+
+/**
+ * Submits the form of a new reading, with the page it was opened from in
+ * the query string: "from", or "activity" with its context.
+ */
 export function postReading(
   client: ApiClient,
   user: User,
   vivarium: Vivarium,
-  data: { measuredAt: string; values: Record<string, string | null> },
-  from?: 'todo' | 'agenda'
+  data: ReadingForm,
+  qs: Record<string, string> = {}
 ) {
   return client
-    .post(`/vivariums/${vivarium.id}/readings${from ? `?from=${from}` : ''}`)
+    .post(`/vivariums/${vivarium.id}/readings`)
+    .qs(qs)
     .withInertia()
     .header('referer', `/vivariums/${vivarium.id}`)
     .json(data)
@@ -110,17 +136,26 @@ export function readingUrl(vivarium: Vivarium, measuredAt: string) {
   return `/vivariums/${vivarium.id}/readings/${measuredAt}`
 }
 
+/**
+ * An address with the query string of the page a change is made from.
+ */
+export function withQuery(path: string, qs: Record<string, string>) {
+  return Object.keys(qs).length > 0 ? `${path}?${new URLSearchParams(qs)}` : path
+}
+
 export function putReading(
   client: ApiClient,
   user: User,
   vivarium: Vivarium,
   measuredAt: string,
-  data: { measuredAt: string; values: Record<string, string | null> }
+  data: ReadingForm,
+  qs: Record<string, string> = {}
 ) {
   return client
     .put(readingUrl(vivarium, measuredAt))
+    .qs(qs)
     .withInertia()
-    .header('referer', `${readingUrl(vivarium, measuredAt)}/edit`)
+    .header('referer', withQuery(`${readingUrl(vivarium, measuredAt)}/edit`, qs))
     .json(data)
     .withCsrfToken()
     .loginAs(user)
@@ -131,12 +166,14 @@ export function deleteReading(
   client: ApiClient,
   user: User,
   vivarium: Vivarium,
-  measuredAt: string
+  measuredAt: string,
+  qs: Record<string, string> = {}
 ) {
   return client
     .delete(readingUrl(vivarium, measuredAt))
+    .qs(qs)
     .withInertia()
-    .header('referer', `/vivariums/${vivarium.id}/measures`)
+    .header('referer', `/vivariums/${vivarium.id}/activity`)
     .withCsrfToken()
     .loginAs(user)
     .redirects(0)

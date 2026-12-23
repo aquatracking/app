@@ -53,12 +53,13 @@ export type ScannedRoutes = {
     'tracked_measures.reorder': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tracked_measures.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'trackedMeasureId': ParamValue} }
     'tracked_measures.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'trackedMeasureId': ParamValue} }
+    'activity.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'activity.readings': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'activity.log': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.store_reading': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'measures.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.edit_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'measures.update_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'measures.destroy_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
-    'log_entries.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'log_entries.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'log_entries.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'entryId': ParamValue} }
     'log_entries.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'entryId': ParamValue} }
@@ -121,9 +122,10 @@ export type ScannedRoutes = {
     'vivariums.edit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vivarium_images.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'filename': ParamValue} }
     'tracked_measures.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'measures.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'activity.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'activity.readings': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'activity.log': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.edit_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
-    'log_entries.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'inhabitants.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'inhabitants.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'inhabitantId': ParamValue} }
     'todo.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -157,9 +159,10 @@ export type ScannedRoutes = {
     'vivariums.edit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vivarium_images.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'filename': ParamValue} }
     'tracked_measures.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'measures.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'activity.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'activity.readings': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'activity.log': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.edit_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
-    'log_entries.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'inhabitants.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'inhabitants.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'inhabitantId': ParamValue} }
     'todo.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

@@ -1,21 +1,9 @@
 {
-  "chart": "Voir le graphe",
-  "title": "Historique",
-  "filter": {
-    "label": "Paramètre",
-    "all": "Tous les paramètres"
-  },
-  "empty": "Aucun relevé pour l'instant.",
-  "empty_filtered": "Aucune mesure de ce paramètre.",
-  "pagination": {
-    "previous": "Précédents",
-    "next": "Suivants",
-    "page": "Page {page} sur {last}"
-  },
   "reading": {
     "edit": "Modifier",
     "edit_title": "Modifier le relevé",
     "measured_at": "Date et heure",
+    "note": "Note",
     "submit": "Enregistrer",
     "cancel": "Annuler",
     "no_tracked_measures": "Ce bac ne suit aucun paramètre : ajoutez des paramètres suivis pour saisir un relevé.",
@@ -27,7 +15,7 @@
     "deleted": "Relevé supprimé ({count, plural, one {# mesure} other {# mesures}}).",
     "delete": "Supprimer le relevé",
     "delete_title": "Supprimer le relevé du {date} ?",
-    "delete_description": "{count, plural, one {Sa mesure sera supprimée} other {Ses # mesures seront supprimées}} définitivement.",
+    "delete_description": "{note, select, yes {{count, plural, one {Sa mesure et sa note seront supprimées} other {Ses # mesures et leur note seront supprimées}}} other {{count, plural, one {Sa mesure sera supprimée} other {Ses # mesures seront supprimées}}}} définitivement.",
     "delete_submit": "Supprimer",
     "actions": "Actions du relevé du {date}"
   }

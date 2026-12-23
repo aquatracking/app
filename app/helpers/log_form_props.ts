@@ -57,7 +57,7 @@ export async function inhabitantOptions(
 }
 
 /**
- * Props of the form of a log entry, on the pages that open it: the log,
+ * Props of the form of a log entry, on the pages that open it: the activity,
  * the dashboard and the charts (docs/features/13-log.md). The categories
  * that apply to the vivarium and the units of a dose; the suggestions of
  * products and of tasks are absent from the first render, each loaded by

@@ -5,7 +5,7 @@
   "empty_owner": "Créez un capteur pour obtenir son jeton et le guide Home Assistant.",
   "new": "Nouveau capteur",
   "name": "Nom",
-  "name_hint": "Par exemple « Thermomètre ». Il désigne ses mesures dans l'historique.",
+  "name_hint": "Par exemple « Thermomètre ». Il désigne ses mesures dans Activité.",
   "create": "Créer",
   "cancel": "Annuler",
   "close": "Fermer",
@@ -106,10 +106,6 @@
     "manual_exists": "Un relevé du paramètre {type} existe déjà à cette minute."
   },
   "history": {
-    "source": "Source",
-    "readings": "Relevés",
-    "all": "Tous les capteurs",
-    "empty": "Aucune mesure de capteur.",
     "delete": "Supprimer",
     "delete_title": "Supprimer la mesure du {date} ?",
     "delete_description": "{type} : {value}, envoyée par {name}. Elle sera supprimée définitivement.",

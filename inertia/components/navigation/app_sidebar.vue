@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   ListChecks,
   LogOut,
-  NotebookPen,
   Mail,
   Radio,
   Settings,
@@ -105,16 +104,10 @@ const sections = computed<{ label: string; items: Section[] } | null>(() => {
           pages: ['todo/index'],
         },
         {
-          label: t('vivariums.history'),
+          label: t('activity.title'),
           icon: History,
-          href: urlFor('measures.index', params),
-          pages: ['measures/index'],
-        },
-        {
-          label: t('log.title'),
-          icon: NotebookPen,
-          href: urlFor('log_entries.index', params),
-          pages: ['log_entries/index'],
+          href: urlFor('activity.index', params),
+          pages: ['activity/index'],
         },
         {
           label: t('population.title'),

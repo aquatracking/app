@@ -9,6 +9,7 @@ type ExtractProps<T> = Omit<
 
 declare module '@adonisjs/inertia/types' {
   export interface InertiaPages {
+    'activity/index': ExtractProps<(typeof import('../../inertia/pages/activity/index.vue'))['default']>
     'admin/invitations/index': ExtractProps<(typeof import('../../inertia/pages/admin/invitations/index.vue'))['default']>
     'admin/users/index': ExtractProps<(typeof import('../../inertia/pages/admin/users/index.vue'))['default']>
     'agenda/index': ExtractProps<(typeof import('../../inertia/pages/agenda/index.vue'))['default']>
@@ -23,8 +24,6 @@ declare module '@adonisjs/inertia/types' {
     'errors/server_error': ExtractProps<(typeof import('../../inertia/pages/errors/server_error.vue'))['default']>
     'inhabitants/index': ExtractProps<(typeof import('../../inertia/pages/inhabitants/index.vue'))['default']>
     'inhabitants/show': ExtractProps<(typeof import('../../inertia/pages/inhabitants/show.vue'))['default']>
-    'log_entries/index': ExtractProps<(typeof import('../../inertia/pages/log_entries/index.vue'))['default']>
-    'measures/index': ExtractProps<(typeof import('../../inertia/pages/measures/index.vue'))['default']>
     'oauth/authorize': ExtractProps<(typeof import('../../inertia/pages/oauth/authorize.vue'))['default']>
     'oauth/error': ExtractProps<(typeof import('../../inertia/pages/oauth/error.vue'))['default']>
     'profile/edit': ExtractProps<(typeof import('../../inertia/pages/profile/edit.vue'))['default']>

@@ -9,6 +9,8 @@ import type { AssistantContext } from '#mcp/context'
 import { BaseSerializer } from '@adonisjs/core/transformers'
 import ArchivedVivariumException from '#exceptions/archived_vivarium_exception'
 import ReadingConflictException from '#exceptions/reading_conflict_exception'
+import ReadingNoteTooLongException from '#exceptions/reading_note_too_long_exception'
+import { READING_NOTE_MAX_LENGTH } from '#validators/reading'
 import RoutineLinkException from '#exceptions/routine_link_exception'
 import PopulationException from '#exceptions/population_exception'
 import type { CallToolResult } from '@modelcontextprotocol/server'
@@ -96,6 +98,10 @@ function refusalOf(error: unknown, context: AssistantContext): ToolRefusal | nul
       error.codes.map((code) => i18n.t(`measure_types.${code}.label`))
     )
     return new ToolRefusal(error.code!, i18n.t(`errors.${error.code}`, { types }))
+  }
+  if (error instanceof ReadingNoteTooLongException) {
+    const message = i18n.t(`errors.${error.code}`, { max: READING_NOTE_MAX_LENGTH })
+    return new ToolRefusal(error.code!, `note: ${message}`)
   }
   /**
    * The task or the planned entry a log entry completes: not found (of

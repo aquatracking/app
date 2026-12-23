@@ -87,15 +87,18 @@ export interface ApiDefinition {
     update: typeof routes['tracked_measures.update']
     destroy: typeof routes['tracked_measures.destroy']
   }
+  activity: {
+    index: typeof routes['activity.index']
+    readings: typeof routes['activity.readings']
+    log: typeof routes['activity.log']
+  }
   measures: {
     storeReading: typeof routes['measures.store_reading']
-    index: typeof routes['measures.index']
     editReading: typeof routes['measures.edit_reading']
     updateReading: typeof routes['measures.update_reading']
     destroyReading: typeof routes['measures.destroy_reading']
   }
   logEntries: {
-    index: typeof routes['log_entries.index']
     store: typeof routes['log_entries.store']
     update: typeof routes['log_entries.update']
     destroy: typeof routes['log_entries.destroy']

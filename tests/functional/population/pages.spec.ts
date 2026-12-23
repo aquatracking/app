@@ -1,7 +1,6 @@
 import { DateTime } from 'luxon'
 import { test } from '@japa/runner'
 import type User from '#models/user'
-import type Vivarium from '#models/vivarium'
 import LogEntry from '#models/log_entry'
 import PlannedEntry from '#models/planned_entry'
 import RecurringTask from '#models/recurring_task'
@@ -12,6 +11,7 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { renderedPage, textOf } from '#tests/helpers/responses'
 import { deleteEntry, postEntry, putEntry, reloadedProp, vivariumWithLog } from '#tests/helpers/log'
+import { sidebarSections } from '#tests/helpers/vivariums'
 import { plannedUrl, sendForm, storePlanned, storeTask, tasksUrl } from '#tests/helpers/routine'
 import {
   inhabitantProps,
@@ -39,20 +39,6 @@ async function countQueries(client: ApiClient, user: User, url: string) {
   await client.get(url).withInertia().loginAs(user)
   db.connection().getWriteClient().off('query', count)
   return queries
-}
-
-/**
- * Links of the sections of the sidebar of a page rendered by the server
- * (SSR): "<label>", with " active" for the current one.
- */
-function sidebarSections(html: string, vivarium: Vivarium) {
-  const sidebar = html.split('<main')[0]
-  return [...sidebar.matchAll(/<a([^>]*)>([\s\S]*?)<\/a>/g)]
-    .filter(([, attributes]) => attributes.includes(`href="/vivariums/${vivarium.id}`))
-    .map(
-      ([, attributes, label]) =>
-        `${textOf(label)}${/aria-current="page"/.test(attributes) ? ' active' : ''}`
-    )
 }
 
 test.group('Population: pages', (group) => {
@@ -196,7 +182,7 @@ test.group('Population: pages', (group) => {
     ])
   })
 
-  test('POP-23 the sidebar has "Population" between the log and the tracked parameters, for the owner, a member and on an archived vivarium, active on the page of an inhabitant', async ({
+  test('POP-23 the sidebar has "Population" between Activity and the tracked parameters, for the owner, a member and on an archived vivarium, active on the page of an inhabitant', async ({
     client,
     assert,
   }) => {
@@ -208,16 +194,16 @@ test.group('Population: pages', (group) => {
       sidebarSections(renderedPage(await client.get(url).loginAs(viewer)), vivarium)
 
     const owner = await sections(user, populationUrl(vivarium, inhabitant))
-    assert.deepEqual(owner.slice(owner.indexOf('Log'), owner.indexOf('Log') + 3), [
-      'Log',
+    assert.deepEqual(owner.slice(owner.indexOf('Activity'), owner.indexOf('Activity') + 3), [
+      'Activity',
       'Population active',
       'Tracked parameters',
     ])
     const ofMember = await sections(member, populationUrl(vivarium))
-    assert.deepEqual(ofMember.slice(ofMember.indexOf('Log'), ofMember.indexOf('Log') + 2), [
-      'Log',
-      'Population active',
-    ])
+    assert.deepEqual(
+      ofMember.slice(ofMember.indexOf('Activity'), ofMember.indexOf('Activity') + 2),
+      ['Activity', 'Population active']
+    )
 
     vivarium.archivedAt = DateTime.now()
     await vivarium.save()
