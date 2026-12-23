@@ -3,7 +3,7 @@
     "vivarium_not_found": "Tank not found.",
     "reading_not_found": "No reading at this date and time.",
     "measure_type_not_found": "This parameter is neither tracked nor measured on this tank.",
-    "nothing_to_update": "Send at least one value or a new date.",
+    "nothing_to_update": "Send at least one value, a note or a new date.",
     "internal": "An unexpected error occurred. Please try again in a moment.",
     "invalid_date": "Send a valid date as YYYY-MM-DD.",
     "invalid_date_range": "The end date cannot be before the start date.",
@@ -22,6 +22,7 @@
     "inhabitant_not_found": "Inhabitant not found.",
     "inhabitant_fixed": "The inhabitant of an entry does not change: the entry is deleted in the app and entered again.",
     "planned_occurred_at": "A planned inhabitant has no entry yet: send dueOn, its planned date, instead of occurredAt.",
-    "not_planned_fields": "dueOn and instructions are only sent with planned: true, for a planned inhabitant."
+    "not_planned_fields": "dueOn and instructions are only sent with planned: true, for a planned inhabitant.",
+    "blank_note": "The note cannot be blank. Send null to clear it."
   }
 }

@@ -6,6 +6,7 @@
 /// <reference path="./manifest.d.ts" />
 import type { InferData, InferVariants } from '@adonisjs/core/types/transformers'
 import type { InferSharedProps, InferFlashData } from '@adonisjs/inertia/types'
+import type ActivityDayTransformer from '#transformers/activity_day_transformer'
 import type AgendaDayTransformer from '#transformers/agenda_day_transformer'
 import type AgendaItemTransformer from '#transformers/agenda_item_transformer'
 import type AssistantAgendaItemTransformer from '#transformers/assistant_agenda_item_transformer'
@@ -20,6 +21,7 @@ import type AssistantTargetRangeTransformer from '#transformers/assistant_target
 import type AssistantTileTransformer from '#transformers/assistant_tile_transformer'
 import type AssistantVivariumTransformer from '#transformers/assistant_vivarium_transformer'
 import type ConnectedAppTransformer from '#transformers/connected_app_transformer'
+import type DeviceDayTransformer from '#transformers/device_day_transformer'
 import type DeviceMeasureTransformer from '#transformers/device_measure_transformer'
 import type DeviceTransformer from '#transformers/device_transformer'
 import type InhabitantTransformer from '#transformers/inhabitant_transformer'
@@ -44,6 +46,10 @@ import type VivariumTransformer from '#transformers/vivarium_transformer'
 import type InertiaMiddleware from '#middleware/inertia_middleware'
 
 export namespace Data {
+  export type ActivityDay = InferData<ActivityDayTransformer>
+  export namespace ActivityDay {
+    export type Variants = InferVariants<ActivityDayTransformer>
+  }
   export type AgendaDay = InferData<AgendaDayTransformer>
   export namespace AgendaDay {
     export type Variants = InferVariants<AgendaDayTransformer>
@@ -99,6 +105,10 @@ export namespace Data {
   export type ConnectedApp = InferData<ConnectedAppTransformer>
   export namespace ConnectedApp {
     export type Variants = InferVariants<ConnectedAppTransformer>
+  }
+  export type DeviceDay = InferData<DeviceDayTransformer>
+  export namespace DeviceDay {
+    export type Variants = InferVariants<DeviceDayTransformer>
   }
   export type DeviceMeasure = InferData<DeviceMeasureTransformer>
   export namespace DeviceMeasure {

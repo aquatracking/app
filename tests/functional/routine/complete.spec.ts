@@ -11,15 +11,8 @@ import { vivariumTracking } from '#tests/helpers/measures'
 import { fieldErrors, renderedPage } from '#tests/helpers/responses'
 import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { waitForLockWaiters } from '#tests/helpers/locks'
-import {
-  logPage,
-  logUrl,
-  postEntry,
-  putEntry,
-  renderedEntries,
-  storeEntry,
-  vivariumWithLog,
-} from '#tests/helpers/log'
+import { logEntries, postEntry, putEntry, storeEntry, vivariumWithLog } from '#tests/helpers/log'
+import { activityUrl } from '#tests/helpers/activity'
 import {
   sendForm,
   stateOf,
@@ -274,7 +267,7 @@ test.group('Routine: completing', (group) => {
     await storePlanned(other, { category: 'pruning' })
 
     for (const url of [
-      logUrl(vivarium),
+      activityUrl(vivarium),
       `/vivariums/${vivarium.id}`,
       `/vivariums/${vivarium.id}/charts/ph`,
       `/vivariums/${vivarium.id}/todo`,
@@ -310,7 +303,7 @@ test.group('Routine: completing', (group) => {
 
     await vivarium.merge({ archivedAt: DateTime.now() }).save()
     for (const url of [
-      logUrl(vivarium),
+      activityUrl(vivarium),
       `/vivariums/${vivarium.id}`,
       `/vivariums/${vivarium.id}/charts/ph`,
       `/vivariums/${vivarium.id}/todo`,
@@ -335,7 +328,8 @@ test.group('Routine: completing', (group) => {
     )
     const foreign = await storePlanned(other, { category: 'pruning' })
     const product = await storePlanned(vivarium, { category: 'product' })
-    const pruning = { category: 'pruning', occurredAt: OCCURRED_AT, from: 'log' }
+    const pruning = { category: 'pruning', occurredAt: OCCURRED_AT }
+    const fromLog = { activity: 'tab=log' }
 
     for (const [form, field, message] of [
       [{ plannedEntryId: foreign.id }, 'plannedEntryId', 'This planned entry no longer exists.'],
@@ -350,23 +344,29 @@ test.group('Routine: completing', (group) => {
         'Choose a task or a planned entry, not both',
       ],
     ] as const) {
-      const refused = await postEntry(client, user, vivarium, { ...pruning, ...form })
+      const refused = await postEntry(client, user, vivarium, { ...pruning, ...form }, fromLog)
       assert.deepEqual(fieldErrors(refused, field), [message], JSON.stringify(form))
     }
     assert.deepEqual(await linksOf(vivarium), [])
 
-    const response = await postEntry(client, user, vivarium, {
-      ...pruning,
-      plannedEntryId: planned.id,
-    })
-    response.assertHeader('location', logUrl(vivarium))
+    const response = await postEntry(
+      client,
+      user,
+      vivarium,
+      { ...pruning, plannedEntryId: planned.id },
+      fromLog
+    )
+    response.assertHeader('location', `${activityUrl(vivarium)}?tab=log`)
     assert.isNull(await PlannedEntry.find(planned.id))
     assert.deepEqual(await linksOf(vivarium), ['pruning none'])
 
-    const deleted = await postEntry(client, user, vivarium, {
-      ...pruning,
-      plannedEntryId: planned.id,
-    })
+    const deleted = await postEntry(
+      client,
+      user,
+      vivarium,
+      { ...pruning, plannedEntryId: planned.id },
+      fromLog
+    )
     assert.deepEqual(fieldErrors(deleted, 'plannedEntryId'), [
       'This planned entry no longer exists.',
     ])
@@ -381,10 +381,7 @@ test.group('Routine: completing', (group) => {
     assert.isNotEmpty(fieldErrors(edited, 'plannedEntryId'))
   })
 
-  test('RTN-23 the log shows the repeat icon on a linked entry, and not on another', async ({
-    client,
-    assert,
-  }) => {
+  test('RTN-23 the log tells a linked entry from another', async ({ client, assert }) => {
     const { user, vivarium } = await vivariumWithLog()
     const task = await storeTask(
       vivarium,
@@ -394,12 +391,11 @@ test.group('Routine: completing', (group) => {
     await storeLinked(vivarium, task, '2026-12-12T10:00:00Z', user)
     await storeEntry(vivarium, user, 'pruning', '2026-12-11T10:00:00Z')
 
-    const response = await logPage(client, user, vivarium)
-
-    const entries = renderedEntries(response)
-    assert.lengthOf(entries, 2)
-    assert.include(entries[0], 'Completes a task of the routine')
-    assert.notInclude(entries[1], 'Completes a task of the routine')
+    const entries = await logEntries(client, user, vivarium)
+    assert.deepEqual(
+      entries.map(({ recurringTaskId }) => recurringTaskId),
+      [task.id, null]
+    )
   })
 
   test('RTN-56 the "Completes" field is told which tasks have ended, and an ended task shows when it ended', async ({

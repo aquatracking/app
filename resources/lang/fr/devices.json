@@ -5,7 +5,7 @@
   "empty_owner": "Créez un capteur pour obtenir son jeton et le guide Home Assistant.",
   "new": "Nouveau capteur",
   "name": "Nom",
-  "name_hint": "Par exemple « Thermomètre ». Il désigne ses mesures dans l'historique.",
+  "name_hint": "Par exemple « Thermomètre ». Il désigne ses mesures dans Activité.",
   "create": "Créer",
   "cancel": "Annuler",
   "close": "Fermer",

@@ -14,7 +14,7 @@ import { AuthorizationResponse, BasePolicy } from '@adonisjs/bouncer'
  */
 export default class VivariumPolicy extends BasePolicy {
   /**
-   * Dashboard, history, charts, image, the members and the sensors pages.
+   * Dashboard, activity, charts, image, the members and the sensors pages.
    */
   async view(user: User, vivarium: Vivarium) {
     return this.access(user, vivarium)

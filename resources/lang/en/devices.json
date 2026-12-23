@@ -5,7 +5,7 @@
   "empty_owner": "Create a sensor to get its token and the Home Assistant guide.",
   "new": "New sensor",
   "name": "Name",
-  "name_hint": "For example \"Thermometer\". It names its measures in the history.",
+  "name_hint": "For example \"Thermometer\". It names its measures in Activity.",
   "create": "Create",
   "cancel": "Cancel",
   "close": "Close",

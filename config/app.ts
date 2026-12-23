@@ -61,7 +61,7 @@ export const http = defineConfig({
   redirect: {
     /**
      * Redirects carry over the query string: "back()" keeps the one of
-     * the previous page (filter and page of the history after a refused
+     * the previous page (filters of the activity after a refused
      * change). A redirection that must not forward it as is opts out
      * with withQs(false). The redirection of a guest to the login page
      * never takes it (HttpExceptionHandler).

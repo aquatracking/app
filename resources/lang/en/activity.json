@@ -1,0 +1,10 @@
+{
+  "title": "Activity",
+  "tabs": {
+    "label": "View",
+    "all": "All",
+    "readings": "Readings",
+    "log": "Log",
+    "devices": "Sensors"
+  }
+}

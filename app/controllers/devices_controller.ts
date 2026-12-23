@@ -7,12 +7,13 @@ import type { HttpContext } from '@adonisjs/core/http'
 import VivariumPolicy from '#policies/vivarium_policy'
 import { DeviceService } from '#services/device_service'
 import { urlFor } from '@adonisjs/core/services/url_builder'
+import { periodCount } from '#helpers/period_count'
 import DeviceTransformer from '#transformers/device_transformer'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
 import { DeviceMeasureService } from '#services/device_measure_service'
 import { ReadingService } from '#services/reading_service'
-import { deviceNameValidator, devicePeriodValidator } from '#validators/device'
+import { deviceNameValidator } from '#validators/device'
 
 /**
  * Sensors of a vivarium (docs/features/12-sensors.md): the page, seen by
@@ -30,10 +31,9 @@ export default class DevicesController {
 
   /**
    * The sensors page. The owner also gets the Home Assistant guide and
-   * the token shown once, flashed (InertiaMiddleware.flash). With
-   * "?deviceId=…&from=…&to=…" (partial reload of "periodCount" alone, the
-   * other props being lazy), the number of measures of a sensor over a
-   * period, announced before deleting them.
+   * the token shown once, flashed (InertiaMiddleware.flash). The window
+   * that deletes a period reloads "periodCount" alone, the other props
+   * being lazy.
    */
   async index({ params, auth, bouncer, request, inertia }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
@@ -62,28 +62,9 @@ export default class DevicesController {
           })),
         }
       },
-      periodCount: inertia.optional(async () => {
-        const deviceId = request.input('deviceId')
-        const devices = await Device.query().where('vivarium_id', vivarium.id)
-        const device = devices.find(({ id }) => id === deviceId)
-        if (!device) {
-          return null
-        }
-        const [error, period] = await devicePeriodValidator.tryValidate(request.all(), {
-          meta: { timezone: user.timezone },
-        })
-        if (error) {
-          return null
-        }
-        return {
-          deviceId: device.id,
-          count: await this.deviceMeasureService.countPeriod(device, {
-            from: period.from,
-            to: period.to,
-            code: period.type,
-          }),
-        }
-      }),
+      periodCount: inertia.optional(() =>
+        periodCount({ request, auth }, this.deviceMeasureService, vivarium)
+      ),
     })
   }
 

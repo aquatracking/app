@@ -4,6 +4,7 @@
  */
 
 export const controllers = {
+  Activity: () => import('#controllers/activity_controller'),
   admin: {
     Invitations: () => import('#controllers/admin/invitations_controller'),
     Users: () => import('#controllers/admin/users_controller'),

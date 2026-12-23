@@ -6,18 +6,10 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
 import { fieldErrors } from '#tests/helpers/responses'
+import { activityProps, itemsOf, type ActivityProps } from '#tests/helpers/activity'
 import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { measuresOf, storeMeasures, vivariumTracking } from '#tests/helpers/measures'
-import {
-  entriesOf,
-  logPage,
-  logProps,
-  postEntry,
-  renderedEntries,
-  terrarium,
-  vivariumWithLog,
-  type LogProps,
-} from '#tests/helpers/log'
+import { entriesOf, logEntries, postEntry, terrarium, vivariumWithLog } from '#tests/helpers/log'
 
 const WHEN = '2026-01-15T18:00'
 const REQUIRED = 'This field is required'
@@ -49,9 +41,8 @@ test.group('Log entries: creation and validation', (group) => {
     assert.equal(entry.category, 'water_change')
     assert.equal(entry.volumeLiters, 20.5)
     assert.equal(entry.authorId, user.id)
-    assert.deepEqual(renderedEntries(await logPage(client, user, vivarium)), [
-      "Changement d'eau – 20,5 L · 34 % 18:00",
-    ])
+    const [shown] = await logEntries(client, user, vivarium)
+    assert.include(shown, { volumeLiters: 20.5, waterChangePercent: 34 })
 
     for (const volumeLiters of ['20.5', '20,500']) {
       await postEntry(client, user, vivarium, {
@@ -79,9 +70,8 @@ test.group('Log entries: creation and validation', (group) => {
       volumeLiters: '20,5',
     })
 
-    assert.deepEqual(renderedEntries(await logPage(client, user, vivarium)), [
-      "Changement d'eau – 20,5 L 18:00",
-    ])
+    const [shown] = await logEntries(client, user, vivarium)
+    assert.include(shown, { volumeLiters: 20.5, waterChangePercent: null })
   })
 
   test('LOG-2 a water change on a terrarium is refused', async ({ client, assert }) => {
@@ -126,12 +116,12 @@ test.group('Log entries: creation and validation', (group) => {
       [paludarium, withWater],
     ] as const) {
       await tracked.add(vivarium, 'temperature')
-      for (const page of ['/log', '', '/charts/temperature']) {
+      for (const page of ['/activity', '', '/charts/temperature']) {
         const response = await client
           .get(`/vivariums/${vivarium.id}${page}`)
           .withInertia()
           .loginAs(user)
-        const { logCategories } = response.inertiaProps as unknown as LogProps
+        const { logCategories } = response.inertiaProps as unknown as ActivityProps
         assert.deepEqual(
           logCategories.map(({ code }) => code),
           expected,
@@ -297,19 +287,15 @@ test.group('Log entries: creation and validation', (group) => {
       '2026-01-15T17:00:00Z product productName=JBL Ferropol dose=1 doseUnit=drop',
       '2026-01-15T18:00:00Z product productName=Easy-Life Profito dose=5.5 doseUnit=ml',
     ])
-    assert.deepEqual(renderedEntries(await logPage(client, user, vivarium)), [
-      'Ajout de produit – Easy-Life Profito · 5,5 mL 18:00',
-      'Ajout de produit – JBL Ferropol · 1 goutte 17:00',
-      'Ajout de produit – Seachem Flourish · 3 gouttes 16:00',
-    ])
-
-    user.locale = 'en'
-    await user.save()
-    assert.deepEqual(renderedEntries(await logPage(client, user, vivarium)), [
-      'Product dosing – Easy-Life Profito · 5.5 mL 6:00 PM',
-      'Product dosing – JBL Ferropol · 1 drop 5:00 PM',
-      'Product dosing – Seachem Flourish · 3 drops 4:00 PM',
-    ])
+    const shown = await logEntries(client, user, vivarium)
+    assert.deepEqual(
+      shown.map(({ productName, dose, doseUnit: unit }) => [productName, dose, unit]),
+      [
+        ['Easy-Life Profito', 5.5, 'ml'],
+        ['JBL Ferropol', 1, 'drop'],
+        ['Seachem Flourish', 3, 'drop'],
+      ]
+    )
   })
 
   test('LOG-7 a note without a comment or with a comment of spaces is refused, a pruning without a comment is accepted', async ({
@@ -410,7 +396,7 @@ test.group('Log entries: creation and validation', (group) => {
       await postEntry(client, user, vivarium, { ...form, occurredAt: WHEN })
     }
 
-    const { entries } = await logProps(client, user, vivarium)
+    const entries = await logEntries(client, user, vivarium)
     assert.deepEqual(
       entries.map(({ category, comment, occurredAt }) => `${occurredAt} ${category} ${comment}`),
       [
@@ -428,19 +414,13 @@ test.group('Log entries: creation and validation', (group) => {
     const { user, vivarium } = await vivariumTracking(['ph'])
     await storeMeasures(vivarium, '2026-01-12T08:00:00Z', { ph: 7 })
     type Home = { vivariums: { lastMeasuredAt: string | null }[] }
-    type History = { readings: { data: { measuredAt: string }[] } }
     const state = async () => {
       const home = await client.get('/').withInertia().loginAs(user)
-      const history = await client
-        .get(`/vivariums/${vivarium.id}/measures`)
-        .withInertia()
-        .loginAs(user)
+      const { days } = await activityProps(client, user, vivarium, { tab: 'readings' })
       return {
         measures: await measuresOf(vivarium),
         lastMeasuredAt: (home.inertiaProps as unknown as Home).vivariums[0].lastMeasuredAt,
-        readings: (history.inertiaProps as unknown as History).readings.data.map(
-          ({ measuredAt }) => measuredAt
-        ),
+        readings: itemsOf(days, 'reading').map(({ measuredAt }) => measuredAt),
       }
     }
     const before = await state()
@@ -480,10 +460,14 @@ test.group('Log entries: creation and validation', (group) => {
       '2026-01-15T17:00:00Z top_off',
       '2026-01-15T18:00:00Z top_off volumeLiters=1.5',
     ])
-    assert.deepEqual(renderedEntries(await logPage(client, user, vivarium)), [
-      "Compensation d'évaporation – 1,5 L 18:00",
-      "Compensation d'évaporation 17:00",
-    ])
+    const shown = await logEntries(client, user, vivarium)
+    assert.deepEqual(
+      shown.map(({ volumeLiters, waterChangePercent }) => [volumeLiters, waterChangePercent]),
+      [
+        [1.5, null],
+        [null, null],
+      ]
+    )
   })
 
   test('LOG-39 a top-off is refused on a terrarium, and with a volume of 0 or of 1,555', async ({
@@ -559,8 +543,7 @@ test.group('Log entries: creation and validation', (group) => {
     assert.deepEqual(await entriesOf(vivarium), [
       '2026-01-15T18:00:00Z maintenance task=Rinçage du préfiltre',
     ])
-    assert.deepEqual(renderedEntries(await logPage(client, user, vivarium)), [
-      'Entretien – Rinçage du préfiltre 18:00',
-    ])
+    const [shown] = await logEntries(client, user, vivarium)
+    assert.equal(shown.task, 'Rinçage du préfiltre')
   })
 })

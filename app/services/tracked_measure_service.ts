@@ -190,7 +190,7 @@ export class TrackedMeasureService {
 
   /**
    * Current target range of each tracked type of the vivarium, by measure
-   * type id: applied to past values in the history
+   * type id: applied to past values in the activity
    * (docs/features/10-target-ranges.md).
    */
   async targetRanges(vivarium: Vivarium): Promise<Map<string, TargetRange>> {

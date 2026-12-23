@@ -251,7 +251,7 @@ test.group('Population: inhabitants', (group) => {
     const comment = await client
       .put(`/vivariums/${vivarium.id}/log/${removal.id}`)
       .withInertia()
-      .header('referer', `/vivariums/${vivarium.id}/log`)
+      .header('referer', `/vivariums/${vivarium.id}/activity`)
       .json({
         category: 'inhabitants',
         inhabitantId: moss.id,

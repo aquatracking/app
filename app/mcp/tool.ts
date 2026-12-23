@@ -9,6 +9,8 @@ import type { AssistantContext } from '#mcp/context'
 import { BaseSerializer } from '@adonisjs/core/transformers'
 import ArchivedVivariumException from '#exceptions/archived_vivarium_exception'
 import ReadingConflictException from '#exceptions/reading_conflict_exception'
+import ReadingNoteTooLongException from '#exceptions/reading_note_too_long_exception'
+import { READING_NOTE_MAX_LENGTH } from '#validators/reading'
 import RoutineLinkException from '#exceptions/routine_link_exception'
 import PopulationException from '#exceptions/population_exception'
 import type { CallToolResult } from '@modelcontextprotocol/server'
@@ -97,6 +99,10 @@ function refusalOf(error: unknown, context: AssistantContext): ToolRefusal | nul
     )
     return new ToolRefusal(error.code!, i18n.t(`errors.${error.code}`, { types }))
   }
+  if (error instanceof ReadingNoteTooLongException) {
+    const message = i18n.t(`errors.${error.code}`, { max: READING_NOTE_MAX_LENGTH })
+    return new ToolRefusal(error.code!, `note: ${message}`)
+  }
   /**
    * The task or the planned entry a log entry completes: not found (of
    * another vivarium, or deleted meanwhile) or of another category
@@ -172,16 +178,24 @@ export async function runTool(
     const durationMs = DateTime.now().diff(startedAt).milliseconds
     if (!refusal) {
       /**
-       * Only the name, code and message of the error: a database error
-       * may carry the row, with the values sent, in its other properties.
+       * Only the name, code and message of the error: a database error may
+       * carry the row, with the values sent, in its other properties. Its
+       * message has the query with these values: its constraint instead.
        */
-      const { name, code, message } = (error ?? {}) as {
+      const { name, code, message, severity, constraint } = (error ?? {}) as {
         name?: string
         code?: string
         message?: string
+        severity?: string
+        constraint?: string
       }
       logger.error(
-        { ...log, outcome: 'E_INTERNAL', durationMs, error: { name, code, message } },
+        {
+          ...log,
+          outcome: 'E_INTERNAL',
+          durationMs,
+          error: severity ? { name, code, constraint } : { name, code, message },
+        },
         'MCP tool call'
       )
       return {

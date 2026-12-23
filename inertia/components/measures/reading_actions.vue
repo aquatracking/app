@@ -16,7 +16,7 @@ import {
 } from '~/components/ui/dropdown-menu'
 
 /**
- * Actions of a reading of the history: edit it and, unless the history
+ * Actions of a reading of the activity: edit it and, unless the activity
  * is filtered by type, delete it. A menu with both, a button with "Edit"
  * alone (docs/ui.md).
  */

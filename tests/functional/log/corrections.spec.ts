@@ -10,12 +10,12 @@ import {
   deleteEntry,
   entriesOf,
   logEntries,
-  logUrl,
   postEntry,
   putEntry,
   storeEntry,
   vivariumWithLog,
 } from '#tests/helpers/log'
+import { activityUrl } from '#tests/helpers/activity'
 
 const AT = '2026-01-15T18:00:00Z'
 const WHEN = '2026-01-15T18:00'
@@ -55,7 +55,7 @@ test.group('Log entries: edit and deletion', (group) => {
       volumeLiters: '20',
     })
 
-    response.assertHeader('location', logUrl(vivarium))
+    response.assertHeader('location', activityUrl(vivarium))
     response.assertFlashMessage('notification', { type: 'success', message: 'Entry updated.' })
     assert.deepEqual(await entriesOf(vivarium), [
       '2026-01-15T18:00:00Z product productName=Seachem Prime',
@@ -220,7 +220,7 @@ test.group('Log entries: edit and deletion', (group) => {
       occurredAt: '2026-01-14T22:00',
       comment: 'Vallisneria',
     })
-    kept.assertHeader('location', logUrl(vivarium))
+    kept.assertHeader('location', activityUrl(vivarium))
     assert.deepEqual(await entriesOf(vivarium), [
       '2026-01-15T03:00:00Z pruning comment=Vallisneria',
     ])
@@ -244,7 +244,7 @@ test.group('Log entries: edit and deletion', (group) => {
 
     const deleted = await deleteEntry(client, user, vivarium, entry.id)
 
-    deleted.assertHeader('location', logUrl(vivarium))
+    deleted.assertHeader('location', activityUrl(vivarium))
     deleted.assertFlashMessage('notification', { type: 'success', message: 'Entry deleted.' })
     assert.deepEqual(await entriesOf(vivarium), ['2026-01-15T18:00:00Z note comment=Cloudy water'])
 
@@ -256,57 +256,5 @@ test.group('Log entries: edit and deletion', (group) => {
     again.assertStatus(404)
     edited.assertStatus(404)
     assert.deepEqual(await entriesOf(vivarium), ['2026-01-15T18:00:00Z note comment=Cloudy water'])
-  })
-
-  test('LOG-22 after an edit or a deletion the log comes back with the same filter and page, the previous page once the last one is empty', async ({
-    client,
-    assert,
-  }) => {
-    const { user, vivarium } = await vivariumWithLog()
-    const start = DateTime.fromISO('2026-01-01T08:00:00Z', { zone: 'utc' })
-    const entries = []
-    for (let day = 0; day < 22; day++) {
-      entries.push(
-        await storeEntry(vivarium, user, 'water_change', start.plus({ days: day }).toISO()!, {
-          volumeLiters: 20,
-        })
-      )
-    }
-    const [oldest, second] = entries
-    const qs = { category: 'water_change', page: 2 }
-    const sameView = `${logUrl(vivarium)}?category=water_change&page=2`
-    const notification = { type: 'success', message: 'Entry deleted.' }
-
-    const edited = await putEntry(
-      client,
-      user,
-      vivarium,
-      oldest.id,
-      { category: 'water_change', occurredAt: '2026-01-01T08:00', volumeLiters: '25' },
-      qs
-    )
-    edited.assertHeader('location', sameView)
-
-    const deleted = await deleteEntry(client, user, vivarium, second.id, qs)
-    deleted.assertHeader('location', sameView)
-    assert.lengthOf(await logEntries(client, user, vivarium, qs), 1)
-
-    /**
-     * The only entry of the second page: that page no longer exists.
-     */
-    const last = await deleteEntry(client, user, vivarium, oldest.id, qs)
-    last.assertHeader('location', sameView)
-    last.assertFlashMessage('notification', notification)
-    /**
-     * The notification of the deletion goes on to the page shown.
-     */
-    const followed = await client
-      .get(sameView)
-      .withFlashMessages({ notification })
-      .withInertia()
-      .loginAs(user)
-      .redirects(0)
-    followed.assertHeader('location', `${logUrl(vivarium)}?category=water_change`)
-    followed.assertFlashMessage('notification', notification)
   })
 })

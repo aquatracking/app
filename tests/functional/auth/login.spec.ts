@@ -241,9 +241,9 @@ test.group('Login', (group) => {
   }) => {
     const user = await UserFactory.create()
     const vivarium = await VivariumFactory.merge({ userId: user.id }).create()
-    const history = `/vivariums/${vivarium.id}/measures?type=ph&page=2`
+    const activity = `/vivariums/${vivarium.id}/activity?type=ph&date=2026-01-15`
 
-    const protectedPage = await client.get(history).redirects(0)
+    const protectedPage = await client.get(activity).redirects(0)
     protectedPage.assertStatus(302)
     protectedPage.assertHeader('location', '/login')
 
@@ -255,7 +255,7 @@ test.group('Login', (group) => {
       .withCsrfToken()
       .redirects(0)
 
-    response.assertHeader('location', history)
+    response.assertHeader('location', activity)
     response.assertSession('auth_web', user.id)
   })
 

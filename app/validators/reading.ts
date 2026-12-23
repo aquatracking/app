@@ -4,6 +4,8 @@ import type { MeasureTypeDefinition } from '#catalog/measure_types'
 import { localDateTime, resolveLocalDateTime } from '#validators/rules/local_date_time'
 import { measureValue, parseMeasureValue } from '#validators/rules/measure_value'
 
+export const READING_NOTE_MAX_LENGTH = 2000
+
 /**
  * Metadata of the reading validator: the time zone of the user, the
  * set-up date of the vivarium ("YYYY-MM-DD"), the instant of the edited
@@ -32,7 +34,9 @@ const atLeastOneValue = vine.createRule((value, _, field) => {
 /**
  * A reading, new or edited (docs/features/06-measures.md): its local date
  * and time, turned into an instant, and its values keyed by measure type
- * code, numbers or null for an empty field. Truncating to the minute is
+ * code, numbers or null for an empty field, with its note
+ * (docs/features/20-activity.md): null when empty, undefined when it is not
+ * sent, which leaves the one of an edited reading as it is. Truncating to the minute is
  * left to ReadingService. An edited reading whose local date and time
  * are unchanged keeps its instant, even in the second occurrence of a
  * time repeated by the change to winter time.
@@ -62,4 +66,11 @@ export const readingValidator = vine.withMetaData<Meta>().create({
         .nullable()
     )
     .use(atLeastOneValue()),
+  note: vine
+    .string()
+    .trim()
+    .maxLength(READING_NOTE_MAX_LENGTH)
+    .transform((value) => value || null)
+    .nullable()
+    .optional(),
 })

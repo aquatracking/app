@@ -2,7 +2,7 @@ import { DateTime } from 'luxon'
 import { inject } from '@adonisjs/core'
 import type User from '#models/user'
 import Vivarium from '#models/vivarium'
-import { logQs } from '#helpers/log_qs'
+import { pageQs } from '#helpers/page_qs'
 import type Inhabitant from '#models/inhabitant'
 import { errors as lucidErrors } from '@adonisjs/lucid'
 import type { HttpContext } from '@adonisjs/core/http'
@@ -110,7 +110,7 @@ export default class InhabitantsController {
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
     const user = auth.getUserOrFail()
     const inhabitant = await this.findInhabitantOrFail(vivarium, params.inhabitantId)
-    const { page = 1 } = logQs(request.qs())
+    const { page = 1 } = pageQs(request.qs())
 
     const entries = await this.inhabitantService.entries(inhabitant, page)
     const lastPage = Math.max(1, entries.lastPage)
@@ -122,7 +122,7 @@ export default class InhabitantsController {
         .toRoute(
           'inhabitants.show',
           { id: vivarium.id, inhabitantId: inhabitant.id },
-          { qs: logQs({ page: lastPage }) }
+          { qs: pageQs({ page: lastPage }) }
         )
     }
     for (const entry of entries) {
@@ -165,7 +165,7 @@ export default class InhabitantsController {
       .toRoute(
         'inhabitants.show',
         { id: vivarium.id, inhabitantId: inhabitant.id },
-        { qs: logQs(request.qs()) }
+        { qs: pageQs(request.qs()) }
       )
   }
 

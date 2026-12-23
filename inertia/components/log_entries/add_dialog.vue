@@ -31,12 +31,13 @@ const props = defineProps<{
   doseUnits: string[]
   readingFields?: Data.MeasureTypeDefinition[]
   /**
-   * Category of the filter of the log, chosen when the window opens.
+   * Category of the filter of the page, chosen when the window opens.
    */
   initialCategory?: string | null
   /**
-   * Filter of the log, or page of the routine (docs/features/15-routine.md),
-   * to go back to.
+   * What the server needs to go back to the page: "activity" from the
+   * activity page (docs/features/20-activity.md), or the page of the
+   * routine (docs/features/15-routine.md).
    */
   qs?: Record<string, string | number>
   productSuggestions?: Data.LogProductSuggestion[]
@@ -133,7 +134,6 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
         :vivarium="props.vivarium"
         :category="category"
         :dose-units="props.doseUnits"
-        :from-log="!withReading && !props.inhabitant"
         :qs="props.qs"
         :product-suggestions="props.productSuggestions"
         :task-suggestions="props.taskSuggestions"

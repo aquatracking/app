@@ -6,22 +6,24 @@ import type Vivarium from '#models/vivarium'
 import db from '@adonisjs/lucid/services/db'
 import { isUniqueViolation } from '#database/errors'
 import { errors as lucidErrors } from '@adonisjs/lucid'
+import ReadingNote from '#models/reading_note'
 import MeasureType from '#models/measure_type'
 import type { Infer } from '@vinejs/vine/types'
-import type { readingValidator } from '#validators/reading'
+import { READING_NOTE_MAX_LENGTH, type readingValidator } from '#validators/reading'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
 import { MeasureTypeCatalog, type MeasureTypeDefinition } from '#catalog/measure_types'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import ReadingConflictException from '#exceptions/reading_conflict_exception'
+import ReadingNoteTooLongException from '#exceptions/reading_note_too_long_exception'
 import ReadingRecorded from '#events/reading_recorded'
 import ReadingCorrected from '#events/reading_corrected'
 import ReadingDeleted from '#events/reading_deleted'
 
 /**
  * A reading (docs/CONTEXT.md): the manual measures of a vivarium at one
- * instant. Not an entity: it exists only through its measures. The
- * measures of the sensors at the same instant are not part of it
- * (docs/features/12-sensors.md, ADR 0010).
+ * instant, with its note. Not an entity: it exists only through its measures,
+ * its note is found by its instant (ADR 0018). The measures of the sensors at
+ * the same instant are not part of it (docs/features/12-sensors.md, ADR 0010).
  */
 export interface Reading {
   measuredAt: DateTime
@@ -29,19 +31,22 @@ export interface Reading {
    * In catalog order, with their type preloaded.
    */
   measures: Measure[]
+  /**
+   * Null without a note.
+   */
+  note: string | null
 }
 
 export type ReadingData = Infer<typeof readingValidator>
 
 /**
- * Source of the measures listed by the history
- * (docs/features/12-sensors.md): the readings, all the sensors, or the id
- * of one sensor.
+ * Source of measures (docs/features/12-sensors.md): the readings, all the
+ * sensors, or the id of one sensor.
  */
-export type HistorySource = 'manual' | 'device' | (string & {})
+export type MeasureSource = 'manual' | 'device' | (string & {})
 
 /**
- * Readings per page of the history.
+ * Readings per page of the assistants.
  */
 const READINGS_PER_PAGE = 20
 
@@ -53,8 +58,10 @@ const READINGS_PER_PAGE = 20
  * validates the data with "readingValidator", given the catalog entries
  * of "fieldTypes".
  *
- * A reading is created, edited and deleted as a whole: there is no
- * operation on one measure. Each change emits its event once committed
+ * A reading is created, edited and deleted as a whole, its note included: there
+ * is no operation on one measure. The changes of a vivarium run one after the
+ * other, under its write lock, so that the notes of two readings that become
+ * one are joined without losing any. Each change emits its event once committed
  * (docs/features/16-live-updates.md).
  */
 @inject()
@@ -124,15 +131,21 @@ export class ReadingService {
     if (measures.length === 0) {
       return null
     }
-    return { measuredAt, measures: this.inCatalogOrder(measures) }
+    const notes = await this.notesAt(vivarium, [measuredAt])
+    return {
+      measuredAt,
+      measures: this.inCatalogOrder(measures),
+      note: notes.get(measuredAt.toMillis()) ?? null,
+    }
   }
 
   /**
-   * Creates one measure per value, all at the instant of the reading
-   * truncated to the minute, in one transaction, and returns their number.
-   * Refused as a whole when one of the types already has a manual measure
-   * at this minute: the existing reading is to be edited instead. A
-   * measure of a sensor at this minute is replaced (ADR 0010).
+   * Creates one measure per value, all at the instant of the reading truncated
+   * to the minute, in one transaction, and returns their number. Refused as a
+   * whole when one of the types already has a manual measure at this minute:
+   * the existing reading is to be edited instead. A measure of a sensor at this
+   * minute is replaced (ADR 0010). With other types only at this minute, both
+   * readings become one, and their notes too ("joinNote").
    */
   async create(vivarium: Vivarium, data: ReadingData) {
     const measuredAt = data.measuredAt.startOf('minute')
@@ -140,9 +153,10 @@ export class ReadingService {
     const types = await this.typesByCode(Object.keys(values))
 
     const count = await this.inTransaction(Object.keys(values), async (trx) => {
-      await vivarium.lockUnarchived(trx)
+      await vivarium.lockUnarchived(trx, 'update')
       await this.assertFree(trx, vivarium, measuredAt, types)
       await this.write(trx, vivarium, measuredAt, values, types)
+      await this.joinNote(trx, vivarium, measuredAt, data.note ?? null)
       return Object.keys(values).length
     })
     await ReadingRecorded.dispatch(vivarium)
@@ -150,13 +164,14 @@ export class ReadingService {
   }
 
   /**
-   * Saves the edited form of a reading, in one transaction: a changed
-   * value is updated, a filled empty field creates a measure, an emptied
-   * field deletes its measure, and all of them move to the new instant.
-   * Moving to a minute that already has a manual measure of one of the
-   * types is refused; to a minute with other types only, both readings
-   * become one. A measure of a sensor of one of the types at the new
-   * instant is replaced (ADR 0010).
+   * Saves the edited form of a reading, in one transaction: a changed value is
+   * updated, a filled empty field creates a measure, an emptied field deletes
+   * its measure, and all of them move to the new instant. Moving to a minute
+   * that already has a manual measure of one of the types is refused; to a
+   * minute with other types only, both readings become one. A note left out of
+   * the data is kept, an empty one is deleted; both apply to the note of this
+   * reading, before it is joined to the one of the other. A measure of a sensor
+   * of one of the types at the new instant is replaced (ADR 0010).
    *
    * @throws E_ROW_NOT_FOUND when the reading no longer exists, deleted or
    * moved since it was read: it is not created again
@@ -167,7 +182,7 @@ export class ReadingService {
     const types = await this.typesByCode(Object.keys(values))
 
     await this.inTransaction(Object.keys(values), async (trx) => {
-      await vivarium.lockUnarchived(trx)
+      await vivarium.lockUnarchived(trx, 'update')
       const measures = await this.measuresQuery(vivarium, trx)
         .where('measured_at', reading.measuredAt.toISO()!)
         .forUpdate()
@@ -211,22 +226,31 @@ export class ReadingService {
         }
       }
       await this.write(trx, vivarium, measuredAt, written, types, kept)
+
+      if (moved) {
+        const current = await this.takeNote(trx, vivarium, reading.measuredAt)
+        const note = data.note === undefined ? current : data.note
+        await this.joinNote(trx, vivarium, measuredAt, note)
+      } else if (data.note !== undefined) {
+        await this.replaceNote(trx, vivarium, measuredAt, data.note)
+      }
     })
     await ReadingCorrected.dispatch(vivarium)
   }
 
   /**
-   * Deletes all the manual measures of the reading, not those of the
+   * Deletes all the manual measures of the reading and its note, not those of the
    * sensors at the same instant. Returns their number.
    */
   async destroy(vivarium: Vivarium, reading: Reading) {
     const count = await db.transaction(async (trx) => {
-      await vivarium.lockUnarchived(trx)
+      await vivarium.lockUnarchived(trx, 'update')
       const deleted = await Measure.query({ client: trx })
         .where('vivarium_id', vivarium.id)
         .where('source', 'manual')
         .where('measured_at', reading.measuredAt.toISO()!)
         .delete()
+      await this.takeNote(trx, vivarium, reading.measuredAt)
       return Number(deleted[0])
     })
     if (count > 0) {
@@ -236,10 +260,46 @@ export class ReadingService {
   }
 
   /**
-   * A page of the history: readings from the most recent, never split
-   * between two pages. Filtered by type, a reading has only the measure
-   * of this type. Optionally limited to readings from "from" included to
-   * "to" excluded (the assistants, docs/features/08-mcp.md). A constant
+   * The readings from "from" included to "to" excluded, the most recent first;
+   * with "typeId", those that have a measure of this type, with all their
+   * measures (docs/features/20-activity.md).
+   */
+  async between(
+    vivarium: Vivarium,
+    { from, to, typeId }: { from: DateTime; to: DateTime; typeId: string | null }
+  ): Promise<Reading[]> {
+    const measures = await this.measuresQuery(vivarium)
+      .where('measured_at', '>=', from.toISO()!)
+      .where('measured_at', '<', to.toISO()!)
+      .if(typeId, (query) =>
+        query.whereIn(
+          'measured_at',
+          db
+            .from('measures')
+            .where('vivarium_id', vivarium.id)
+            .where('source', 'manual')
+            .where('measure_type_id', typeId!)
+            .where('measured_at', '>=', from.toISO()!)
+            .where('measured_at', '<', to.toISO()!)
+            .select('measured_at')
+        )
+      )
+      .orderBy('measured_at', 'desc')
+    const byInstant = Map.groupBy(measures, ({ measuredAt }) => measuredAt.toMillis())
+    const instants = [...byInstant.values()].map(([{ measuredAt }]) => measuredAt.toUTC())
+    const notes = await this.notesAt(vivarium, instants)
+    return instants.map((measuredAt) => ({
+      measuredAt,
+      measures: this.inCatalogOrder(byInstant.get(measuredAt.toMillis())!),
+      note: notes.get(measuredAt.toMillis()) ?? null,
+    }))
+  }
+
+  /**
+   * A page of the readings listed by the assistants, from the most recent,
+   * never split between two pages. Filtered by type, a reading has only the
+   * measure of this type. Optionally limited to readings from "from" included
+   * to "to" excluded (the assistants, docs/features/08-mcp.md). A constant
    * number of queries whatever the page size.
    */
   async history(
@@ -277,22 +337,24 @@ export class ReadingService {
             )
             .if(filtered, (query) => query.where('measure_type_id', type!.id))
 
+    const notes = await this.notesAt(vivarium, times)
     const readings: Reading[] = times.map((measuredAt) => ({
       measuredAt,
       measures: this.inCatalogOrder(
         measures.filter((measure) => measure.measuredAt.toMillis() === measuredAt.toMillis())
       ),
+      note: notes.get(measuredAt.toMillis()) ?? null,
     }))
     return { readings, meta: instants.getMeta() }
   }
 
   /**
-   * Types with at least one measure of the source on the vivarium,
-   * tracked or not, in catalog order: the filters of the history. The
-   * source is the readings ("manual", by default), the sensors
-   * ("device"), or one sensor (its id).
+   * Types with at least one measure of the source on the vivarium, tracked or
+   * not, in catalog order: the filters of the activity. The source is the
+   * readings ("manual", by default), the sensors ("device"), or one sensor (its
+   * id).
    */
-  measuredTypes(vivarium: Vivarium, source: HistorySource = 'manual') {
+  measuredTypes(vivarium: Vivarium, source: MeasureSource = 'manual') {
     return MeasureType.query()
       .whereIn(
         'id',
@@ -330,6 +392,76 @@ export class ReadingService {
       .where('vivarium_id', vivarium.id)
       .where('source', 'manual')
       .preload('measureType')
+  }
+
+  /**
+   * The notes of the readings at these instants, by their milliseconds.
+   */
+  async notesAt(vivarium: Vivarium, instants: DateTime[]) {
+    const notes =
+      instants.length === 0
+        ? []
+        : await ReadingNote.query()
+            .where('vivarium_id', vivarium.id)
+            .whereIn(
+              'measured_at',
+              instants.map((instant) => instant.toISO()!)
+            )
+    return new Map(notes.map(({ measuredAt, note }) => [measuredAt.toMillis(), note]))
+  }
+
+  /**
+   * Gives a note to the reading that joins the one at this instant, if any: the
+   * note of the reading already there comes first, two identical notes are kept
+   * once.
+   */
+  private async joinNote(
+    trx: TransactionClientContract,
+    vivarium: Vivarium,
+    measuredAt: DateTime,
+    note: string | null
+  ) {
+    if (note === null) {
+      return
+    }
+    const existing = await ReadingNote.query({ client: trx })
+      .where('vivarium_id', vivarium.id)
+      .where('measured_at', measuredAt.toISO()!)
+      .first()
+    const joined = existing && existing.note !== note ? `${existing.note}\n${note}` : note
+    if (joined.length > READING_NOTE_MAX_LENGTH) {
+      throw new ReadingNoteTooLongException()
+    }
+    await this.replaceNote(trx, vivarium, measuredAt, joined)
+  }
+
+  private async replaceNote(
+    trx: TransactionClientContract,
+    vivarium: Vivarium,
+    measuredAt: DateTime,
+    note: string | null
+  ) {
+    if (note === null) {
+      await this.takeNote(trx, vivarium, measuredAt)
+      return
+    }
+    await ReadingNote.updateOrCreate(
+      { vivariumId: vivarium.id, measuredAt },
+      { note },
+      { client: trx }
+    )
+  }
+
+  /**
+   * Deletes the note at this instant and returns it.
+   */
+  private async takeNote(trx: TransactionClientContract, vivarium: Vivarium, measuredAt: DateTime) {
+    const existing = await ReadingNote.query({ client: trx })
+      .where('vivarium_id', vivarium.id)
+      .where('measured_at', measuredAt.toISO()!)
+      .first()
+    await existing?.useTransaction(trx).delete()
+    return existing?.note ?? null
   }
 
   /**
@@ -412,9 +544,10 @@ export class ReadingService {
   }
 
   /**
-   * Runs a change of readings in a transaction. A measure inserted
-   * concurrently at the same instant violates the unique index: the
-   * change is refused like a conflict found beforehand.
+   * Runs a change of readings in a transaction. A measure inserted concurrently
+   * at the same instant violates the unique index: the change is refused like a
+   * conflict found beforehand. Only the measures can: the write lock of the
+   * vivarium protects its notes.
    */
   private async inTransaction<T>(
     codes: string[],

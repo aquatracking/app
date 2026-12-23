@@ -253,6 +253,23 @@ export class PlannedEntrySchema extends BaseModel {
   declare volumeLiters: number | null
 }
 
+export class ReadingNoteSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'measuredAt', 'note', 'updatedAt', 'vivariumId'] as const
+  $columns = ReadingNoteSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column.dateTime()
+  declare measuredAt: DateTime
+  @column()
+  declare note: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare vivariumId: string
+}
+
 export class RecurringTaskSchema extends BaseModel {
   static $columns = ['category', 'comment', 'createdAt', 'dose', 'doseUnit', 'endsOn', 'frequency', 'id', 'inhabitantId', 'instructions', 'interval', 'monthDay', 'monthWeek', 'movement', 'productName', 'quantity', 'startsOn', 'task', 'updatedAt', 'vivariumId', 'volumeLiters', 'weekdays'] as const
   $columns = RecurringTaskSchema.$columns

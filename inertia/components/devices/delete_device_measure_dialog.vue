@@ -19,10 +19,10 @@ import {
 } from '~/components/ui/alert-dialog'
 
 /**
- * Deletion of one measure of a sensor from the history, confirmed
- * (docs/features/12-sensors.md#historique-06): its only action, a value
- * of a sensor is never corrected. Back to the history with the same
- * filters and page.
+ * Deletion of one measure of a sensor from the activity page, confirmed
+ * (docs/features/20-activity.md): its only action, a value
+ * of a sensor is never corrected. Back to the activity with the same
+ * tab, filters and date.
  */
 const props = defineProps<{
   vivariumId: string

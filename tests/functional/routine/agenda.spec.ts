@@ -224,14 +224,14 @@ test.group('Routine: global agenda', (group) => {
 
     const { vivarium: tracked } = await vivariumTracking(['ph'], user)
     const reading = { measuredAt: '2026-12-09T09:00', values: { ph: '7' } }
-    const fromAgenda = await postReading(client, user, tracked, reading, 'agenda')
+    const fromAgenda = await postReading(client, user, tracked, reading, { from: 'agenda' })
     fromAgenda.assertHeader('location', '/agenda')
     const fromTodo = await postReading(
       client,
       user,
       tracked,
       { ...reading, measuredAt: '2026-12-09T10:00' },
-      'todo'
+      { from: 'todo' }
     )
     fromTodo.assertHeader('location', todoUrl(tracked))
     const fromDashboard = await postReading(client, user, tracked, {
@@ -304,6 +304,6 @@ test.group('Routine: global agenda', (group) => {
     const home = pageText(await client.get('/').loginAs(user))
     assert.include(home, 'Choisir un bac')
     const todo = pageText(await client.get(`/vivariums/${vivarium.id}/todo`).loginAs(user))
-    assert.include(todo, 'Tableau de bord À faire Historique Journal')
+    assert.include(todo, 'Tableau de bord À faire Activité Population')
   })
 })

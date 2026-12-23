@@ -3,7 +3,7 @@
     "vivarium_not_found": "Bac introuvable.",
     "reading_not_found": "Relevé introuvable à cette date et cette heure.",
     "measure_type_not_found": "Ce paramètre n'est ni suivi ni mesuré sur ce bac.",
-    "nothing_to_update": "Indiquez au moins une valeur ou une nouvelle date.",
+    "nothing_to_update": "Indiquez au moins une valeur, une note ou une nouvelle date.",
     "internal": "Une erreur inattendue s'est produite. Réessayez dans un instant.",
     "invalid_date": "Indiquez une date valide au format AAAA-MM-JJ.",
     "invalid_date_range": "La date de fin ne peut pas être antérieure à la date de début.",
@@ -22,6 +22,7 @@
     "inhabitant_not_found": "Habitant introuvable.",
     "inhabitant_fixed": "L'habitant d'une entrée ne change pas : l'entrée se supprime dans l'application et se saisit de nouveau.",
     "planned_occurred_at": "Un habitant prévu n'a pas encore d'entrée : envoyez dueOn, sa date prévue, au lieu d'occurredAt.",
-    "not_planned_fields": "dueOn et instructions ne s'envoient qu'avec planned: true, pour un habitant prévu."
+    "not_planned_fields": "dueOn et instructions ne s'envoient qu'avec planned: true, pour un habitant prévu.",
+    "blank_note": "La note ne peut pas être vide. Envoyez null pour l'effacer."
   }
 }

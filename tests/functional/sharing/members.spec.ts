@@ -127,7 +127,7 @@ test.group('Sharing', (group) => {
     ])
     for (const path of [
       `/vivariums/${vivarium.id}`,
-      `/vivariums/${vivarium.id}/measures`,
+      `/vivariums/${vivarium.id}/activity`,
       `/vivariums/${vivarium.id}/charts/ph`,
       `/vivariums/${vivarium.id}/members`,
       `/vivariums/${vivarium.id}/image/photo.webp`,
@@ -178,7 +178,7 @@ test.group('Sharing', (group) => {
 
     const requests = {
       show: () => send(client.get(base)),
-      history: () => send(client.get(`${base}/measures`)),
+      activity: () => send(client.get(`${base}/measures`)),
       chart: () => send(client.get(`${base}/charts/ph`)),
       edit: () => send(client.get(`${base}/edit`)),
       trackedMeasures: () => send(client.get(`${base}/tracked-measures`)),
@@ -427,7 +427,7 @@ test.group('Sharing', (group) => {
       { name: 'Salon', isOwner: false, ownerName: 'Marie Curie', membersCount: 1 },
     ])
     expectStatus(await client.get(`/vivariums/${vivarium.id}`).loginAs(member), 200)
-    expectStatus(await client.get(`/vivariums/${vivarium.id}/measures`).loginAs(member), 200)
+    expectStatus(await client.get(`/vivariums/${vivarium.id}/activity`).loginAs(member), 200)
 
     const reading = await postReading(client, member, vivarium, {
       measuredAt: '2026-01-15T17:00',

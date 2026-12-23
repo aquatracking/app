@@ -31,11 +31,8 @@ const props = defineProps<{
   doseUnits: string[]
   entry?: Data.LogEntry
   /**
-   * Created from the log page: the server then goes back to it.
-   */
-  fromLog?: boolean
-  /**
-   * Filter and page of the log to go back to.
+   * What the server needs to go back to the page: "activity" from the
+   * activity page (docs/features/20-activity.md).
    */
   qs?: Record<string, string | number>
   productSuggestions?: Data.LogProductSuggestion[]
@@ -215,7 +212,6 @@ watch(
     @success="emit('success')"
   >
     <input type="hidden" name="category" :value="props.category.code" />
-    <input v-if="props.fromLog" type="hidden" name="from" value="log" />
     <p v-if="errors.category" class="px-1 text-sm text-destructive" role="alert">
       {{ errors.category }}
     </p>

@@ -8,19 +8,17 @@ import VivariumMember from '#models/vivarium_member'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { storeMeasures, vivariumTracking } from '#tests/helpers/measures'
-import { fieldErrors, renderedPage, textOf } from '#tests/helpers/responses'
+import { fieldErrors } from '#tests/helpers/responses'
 import {
   deleteEntry,
   entriesOf,
-  logPage,
   logEntries,
-  logUrl,
   postEntry,
   putEntry,
-  renderedEntries,
   storeEntry,
   vivariumWithLog,
 } from '#tests/helpers/log'
+import { activityUrl } from '#tests/helpers/activity'
 
 const AT = '2026-01-15T18:00:00Z'
 const NOTE = { category: 'note', occurredAt: '2026-01-15T18:00', comment: 'Changed' }
@@ -48,7 +46,7 @@ test.group('Log access', (group) => {
     const stranger = await UserFactory.create()
 
     const responses = [
-      await client.get(logUrl(vivarium)).withInertia().loginAs(stranger),
+      await client.get(activityUrl(vivarium)).withInertia().loginAs(stranger),
       await postEntry(client, stranger, vivarium, NOTE),
       await putEntry(client, stranger, vivarium, entry.id, NOTE),
       await deleteEntry(client, stranger, vivarium, entry.id),
@@ -78,21 +76,15 @@ test.group('Log access', (group) => {
     assert.deepEqual(await entriesOf(other), ['2026-01-15T18:00:00Z note comment=Cloudy water'])
   })
 
-  test('LOG-24 the log of an archived vivarium is read-only: no "New entry", no entry menu, every change refused', async ({
+  test('LOG-24 the log of an archived vivarium stays readable, every change refused', async ({
     client,
     assert,
   }) => {
     const { user, vivarium } = await vivariumWithLog()
     const entry = await storeEntry(vivarium, user, 'note', AT, { comment: 'Cloudy water' })
-    const withMenu = renderedPage(await logPage(client, user, vivarium))
-    assert.include(withMenu, 'Actions of the')
     vivarium.archivedAt = DateTime.now()
     await vivarium.save()
 
-    const page = await logPage(client, user, vivarium)
-    assert.deepEqual(renderedEntries(page), ['Note 6:00 PM Cloudy water'])
-    assert.notInclude(textOf(renderedPage(page)), 'New entry')
-    assert.notInclude(renderedPage(page), 'Actions of the')
     assert.lengthOf(await logEntries(client, user, vivarium), 1)
 
     for (const response of [

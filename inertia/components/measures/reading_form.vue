@@ -19,7 +19,8 @@ const props = defineProps<{
   fields: Data.MeasureTypeDefinition[]
   reading?: Data.Reading.Variants['forEdit']
   /**
-   * Filter and page of the history to go back to after an edit.
+   * What the server needs to go back to the page: "activity" from the
+   * activity page (docs/features/20-activity.md).
    */
   qs?: Record<string, string | number>
 }>()

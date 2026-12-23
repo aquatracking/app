@@ -59,10 +59,10 @@ watch(
     router.reload({
       only: ['periodCount'],
       data: {
-        deviceId: props.device.id,
-        from: from.value,
-        to: to.value,
-        ...(type.value ? { type: type.value } : {}),
+        periodDevice: props.device.id,
+        periodFrom: from.value,
+        periodTo: to.value,
+        ...(type.value ? { periodType: type.value } : {}),
       },
       preserveUrl: true,
       onSuccess: () => {

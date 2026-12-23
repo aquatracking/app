@@ -8,7 +8,7 @@ import { ReadingService } from '#services/reading_service'
 import AssistantReadingTransformer from '#transformers/assistant_reading_transformer'
 
 /**
- * The history of a vivarium, 20 readings per page, optionally filtered
+ * The readings of a vivarium, 20 readings per page, optionally filtered
  * by type and by local dates (docs/features/08-mcp.md).
  */
 export function registerListReadings(server: McpServer, context: AssistantContext) {
@@ -17,7 +17,7 @@ export function registerListReadings(server: McpServer, context: AssistantContex
     {
       title: 'List readings',
       description:
-        'Returns the readings of a tank from the most recent, 20 per page. A reading is the set of values measured at the same minute; its "measuredAt.utc" identifies it for update_reading. Filter by a parameter code (e.g. "ph") to get only its values, and by local dates of the user ("from" and "to" included, "YYYY-MM-DD") to find a reading quickly.',
+        'Returns the readings of a tank from the most recent, 20 per page. A reading is the set of values measured at the same minute; its "measuredAt.utc" identifies it for update_reading. Its "note" is null without one. Filter by a parameter code (e.g. "ph") to get only its values, and by local dates of the user ("from" and "to" included, "YYYY-MM-DD") to find a reading quickly.',
       inputSchema: z.object({
         vivariumId: z.string().describe('Id from list_vivariums'),
         type: z.string().optional().describe('Parameter code, e.g. "ph", "kh", "temperature"'),

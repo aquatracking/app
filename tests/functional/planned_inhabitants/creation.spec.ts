@@ -10,7 +10,8 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { countQueries } from '#tests/helpers/schedule'
 import { fieldErrors, renderedPage, textOf } from '#tests/helpers/responses'
-import { deleteEntry, logUrl, postEntry, reloadedProp, vivariumWithLog } from '#tests/helpers/log'
+import { activityUrl } from '#tests/helpers/activity'
+import { deleteEntry, postEntry, reloadedProp, vivariumWithLog } from '#tests/helpers/log'
 import { plannedUrl, sendForm, storePlanned, storeTask, tasksUrl } from '#tests/helpers/routine'
 import {
   type InhabitantProps,
@@ -306,7 +307,7 @@ test.group('Planned inhabitants: creation', (group) => {
 
     for (const url of [
       `/vivariums/${vivarium.id}`,
-      logUrl(vivarium),
+      activityUrl(vivarium),
       `/vivariums/${vivarium.id}/todo`,
       populationUrl(vivarium),
       populationUrl(vivarium, zebra),

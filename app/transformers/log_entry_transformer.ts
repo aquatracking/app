@@ -26,7 +26,7 @@ export function populationOf(entry: LogEntry) {
 }
 
 /**
- * An entry of the log on the log page (docs/features/13-log.md) and on
+ * An entry of the log on the activity page (docs/features/13-log.md) and on
  * the page of an inhabitant (docs/features/17-population.md). "author"
  * and "inhabitant" must be preloaded.
  */

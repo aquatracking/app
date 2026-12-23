@@ -35,7 +35,7 @@ const page = usePage()
 
 /**
  * The vivarium of the page, on every page of a vivarium. "vivariums/edit",
- * "measures/index" and "tracked_measures/index" send the same variant.
+ * "activity/index" and "tracked_measures/index" send the same variant.
  */
 const vivarium = computed(() => {
   const props = page.props as { vivarium?: Data.Vivarium.Variants['forViewer'] }
@@ -71,8 +71,7 @@ const breadcrumb = computed<Crumb[]>(() => {
     }
     const section = {
       'todo/index': t('routine.title'),
-      'measures/index': t('vivariums.history'),
-      'log_entries/index': t('log.title'),
+      'activity/index': t('activity.title'),
       'inhabitants/index': t('population.title'),
       'tracked_measures/index': t('tracked_measures.link'),
       'vivarium_members/index': t('vivarium_members.link'),

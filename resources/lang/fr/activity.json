@@ -1,0 +1,10 @@
+{
+  "title": "Activité",
+  "tabs": {
+    "label": "Affichage",
+    "all": "Tout",
+    "readings": "Relevés",
+    "log": "Journal",
+    "devices": "Capteurs"
+  }
+}
