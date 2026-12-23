@@ -54,13 +54,13 @@ Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire q
 - **Retirer** une mesure suivie qui a au moins une borne demande une confirmation qui précise que ses plages seront perdues ; la réajouter lui redonne les valeurs recommandées, ou aucune. Sans borne, le retrait reste immédiat, sauf si ses durées diffèrent de celles du catalogue ([14](14-measure-schedule.md)). Ce choix est fait dans le menu `⋯` de la mesure suivie, rendu seulement dans le navigateur : il n'est pas vérifiable sur la page rendue par le serveur et n'a pas de test fonctionnel.
 
 ### Tableau de bord ([07](07-charts.md))
-- Une tuile dont la mesure suivie a un état affiche, sur sa propre ligne sous le nom du type, une **pastille de la couleur de l'état** (vert, orange, rouge) avec une icône et le libellé de l'état (« à surveiller »). La carte elle-même reste neutre, sans bordure colorée. La couleur n'est jamais la seule information. Lisible en thème clair et sombre. Depuis la [14](14-measure-schedule.md#tableau-de-bord-07), la marque du niveau suit la pastille sur cette ligne.
+- Une tuile dont la mesure suivie a un état affiche, sur sa propre ligne sous le nom du type, une **pastille de la couleur de l'état** (gris dans la cible, orange, rouge) avec une icône et le libellé de l'état (« à surveiller »). La carte elle-même reste neutre, sans bordure colorée. La couleur n'est jamais la seule information. Lisible en thème clair et sombre. Depuis la [14](14-measure-schedule.md#tableau-de-bord-07), la marque du niveau suit la pastille sur cette ligne.
 - Sans état, la tuile reste neutre, mais la ligne de la pastille garde sa hauteur : les valeurs des tuiles d'une même rangée restent alignées. Cela ne vaut pas pour la tuile compacte de la grille à une colonne ([14](14-measure-schedule.md#tableau-de-bord-07)), qui n'a pas de rangée.
 - La mini-courbe n'affiche pas de bande.
 - Le nombre de requêtes reste constant (CHT-3) : l'état se calcule depuis la dernière valeur déjà lue.
 
 ### Graphe d'un type ([07](07-charts.md))
-- La **plage cible** est une bande colorée derrière la courbe. Une plage ouverte d'un côté (NO₂ ≤ 0) s'étend jusqu'au bord du graphe de ce côté.
+- La **plage cible** est une bande grise derrière la courbe. Une plage ouverte d'un côté (NO₂ ≤ 0) s'étend jusqu'au bord du graphe de ce côté.
 - Les **limites d'alerte** sont des lignes pointillées, affichées seulement si elles tombent dans l'axe des valeurs. Une valeur hors limites dépassant forcément sa ligne, celle-ci apparaît alors d'elle-même.
 - L'axe des valeurs couvre toujours, en plus des valeurs, les bornes renseignées de la plage cible, puis la règle d'échelle minimale du type s'applique ([07](07-charts.md)) : une variation de 0,1 °C dans une cible de 24–26 °C reste petite à l'écran. Les limites d'alerte n'élargissent pas l'axe.
 - Sous le graphe, une phrase rappelle les plages (« Plage cible : 25–26 °C · limites d'alerte : 24 et 28 °C »).
