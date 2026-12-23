@@ -99,7 +99,7 @@
     "@vueuse/core": "^15.1.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
-    "edge.js": "^6.5.2",
+    "edge.js": "^6.5.3",
     "intl-messageformat": "^12.2.1",
     "luxon": "^3.7.2",
     "pg": "^8.23.1",
