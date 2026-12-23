@@ -1,5 +1,7 @@
 # 15 — Routine et entrées prévues
 
+> La [refonte de l'interface](19-interface-redesign.md) change la page « À faire », l'agenda global, l'accueil et la fenêtre « Prévoir ». Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+
 ## Objectif
 Savoir ce qu'il y a à faire sur un bac, en plus des paramètres à mesurer ([14](14-measure-schedule.md)) : les **tâches récurrentes** de sa routine (« changer 15 L chaque dimanche », « entretenir la pompe le premier samedi du mois ») et les **entrées prévues**, à faire une fois, à une date ou un jour (« entretien supplémentaire de la pompe samedi prochain », « ajouter 6 néons »). Les deux se font en saisissant une entrée du journal ([13](13-log.md)), préremplie.
 

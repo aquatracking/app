@@ -1,5 +1,7 @@
 # 14 — Rythme et péremption des mesures
 
+> La [refonte de l'interface](19-interface-redesign.md) change l'accueil et le tableau de bord. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+
 ## Objectif
 Savoir quand refaire un test : pour chaque paramètre suivi, dire à quel rythme on le mesure et au bout de combien de temps sa dernière valeur ne dit plus rien du bac, puis voir sur l'accueil, les tuiles et les graphes ce qui est à mesurer. C'est le troisième point du problème de la [vision](../vision.md#le-problème) : « savoir quand le dernier test a été fait ».
 

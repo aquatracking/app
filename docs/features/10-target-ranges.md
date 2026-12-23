@@ -1,5 +1,7 @@
 # 10 — Plages cibles et limites d'alerte
 
+> La [refonte de l'interface](19-interface-redesign.md) change la couleur de l'état « dans la cible » et la bande de la mini-courbe. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+
 ## Objectif
 Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire quelle zone on vise et à partir de quand il y a un problème, puis voir sur les tuiles, les graphes et l'accueil où en est la dernière valeur.
 

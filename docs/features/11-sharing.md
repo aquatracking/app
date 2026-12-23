@@ -1,5 +1,7 @@
 # 11 — Partage d'un vivarium
 
+> La [refonte de l'interface](19-interface-redesign.md) change la place de la page « Partage », onglet des Réglages. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+
 ## Objectif
 Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par exemple deux personnes d'un foyer : le propriétaire partage son bac avec d'autres utilisateurs, qui en deviennent **membres** et y saisissent leurs relevés.
 

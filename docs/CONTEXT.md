@@ -56,9 +56,9 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Partage** — Fait de donner à d'autres utilisateurs l'accès à un vivarium, et l'ensemble de ses membres. Le propriétaire ajoute un membre par l'email de son compte sur l'instance ; l'accès est immédiat, sans acceptation. Libellés : « partager », « partagé avec », « partagé par » (fr) ; « share », « shared with », « shared by » (en).
 
-**Tableau de bord** (`vivariums.show`) — Page d'un vivarium : en-tête, une tuile par mesure suivie, accès au relevé et aux graphes. Première section d'un vivarium dans la barre latérale ([ui.md](ui.md)).
+**Tableau de bord** (`vivariums.show`) — Page d'un vivarium : en-tête, une tuile par mesure suivie, accès au relevé et aux graphes. Première section d'un vivarium, « Bac » dans la barre du bas sur mobile ([ui.md](ui.md)).
 
-**Réglages** (`vivariums.edit`) — Section d'un vivarium réservée au propriétaire : ses informations, son image et, en zone sensible, l'archivage. Libellés : « réglages » (fr), « settings » (en). Le code garde `edit` : ce n'est pas une entité.
+**Réglages** (`vivariums.edit`) — Section d'un vivarium réservée au propriétaire : ses informations, son image et, en zone sensible, l'archivage. Libellés : « réglages » (fr), « settings » (en). Le code garde `edit` : ce n'est pas une entité. Avec la [refonte](features/19-interface-redesign.md#réglages-04-05-11-12), la section réunit en onglets **général** (ce contenu), paramètres, capteurs et partage, et les membres y voient les deux derniers. Libellés : « général » (fr), « general » (en).
 
 **Tuile** (`Tile`) — Carré du tableau de bord pour une mesure suivie : dernière valeur, ancienneté, variation, mini-courbe et, si la mesure suivie en a, pastille de l'état et marque du niveau (à mesurer, périmée), sur une même ligne. Quand la grille n'a qu'une colonne, la tuile est compacte : les informations sur une ligne (nom et marques à gauche, valeur à droite), puis la mini-courbe pleine largeur dessous (à partir de 2 mesures).
 
@@ -88,7 +88,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Valeurs recommandées** (`recommended`, du catalogue) — Plage cible et limites d'alerte proposées par le catalogue pour un type de mesure et un type d'eau, seulement là où elles ne dépendent pas des espèces (toxiques, chimie de l'eau de mer). Copiées dans la mesure suivie quand elle est créée (création du vivarium ou ajout), puis propres à l'utilisateur : changer le catalogue ne modifie pas les plages déjà enregistrées.
 
-**État** (`TargetStatus`) — Situation de la dernière valeur d'une mesure suivie par rapport à sa plage cible et à ses limites d'alerte, bornes comprises : **dans la cible** (`on_target`), **à surveiller** (`watch`, hors de la plage cible mais dans les limites d'alerte) ou **hors limites** (`alert`, au-delà d'une limite d'alerte). Une borne absente ne limite pas ce côté ; sans aucune borne, la mesure suivie n'a pas d'état. Libellés : « dans la cible », « à surveiller », « hors limites » (fr) ; « on target », « watch », « out of limits » (en).
+**État** (`TargetStatus`) — Situation de la dernière valeur d'une mesure suivie par rapport à sa plage cible et à ses limites d'alerte, bornes comprises : **dans la cible** (`on_target`), **à surveiller** (`watch`, hors de la plage cible mais dans les limites d'alerte) ou **hors limites** (`alert`, au-delà d'une limite d'alerte). Une borne absente ne limite pas ce côté ; sans aucune borne, la mesure suivie n'a pas d'état. Libellés : « dans la cible », « à surveiller », « hors limites » (fr) ; « on target », « watch », « out of limits » (en). Pour un bac entier, « tout est dans la cible » (fr), « everything on target » (en) ; sans borne, « sans plage cible » (fr), « no target range » (en).
 
 **Rythme** (`TrackedMeasure.measureEveryDays`) — Durée, en jours, au bout de laquelle une mesure suivie est à mesurer de nouveau (« tous les 7 jours »). Propre à chaque mesure suivie et facultatif : le catalogue donne un rythme par défaut pour chaque type de mesure, calé sur un bac rodé, copié dans la mesure suivie à sa création, puis propre à l'utilisateur. C'est le pendant, dans le temps, de la plage cible. Libellés : « à mesurer tous les N jours » (fr), « measure every N days » (en).
 
@@ -100,9 +100,11 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Durées par défaut** (`schedule`, du catalogue) — Rythme et péremption proposés par le catalogue pour un type de mesure, calés sur un bac rodé. Copiées dans la mesure suivie quand elle est créée, puis propres à l'utilisateur, comme les valeurs recommandées. Libellés : « durées par défaut » (fr), « default schedule » (en). En anglais, « schedule » désigne le rythme et la péremption ensemble : le dialogue « Plages et rythme » est « Ranges and schedule ».
 
-**À faire** (`todo`) — Ce qui est dû : tâches récurrentes et entrées prévues dues, mesures suivies à mesurer ou périmées. Liste de l'accueil (une ligne par vivarium en service qui a au moins un élément dû ; la carte du vivarium en donne seulement le nombre), et page d'un vivarium à trois onglets : **agenda**, routine et prévu ([15](features/15-routine.md)). Libellés : « à faire » (fr), « to do » (en).
+**À faire** (`todo`) — Ce qui est dû : tâches récurrentes et entrées prévues dues, mesures suivies à mesurer ou périmées. Liste de l'accueil (une ligne par vivarium en service qui a au moins un élément dû ; la carte du vivarium en donne seulement le nombre, retiré avec la [refonte](features/19-interface-redesign.md#accueil-04-14-15)), et page d'un vivarium à trois onglets : **agenda**, routine et prévu ([15](features/15-routine.md)). Libellés : « à faire » (fr), « to do » (en).
 
-**Historique** (`measures.index`) — Liste des relevés d'un vivarium, du plus récent au plus ancien, filtrable par type de mesure. Un filtre de **source** y montre à la place les mesures d'un capteur ou de tous, une par ligne.
+**Historique** (`measures.index`) — Liste des relevés d'un vivarium, du plus récent au plus ancien, filtrable par type de mesure. Un filtre de **source** y montre à la place les mesures d'un capteur ou de tous, une par ligne. Remplacé par l'**activité** avec la [refonte](features/19-interface-redesign.md).
+
+**Activité** — Page d'un vivarium qui réunira, jour par jour, ses relevés et les entrées de son journal, à la place des pages Historique et Journal ([19](features/19-interface-redesign.md#étapes)). Les mesures de capteur n'y sont montrées que sur demande, agrégées par jour. Ce n'est pas une entité : relevés et entrées restent distincts ([ADR 0012](adr/0012-journal-distinct-des-mesures.md)). Sans rapport avec la **dernière activité** d'un utilisateur. Libellés : « activité » (fr), « activity » (en).
 
 **Dernière valeur** — Mesure la plus récente d'un type sur un vivarium. Affichée sur les tuiles du tableau de bord.
 
@@ -116,7 +118,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 ## Journal
 
-**Journal** (`log`) — Ensemble des entrées datées d'un vivarium : ce qui lui a été fait ou lui est arrivé, en dehors des mesures. Page d'un vivarium, entre Historique et Paramètres suivis ([13](features/13-log.md)).
+**Journal** (`log`) — Ensemble des entrées datées d'un vivarium : ce qui lui a été fait ou lui est arrivé, en dehors des mesures. Page d'un vivarium ([13](features/13-log.md)), réunie à l'historique dans l'**activité** avec la [refonte](features/19-interface-redesign.md) ; le journal reste le nom de l'ensemble des entrées.
 
 **Entrée du journal** (`LogEntry`) — Un fait daté du journal, d'une seule catégorie, avec les champs propres à sa catégorie et un commentaire (requis pour une note). Datée d'un instant à la minute près ; plusieurs entrées peuvent partager le même instant (un dimanche d'entretien = un changement d'eau, un entretien et un ajout de produit). Garde son **auteur**, l'utilisateur qui l'a créée, même quand un autre la modifie. Libellés : « journal », « entrée », « nouvelle entrée » (fr) ; « log », « entry », « new entry » (en). Pas « événement », réservé aux événements techniques. Ce n'est **pas** une mesure : une mesure décrit l'état du bac, une entrée ce qui lui a été fait ([ADR 0012](adr/0012-journal-distinct-des-mesures.md)).
 
@@ -150,11 +152,11 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Échéance d'une tâche** (`dueOn`) — Date à laquelle une tâche récurrente ou une entrée prévue est à faire : pour une tâche, la date de la récurrence qui suit celle que la dernière entrée liée a faite (la plus proche de cette entrée), ou la première date à partir du début si cette entrée lui est antérieure ; pour une entrée prévue, sa date. Une date, comparée dans le fuseau de celui qui regarde, quand l'**échéance** d'une mesure suivie est un instant. Les échéances manquées ne s'accumulent pas.
 
-**Marque d'échéance** — Situation d'une tâche ou d'une prévision datée par rapport à son échéance : **à venir** (`upcoming`), **aujourd'hui** (`today`) ou **en retard** (`overdue`, de N jours). Aujourd'hui ou en retard, elle est **due**. Distincte du **niveau** d'une mesure suivie. Libellés : « demain », « dans N jours », « aujourd'hui », « en retard de N jours » (fr) ; « tomorrow », « in N days », « today », « N days overdue » (en).
+**Marque d'échéance** — Situation d'une tâche ou d'une prévision datée par rapport à son échéance : **à venir** (`upcoming`), **aujourd'hui** (`today`) ou **en retard** (`overdue`, de N jours). Aujourd'hui ou en retard, elle est **due**. Distincte du **niveau** d'une mesure suivie. Libellés : « demain », « dans N jours », « aujourd'hui », « en retard de N jours » (fr) ; « tomorrow », « in N days », « today », « N days overdue » (en) ; en étiquette, « retard N j » (fr), « N d overdue » (en).
 
-**Agenda** — Onglet de la page « À faire » d'un vivarium, et page globale qui fait de même pour tous les vivariums en service de l'utilisateur (`/agenda`) : ce qui est dû, puis, jour par jour sur 12 mois au plus, les entrées prévues, les tâches récurrentes à leur prochaine échéance, leurs **projections** et les échéances des mesures suivies. Le passé n'y est pas : c'est le journal. Libellés : « agenda » (fr), « agenda » (en).
+**Agenda** — Onglet de la page « À faire » d'un vivarium, et page globale qui fait de même pour tous les vivariums en service de l'utilisateur (`/agenda`) : ce qui est dû, puis, jour par jour sur 12 mois au plus, les entrées prévues, les tâches récurrentes à leur prochaine échéance, leurs **projections** et les échéances des mesures suivies. Avec la [refonte](features/19-interface-redesign.md#onglet--agenda-), les 7 prochains jours en entier, puis seulement la prochaine date de chaque chose, sans limite de 12 mois. Le passé n'y est pas : c'est le journal. Libellés : « agenda » (fr), « agenda » (en).
 
-**Projection** — Occurrence future d'une tâche récurrente, après sa prochaine échéance, calculée pour l'agenda et jamais stockée. Elle ne se fait pas : seule la prochaine échéance se fait. Libellés : « projection » (fr), « projected » (en).
+**Projection** — Occurrence future d'une tâche récurrente, après sa prochaine échéance, calculée pour l'agenda et jamais stockée. Elle ne se fait pas : seule la prochaine échéance se fait. Libellés : « projection » (fr), « projected » (en), remplacés avec la [refonte](features/19-interface-redesign.md#lignes) par une icône de répétition : « reviendra, si la précédente est faite » (fr), « will come back, if the previous one is done » (en).
 
 **Réalisation** — Fait de saisir l'entrée du journal d'une tâche récurrente ou d'une entrée prévue, préremplie par son modèle. Libellé : « fait » (fr), « done » (en).
 
@@ -166,7 +168,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Non compté** (`Inhabitant.counted`) — Habitant dont on ne suit qu'une estimation (colonie de crevettes, guppys, plantes), affichée « ≈ N » : ses naissances et ses morts peuvent ne pas avoir de nombre, et chaque comptage recale l'estimation. Libellés : « non compté » (fr), « not counted » (en).
 
-**Population** — Ensemble des habitants actuels d'un vivarium, ceux dont le nombre est supérieur à 0. Page d'un vivarium, entre Journal et Paramètres suivis. Libellés : « population » (fr), « population » (en).
+**Population** — Ensemble des habitants actuels d'un vivarium, ceux dont le nombre est supérieur à 0. Section d'un vivarium. Libellés : « population » (fr), « population » (en).
 
 **Habitant prévu** — Habitant qui n'est pas encore dans le bac : il n'a aucune entrée du journal, et au moins une **arrivée** ou **naissance prévue** (une entrée prévue « habitants ») le désigne ([18](features/18-planned-inhabitants.md), [ADR 0016](adr/0016-habitant-prevu-fiche-des-la-prevision.md)). Sa fiche existe dès la prévision, mais il n'est ni dans la population ni parmi les anciens habitants. Sa première entrée, d'ordinaire la réalisation de sa prévision, le rend actuel ; renoncer à sa dernière prévision supprime sa fiche. Libellés : « prévu », « pas encore arrivé », « pas encore né » (fr) ; « planned », « not arrived yet », « not born yet » (en).
 
@@ -179,6 +181,10 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 **Mouvement** (`LogEntry.movement`) — Ce que décrit une entrée de la catégorie « habitants » pour un seul habitant : **arrivée** (`arrival`), **naissance** (`birth`, faune seulement), **mort** (`death`), **retrait** (`removal`) ou **comptage** (`census`), avec un nombre (`quantity`). Un retrait sans nombre, pour tout habitant, retire tout le groupe. Libellés : « arrivée », « naissance », « mort », « retrait », « comptage » (fr) ; « arrival », « birth », « death », « removal », « count » (en).
 
 **Comptage** (`census`) — Mouvement qui constate le nombre d'individus d'un habitant et remplace le nombre calculé. L'**écart** avec le nombre d'avant est affiché pour un habitant compté ; ce n'est ni une mort ni une naissance, mais le constat de ce qu'on n'a pas vu (naissances inaperçues, disparitions, cause inconnue). Libellés : « comptage », « écart » (fr) ; « count », « difference » (en).
+
+**Évolution** — Courbe en escalier du nombre d'un habitant au fil de ses entrées, calculée comme lui à chaque lecture. Une estimation pour un habitant non compté ([19](features/19-interface-redesign.md)). Libellés : « évolution », « estimation » (fr) ; « over time », « estimate » (en).
+
+**Synthèse** — Totaux des entrées d'un habitant, par mouvement, avec la somme signée des écarts de ses comptages et la date du dernier. Calculée, jamais stockée. Libellés : « présents au départ », « arrivés », « nés ici », « morts », « retirés », « écarts de comptage », « dernier comptage » (fr) ; « present at start », « arrived », « born here », « died », « removed », « count differences », « last count » (en).
 
 ## Assistants
 
