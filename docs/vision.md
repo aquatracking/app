@@ -43,6 +43,7 @@ AquaTracking permet de **noter ses relevés en quelques secondes et de visualise
 | 17 | Population | [17-population](features/17-population.md) | 2.6.0 |
 | 18 | Habitants prévus | [18-planned-inhabitants](features/18-planned-inhabitants.md) | 2.7.0 |
 | 19 | Refonte de l'interface | [19-interface-redesign](features/19-interface-redesign.md) | |
+| 20 | Activité et note de relevé (première étape de la refonte) | [20-activity](features/20-activity.md) | |
 
 Les features 1 à 7 forment le périmètre 2.0, implémenté dans cet ordre : chaque feature est livrable et testable seule.
 
@@ -72,11 +73,9 @@ Chaque feature livre aussi ses outils MCP ([08](features/08-mcp.md)), au même t
 
 ### Vie du bac
 
-- **Note de relevé** : noter un relevé (« mesure tardive », « lecture instable ») sans entité relevé ([ADR 0006](adr/0006-releve-sans-entite.md)). Piste : une entrée du journal au même instant que le relevé ([ADR 0012](adr/0012-journal-distinct-des-mesures.md)). Dépend de : [Journal](features/13-log.md).
-- **Fil du bac** (piste) : afficher les relevés dans le journal, comme des lignes qui renvoient à l'historique, pour lire d'un seul fil ce qui a été mesuré et ce qui a été fait. À réévaluer avec « Journal sur les graphes ». Dépend de : [Journal](features/13-log.md).
 - **Nourrissage** : catégorie du journal propre à la terrariophilie surtout (proie, quantité, refus), écartée de la première version du journal comme plus complexe. Dépend de : [Journal](features/13-log.md).
 - **Produits** (piste) : bibliothèque de produits par utilisateur (nom, concentration, dose habituelle) qui préremplit l'ajout de produit du journal. Rien qui relève du stock ni de l'achat. Dépend de : [Journal](features/13-log.md).
-- **Journal sur les graphes** : les entrées apparaissent comme repères sur les graphes, filtrables par catégorie, pour relier une évolution à ce qui a été fait (« le pH a cessé de chuter après le nettoyage du filtre »). Dépend de : [Journal](features/13-log.md).
+- **Journal sur les graphes** : les entrées et les [notes de relevé](features/20-activity.md#note-dun-relevé) apparaissent comme repères sur les graphes, les entrées filtrables par catégorie, pour relier une évolution à ce qui a été fait (« le pH a cessé de chuter après le nettoyage du filtre »). Dépend de : [Journal](features/13-log.md), et [Activité](features/20-activity.md) pour les notes de relevé.
 - **Graphe de la population** : le nombre d'un habitant dans le temps, et les morts par période, sur sa page. Dépend de : [Population](features/17-population.md).
 - **Transfert entre bacs** : déplacer des individus d'un bac à un autre en un geste (des alevins sortis d'un bac de maternité), au lieu d'un retrait dans l'un et d'une arrivée dans l'autre. Dépend de : [Population](features/17-population.md).
 - **Catalogue d'espèces** : autocompléter l'espèce d'un habitant depuis une base de référence, avec ses noms courants en français et en anglais et son nom scientifique. Étude faite avec la [17](features/17-population.md) : aucune API n'est à la fois ouverte, sans clé et faite pour être appelée à chaque saisie. Piste retenue, un **import local** dans PostgreSQL du Catalogue of Life (taxonomie, CC BY, identifiants instables d'une version mensuelle à l'autre : garder le nom scientifique) restreint aux groupes utiles, enrichi des noms courants de Wikidata (CC0) ; iNaturalist (quotas, blocage possible) en appoint en ligne facultatif seulement. L'attribution CC BY s'affiche dans l'instance. Dépend de : [Population](features/17-population.md).

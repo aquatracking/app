@@ -1,6 +1,6 @@
 # 12 — Capteurs
 
-> La [refonte de l'interface](19-interface-redesign.md) change la place de la page « Capteurs », onglet des Réglages, et l'affichage des mesures de capteur. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La [refonte de l'interface](19-interface-redesign.md) change la place de la page « Capteurs », onglet des Réglages, et l'affichage des mesures de capteur, déplacé dans « [Activité](20-activity.md#mesures-de-capteur) ». Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
 
 ## Objectif
 Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, sonde pH…), par exemple depuis Home Assistant, sans saisie à la main : elles s'ajoutent aux tuiles et aux graphes, et une sonde défectueuse se repère et se corrige.

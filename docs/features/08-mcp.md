@@ -142,6 +142,8 @@ Chaque outil passe par les mêmes validators, la même policy (`VivariumPolicy`)
 
 **Saisie de la date** : `measuredAt` de `create_reading` et `newMeasuredAt` de `update_reading` sont une date et heure **locale sans décalage** (`2026-11-29T08:30`), interprétée dans le fuseau de l'utilisateur, comme le formulaire. Une valeur avec un décalage ou un `Z` est refusée. Sans `measuredAt`, `create_reading` prend maintenant.
 
+**Note de relevé** : l'argument `note` de ces outils est ajouté par la [20](20-activity.md#assistants-08), qui en donne les règles.
+
 **`create_reading`** suit toutes les règles d'un nouveau relevé ([06](06-measures.md)) :
 - au moins une valeur ;
 - types suivis seulement ;

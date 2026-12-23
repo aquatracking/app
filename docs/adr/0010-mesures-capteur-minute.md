@@ -13,7 +13,7 @@ L'historique liste les relevés, groupés par minute, et sert à les corriger. U
 - **L'instant d'une mesure de capteur est celui de la réception, tronqué à la minute.** Un nouvel envoi du même type dans la même minute **remplace** la valeur : le dernier gagne. L'appareil ne fournit pas l'instant.
 - **L'index unique reste commun à toutes les sources** : un type n'a qu'une valeur par minute sur un vivarium.
 - **La saisie humaine gagne dans les deux sens** : un envoi de capteur sur une minute qui a une mesure manuelle du même type est ignoré ; un relevé sur une minute qui a une mesure de capteur du même type la remplace, sans conflit.
-- **Les mesures de capteur ne sont pas des relevés** : elles n'apparaissent pas dans l'historique par défaut ni dans le « dernier relevé », seulement derrière un filtre de source, une par ligne, et ne se corrigent pas (elles se suppriment).
+- **Les mesures de capteur ne sont pas des relevés** : elles n'apparaissent pas dans l'historique par défaut ni dans le « dernier relevé », seulement à part (derrière un filtre de source, puis dans l'onglet « Capteurs » d'Activité, une ligne par jour, [20](../features/20-activity.md#mesures-de-capteur)), et ne se corrigent pas (elles se suppriment).
 
 ## Alternatives écartées
 - **Précision à la seconde** : plus fidèle, mais rien ne borne le volume (un appareil bavard multiplie les lignes sans information utile pour un bac, dont les paramètres varient en minutes ou en heures), et il faudrait un autre moyen de dédoublonner les envois répétés.

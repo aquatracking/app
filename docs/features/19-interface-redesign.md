@@ -3,7 +3,7 @@
 ## Objectif
 Donner à AquaTracking une identité qui parle d'aquariums, en gardant une interface sobre, et rendre les gestes courants plus directs sur téléphone : une barre en bas de l'écran dans un bac, cinq sections au lieu de neuf, un seul « Ajouter ». Les règles visuelles et de navigation sont dans [ui.md](../ui.md), le choix de la navigation dans l'[ADR 0017](../adr/0017-barre-du-bas-et-sections-regroupees.md). Cette spec dit ce qui change page par page, et dans quel ordre.
 
-Aucune donnée n'est ajoutée : la refonte montre autrement ce qui existe.
+La refonte montre autrement ce qui existe. Seule donnée ajoutée : la note de relevé, avec Activité ([20](20-activity.md)).
 
 ## User stories
 - En tant qu'utilisateur, je veux reconnaître mon bac d'un coup d'œil, par sa photo ou par le dessin de sa cuve.
@@ -18,7 +18,7 @@ Une PR par étape, dans cet ordre. Une étape ne laisse jamais l'application ent
 
 | Étape | Contenu | Critères |
 |---|---|---|
-| 1. Activité | Historique et Journal deviennent une seule page, avec les mesures de capteur agrégées par jour. Elle a sa propre spec, écrite avec cette étape | dans sa spec |
+| 1. Activité | Historique et Journal deviennent une seule page, avec les mesures de capteur agrégées par jour. Elle a sa propre spec, la [20](20-activity.md), qui ajoute aussi la note de relevé | ACT-1 à 28 |
 | 2. Jetons | Couleurs, police, rayons | UIX-1, 2 |
 | 3. Composants | Composants de [ui.md](../ui.md#composants) et page de développement `/dev/styleguide` qui les montre | UIX-3 |
 | 4. Navigation | Barre du bas, barre latérale, sélecteur, fenêtre « Ajouter », onglets des Réglages | UIX-4 à 13 |
@@ -44,7 +44,7 @@ Une PR par étape, dans cet ordre. Une étape ne laisse jamais l'application ent
 - La fenêtre commence par trois choix : « **Relevé** », « **Entrée du journal** », « **Prévoir** ». La catégorie d'une entrée ou d'une prévision se choisit dans une **liste déroulante**. « Prévoir » garde « Une fois » ou « Régulièrement ».
 - Elle s'ouvre sur « Prévoir » depuis la page « À faire », sur « Relevé » ailleurs. Depuis Activité filtrée sur le journal, elle s'ouvre sur « Entrée du journal ».
 - Changer de choix garde ce que les choix ont en commun : la date et l'heure entre Relevé et Entrée du journal ; la catégorie, l'habitant et le commentaire entre Entrée du journal et Prévoir.
-- Les champs, les validations et la règle « Réalise » ne changent pas. Après enregistrement, on revient sur la page d'où l'on vient, avec la fenêtre fermée, et non plus au tableau de bord ou à « À faire ». Une création depuis Activité (relevé ou entrée) y revient en page 1, avec le filtre seulement s'il laisse voir ce qui vient d'être créé. Les autres retours des specs restent : page Population quand la fiche d'un habitant est supprimée, liste avec son filtre et sa page après la modification ou la suppression d'un relevé.
+- Les champs, les validations et la règle « Réalise » ne changent pas. Après enregistrement, on revient sur la page d'où l'on vient, avec la fenêtre fermée, et non plus au tableau de bord ou à « À faire ». Une création depuis Activité (relevé ou entrée) y revient au début de la liste, avec le filtre seulement s'il laisse voir ce qui vient d'être créé. Les autres retours des specs restent : page Population quand la fiche d'un habitant est supprimée, liste avec son filtre et sa page après la modification ou la suppression d'un relevé.
 - Les **données** de la fenêtre (paramètres, catégories, tâches et prévisions à réaliser, habitants) sont chargées à son ouverture, « Fait » compris. Pendant ce temps, elle est ouverte et montre un chargement. Sans réseau : « Pas de connexion » et « Réessayer », dans la fenêtre. Une fois chargées, la saisie reste possible si le réseau tombe, comme avant ([09](09-pwa.md)). Après un refus de validation, la fenêtre garde sa saisie et ses choix. Une mise à jour en direct ne recharge que des données déjà chargées.
 - « Prévoir » est absent de la fenêtre ouverte sur un habitant (« Nouvelle entrée »), qui ne crée qu'une entrée du journal.
 
@@ -122,10 +122,10 @@ Les trois onglets et leurs URL ne changent pas. L'agenda montre la semaine en en
 - Choix du thème par l'utilisateur : il suit toujours le système.
 
 ## Données
-Aucune table ni colonne.
+Aucune table ni colonne, sauf la note de relevé, ajoutée par la [20](20-activity.md#données).
 
 ## Routes et pages
-`GET /dev/styleguide` (étape 3) : vitrine des composants, 404 décidé à chaque requête quand l'application tourne en production. La route d'Activité est décrite dans sa spec. Aucune autre route nouvelle. `todo/index` et `agenda/index` n'acceptent plus `?slice=` ni `?slices=`.
+`GET /dev/styleguide` (étape 3) : vitrine des composants, 404 décidé à chaque requête quand l'application tourne en production. La route d'Activité est décrite dans la [20](20-activity.md#routes-et-pages). Aucune autre route nouvelle. `todo/index` et `agenda/index` n'acceptent plus `?slice=` ni `?slices=`.
 
 Les écritures faites depuis une **fenêtre** (entrée, relevé, prévision, tâche récurrente) reviennent à la page qui l'a ouverte. Le champ `from` désigne cette page par une valeur d'une liste fixe, étendue aux nouvelles pages (tableau de bord, graphe et son paramètre, Activité et ses filtres, Réglages…), jamais par une URL ; le serveur construit l'adresse, sur le vivarium concerné ou, pour `agenda`, celle de l'agenda global. Une valeur absente ou inconnue donne le retour d'avant.
 
@@ -146,7 +146,7 @@ Les écritures faites depuis une **fenêtre** (entrée, relevé, prévision, tâ
 - **UIX-10** Hors d'un vivarium, « Agenda » porte la somme des nombres des vivariums en service que l'utilisateur voit, dont ceux dont il est membre ; aucun élément d'un vivarium qu'il ne voit pas n'y compte. Le nombre de requêtes d'une page est le même avec 1 et 10 vivariums.
 - **UIX-11** *(à la main ; la liste des bacs reçue par les pages dit, pour chacun, si l'utilisateur en est propriétaire)* Le sélecteur ouvert depuis « À faire » mène à « À faire » de l'autre bac ; depuis un graphe, à son tableau de bord ; depuis un habitant, à sa page Population ; depuis Général, à Capteurs pour un bac dont l'utilisateur n'est que membre.
 - **UIX-12** Les données de la fenêtre « Ajouter » sont absentes du premier rendu de toute page d'un vivarium et présentes après leur rechargement partiel, avec les seules catégories valables pour lui. *(À la main)* Elle s'ouvre sur « Prévoir » depuis « À faire », sur « Relevé » depuis le tableau de bord ; un refus garde la saisie ; hors ligne, elle propose « Réessayer ».
-- **UIX-13** Une entrée, un relevé ou une prévision créés depuis une page du vivarium reviennent sur cette page ; depuis Activité, en page 1, sans le filtre s'il cache l'élément créé. Une valeur `from` inconnue, ou une URL, donne le retour par défaut.
+- **UIX-13** Une entrée, un relevé ou une prévision créés depuis une page du vivarium reviennent sur cette page ; depuis Activité, au début de la liste, sans le filtre s'il cache l'élément créé. Une valeur `from` inconnue, ou une URL, donne le retour par défaut.
 
 ### Accueil et tableau de bord
 - **UIX-14** La carte d'un bac dont un paramètre est hors limites et un à surveiller donne les deux nombres. « Tout est dans la cible » est affiché quand tous les paramètres qui ont un état sont dans la cible ; il ne l'est ni sans plage, ni quand l'un d'eux est périmé. La carte donne la date de la plus récente mesure de ses capteurs actifs, et rien sans capteur actif ou sans mesure.
@@ -186,7 +186,7 @@ Sur chaque PR d'interface : téléphone réel, clavier, thèmes clair et sombre,
 ### Critères remplacés
 | Étape | Critères à modifier ou à retirer |
 |---|---|
-| 1 | MEA-8, 9, 26, 28, 32 ; LOG-22, 24, 30, 31, 38 ; SNS-17, 21, 22 ; TGT-19 ; POP-23 (à confirmer dans la spec d'Activité) |
+| 1 | [Liste de la spec 20](20-activity.md#critères-remplacés) |
 | 4 | LOG-2, 30, 31 ; RTN-22, 48, 50, 56 ; POP-23, 29 ; PLI-17 |
 | 5 | SCH-21, 32 ; RTN-29, 31, 38 |
 | 6 | RTN-24, 25, 38, 40 à 44, 46 à 49 ; LIV-18, 23 |

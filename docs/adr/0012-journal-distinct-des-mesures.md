@@ -17,4 +17,4 @@ Une mesure et une entrée du journal sont toutes deux datées, rattachées à un
 ## Conséquences
 - Relier une évolution à une action passe par les repères du journal sur les graphes (feature « Journal sur les graphes »), pas par un graphe de l'action.
 - Un total ou un rythme d'actions (litres changés par mois) se calcule depuis le journal, s'il est un jour demandé.
-- Une note attachée à un relevé reste une question ouverte. Si elle est retenue, ce sera une entrée du journal au même instant, pas un attribut de mesure ([ADR 0006](0006-releve-sans-entite.md)).
+- La note d'un relevé dit la qualité d'une lecture, pas ce qui a été fait au bac : ce n'est pas une entrée du journal ([ADR 0018](0018-note-de-releve-hors-du-journal.md)).
