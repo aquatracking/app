@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import { ChartLine, Inbox } from '@lucide/vue'
 import AppLayout from '~/layouts/app.vue'
@@ -147,7 +147,10 @@ function known(options: string[], value: string | null) {
  */
 let typing = false
 function onDateKey(event: KeyboardEvent) {
+  const opensCalendar =
+    [' ', 'F4'].includes(event.key) || (event.altKey && event.key === 'ArrowDown')
   if (event.key === 'Enter') goTo(event)
+  else if (opensCalendar) typing = false
   else if (/^(\d|Backspace|Delete|ArrowUp|ArrowDown)$/.test(event.key)) typing = true
 }
 
@@ -156,9 +159,18 @@ function onDateChange(event: Event) {
 }
 
 /**
+ * Chrome sends a blur to the focused field that leaves the page.
+ */
+let leaving = false
+onBeforeUnmount(() => {
+  leaving = true
+})
+
+/**
  * An incomplete date reads as an empty one, but does not clear the field.
  */
 function goTo(event: Event) {
+  if (leaving) return
   const field = event.target as HTMLInputElement
   typing = false
   if (field.validity.badInput || field.value === (props.date ?? '')) return
