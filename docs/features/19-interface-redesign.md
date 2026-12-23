@@ -91,7 +91,7 @@ Les trois onglets et leurs URL ne changent pas. L'agenda montre la semaine en en
 
 ### Agenda global ([15](15-routine.md#agenda-global-agenda))
 - Même présentation pour tous les vivariums en service, avec une colonne de droite pour le bac (mini-cuve et nom) ; sur mobile, le nom du bac est sous le titre.
-- « **Prévoir** » reste l'action principale, avec son champ « Bac » : dans l'en-tête sur desktop, en bouton flottant sur mobile, où cette page n'a pas de barre du bas.
+- **Pas d'action principale** : « Prévoir » et son champ « Bac » disparaissent, on prévoit depuis la page « À faire » d'un bac. « Fait », « Relevé » et le menu `⋯` de chaque ligne restent. Sans rien de dû ni à venir, l'état vide renvoie vers la page « À faire » d'un bac, comme avant.
 
 ### Population ([17](17-population.md#page--population--vivariumsidpopulation), [18](18-planned-inhabitants.md#page--population--vivariumsidpopulation))
 - La page est un registre : Faune puis Flore, chacune avec son nombre d'habitants actuels. Une ligne garde ses informations et ajoute :
@@ -165,7 +165,7 @@ Les écritures faites depuis une **fenêtre** (entrée, relevé, prévision, tâ
 - **UIX-25** Un paramètre dont l'échéance tombe à J+3 est sur la ligne de mesures de ce jour ; à J+10, dans « Plus tard » ; il n'y a jamais qu'une ligne pour lui.
 - **UIX-26** Une tâche que l'on ne peut pas encore faire n'a pas de « Fait » ; une projection n'a ni « Fait » ni menu.
 - **UIX-27** L'onglet Routine groupe les tâches par prochaine date, retards d'abord, sans « Fait », avec « Dernière fois », puis « Terminées » ; sur un vivarium archivé, toutes y sont, par titre, sans date ni retard.
-- **UIX-28** L'agenda global suit les mêmes règles pour tous les vivariums en service, chaque ligne avec son bac ; dans un jour, les lignes sont regroupées par bac.
+- **UIX-28** L'agenda global suit les mêmes règles pour tous les vivariums en service, chaque ligne avec son bac ; dans un jour, les lignes sont regroupées par bac. La page ne reçoit plus les données du champ « Bac » de « Prévoir ».
 - **UIX-29** Le nombre de requêtes de l'agenda est le même avec 1 et 10 tâches, celui de l'agenda global avec 1 et 10 vivariums.
 
 ### Population
@@ -189,5 +189,5 @@ Sur chaque PR d'interface : téléphone réel, clavier, thèmes clair et sombre,
 | 1 | MEA-8, 9, 26, 28, 32 ; LOG-22, 24, 30, 31, 38 ; SNS-17, 21, 22 ; TGT-19 ; POP-23 (à confirmer dans la spec d'Activité) |
 | 4 | LOG-2, 30, 31 ; RTN-22, 48, 50, 56 ; POP-23, 29 ; PLI-17 |
 | 5 | SCH-21, 32 ; RTN-29, 31, 38 |
-| 6 | RTN-24, 25, 38, 40 à 44, 46, 47, 49 ; LIV-18, 23 |
+| 6 | RTN-24, 25, 38, 40 à 44, 46 à 49 ; LIV-18, 23 |
 | 7 | POP-20, 22 ; PLI-15, 16 |
