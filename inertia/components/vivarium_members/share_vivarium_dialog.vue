@@ -5,6 +5,7 @@ import { Form } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Input } from '~/components/ui/input'
 import { Button } from '~/components/ui/button'
+import { DialogFooter } from '~/components/ui/dialog'
 import { useI18n } from '~/composables/use_i18n'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
 import { Field, FieldDescription, FieldError, FieldLabel } from '~/components/ui/field'
@@ -45,12 +46,12 @@ const open = ref(false)
         <FieldDescription>{{ t('vivarium_members.add.hint') }}</FieldDescription>
         <FieldError :errors="[errors.email]" />
       </Field>
-      <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="outline" @click="open = false">{{
+      <DialogFooter>
+        <Button type="button" variant="secondary" @click="open = false">{{
           t('vivariums.form.cancel')
         }}</Button>
         <Button type="submit" :disabled="processing">{{ t('vivarium_members.add.submit') }}</Button>
-      </div>
+      </DialogFooter>
     </Form>
   </ResponsiveDialog>
 </template>

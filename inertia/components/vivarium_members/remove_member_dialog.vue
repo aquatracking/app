@@ -34,7 +34,6 @@ const open = ref(false)
     <AlertDialogTrigger as-child>
       <Button
         variant="ghost"
-        size="sm"
         :aria-label="t('vivarium_members.remove_label', { name: props.member.displayName })"
       >
         <X />

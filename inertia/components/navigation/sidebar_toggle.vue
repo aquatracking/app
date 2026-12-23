@@ -15,8 +15,8 @@ const { t } = useI18n()
 <template>
   <Button
     variant="ghost"
-    size="icon-sm"
-    class="-ml-1"
+    size="icon"
+    class="-ml-3"
     :title="t('navigation.toggle')"
     @click="toggleSidebar"
   >

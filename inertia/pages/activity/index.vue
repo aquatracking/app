@@ -338,9 +338,9 @@ function closeReading() {
       </label>
     </div>
 
-    <Empty v-if="props.days.length === 0" class="border border-dashed" data-empty>
+    <Empty v-if="props.days.length === 0" data-empty>
       <EmptyHeader>
-        <EmptyMedia variant="icon"><Inbox /></EmptyMedia>
+        <EmptyMedia><Inbox /></EmptyMedia>
         <EmptyTitle v-if="filtered">{{ t('activity.empty.filtered') }}</EmptyTitle>
         <template v-else>
           <EmptyTitle>{{ t(`activity.empty.${props.tab}.title`) }}</EmptyTitle>
@@ -348,7 +348,7 @@ function closeReading() {
         </template>
       </EmptyHeader>
       <EmptyContent v-if="!filtered && props.tab !== 'devices' && !props.vivarium.isArchived">
-        <Button variant="outline" size="sm" data-empty-action @click="adding = true">{{
+        <Button variant="secondary" data-empty-action @click="adding = true">{{
           t('log.add')
         }}</Button>
       </EmptyContent>
@@ -399,12 +399,12 @@ function closeReading() {
       class="flex items-center justify-between gap-2"
       :aria-label="t('activity.pagination.label')"
     >
-      <Button v-if="props.newer" variant="outline" size="sm" as-child>
+      <Button v-if="props.newer" variant="secondary" as-child>
         <Link route="activity.index" :params="{ id: props.vivarium.id }" :qs="props.newer">{{
           t('activity.pagination.newer')
         }}</Link>
       </Button>
-      <Button v-if="props.older" variant="outline" size="sm" class="ml-auto" as-child>
+      <Button v-if="props.older" variant="secondary" class="ml-auto" as-child>
         <Link route="activity.index" :params="{ id: props.vivarium.id }" :qs="props.older">{{
           t('activity.pagination.older')
         }}</Link>

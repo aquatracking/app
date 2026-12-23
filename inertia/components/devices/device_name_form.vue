@@ -2,6 +2,7 @@
 import { Form } from '@adonisjs/inertia/vue'
 import { Input } from '~/components/ui/input'
 import { Button } from '~/components/ui/button'
+import { DialogFooter } from '~/components/ui/dialog'
 import { useI18n } from '~/composables/use_i18n'
 import { Field, FieldDescription, FieldError, FieldLabel } from '~/components/ui/field'
 
@@ -40,13 +41,13 @@ const { t } = useI18n()
       <FieldDescription>{{ t('devices.name_hint') }}</FieldDescription>
       <FieldError :errors="[errors.name]" />
     </Field>
-    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-      <Button type="button" variant="outline" @click="emit('cancel')">{{
+    <DialogFooter>
+      <Button type="button" variant="secondary" @click="emit('cancel')">{{
         t('devices.cancel')
       }}</Button>
       <Button type="submit" :disabled="processing">{{
         props.device ? t('devices.save') : t('devices.create')
       }}</Button>
-    </div>
+    </DialogFooter>
   </Form>
 </template>

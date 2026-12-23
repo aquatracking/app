@@ -36,6 +36,7 @@ export const controllers = {
   RecurringTasks: () => import('#controllers/recurring_tasks_controller'),
   ServiceWorker: () => import('#controllers/service_worker_controller'),
   Setup: () => import('#controllers/setup_controller'),
+  Styleguide: () => import('#controllers/styleguide_controller'),
   Todo: () => import('#controllers/todo_controller'),
   TrackedMeasures: () => import('#controllers/tracked_measures_controller'),
   VivariumImages: () => import('#controllers/vivarium_images_controller'),

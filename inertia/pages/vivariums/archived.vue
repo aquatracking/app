@@ -18,9 +18,9 @@ const { t } = useI18n()
 <template>
   <Head :title="t('vivariums.archived_title')" />
   <PageHeader :title="t('vivariums.archived_title')" />
-  <Empty v-if="props.vivariums.length === 0" class="border border-dashed">
+  <Empty v-if="props.vivariums.length === 0">
     <EmptyHeader>
-      <EmptyMedia variant="icon"><Archive /></EmptyMedia>
+      <EmptyMedia><Archive /></EmptyMedia>
       <EmptyDescription>{{ t('vivariums.archived_empty') }}</EmptyDescription>
     </EmptyHeader>
   </Empty>

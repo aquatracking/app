@@ -208,7 +208,7 @@ const status = computed(() => {
 
     <nav v-if="props.pagination.lastPage > 1" class="grid grid-cols-3 items-center gap-2 text-sm">
       <span>
-        <Button v-if="props.pagination.currentPage > 1" variant="outline" size="sm" as-child>
+        <Button v-if="props.pagination.currentPage > 1" variant="secondary" as-child>
           <Link
             route="inhabitants.show"
             :params="{ id: props.vivarium.id, inhabitantId: props.inhabitant.id }"
@@ -226,8 +226,7 @@ const status = computed(() => {
       <span class="text-right">
         <Button
           v-if="props.pagination.currentPage < props.pagination.lastPage"
-          variant="outline"
-          size="sm"
+          variant="secondary"
           as-child
         >
           <Link

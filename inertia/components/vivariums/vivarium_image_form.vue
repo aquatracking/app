@@ -40,7 +40,7 @@ const chosen = ref(false)
             :aria-invalid="!!errors.image"
             @change="chosen = true"
           />
-          <Button type="submit" variant="outline" :disabled="processing || !chosen">
+          <Button type="submit" variant="secondary" :disabled="processing || !chosen">
             <ImagePlus />
             {{ t('vivariums.image.submit') }}
           </Button>
@@ -55,7 +55,7 @@ const chosen = ref(false)
       route="vivarium_images.destroy"
       :params="{ id: props.vivarium.id }"
     >
-      <Button type="submit" variant="ghost" size="sm" :disabled="processing">
+      <Button type="submit" variant="ghost" :disabled="processing">
         {{ t('vivariums.image.remove') }}
       </Button>
     </Form>

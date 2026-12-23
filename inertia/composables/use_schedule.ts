@@ -1,4 +1,3 @@
-import { Clock, Hourglass } from '@lucide/vue'
 import { useI18n } from '~/composables/use_i18n'
 
 export interface Schedule {
@@ -13,12 +12,6 @@ export type DueStatus = 'due' | 'stale'
  * "To do" list and of the cards of the home page.
  */
 export const DUE_STATUSES = ['stale', 'due'] as const
-
-/**
- * Icon of each level, distinct from those of the statuses and of the
- * sensors (docs/features/14-measure-schedule.md).
- */
-export const DUE_ICONS = { due: Clock, stale: Hourglass } as const
 
 /**
  * Labels of the schedule and of the level of a tracked measure, in the

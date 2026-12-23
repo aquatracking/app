@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { Ellipsis } from '@lucide/vue'
-import { Button } from '~/components/ui/button'
+import MoreButton from '~/components/more_button.vue'
 import { useI18n } from '~/composables/use_i18n'
 import {
   DropdownMenu,
@@ -11,8 +10,8 @@ import {
 /**
  * Header of a page (docs/ui.md): its title, with a "badge" beside it, a
  * description and details below ("default"), then at most
- * one primary action ("actions") and the other actions of the page in a
- * "⋯" menu ("menu", made of DropdownMenuItem).
+ * one primary action ("actions"), last, after the other actions of the
+ * page in a "⋯" menu ("menu", made of DropdownMenuItem).
  */
 const props = defineProps<{ title: string; description?: string }>()
 
@@ -30,17 +29,20 @@ const { t } = useI18n()
       <slot />
     </div>
     <div v-if="$slots.actions || $slots.menu" class="flex shrink-0 items-center gap-2">
-      <slot name="actions" />
       <DropdownMenu v-if="$slots.menu">
         <DropdownMenuTrigger as-child>
-          <Button variant="outline" size="icon" :aria-label="t('navigation.more_actions')">
-            <Ellipsis />
-          </Button>
+          <MoreButton
+            :label="t('navigation.more_actions')"
+            :class="{
+              'my-0 mr-0 max-md:[&:has(+[data-floating])]:-mr-3.5': $slots.actions,
+            }"
+          />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" class="min-w-48">
           <slot name="menu" />
         </DropdownMenuContent>
       </DropdownMenu>
+      <slot name="actions" />
     </div>
   </header>
 </template>

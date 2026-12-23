@@ -93,7 +93,7 @@ function markLines(vivarium: Data.Vivarium.Variants['forTodo']) {
   >
     <div class="flex items-center justify-between gap-2 border-b px-4 py-2">
       <h2 id="todo-title" class="text-sm font-semibold">{{ t('schedule.todo.title') }}</h2>
-      <Button variant="ghost" size="sm" as-child>
+      <Button variant="ghost" as-child class="-mr-4">
         <Link route="agenda.index" data-agenda-link>{{ t('routine.home.agenda') }}</Link>
       </Button>
     </div>
@@ -118,7 +118,7 @@ function markLines(vivarium: Data.Vivarium.Variants['forTodo']) {
               >{{ line }}</span
             >
           </span>
-          <span :class="cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')">
+          <span :class="cn(buttonVariants({ variant: 'secondary' }), 'shrink-0')">
             {{ t('routine.home.see') }}<ChevronRight />
           </span>
         </Link>
@@ -142,7 +142,7 @@ function markLines(vivarium: Data.Vivarium.Variants['forTodo']) {
               >{{ line }}</span
             >
           </span>
-          <span :class="cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')">
+          <span :class="cn(buttonVariants({ variant: 'secondary' }), 'shrink-0')">
             <Plus />{{ t('log.reading') }}
           </span>
         </Link>
@@ -150,9 +150,9 @@ function markLines(vivarium: Data.Vivarium.Variants['forTodo']) {
     </ul>
   </section>
 
-  <Empty v-if="props.vivariums.length === 0" class="border border-dashed">
+  <Empty v-if="props.vivariums.length === 0">
     <EmptyHeader>
-      <EmptyMedia variant="icon"><Fish /></EmptyMedia>
+      <EmptyMedia><Fish /></EmptyMedia>
       <EmptyTitle>{{ t('vivariums.empty.title') }}</EmptyTitle>
       <EmptyDescription>{{ t('vivariums.empty.description') }}</EmptyDescription>
     </EmptyHeader>

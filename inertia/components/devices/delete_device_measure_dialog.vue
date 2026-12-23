@@ -47,7 +47,7 @@ function value() {
     <AlertDialogTrigger as-child>
       <Button
         variant="ghost"
-        size="icon-sm"
+        size="icon"
         :aria-label="
           t('devices.history.actions', {
             type: typeLabel(props.measure.measureType),

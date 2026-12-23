@@ -62,7 +62,7 @@ async function copyUrl() {
           readonly
           @focus="($event.target as HTMLInputElement).select()"
         />
-        <Button type="button" variant="outline" @click="copyUrl">
+        <Button type="button" variant="secondary" @click="copyUrl">
           {{ t('profile.connected_apps.copy') }}
         </Button>
       </div>
@@ -103,7 +103,6 @@ async function copyUrl() {
           <AlertDialogTrigger as-child>
             <Button
               variant="destructive"
-              size="sm"
               :aria-label="t('profile.connected_apps.revoke_label', { name: app.clientName })"
             >
               {{ t('profile.connected_apps.revoke') }}

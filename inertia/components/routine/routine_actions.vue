@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Ellipsis, Pencil, Trash2, X } from '@lucide/vue'
+import { Pencil, Trash2, X } from '@lucide/vue'
 import { Form } from '@adonisjs/inertia/vue'
 import { Button } from '~/components/ui/button'
+import MoreButton from '~/components/more_button.vue'
 import { useI18n } from '~/composables/use_i18n'
 import { type RoutineReturn, returnQs } from '~/composables/use_routine'
 import {
@@ -50,13 +51,7 @@ const recurring = props.kind === 'recurring'
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        :aria-label="t('routine.row.actions', { title: props.title })"
-      >
-        <Ellipsis />
-      </Button>
+      <MoreButton :label="t('routine.row.actions', { title: props.title })" />
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end">
       <DropdownMenuItem @select="emit('edit')"

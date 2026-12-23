@@ -12,7 +12,7 @@ import { logFormLiveProps, useLiveUpdates } from '~/composables/use_live_updates
 import { Alert, AlertDescription } from '~/components/ui/alert'
 import VariationLabel from '~/components/charts/variation_label.vue'
 import MeasureSourceIcon from '~/components/charts/measure_source_icon.vue'
-import DueMark from '~/components/charts/due_mark.vue'
+import MeasureState from '~/components/measure_state.vue'
 import AddDialog from '~/components/log_entries/add_dialog.vue'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { ChartLine, SlidersHorizontal } from '@lucide/vue'
@@ -20,8 +20,7 @@ import PageHeader from '~/components/page_header.vue'
 import { DropdownMenuItem } from '~/components/ui/dropdown-menu'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '~/components/ui/empty'
 import { CurveType, PlotlineLineStylePresets } from '@unovis/ts'
-import { Badge } from '~/components/ui/badge'
-import { STATUS_COLORS, STATUS_ICONS, useTargetRanges } from '~/composables/use_target_ranges'
+import { useTargetRanges } from '~/composables/use_target_ranges'
 import {
   VisArea,
   VisAxis,
@@ -81,7 +80,7 @@ const page = usePage()
 const router = useRouter()
 const { formatDateTime } = useDates()
 const { typeLabel, formatValue } = useMeasures()
-const { boundsLabel, statusLabel } = useTargetRanges()
+const { boundsLabel } = useTargetRanges()
 
 /**
  * The series follows the measures of the vivarium, in the range shown,
@@ -324,7 +323,7 @@ function tooltip(row: Row) {
         `<div class="font-medium">${escape(formatDateTime(new Date(row.x).toISOString()))}</div>`,
         `<div class="font-mono font-medium tabular-nums">${escape(value(row.value))}</div>`,
       ]
-  return `<div class="grid min-w-32 gap-1 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl">${lines.join('')}</div>`
+  return `<div class="grid min-w-32 gap-1 rounded-lg border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-popover">${lines.join('')}</div>`
 }
 
 function changeType(event: Event) {
@@ -344,15 +343,8 @@ function changeType(event: Event) {
       <!-- One group: for lack of room, both go below the title together -->
       <template v-if="lastStatus || props.series.dueStatus" #badge>
         <span class="inline-flex items-center gap-1">
-          <Badge
-            v-if="lastStatus"
-            :class="STATUS_COLORS[lastStatus].badge"
-            :data-status="lastStatus"
-          >
-            <component :is="STATUS_ICONS[lastStatus]" aria-hidden="true" />
-            {{ statusLabel(lastStatus) }}
-          </Badge>
-          <DueMark v-if="props.series.dueStatus" :status="props.series.dueStatus" />
+          <MeasureState v-if="lastStatus" :state="lastStatus" />
+          <MeasureState v-if="props.series.dueStatus" :state="props.series.dueStatus" />
         </span>
       </template>
       <template v-if="!props.vivarium.isArchived" #actions>
@@ -387,8 +379,7 @@ function changeType(event: Event) {
         <Button
           v-for="range in props.ranges"
           :key="range"
-          :variant="range === props.series.range ? 'default' : 'outline'"
-          size="sm"
+          :variant="range === props.series.range ? 'default' : 'secondary'"
           as-child
         >
           <Link
@@ -414,9 +405,9 @@ function changeType(event: Event) {
       </label>
     </div>
 
-    <Empty v-if="props.series.stats === null" class="border border-dashed">
+    <Empty v-if="props.series.stats === null">
       <EmptyHeader>
-        <EmptyMedia variant="icon"><ChartLine /></EmptyMedia>
+        <EmptyMedia><ChartLine /></EmptyMedia>
         <EmptyTitle>{{ t('charts.empty') }}</EmptyTitle>
         <EmptyDescription v-if="!props.vivarium.isArchived">{{
           t('charts.empty_hint')

@@ -25,7 +25,7 @@ const { formatValue } = useMeasures()
     <li
       v-for="measure in props.measures"
       :key="measure.id"
-      class="flex min-h-8 items-center gap-3 text-sm"
+      class="flex min-h-11 items-center gap-3 text-sm"
     >
       <time :datetime="measure.measuredAt" class="min-w-12 text-muted-foreground tabular-nums">{{
         formatTime(measure.measuredAt)

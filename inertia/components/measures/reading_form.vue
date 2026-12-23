@@ -2,7 +2,9 @@
 import { Form } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Input } from '~/components/ui/input'
+import UnitInput from '~/components/unit_input.vue'
 import { Button } from '~/components/ui/button'
+import { DialogFooter } from '~/components/ui/dialog'
 import { Textarea } from '~/components/ui/textarea'
 import { useI18n } from '~/composables/use_i18n'
 import { useMeasures } from '~/composables/use_measures'
@@ -52,12 +54,7 @@ function initialValue(field: Data.MeasureTypeDefinition) {
 }
 
 function hint(field: Data.MeasureTypeDefinition) {
-  return [
-    field.unit,
-    `${inputValue(field.min, field.decimals)} – ${inputValue(field.max, field.decimals)}`,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  return `${inputValue(field.min, field.decimals)} – ${inputValue(field.max, field.decimals)}`
 }
 </script>
 
@@ -72,10 +69,10 @@ function hint(field: Data.MeasureTypeDefinition) {
     "
     :qs="props.qs"
     :options="{ preserveScroll: true }"
-    class="flex min-h-0 flex-1 flex-col gap-4"
+    class="flex flex-col gap-4"
     @success="emit('success')"
   >
-    <FieldGroup class="min-h-0 flex-1 overflow-y-auto px-1">
+    <FieldGroup>
       <Field :data-invalid="!!errors.measuredAt">
         <FieldLabel for="reading-measured-at">{{ t('measures.reading.measured_at') }}</FieldLabel>
         <Input
@@ -89,7 +86,7 @@ function hint(field: Data.MeasureTypeDefinition) {
         <FieldError :errors="[errors.measuredAt]" />
       </Field>
 
-      <p v-if="errors.values" class="text-sm text-destructive" role="alert">{{ errors.values }}</p>
+      <FieldError v-if="errors.values" :errors="[errors.values]" />
 
       <div class="grid grid-cols-2 gap-4">
         <Field
@@ -98,8 +95,9 @@ function hint(field: Data.MeasureTypeDefinition) {
           :data-invalid="!!errors[`values.${field.code}`]"
         >
           <FieldLabel :for="`reading-${field.code}`">{{ typeLabel(field) }}</FieldLabel>
-          <Input
+          <UnitInput
             :id="`reading-${field.code}`"
+            :unit="field.unit"
             :name="`values[${field.code}]`"
             :default-value="initialValue(field)"
             type="text"
@@ -133,11 +131,11 @@ function hint(field: Data.MeasureTypeDefinition) {
       </p>
     </FieldGroup>
 
-    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-      <Button type="button" variant="outline" @click="emit('cancel')">
+    <DialogFooter>
+      <Button type="button" variant="secondary" @click="emit('cancel')">
         {{ t('measures.reading.cancel') }}
       </Button>
       <Button type="submit" :disabled="processing">{{ t('measures.reading.submit') }}</Button>
-    </div>
+    </DialogFooter>
   </Form>
 </template>

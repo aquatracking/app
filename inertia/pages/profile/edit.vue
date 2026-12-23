@@ -89,12 +89,7 @@ onMounted(() => {
           >
             <div v-if="suggestedTimezone" class="flex flex-wrap items-center gap-2 text-sm">
               <span>{{ t('profile.timezone_suggestion', { timezone: suggestedTimezone }) }}</span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                @click="timezone = suggestedTimezone"
-              >
+              <Button type="button" variant="secondary" @click="timezone = suggestedTimezone">
                 {{ t('profile.use_timezone', { timezone: suggestedTimezone }) }}
               </Button>
             </div>

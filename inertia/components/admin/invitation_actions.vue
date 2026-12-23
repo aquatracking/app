@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Ellipsis, RefreshCw, Trash2 } from '@lucide/vue'
+import { RefreshCw, Trash2 } from '@lucide/vue'
 import { Form, useRouter } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Button } from '~/components/ui/button'
+import MoreButton from '~/components/more_button.vue'
 import { useI18n } from '~/composables/use_i18n'
 import {
   AlertDialog,
@@ -42,13 +43,7 @@ function renew() {
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        :aria-label="t('admin.row_actions', { name: props.invitation.email })"
-      >
-        <Ellipsis />
-      </Button>
+      <MoreButton :label="t('admin.row_actions', { name: props.invitation.email })" />
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end">
       <DropdownMenuItem @select="renew"

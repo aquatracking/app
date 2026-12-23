@@ -6,6 +6,7 @@ import { Link } from '@adonisjs/inertia/vue'
 import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
 import { Button } from '~/components/ui/button'
+import FloatingButton from '~/components/floating_button.vue'
 import { useI18n } from '~/composables/use_i18n'
 import { agendaSlicesShown, logFormLiveProps, useLiveUpdates } from '~/composables/use_live_updates'
 import PageHeader from '~/components/page_header.vue'
@@ -154,19 +155,15 @@ const readingOpen = computed({
   <div class="flex flex-col gap-6" :class="{ 'pb-16 md:pb-0': props.vivariums.length > 0 }">
     <PageHeader :title="t('navigation.agenda')">
       <template v-if="props.vivariums.length > 0" #actions>
-        <Button
-          class="fixed right-4 bottom-4 z-40 h-12 rounded-full px-5 shadow-lg md:static md:h-8 md:rounded-lg md:px-2.5 md:shadow-none"
-          data-plan
-          @click="plan"
-        >
+        <FloatingButton data-plan @click="plan">
           <CalendarPlus />{{ t('routine.plan') }}
-        </Button>
+        </FloatingButton>
       </template>
     </PageHeader>
 
-    <Empty v-if="props.vivariums.length === 0" class="border border-dashed" data-empty>
+    <Empty v-if="props.vivariums.length === 0" data-empty>
       <EmptyHeader>
-        <EmptyMedia variant="icon"><Fish /></EmptyMedia>
+        <EmptyMedia><Fish /></EmptyMedia>
         <EmptyTitle>{{ t('vivariums.empty.title') }}</EmptyTitle>
         <EmptyDescription>{{ t('vivariums.empty.description') }}</EmptyDescription>
       </EmptyHeader>
@@ -176,14 +173,14 @@ const readingOpen = computed({
         </Button>
       </EmptyContent>
     </Empty>
-    <Empty v-else-if="empty" class="border border-dashed" data-empty>
+    <Empty v-else-if="empty" data-empty>
       <EmptyHeader>
-        <EmptyMedia variant="icon"><CalendarDays /></EmptyMedia>
+        <EmptyMedia><CalendarDays /></EmptyMedia>
         <EmptyTitle>{{ t('routine.agenda.empty_title') }}</EmptyTitle>
         <EmptyDescription>{{ t('routine.agenda.global_empty_description') }}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button variant="outline" size="sm" as-child>
+        <Button variant="secondary" as-child>
           <Link route="todo.index" :params="{ id: props.vivariums[0].id }">{{
             t('routine.title')
           }}</Link>

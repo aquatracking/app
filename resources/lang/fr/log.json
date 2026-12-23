@@ -38,8 +38,8 @@
   "form": {
     "choose_category": "Choisissez une catégorie.",
     "occurred_at": "Date et heure",
-    "volume_changed": "Volume changé (L)",
-    "volume_added": "Volume ajouté (L)",
+    "volume_changed": "Volume changé",
+    "volume_added": "Volume ajouté",
     "volume_added_hint": "Laissez vide si vous avez complété jusqu'au niveau sans mesurer.",
     "volume_share": "Soit {percent} du bac ({volume} L).",
     "optional": "facultatif",

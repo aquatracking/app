@@ -4,14 +4,13 @@ import { CalendarClock, CalendarX2 } from '@lucide/vue'
 import { Link } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Card } from '~/components/ui/card'
-import { Badge } from '~/components/ui/badge'
+import MeasureState from '~/components/measure_state.vue'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { useVivarium } from '~/composables/use_vivarium'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
 import VivariumSharing from '~/components/vivariums/vivarium_sharing.vue'
-import { DUE_ICONS, DUE_STATUSES } from '~/composables/use_schedule'
-import { STATUS_COLORS, STATUS_ICONS } from '~/composables/use_target_ranges'
+import { DUE_STATUSES } from '~/composables/use_schedule'
 
 /**
  * Card of a vivarium on the home page and on that of the archived ones
@@ -49,21 +48,19 @@ const dueLevels = computed(() => {
   const { dueCounts, taskCounts } = props.vivarium
   const tasks = taskCounts
     ? [
-        { status: 'overdue', icon: CalendarX2, count: taskCounts.overdue },
-        { status: 'today', icon: CalendarClock, count: taskCounts.today },
+        { status: 'overdue' as const, icon: CalendarX2, count: taskCounts.overdue },
+        { status: 'today' as const, icon: CalendarClock, count: taskCounts.today },
       ].map((level) => ({
         ...level,
-        kind: 'task',
+        kind: 'task' as const,
         label: t(`routine.home.counts.${level.status}`, { count: level.count }),
-        srLabel: null,
       }))
     : []
   const measures = dueCounts
     ? DUE_STATUSES.map((status) => ({
         status,
-        icon: DUE_ICONS[status],
         count: dueCounts[status],
-        kind: 'measure',
+        kind: 'measure' as const,
         label: t(`schedule.counts.${status}`, { count: dueCounts[status] }),
         srLabel: t(`schedule.counts.${status}_parameters`, { count: dueCounts[status] }),
       }))
@@ -79,9 +76,7 @@ const week = computed(() => props.vivarium.taskCounts?.week ?? 0)
 </script>
 
 <template>
-  <Card
-    class="h-full gap-0 overflow-hidden py-0 transition-[box-shadow,border-color] hover:border-primary/40 hover:shadow-md"
-  >
+  <Card class="h-full gap-0 overflow-hidden py-0 transition-colors hover:border-input">
     <Link
       route="vivariums.show"
       :params="{ id: props.vivarium.id }"
@@ -92,14 +87,13 @@ const week = computed(() => props.vivarium.taskCounts?.week ?? 0)
         <h2 class="truncate font-semibold">{{ props.vivarium.name }}</h2>
         <ul
           v-if="statuses.length > 0"
-          class="absolute top-2 right-2 flex gap-1 rounded-full border bg-background p-1"
+          class="absolute top-2 right-2 flex gap-1 rounded-lg border bg-background p-1"
         >
-          <li v-for="{ status, count } in statuses" :key="status" :data-status="status">
-            <Badge :class="STATUS_COLORS[status].badge">
-              <component :is="STATUS_ICONS[status]" aria-hidden="true" />
+          <li v-for="{ status, count } in statuses" :key="status" class="flex">
+            <MeasureState :state="status">
               <span aria-hidden="true">{{ count }}</span>
               <span class="sr-only">{{ t(`target_ranges.counts.${status}`, { count }) }}</span>
-            </Badge>
+            </MeasureState>
           </li>
         </ul>
         <p class="text-sm text-muted-foreground">{{ profileLabel(props.vivarium) }}</p>
@@ -117,13 +111,22 @@ const week = computed(() => props.vivarium.taskCounts?.week ?? 0)
               v-for="(level, index) in dueLevels"
               :key="`${level.kind}-${level.status}`"
               class="inline-flex items-center gap-1"
-              :data-due-status="level.kind === 'measure' ? level.status : undefined"
               :data-task-status="level.kind === 'task' ? level.status : undefined"
             >
               <span v-if="index > 0" aria-hidden="true">·</span>
-              <component :is="level.icon" class="size-3.5 shrink-0" aria-hidden="true" />
-              <span :aria-hidden="level.srLabel ? 'true' : undefined">{{ level.label }}</span>
-              <span v-if="level.srLabel" class="sr-only">{{ level.srLabel }}</span>
+              <template v-if="level.kind === 'task'">
+                <component :is="level.icon" class="size-3.5 shrink-0" aria-hidden="true" />
+                {{ level.label }}
+              </template>
+              <MeasureState
+                v-else
+                :state="level.status"
+                text
+                class="text-xs font-normal text-muted-foreground"
+              >
+                <span aria-hidden="true">{{ level.label }}</span>
+                <span class="sr-only">{{ level.srLabel }}</span>
+              </MeasureState>
             </li>
           </ul>
           <span v-if="week > 0" data-week>{{

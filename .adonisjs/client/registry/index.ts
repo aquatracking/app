@@ -44,6 +44,12 @@ const routes = {
     tokens: [[0,"offline"]],
     types: placeholder as Registry['offline.show']['types'],
   },
+  'styleguide.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/dev/styleguide',
+    tokens: [[0,"dev"],[0,"styleguide"]],
+    types: placeholder as Registry['styleguide.show']['types'],
+  },
   'oauth.protected_resource': {
     methods: ["GET","HEAD"],
     pattern: '/.well-known/oauth-protected-resource/mcp',

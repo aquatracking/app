@@ -100,9 +100,9 @@ function move(index: number, offset: number) {
       :title="t('tracked_measures.list_title')"
       :description="t('tracked_measures.description')"
     >
-      <Empty v-if="items.length === 0" class="border border-dashed">
+      <Empty v-if="items.length === 0">
         <EmptyHeader>
-          <EmptyMedia variant="icon"><ListChecks /></EmptyMedia>
+          <EmptyMedia><ListChecks /></EmptyMedia>
           <EmptyDescription>{{ t('tracked_measures.empty') }}</EmptyDescription>
         </EmptyHeader>
       </Empty>

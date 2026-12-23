@@ -6,6 +6,7 @@ import { Link } from '@adonisjs/inertia/vue'
 import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
 import { Button } from '~/components/ui/button'
+import FloatingButton from '~/components/floating_button.vue'
 import { useI18n } from '~/composables/use_i18n'
 import { agendaSlicesShown, logFormLiveProps, useLiveUpdates } from '~/composables/use_live_updates'
 import PageHeader from '~/components/page_header.vue'
@@ -148,13 +149,9 @@ const reading = ref(false)
   <div class="flex flex-col gap-6" :class="{ 'pb-16 md:pb-0': !archived }">
     <PageHeader :title="t('routine.title')">
       <template v-if="!archived" #actions>
-        <Button
-          class="fixed right-4 bottom-4 z-40 h-12 rounded-full px-5 shadow-lg md:static md:h-8 md:rounded-lg md:px-2.5 md:shadow-none"
-          data-plan
-          @click="plan"
-        >
+        <FloatingButton data-plan @click="plan">
           <CalendarPlus />{{ t('routine.plan') }}
-        </Button>
+        </FloatingButton>
       </template>
     </PageHeader>
 
@@ -168,13 +165,13 @@ const reading = ref(false)
         <TabsTrigger value="routine" as-child>
           <Link route="todo.index" :params="{ id: props.vivarium.id }" :qs="{ tab: 'routine' }"
             >{{ t('routine.tabs.routine') }}
-            <span class="text-muted-foreground">{{ props.recurringTasks.length }}</span></Link
+            <span class="font-normal">{{ props.recurringTasks.length }}</span></Link
           >
         </TabsTrigger>
         <TabsTrigger value="planned" as-child>
           <Link route="todo.index" :params="{ id: props.vivarium.id }" :qs="{ tab: 'planned' }"
             >{{ t('routine.tabs.planned') }}
-            <span class="text-muted-foreground">{{ props.plannedEntries.length }}</span></Link
+            <span class="font-normal">{{ props.plannedEntries.length }}</span></Link
           >
         </TabsTrigger>
       </TabsList>
@@ -184,14 +181,14 @@ const reading = ref(false)
       <p v-if="archived" class="text-sm text-muted-foreground" data-archived>
         {{ t('routine.agenda.archived') }}
       </p>
-      <Empty v-else-if="emptyAgenda" class="border border-dashed" data-empty>
+      <Empty v-else-if="emptyAgenda" data-empty>
         <EmptyHeader>
-          <EmptyMedia variant="icon"><ListTodo /></EmptyMedia>
+          <EmptyMedia><ListTodo /></EmptyMedia>
           <EmptyTitle>{{ t('routine.agenda.empty_title') }}</EmptyTitle>
           <EmptyDescription>{{ t('routine.agenda.empty_description') }}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button variant="outline" size="sm" data-empty-action @click="plan">{{
+          <Button variant="secondary" data-empty-action @click="plan">{{
             t('routine.plan')
           }}</Button>
         </EmptyContent>
@@ -211,12 +208,12 @@ const reading = ref(false)
 
     <template v-else-if="props.tab === 'routine'">
       <p class="text-sm text-muted-foreground">{{ t('routine.routine_hint') }}</p>
-      <Empty v-if="props.recurringTasks.length === 0" class="border border-dashed" data-empty>
+      <Empty v-if="props.recurringTasks.length === 0" data-empty>
         <EmptyHeader>
           <EmptyDescription>{{ t('routine.routine.empty') }}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent v-if="!archived">
-          <Button variant="outline" size="sm" data-empty-action @click="plan">{{
+          <Button variant="secondary" data-empty-action @click="plan">{{
             t('routine.plan')
           }}</Button>
         </EmptyContent>
@@ -254,12 +251,12 @@ const reading = ref(false)
     </template>
 
     <template v-else>
-      <Empty v-if="props.plannedEntries.length === 0" class="border border-dashed" data-empty>
+      <Empty v-if="props.plannedEntries.length === 0" data-empty>
         <EmptyHeader>
           <EmptyDescription>{{ t('routine.planned.empty') }}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent v-if="!archived">
-          <Button variant="outline" size="sm" data-empty-action @click="plan">{{
+          <Button variant="secondary" data-empty-action @click="plan">{{
             t('routine.plan')
           }}</Button>
         </EmptyContent>

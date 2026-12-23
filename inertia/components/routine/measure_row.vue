@@ -4,7 +4,7 @@ import type { Data } from '@generated/data'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
-import DueMark from '~/components/charts/due_mark.vue'
+import MeasureState from '~/components/measure_state.vue'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
 
 /**
@@ -31,7 +31,7 @@ const { formatRelative, formatTime } = useDates()
     <div class="flex min-w-0 flex-1 flex-col gap-0.5">
       <p class="flex flex-wrap items-center gap-2">
         <span class="font-medium">{{ t(`measure_types.${props.measure.code}.label`) }}</span>
-        <DueMark v-if="props.measure.dueStatus" :status="props.measure.dueStatus" />
+        <MeasureState v-if="props.measure.dueStatus" :state="props.measure.dueStatus" />
         <span v-else-if="props.measure.dueAt" class="text-sm text-muted-foreground" data-due-at>{{
           t('routine.row.due_at', { time: formatTime(props.measure.dueAt) })
         }}</span>
@@ -59,7 +59,7 @@ const { formatRelative, formatTime } = useDates()
         </template>
       </p>
     </div>
-    <Button variant="outline" size="sm" class="shrink-0" data-reading @click="emit('reading')">
+    <Button variant="secondary" class="shrink-0" data-reading @click="emit('reading')">
       <Plus />{{ t('routine.row.reading') }}
     </Button>
   </li>

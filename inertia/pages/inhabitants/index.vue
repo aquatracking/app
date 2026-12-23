@@ -153,15 +153,14 @@ const creating = ref(false)
         props.plannedInhabitants.length === 0 &&
         props.formerInhabitants.length === 0
       "
-      class="border border-dashed"
     >
       <EmptyHeader>
-        <EmptyMedia variant="icon"><Shrimp /></EmptyMedia>
+        <EmptyMedia><Shrimp /></EmptyMedia>
         <EmptyTitle>{{ t('population.empty.title') }}</EmptyTitle>
         <EmptyDescription>{{ t('population.empty.description') }}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent v-if="!props.vivarium.isArchived">
-        <Button variant="outline" size="sm" data-empty-action @click="creating = true">{{
+        <Button variant="secondary" data-empty-action @click="creating = true">{{
           t('population.new')
         }}</Button>
       </EmptyContent>

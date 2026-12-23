@@ -28,7 +28,7 @@ const open = ref(false)
 <template>
   <AlertDialog v-model:open="open">
     <AlertDialogTrigger as-child>
-      <Button variant="outline" class="shrink-0">
+      <Button variant="secondary" class="shrink-0">
         <Archive />
         {{ t('vivariums.archive') }}
       </Button>

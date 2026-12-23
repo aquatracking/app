@@ -4,7 +4,9 @@ import { router, usePage } from '@inertiajs/vue3'
 import { Form } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Input } from '~/components/ui/input'
+import UnitInput from '~/components/unit_input.vue'
 import { Button } from '~/components/ui/button'
+import { DialogFooter } from '~/components/ui/dialog'
 import { Checkbox } from '~/components/ui/checkbox'
 import { Textarea } from '~/components/ui/textarea'
 import { useI18n } from '~/composables/use_i18n'
@@ -340,10 +342,10 @@ watch(
       :params="params"
       :qs="returnQs(props.returnTo)"
       :options="{ preserveScroll: true }"
-      class="flex min-h-0 flex-1 flex-col gap-4"
+      class="flex flex-col gap-4"
       @success="open = false"
     >
-      <FieldGroup class="min-h-0 flex-1 overflow-y-auto px-1">
+      <FieldGroup>
         <Field v-if="props.chooseVivarium && !props.editing">
           <FieldLabel for="plan-vivarium">{{ t('routine.form.vivarium') }}</FieldLabel>
           <NativeSelect id="plan-vivarium" v-model="form.vivariumId" class="w-full" required>
@@ -410,9 +412,10 @@ watch(
                 }}
                 <span class="font-normal text-muted-foreground">{{ t('log.form.optional') }}</span>
               </FieldLabel>
-              <Input
+              <UnitInput
                 id="plan-volume"
                 v-model="form.volume"
+                unit="L"
                 name="volumeLiters"
                 type="text"
                 inputmode="decimal"
@@ -538,7 +541,7 @@ watch(
               <label
                 v-for="choice in ['once', 'regularly'] as const"
                 :key="choice"
-                class="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-primary/5"
+                class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-primary/5"
               >
                 <input v-model="form.when" type="radio" :value="choice" class="accent-primary" />
                 {{ t(`routine.form.${choice}`) }}
@@ -723,14 +726,14 @@ watch(
         </template>
       </FieldGroup>
 
-      <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="outline" @click="open = false">
+      <DialogFooter>
+        <Button type="button" variant="secondary" @click="open = false">
           {{ t('routine.form.cancel') }}
         </Button>
         <Button type="submit" :disabled="processing || !vivarium">{{
           t('routine.form.submit')
         }}</Button>
-      </div>
+      </DialogFooter>
     </Form>
   </ResponsiveDialog>
 </template>

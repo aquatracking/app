@@ -78,23 +78,18 @@ const vivariums = computed(() => page.props.navigationVivariums ?? [])
             {{ t('navigation.vivariums') }}
           </DropdownMenuLabel>
           <DropdownMenuGroup>
-            <DropdownMenuItem
-              v-for="vivarium in vivariums"
-              :key="vivarium.id"
-              as-child
-              class="gap-2 p-2"
-            >
+            <DropdownMenuItem v-for="vivarium in vivariums" :key="vivarium.id" as-child>
               <Link route="vivariums.show" :params="{ id: vivarium.id }">
-                <span class="flex size-6 shrink-0 overflow-hidden rounded-sm">
+                <span class="flex size-7 shrink-0 overflow-hidden rounded-sm">
                   <VivariumPicture :vivarium="vivarium" avatar />
                 </span>
                 <span class="truncate">{{ vivarium.name }}</span>
                 <Check v-if="props.current?.id === vivarium.id" class="ml-auto" />
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem v-if="props.current?.isArchived" as-child class="gap-2 p-2">
+            <DropdownMenuItem v-if="props.current?.isArchived" as-child>
               <Link route="vivariums.show" :params="{ id: props.current.id }">
-                <span class="flex size-6 shrink-0 overflow-hidden rounded-sm">
+                <span class="flex size-7 shrink-0 overflow-hidden rounded-sm">
                   <VivariumPicture :vivarium="props.current" avatar />
                 </span>
                 <span class="truncate">{{ props.current.name }}</span>
@@ -103,10 +98,10 @@ const vivariums = computed(() => page.props.navigationVivariums ?? [])
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator v-if="vivariums.length > 0 || props.current?.isArchived" />
-          <DropdownMenuItem as-child class="gap-2 p-2">
+          <DropdownMenuItem as-child>
             <Link route="vivariums.archived"><Archive />{{ t('vivariums.archived_title') }}</Link>
           </DropdownMenuItem>
-          <DropdownMenuItem as-child class="gap-2 p-2">
+          <DropdownMenuItem as-child>
             <Link route="vivariums.create"><Plus />{{ t('vivariums.create') }}</Link>
           </DropdownMenuItem>
         </DropdownMenuContent>

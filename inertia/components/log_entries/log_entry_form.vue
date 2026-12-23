@@ -4,7 +4,9 @@ import { router, usePage } from '@inertiajs/vue3'
 import { Form } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Input } from '~/components/ui/input'
+import UnitInput from '~/components/unit_input.vue'
 import { Button } from '~/components/ui/button'
+import { DialogFooter } from '~/components/ui/dialog'
 import { Textarea } from '~/components/ui/textarea'
 import SuggestionInput from '~/components/suggestion_input.vue'
 import CompletesField from '~/components/log_entries/completes_field.vue'
@@ -208,15 +210,13 @@ watch(
     "
     :qs="props.qs"
     :options="{ preserveScroll: true }"
-    class="flex min-h-0 flex-1 flex-col gap-4"
+    class="flex flex-col gap-4"
     @success="emit('success')"
   >
     <input type="hidden" name="category" :value="props.category.code" />
-    <p v-if="errors.category" class="px-1 text-sm text-destructive" role="alert">
-      {{ errors.category }}
-    </p>
+    <FieldError v-if="errors.category" :errors="[errors.category]" class="px-1" />
 
-    <FieldGroup class="min-h-0 flex-1 overflow-y-auto px-1">
+    <FieldGroup>
       <!-- Shown above the fields, in the scrolling area: the instructions of "Done". -->
       <slot name="before" />
       <InhabitantFields
@@ -256,9 +256,10 @@ watch(
             >{{ t('log.form.optional') }}</span
           >
         </FieldLabel>
-        <Input
+        <UnitInput
           id="log-volume"
           v-model="fields.volume"
+          unit="L"
           name="volumeLiters"
           type="text"
           inputmode="decimal"
@@ -380,13 +381,13 @@ watch(
       </p>
     </FieldGroup>
 
-    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-      <Button type="button" variant="outline" @click="emit('cancel')">
+    <DialogFooter>
+      <Button type="button" variant="secondary" @click="emit('cancel')">
         {{ t('log.form.cancel') }}
       </Button>
       <Button v-if="!noInhabitant" type="submit" :disabled="processing">{{
         t('log.form.submit')
       }}</Button>
-    </div>
+    </DialogFooter>
   </Form>
 </template>

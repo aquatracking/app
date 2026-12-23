@@ -3,14 +3,12 @@ import { computed } from 'vue'
 import { Link } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Card } from '~/components/ui/card'
-import { Badge } from '~/components/ui/badge'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { useMeasures } from '~/composables/use_measures'
 import VariationLabel from '~/components/charts/variation_label.vue'
 import MeasureSourceIcon from '~/components/charts/measure_source_icon.vue'
-import DueMark from '~/components/charts/due_mark.vue'
-import { STATUS_COLORS, STATUS_ICONS, useTargetRanges } from '~/composables/use_target_ranges'
+import MeasureState from '~/components/measure_state.vue'
 
 /**
  * A tile of the dashboard (docs/features/07-charts.md): the last value of
@@ -35,7 +33,6 @@ const props = defineProps<{ vivariumId: string; tile: Data.Tile }>()
 const { t } = useI18n()
 const { formatRelative, formatDateTime } = useDates()
 const { typeLabel, formatValue } = useMeasures()
-const { statusLabel } = useTargetRanges()
 
 const WIDTH = 100
 const HEIGHT = 32
@@ -64,7 +61,7 @@ const sparkline = computed(() => {
 
 <template>
   <Card
-    class="gap-0 py-0 transition-shadow hover:shadow-md"
+    class="gap-0 py-0 transition-colors hover:border-input"
     :data-status="props.tile.status ?? undefined"
     :data-due-status="props.tile.dueStatus ?? undefined"
   >
@@ -74,22 +71,19 @@ const sparkline = computed(() => {
       class="flex h-full flex-col gap-2 px-4 py-3 @[31rem]:py-4"
     >
       <div class="flex items-center justify-between gap-3 @[31rem]:contents">
-        <div class="flex min-w-0 flex-col gap-1.5 @[31rem]:contents">
+        <div class="flex max-w-1/2 shrink-0 flex-col gap-1.5 @[31rem]:contents">
           <h2 class="text-sm text-muted-foreground">{{ typeLabel(props.tile.measureType) }}</h2>
           <div
             class="flex-wrap items-center gap-1 @[31rem]:flex @[31rem]:min-h-5"
             :class="props.tile.status || props.tile.dueStatus ? 'flex' : 'hidden'"
           >
-            <Badge v-if="props.tile.status" :class="STATUS_COLORS[props.tile.status].badge">
-              <component :is="STATUS_ICONS[props.tile.status]" aria-hidden="true" />
-              {{ statusLabel(props.tile.status) }}
-            </Badge>
-            <DueMark v-if="props.tile.dueStatus" :status="props.tile.dueStatus" />
+            <MeasureState v-if="props.tile.status" :state="props.tile.status" />
+            <MeasureState v-if="props.tile.dueStatus" :state="props.tile.dueStatus" />
           </div>
         </div>
         <div
           v-if="props.tile.last"
-          class="flex shrink-0 flex-col items-end gap-0.5 text-right @[31rem]:contents"
+          class="flex min-w-0 flex-col items-end gap-0.5 text-right @[31rem]:contents"
         >
           <p
             class="text-xl tabular-nums @[31rem]:text-left @[31rem]:text-2xl"

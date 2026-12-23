@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Ellipsis, KeyRound, Pencil, Power, PowerOff, Trash2, Eraser } from '@lucide/vue'
+import { KeyRound, Pencil, Power, PowerOff, Trash2, Eraser } from '@lucide/vue'
 import type { Data } from '@generated/data'
 import { useRouter } from '@adonisjs/inertia/vue'
-import { Button } from '~/components/ui/button'
+import MoreButton from '~/components/more_button.vue'
 import { useI18n } from '~/composables/use_i18n'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
 import DeviceNameForm from '~/components/devices/device_name_form.vue'
@@ -61,13 +61,7 @@ function enable() {
 <template>
   <DropdownMenu v-if="hasActions">
     <DropdownMenuTrigger as-child>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        :aria-label="t('devices.actions', { name: props.device.name })"
-      >
-        <Ellipsis />
-      </Button>
+      <MoreButton :label="t('devices.actions', { name: props.device.name })" />
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="min-w-48">
       <DropdownMenuItem v-if="canDeletePeriod" @select="deletingPeriod = true">

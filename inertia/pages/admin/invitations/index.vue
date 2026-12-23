@@ -38,9 +38,9 @@ const { formatDateTime } = useDates()
     </PageHeader>
 
     <!-- Below "md", one card per invitation: the table would scroll horizontally -->
-    <Empty v-if="props.invitations.length === 0" class="border border-dashed md:hidden">
+    <Empty v-if="props.invitations.length === 0" class="md:hidden">
       <EmptyHeader>
-        <EmptyMedia variant="icon"><Mail /></EmptyMedia>
+        <EmptyMedia><Mail /></EmptyMedia>
         <EmptyDescription>{{ t('admin.invitations.empty') }}</EmptyDescription>
       </EmptyHeader>
     </Empty>

@@ -68,7 +68,7 @@ function submitTyped(event: KeyboardEvent) {
         <AutocompleteInput
           v-bind="$attrs"
           data-slot="input-group-control"
-          class="h-full w-full min-w-0 flex-1 bg-transparent px-2.5 text-base outline-none md:text-sm"
+          class="h-full w-full min-w-0 flex-1 bg-transparent px-3 text-base outline-none"
           @keydown.up="navigated = true"
           @keydown.down="navigated = true"
           @keydown.enter.capture="submitTyped"
@@ -79,12 +79,7 @@ function submitTyped(event: KeyboardEvent) {
       <ComboboxViewport
         class="max-h-[min(--spacing(56),var(--reka-combobox-content-available-height))] w-full"
       >
-        <ComboboxItem
-          v-for="suggestion in props.suggestions"
-          :key="suggestion"
-          :value="suggestion"
-          class="py-2 pr-1.5"
-        >
+        <ComboboxItem v-for="suggestion in props.suggestions" :key="suggestion" :value="suggestion">
           {{ suggestion }}
         </ComboboxItem>
       </ComboboxViewport>

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Ellipsis, Pencil, Trash2 } from '@lucide/vue'
+import { Pencil, Trash2 } from '@lucide/vue'
 import { Link } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
-import { Button } from '~/components/ui/button'
+import MoreButton from '~/components/more_button.vue'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import DeleteReadingDialog from '~/components/measures/delete_reading_dialog.vue'
@@ -33,15 +33,9 @@ const deleting = ref(false)
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        :aria-label="
-          t('measures.reading.actions', { date: formatDateTime(props.reading.measuredAt) })
-        "
-      >
-        <Ellipsis />
-      </Button>
+      <MoreButton
+        :label="t('measures.reading.actions', { date: formatDateTime(props.reading.measuredAt) })"
+      />
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end">
       <DropdownMenuItem as-child>
