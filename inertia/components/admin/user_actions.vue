@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { usePage } from '@inertiajs/vue3'
-import { Ellipsis, KeyRound, ShieldMinus, ShieldPlus, Trash2 } from '@lucide/vue'
+import { KeyRound, ShieldMinus, ShieldPlus, Trash2 } from '@lucide/vue'
 import type { Data } from '@generated/data'
 import { useRouter } from '@adonisjs/inertia/vue'
-import { Button } from '~/components/ui/button'
+import MoreButton from '~/components/more_button.vue'
 import { useI18n } from '~/composables/use_i18n'
 import DeleteUserDialog from '~/components/admin/delete_user_dialog.vue'
 import {
@@ -47,13 +47,7 @@ function toggleAdmin() {
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        :aria-label="t('admin.row_actions', { name: props.user.displayName })"
-      >
-        <Ellipsis />
-      </Button>
+      <MoreButton :label="t('admin.row_actions', { name: props.user.displayName })" />
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="min-w-52">
       <DropdownMenuItem @select="createPasswordReset">

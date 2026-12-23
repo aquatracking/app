@@ -177,7 +177,7 @@ const canComplete = computed(
       v-if="!projection && (canComplete || !props.readOnly)"
       class="flex shrink-0 items-center gap-2"
     >
-      <Button v-if="canComplete" variant="outline" size="sm" data-done @click="emit('done')">
+      <Button v-if="canComplete" variant="secondary" data-done @click="emit('done')">
         <Check />{{ t('routine.row.done') }}
       </Button>
       <RoutineActions

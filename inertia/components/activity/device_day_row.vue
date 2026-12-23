@@ -207,7 +207,7 @@ function hourLabel(hour: { startsAt: string; offset: string | null }) {
     >
       <div v-if="day.state === 'failed'" class="flex flex-wrap items-center gap-3 text-sm">
         <span role="alert">{{ t('activity.device.failed') }}</span>
-        <Button type="button" variant="outline" size="sm" @click="loadDay">{{
+        <Button type="button" variant="secondary" @click="loadDay">{{
           t('activity.device.retry')
         }}</Button>
       </div>
@@ -220,8 +220,8 @@ function hourLabel(hour: { startsAt: string; offset: string | null }) {
         {{ day.state === 'loading' ? t('activity.device.loading') : t('activity.device.none') }}
       </p>
       <template v-if="day.value">
-        <div class="-mx-2.5 flex flex-wrap gap-1">
-          <Button variant="ghost" size="sm" as-child>
+        <div class="-mx-4 flex flex-wrap gap-1">
+          <Button variant="ghost" as-child>
             <Link
               route="charts.show"
               :params="{ id: props.vivarium.id, code: props.item.measureType.code }"
@@ -233,7 +233,6 @@ function hourLabel(hour: { startsAt: string; offset: string | null }) {
             v-if="!props.vivarium.isArchived"
             type="button"
             variant="ghost"
-            size="sm"
             @click="deletingPeriod = true"
             ><Trash2 />{{ t('activity.device.delete_period') }}</Button
           >
@@ -249,7 +248,7 @@ function hourLabel(hour: { startsAt: string; offset: string | null }) {
           <li v-for="hour in day.value.hours" :key="hour.startsAt">
             <button
               type="button"
-              class="flex min-h-10 w-full items-center gap-3 rounded-sm py-1.5 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              class="flex min-h-11 w-full items-center gap-3 rounded-sm py-1.5 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               :aria-expanded="hours.has(hour.startsAt)"
               :aria-controls="hours.has(hour.startsAt) ? `${panelId}-${hour.startsAt}` : undefined"
               @click="toggleHour(hour.startsAt)"
@@ -281,13 +280,9 @@ function hourLabel(hour: { startsAt: string; offset: string | null }) {
                 class="flex flex-wrap items-center gap-3 text-sm"
               >
                 <span role="alert">{{ t('activity.device.failed') }}</span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  @click="loadHour(hour.startsAt)"
-                  >{{ t('activity.device.retry') }}</Button
-                >
+                <Button type="button" variant="secondary" @click="loadHour(hour.startsAt)">{{
+                  t('activity.device.retry')
+                }}</Button>
               </div>
               <DeviceMeasureList
                 v-if="hours.get(hour.startsAt)!.value?.length"

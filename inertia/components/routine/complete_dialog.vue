@@ -100,7 +100,7 @@ const category = computed(() =>
     :title="t('log.new')"
     @update:open="(open) => open || emit('close')"
   >
-    <div v-if="props.completing && category" class="flex min-h-0 flex-1 flex-col gap-4">
+    <div v-if="props.completing && category" class="flex flex-col gap-4">
       <LogEntryForm
         :key="props.completing.template.id"
         v-model:occurred-at="occurredAt"

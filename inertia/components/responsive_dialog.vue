@@ -21,12 +21,19 @@ import {
 /**
  * A short form over the page (docs/ui.md): a window on desktop, a panel
  * from the bottom of the screen on mobile. "trigger" is the button that
- * opens it, if any.
+ * opens it, if any. The content scrolls under the title; its buttons go
+ * in a DialogFooter, at the end of the form, which stays in view.
  */
 const props = defineProps<{ title: string; description?: string }>()
 const open = defineModel<boolean>('open', { default: false })
 
 const isMobile = useIsMobile()
+
+/**
+ * The scroll padding keeps a focused field above the footer.
+ */
+const BODY =
+  'min-h-0 flex-1 scroll-pb-24 overflow-y-auto overscroll-contain px-4 pt-1 not-has-data-[slot=dialog-footer]:pb-[calc(1rem+env(safe-area-inset-bottom))]'
 
 /**
  * Without description, nothing describes the content.
@@ -39,12 +46,12 @@ const describedBy = computed(() => (props.description ? {} : { 'aria-describedby
     <DrawerTrigger v-if="$slots.trigger" as-child>
       <slot name="trigger" />
     </DrawerTrigger>
-    <DrawerContent class="max-h-[92dvh]" v-bind="describedBy">
-      <DrawerHeader class="text-left">
+    <DrawerContent v-bind="describedBy">
+      <DrawerHeader>
         <DrawerTitle>{{ props.title }}</DrawerTitle>
         <DrawerDescription v-if="props.description">{{ props.description }}</DrawerDescription>
       </DrawerHeader>
-      <div class="flex min-h-0 flex-1 flex-col px-4 pb-4">
+      <div :class="BODY">
         <slot />
       </div>
     </DrawerContent>
@@ -53,12 +60,14 @@ const describedBy = computed(() => (props.description ? {} : { 'aria-describedby
     <DialogTrigger v-if="$slots.trigger" as-child>
       <slot name="trigger" />
     </DialogTrigger>
-    <DialogContent class="flex max-h-[90dvh] flex-col sm:max-w-lg" v-bind="describedBy">
+    <DialogContent v-bind="describedBy">
       <DialogHeader>
         <DialogTitle>{{ props.title }}</DialogTitle>
         <DialogDescription v-if="props.description">{{ props.description }}</DialogDescription>
       </DialogHeader>
-      <slot />
+      <div :class="BODY">
+        <slot />
+      </div>
     </DialogContent>
   </Dialog>
 </template>

@@ -35,7 +35,7 @@ async function copy() {
       readonly
       spellcheck="false"
       :rows="props.rows ?? 12"
-      class="min-w-0 resize-y rounded-md border bg-muted/40 p-3 font-mono text-xs"
+      class="min-w-0 resize-y rounded-lg border border-input bg-field p-3 font-mono text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       @focus="($event.target as HTMLTextAreaElement).select()"
     />
     <input
@@ -44,12 +44,12 @@ async function copy() {
       :value="props.value"
       :aria-label="props.label"
       readonly
-      class="h-9 min-w-0 flex-1 rounded-md border bg-field px-3 font-mono text-sm"
+      class="h-11 min-w-0 flex-1 rounded-lg border border-input bg-field px-3 font-mono text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       @focus="($event.target as HTMLInputElement).select()"
     />
     <Button
       type="button"
-      :variant="props.multiline ? 'outline' : 'default'"
+      :variant="props.multiline ? 'secondary' : 'default'"
       :class="props.multiline ? 'self-end' : ''"
       @click="copy"
     >

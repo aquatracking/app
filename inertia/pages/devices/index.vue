@@ -58,9 +58,9 @@ function reason(rejection: Data.Device['lastRejections'][number]) {
     </template>
   </PageHeader>
 
-  <Empty v-if="props.devices.length === 0" class="border border-dashed">
+  <Empty v-if="props.devices.length === 0">
     <EmptyHeader>
-      <EmptyMedia variant="icon"><Radio /></EmptyMedia>
+      <EmptyMedia><Radio /></EmptyMedia>
       <EmptyDescription>
         {{ t('devices.empty') }}
         <template v-if="props.isOwner && !props.vivarium.isArchived">

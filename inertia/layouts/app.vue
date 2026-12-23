@@ -139,7 +139,7 @@ const breadcrumb = computed<Crumb[]>(() => {
           <AlertDescription class="flex flex-wrap items-center justify-between gap-3">
             <span>{{ t('vivariums.archived_banner') }}</span>
             <Form v-if="vivarium.isOwner" route="vivariums.unarchive" :params="{ id: vivarium.id }">
-              <Button type="submit" size="sm">{{ t('vivariums.unarchive') }}</Button>
+              <Button type="submit">{{ t('vivariums.unarchive') }}</Button>
             </Form>
           </AlertDescription>
         </Alert>

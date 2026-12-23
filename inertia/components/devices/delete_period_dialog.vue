@@ -4,6 +4,7 @@ import { router, usePage } from '@inertiajs/vue3'
 import { Form } from '@adonisjs/inertia/vue'
 import { Input } from '~/components/ui/input'
 import { Button } from '~/components/ui/button'
+import { DialogFooter } from '~/components/ui/dialog'
 import { useI18n } from '~/composables/use_i18n'
 import { useMeasures } from '~/composables/use_measures'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
@@ -154,8 +155,8 @@ function submit() {
         <p class="min-h-5 text-sm" role="status" aria-live="polite">
           <template v-if="count !== null">{{ t('devices.period.count', { count }) }}</template>
         </p>
-        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" @click="open = false">{{
+        <DialogFooter>
+          <Button type="button" variant="secondary" @click="open = false">{{
             t('devices.cancel')
           }}</Button>
           <Button
@@ -165,7 +166,7 @@ function submit() {
             @click="confirming = true"
             >{{ t('devices.period.submit') }}</Button
           >
-        </div>
+        </DialogFooter>
       </Form>
     </div>
   </ResponsiveDialog>

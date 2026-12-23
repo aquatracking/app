@@ -4,6 +4,7 @@ import { Plus } from '@lucide/vue'
 import { Link } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Button } from '~/components/ui/button'
+import FloatingButton from '~/components/floating_button.vue'
 import { useI18n } from '~/composables/use_i18n'
 import { READING_CHOICE } from '~/composables/use_log'
 import { useMeasures } from '~/composables/use_measures'
@@ -94,13 +95,9 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
 <template>
   <ResponsiveDialog v-model:open="open" :title="label">
     <template v-if="!props.withoutTrigger" #trigger>
-      <Button
-        class="fixed right-4 bottom-4 z-40 h-12 rounded-full px-5 shadow-lg md:static md:h-8 md:rounded-lg md:px-2.5 md:shadow-none"
-      >
-        <Plus />{{ label }}
-      </Button>
+      <FloatingButton> <Plus />{{ label }} </FloatingButton>
     </template>
-    <div v-if="open" class="flex min-h-0 flex-1 flex-col gap-4">
+    <div v-if="open" class="flex flex-col gap-4">
       <EntryChoice
         v-if="!props.inhabitant"
         v-model="choice"
@@ -119,7 +116,7 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
           @cancel="open = false"
         />
         <template v-else>
-          <p class="px-1 text-sm text-muted-foreground">
+          <p class="text-sm text-muted-foreground">
             {{
               props.vivarium.isOwner
                 ? t('measures.reading.no_tracked_measures')
@@ -148,7 +145,7 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
         @success="open = false"
         @cancel="open = false"
       />
-      <p v-else class="px-1 text-sm text-muted-foreground">{{ t('log.form.choose_category') }}</p>
+      <p v-else class="text-sm text-muted-foreground">{{ t('log.form.choose_category') }}</p>
     </div>
   </ResponsiveDialog>
 </template>

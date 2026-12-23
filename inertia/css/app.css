@@ -21,8 +21,11 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-field: var(--field);
+  --color-segment: var(--segment);
   --color-overlay: var(--overlay);
   --color-border: var(--border);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-hover: var(--destructive-hover);
   --color-destructive: var(--destructive);
   --color-status-on-target: var(--status-on-target);
   --color-status-watch: var(--status-watch);
@@ -34,6 +37,7 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
@@ -48,7 +52,14 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* A drawer of the cabinet: straight at the top, round at the bottom */
+  --radius-drawer: 3px 3px 12px 12px;
   --radius-window: 20px;
+  --radius-segments: calc(var(--radius) + 4px);
+  --radius-tag: 6px;
+  --shadow-segment: 0 1px 2px var(--shadow-soft);
+  --shadow-popover: 0 8px 24px var(--shadow-strong);
+  --shadow-floating: 0 6px 18px var(--shadow-strong);
 }
 
 :root {
@@ -62,6 +73,7 @@
   /* Single accent of the application, a blue-green (docs/ui.md) */
   --primary: oklch(0.41 0.062 205);
   --primary-foreground: oklch(0.99 0.003 200);
+  --primary-hover: color-mix(in oklch, var(--primary) 88%, var(--foreground));
   --secondary: oklch(0.95 0.003 200);
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.95 0.003 200);
@@ -69,6 +81,8 @@
   --accent: oklch(0.94 0.006 200);
   --accent-foreground: var(--foreground);
   --destructive: oklch(0.52 0.2 27);
+  --destructive-foreground: oklch(0.99 0.003 27);
+  --destructive-hover: color-mix(in oklch, var(--destructive) 88%, var(--foreground));
   /* Status of a tracked measure (docs/features/10-target-ranges.md): only a problem is coloured */
   --status-on-target: var(--muted-foreground);
   --status-watch: oklch(0.52 0.13 55);
@@ -77,12 +91,16 @@
   /* Outline and background of the fields */
   --input: oklch(0.7 0.008 210);
   --field: oklch(1 0 0);
+  /* Selected segment, raised above the muted background of its tabs */
+  --segment: oklch(1 0 0);
   --ring: oklch(0.52 0.08 205);
   --chart-1: var(--primary);
   /* Target range on a chart */
   --band: oklch(0.94 0.006 200);
   /* Behind a window */
   --overlay: oklch(0.2 0.015 210 / 42%);
+  --shadow-soft: oklch(0 0 0 / 14%);
+  --shadow-strong: oklch(0 0 0 / 16%);
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -107,13 +125,16 @@
     --muted-foreground: oklch(0.74 0.008 210);
     --accent: oklch(0.3 0.01 210);
     --destructive: oklch(0.74 0.16 24);
+    --destructive-foreground: oklch(0.2 0.03 24);
     --status-watch: oklch(0.83 0.15 80);
     --border: oklch(0.31 0.007 215);
     --input: oklch(0.5 0.01 215);
     --field: oklch(0.19 0.005 215);
+    --segment: oklch(0.4 0.012 215);
     --ring: oklch(0.75 0.08 200);
     --band: oklch(0.29 0.01 210);
     --overlay: oklch(0 0 0 / 62%);
+    --shadow-strong: oklch(0 0 0 / 40%);
     --sidebar: oklch(0.19 0.005 215);
   }
 }

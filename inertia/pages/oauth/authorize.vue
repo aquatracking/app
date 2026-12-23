@@ -86,7 +86,7 @@ const answering = ref(false)
         <input type="hidden" name="request" :value="props.request" />
         <input type="hidden" name="decision" value="deny" />
         <input type="hidden" name="access" value="read" />
-        <Button type="submit" variant="outline" class="w-full" :disabled="answering">
+        <Button type="submit" variant="secondary" class="w-full" :disabled="answering">
           {{ t('oauth.authorize.deny') }}
         </Button>
       </Form>

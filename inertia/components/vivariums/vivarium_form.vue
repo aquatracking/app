@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { Form, Link } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Input } from '~/components/ui/input'
+import UnitInput from '~/components/unit_input.vue'
 import { Button } from '~/components/ui/button'
 import { Textarea } from '~/components/ui/textarea'
 import { useI18n } from '~/composables/use_i18n'
@@ -164,8 +165,9 @@ const suggestedVolume = computed(() => {
         <div class="grid grid-cols-3 gap-3">
           <Field :data-invalid="!!errors.lengthCm">
             <FieldLabel for="lengthCm">{{ t('vivariums.form.length') }}</FieldLabel>
-            <Input
+            <UnitInput
               id="lengthCm"
+              unit="cm"
               v-model="lengthCm"
               name="lengthCm"
               type="number"
@@ -179,8 +181,9 @@ const suggestedVolume = computed(() => {
           </Field>
           <Field :data-invalid="!!errors.widthCm">
             <FieldLabel for="widthCm">{{ t('vivariums.form.width') }}</FieldLabel>
-            <Input
+            <UnitInput
               id="widthCm"
+              unit="cm"
               v-model="widthCm"
               name="widthCm"
               type="number"
@@ -194,8 +197,9 @@ const suggestedVolume = computed(() => {
           </Field>
           <Field :data-invalid="!!errors.heightCm">
             <FieldLabel for="heightCm">{{ t('vivariums.form.height') }}</FieldLabel>
-            <Input
+            <UnitInput
               id="heightCm"
+              unit="cm"
               v-model="heightCm"
               name="heightCm"
               type="number"
@@ -212,8 +216,9 @@ const suggestedVolume = computed(() => {
 
       <Field :data-invalid="!!errors.volumeLiters">
         <FieldLabel for="volumeLiters">{{ t('vivariums.form.volume') }}</FieldLabel>
-        <Input
+        <UnitInput
           id="volumeLiters"
+          unit="L"
           v-model="volumeLiters"
           name="volumeLiters"
           type="number"
@@ -225,12 +230,7 @@ const suggestedVolume = computed(() => {
         <FieldDescription>{{ t('vivariums.form.volume_hint') }}</FieldDescription>
         <div v-if="suggestedVolume !== null" class="flex flex-wrap items-center gap-2 text-sm">
           <span>{{ t('vivariums.form.volume_suggestion', { volume: suggestedVolume }) }}</span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            @click="volumeLiters = String(suggestedVolume)"
-          >
+          <Button type="button" variant="secondary" @click="volumeLiters = String(suggestedVolume)">
             {{ t('vivariums.form.use_volume') }}
           </Button>
         </div>

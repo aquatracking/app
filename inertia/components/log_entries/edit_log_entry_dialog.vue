@@ -65,7 +65,7 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
     :title="t('log.entry.edit_title')"
     @update:open="(open) => open || emit('close')"
   >
-    <div v-if="props.entry" class="flex min-h-0 flex-1 flex-col gap-4">
+    <div v-if="props.entry" class="flex flex-col gap-4">
       <EntryChoice
         v-if="!inhabitants"
         v-model="choice"

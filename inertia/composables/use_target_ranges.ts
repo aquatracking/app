@@ -1,4 +1,3 @@
-import { CircleCheck, OctagonAlert, TriangleAlert } from '@lucide/vue'
 import { useI18n } from '~/composables/use_i18n'
 import { useMeasures } from '~/composables/use_measures'
 
@@ -10,35 +9,6 @@ export interface TargetRange {
 }
 
 export type TargetStatus = 'on_target' | 'watch' | 'alert'
-
-/**
- * Icon of each status: the colour is never the only information
- * (docs/features/10-target-ranges.md).
- */
-export const STATUS_ICONS = {
-  on_target: CircleCheck,
-  watch: TriangleAlert,
-  alert: OctagonAlert,
-} as const
-
-/**
- * Tailwind classes of the colour of each status (inertia/css/app.css): the
- * text, and a badge tinted like the "destructive" one of shadcn-vue.
- */
-export const STATUS_COLORS = {
-  on_target: {
-    text: 'text-status-on-target',
-    badge: 'bg-status-on-target/10 text-status-on-target dark:bg-status-on-target/20',
-  },
-  watch: {
-    text: 'text-status-watch',
-    badge: 'bg-status-watch/10 text-status-watch dark:bg-status-watch/20',
-  },
-  alert: {
-    text: 'text-status-alert',
-    badge: 'bg-status-alert/10 text-status-alert dark:bg-status-alert/20',
-  },
-} as const
 
 /**
  * Labels of target ranges and statuses, in the language of the user.

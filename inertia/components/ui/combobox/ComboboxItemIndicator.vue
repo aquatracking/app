@@ -18,7 +18,7 @@ const forwarded = useForwardProps(delegatedProps)
     v-bind="forwarded"
     :class="
       cn(
-        'pointer-events-none absolute right-2 flex size-4 items-center justify-center',
+        'pointer-events-none absolute right-3 flex size-4 items-center justify-center',
         props.class
       )
     "

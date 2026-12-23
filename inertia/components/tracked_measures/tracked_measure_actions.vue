@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ArrowDown, ArrowUp, Ellipsis, SlidersHorizontal, X } from '@lucide/vue'
+import { ArrowDown, ArrowUp, SlidersHorizontal, X } from '@lucide/vue'
 import type { Data } from '@generated/data'
 import { useRouter } from '@adonisjs/inertia/vue'
-import { Button } from '~/components/ui/button'
+import MoreButton from '~/components/more_button.vue'
 import { useI18n } from '~/composables/use_i18n'
 import { useMeasures } from '~/composables/use_measures'
 import { useSchedule } from '~/composables/use_schedule'
@@ -66,15 +66,11 @@ function remove() {
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        :aria-label="
+      <MoreButton
+        :label="
           t('tracked_measures.actions', { name: typeLabel(props.trackedMeasure.measureType) })
         "
-      >
-        <Ellipsis />
-      </Button>
+      />
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="min-w-44">
       <DropdownMenuItem @select="editing = true">

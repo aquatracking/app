@@ -6,14 +6,8 @@ import { useI18n } from '~/composables/use_i18n'
 import CopyField from '~/components/devices/copy_field.vue'
 import type { GuideParameter } from '~/components/devices/home_assistant_yaml'
 import HomeAssistantGuide from '~/components/devices/home_assistant_guide.vue'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '~/components/ui/dialog'
+import { DialogFooter } from '~/components/ui/dialog'
+import ResponsiveDialog from '~/components/responsive_dialog.vue'
 
 /**
  * The token of a sensor, shown once after its creation, its re-enabling
@@ -41,28 +35,25 @@ watch(
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent v-if="shown" class="flex max-h-[90dvh] flex-col sm:max-w-2xl">
-      <DialogHeader>
-        <DialogTitle class="wrap-anywhere">{{
-          t('devices.token.title', { name: shown.deviceName })
-        }}</DialogTitle>
-        <DialogDescription>{{ t('devices.token.description') }}</DialogDescription>
-      </DialogHeader>
-      <div class="flex min-h-0 flex-col gap-4 overflow-y-auto">
-        <CopyField :value="shown.token" :label="t('devices.token.label')" />
-        <HomeAssistantGuide
-          :url="props.guide.url"
-          :parameters="props.guide.parameters"
-          :name="shown.deviceName"
-          :token="shown.token"
-        />
-      </div>
+  <ResponsiveDialog
+    v-if="shown"
+    v-model:open="open"
+    :title="t('devices.token.title', { name: shown.deviceName })"
+    :description="t('devices.token.description')"
+  >
+    <div class="flex flex-col gap-4">
+      <CopyField :value="shown.token" :label="t('devices.token.label')" />
+      <HomeAssistantGuide
+        :url="props.guide.url"
+        :parameters="props.guide.parameters"
+        :name="shown.deviceName"
+        :token="shown.token"
+      />
       <DialogFooter>
-        <Button type="button" variant="outline" @click="open = false">
+        <Button type="button" variant="secondary" @click="open = false">
           {{ t('devices.close') }}
         </Button>
       </DialogFooter>
-    </DialogContent>
-  </Dialog>
+    </div>
+  </ResponsiveDialog>
 </template>

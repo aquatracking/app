@@ -31,7 +31,7 @@ const open = ref(false)
 <template>
   <AlertDialog v-model:open="open">
     <AlertDialogTrigger as-child>
-      <Button variant="outline">
+      <Button variant="secondary">
         <LogOut />
         {{ t('vivarium_members.leave') }}
       </Button>

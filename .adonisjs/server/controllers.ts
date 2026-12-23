@@ -41,4 +41,5 @@ export const controllers = {
   VivariumImages: () => import('#controllers/vivarium_images_controller'),
   VivariumMembers: () => import('#controllers/vivarium_members_controller'),
   Vivariums: () => import('#controllers/vivariums_controller'),
+  Styleguides: () => import('#controllers/styleguides_controller'),
 }

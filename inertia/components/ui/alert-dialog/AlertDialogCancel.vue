@@ -16,7 +16,7 @@ const props = withDefaults(
     }
   >(),
   {
-    variant: 'outline',
+    variant: 'secondary',
     size: 'default',
   }
 )

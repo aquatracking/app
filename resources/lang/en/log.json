@@ -38,8 +38,8 @@
   "form": {
     "choose_category": "Choose a category.",
     "occurred_at": "Date and time",
-    "volume_changed": "Volume changed (L)",
-    "volume_added": "Volume added (L)",
+    "volume_changed": "Volume changed",
+    "volume_added": "Volume added",
     "volume_added_hint": "Leave empty if you topped off to the usual level without measuring.",
     "volume_share": "That is {percent} of the tank ({volume} L).",
     "optional": "optional",

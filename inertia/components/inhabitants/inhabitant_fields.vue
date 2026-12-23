@@ -154,7 +154,7 @@ const optionLabel = (option: InhabitantOption) =>
     data-no-inhabitant
   >
     <p class="text-sm text-muted-foreground">{{ t('population.entry_form.no_inhabitant') }}</p>
-    <Button variant="outline" size="sm" as-child>
+    <Button variant="secondary" as-child>
       <Link route="inhabitants.index" :params="{ id: props.vivariumId }">{{
         t('population.new')
       }}</Link>
@@ -215,8 +215,7 @@ const optionLabel = (option: InhabitantOption) =>
           v-for="code in movements"
           :key="code"
           type="button"
-          size="sm"
-          :variant="movement === code ? 'default' : 'outline'"
+          :variant="movement === code ? 'default' : 'secondary'"
           :aria-pressed="movement === code"
           :data-movement="code"
           @click="movement = props.template && !chosen?.planned && movement === code ? '' : code"

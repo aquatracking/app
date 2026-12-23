@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Ellipsis, Pencil, Trash2 } from '@lucide/vue'
+import { Pencil, Trash2 } from '@lucide/vue'
 import type { Data } from '@generated/data'
 import { Form } from '@adonisjs/inertia/vue'
 import { Button } from '~/components/ui/button'
+import MoreButton from '~/components/more_button.vue'
 import { useI18n } from '~/composables/use_i18n'
 import { useLog } from '~/composables/use_log'
 import { useDates } from '~/composables/use_dates'
@@ -48,18 +49,14 @@ const deleting = ref(false)
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        :aria-label="
+      <MoreButton
+        :label="
           t('log.entry.actions', {
             category: categoryLabel(props.entry.category),
             date: formatDateTime(props.entry.occurredAt),
           })
         "
-      >
-        <Ellipsis />
-      </Button>
+      />
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end">
       <DropdownMenuItem @select="emit('edit')"

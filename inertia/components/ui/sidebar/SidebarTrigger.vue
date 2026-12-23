@@ -18,7 +18,7 @@ const { toggleSidebar } = useSidebar()
     data-sidebar="trigger"
     data-slot="sidebar-trigger"
     variant="ghost"
-    size="icon-sm"
+    size="icon"
     :class="cn('', props.class)"
     @click="toggleSidebar"
   >

@@ -9,14 +9,8 @@ import { usePage } from '@inertiajs/vue3'
 import { Input } from '~/components/ui/input'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '~/components/ui/dialog'
+import { DialogFooter } from '~/components/ui/dialog'
+import ResponsiveDialog from '~/components/responsive_dialog.vue'
 
 const { t } = useI18n()
 const page = usePage()
@@ -53,14 +47,13 @@ async function copy() {
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent v-if="link" class="sm:max-w-xl">
-      <DialogHeader>
-        <DialogTitle>{{ t(`admin.generated_link.${link.kind}.title`) }}</DialogTitle>
-        <DialogDescription class="wrap-anywhere">
-          {{ t(`admin.generated_link.${link.kind}.description`, { email: link.email }) }}
-        </DialogDescription>
-      </DialogHeader>
+  <ResponsiveDialog
+    v-if="link"
+    v-model:open="open"
+    :title="t(`admin.generated_link.${link.kind}.title`)"
+    :description="t(`admin.generated_link.${link.kind}.description`, { email: link.email })"
+  >
+    <div class="flex flex-col gap-4">
       <div ref="field" class="flex gap-2">
         <Input
           :model-value="link.url"
@@ -80,10 +73,10 @@ async function copy() {
         }}</template>
       </p>
       <DialogFooter>
-        <Button type="button" variant="outline" @click="open = false">
+        <Button type="button" variant="secondary" @click="open = false">
           {{ t('admin.generated_link.close') }}
         </Button>
       </DialogFooter>
-    </DialogContent>
-  </Dialog>
+    </div>
+  </ResponsiveDialog>
 </template>

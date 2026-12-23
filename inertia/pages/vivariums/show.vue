@@ -138,13 +138,13 @@ onMounted(() => {
         />
       </div>
     </section>
-    <Empty v-else class="border border-dashed">
+    <Empty v-else>
       <EmptyHeader>
-        <EmptyMedia variant="icon"><ListChecks /></EmptyMedia>
+        <EmptyMedia><ListChecks /></EmptyMedia>
         <EmptyDescription>{{ t('charts.tiles.no_tracked') }}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent v-if="props.vivarium.isOwner && !props.vivarium.isArchived">
-        <Button variant="outline" size="sm" as-child>
+        <Button variant="secondary" as-child>
           <Link route="tracked_measures.index" :params="{ id: props.vivarium.id }">{{
             t('charts.tiles.add_tracked')
           }}</Link>

@@ -71,9 +71,9 @@ const { formatDate } = useDates()
     </li>
   </ul>
 
-  <Empty v-if="props.vivarium.isOwner && props.members.length === 0" class="border border-dashed">
+  <Empty v-if="props.vivarium.isOwner && props.members.length === 0">
     <EmptyHeader>
-      <EmptyMedia variant="icon"><Users /></EmptyMedia>
+      <EmptyMedia><Users /></EmptyMedia>
       <EmptyDescription>{{ t('vivarium_members.empty') }}</EmptyDescription>
     </EmptyHeader>
   </Empty>

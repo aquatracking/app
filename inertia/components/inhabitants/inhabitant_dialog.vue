@@ -6,6 +6,8 @@ import { Form } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Input } from '~/components/ui/input'
 import { Button } from '~/components/ui/button'
+import FloatingButton from '~/components/floating_button.vue'
+import { DialogFooter } from '~/components/ui/dialog'
 import { Checkbox } from '~/components/ui/checkbox'
 import { Textarea } from '~/components/ui/textarea'
 import { Separator } from '~/components/ui/separator'
@@ -156,11 +158,7 @@ const title = computed(() =>
 <template>
   <ResponsiveDialog v-model:open="open" :title="title">
     <template v-if="!props.inhabitant && !props.withoutTrigger" #trigger>
-      <Button
-        class="fixed right-4 bottom-4 z-40 h-12 rounded-full px-5 shadow-lg md:static md:h-8 md:rounded-lg md:px-2.5 md:shadow-none"
-      >
-        <Plus />{{ t('population.new') }}
-      </Button>
+      <FloatingButton> <Plus />{{ t('population.new') }} </FloatingButton>
     </template>
     <Form
       v-if="open"
@@ -173,10 +171,10 @@ const title = computed(() =>
       "
       :qs="props.qs"
       :options="{ preserveScroll: true }"
-      class="flex min-h-0 flex-1 flex-col gap-4"
+      class="flex flex-col gap-4"
       @success="open = false"
     >
-      <FieldGroup class="min-h-0 flex-1 overflow-y-auto px-1">
+      <FieldGroup>
         <div v-if="!props.inhabitant" class="grid grid-cols-2 gap-2" role="radiogroup">
           <label
             v-for="mode in ['add', 'plan'] as const"
@@ -249,7 +247,7 @@ const title = computed(() =>
               v-for="kind in ['fauna', 'flora'] as const"
               :key="kind"
               type="button"
-              :variant="form.kind === kind ? 'default' : 'outline'"
+              :variant="form.kind === kind ? 'default' : 'secondary'"
               :aria-pressed="form.kind === kind"
               :data-kind="kind"
               @click="form.kind = kind"
@@ -408,12 +406,12 @@ const title = computed(() =>
         </template>
       </FieldGroup>
 
-      <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="outline" @click="open = false">
+      <DialogFooter>
+        <Button type="button" variant="secondary" @click="open = false">
           {{ t('population.form.cancel') }}
         </Button>
         <Button type="submit" :disabled="processing">{{ t('population.form.submit') }}</Button>
-      </div>
+      </DialogFooter>
     </Form>
   </ResponsiveDialog>
 </template>
