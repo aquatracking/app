@@ -73,7 +73,7 @@
   /* Single accent of the application, a blue-green (docs/ui.md) */
   --primary: oklch(0.41 0.062 205);
   --primary-foreground: oklch(0.99 0.003 200);
-  --primary-hover: color-mix(in oklch, var(--primary) 88%, var(--foreground));
+  --primary-hover: color-mix(in oklab, var(--primary) 88%, var(--foreground));
   --secondary: oklch(0.95 0.003 200);
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.95 0.003 200);
@@ -82,7 +82,7 @@
   --accent-foreground: var(--foreground);
   --destructive: oklch(0.52 0.2 27);
   --destructive-foreground: oklch(0.99 0.003 27);
-  --destructive-hover: color-mix(in oklch, var(--destructive) 88%, var(--foreground));
+  --destructive-hover: color-mix(in oklab, var(--destructive) 88%, var(--foreground));
   /* Status of a tracked measure (docs/features/10-target-ranges.md): only a problem is coloured */
   --status-on-target: var(--muted-foreground);
   --status-watch: oklch(0.52 0.13 55);

@@ -260,8 +260,8 @@ watch(
         </FieldLabel>
         <UnitInput
           id="log-volume"
-          unit="L"
           v-model="fields.volume"
+          unit="L"
           name="volumeLiters"
           type="text"
           inputmode="decimal"

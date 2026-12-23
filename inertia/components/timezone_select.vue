@@ -57,7 +57,7 @@ const filtered = computed(() => {
           :id="id"
           type="button"
           variant="secondary"
-          class="w-full justify-between border-input bg-field font-normal"
+          class="w-full justify-between border-input px-3 bg-field font-normal"
           :aria-label="`${label} ${model}`"
           :aria-invalid="invalid"
         >

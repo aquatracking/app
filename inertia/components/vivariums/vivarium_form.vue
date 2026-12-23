@@ -167,8 +167,8 @@ const suggestedVolume = computed(() => {
             <FieldLabel for="lengthCm">{{ t('vivariums.form.length') }}</FieldLabel>
             <UnitInput
               id="lengthCm"
-              unit="cm"
               v-model="lengthCm"
+              unit="cm"
               name="lengthCm"
               type="number"
               inputmode="numeric"
@@ -183,8 +183,8 @@ const suggestedVolume = computed(() => {
             <FieldLabel for="widthCm">{{ t('vivariums.form.width') }}</FieldLabel>
             <UnitInput
               id="widthCm"
-              unit="cm"
               v-model="widthCm"
+              unit="cm"
               name="widthCm"
               type="number"
               inputmode="numeric"
@@ -199,8 +199,8 @@ const suggestedVolume = computed(() => {
             <FieldLabel for="heightCm">{{ t('vivariums.form.height') }}</FieldLabel>
             <UnitInput
               id="heightCm"
-              unit="cm"
               v-model="heightCm"
+              unit="cm"
               name="heightCm"
               type="number"
               inputmode="numeric"
@@ -218,8 +218,8 @@ const suggestedVolume = computed(() => {
         <FieldLabel for="volumeLiters">{{ t('vivariums.form.volume') }}</FieldLabel>
         <UnitInput
           id="volumeLiters"
-          unit="L"
           v-model="volumeLiters"
+          unit="L"
           name="volumeLiters"
           type="number"
           inputmode="decimal"

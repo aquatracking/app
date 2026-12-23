@@ -93,7 +93,7 @@ function markLines(vivarium: Data.Vivarium.Variants['forTodo']) {
   >
     <div class="flex items-center justify-between gap-2 border-b px-4 py-2">
       <h2 id="todo-title" class="text-sm font-semibold">{{ t('schedule.todo.title') }}</h2>
-      <Button variant="ghost" as-child>
+      <Button variant="ghost" as-child class="-mr-4">
         <Link route="agenda.index" data-agenda-link>{{ t('routine.home.agenda') }}</Link>
       </Button>
     </div>

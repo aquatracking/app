@@ -9,6 +9,7 @@ import { Button } from '~/components/ui/button'
 
 <template>
   <Button
+    data-floating
     class="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 h-12 rounded-full px-5 shadow-floating md:static md:h-11 md:rounded-lg md:px-4 md:shadow-none"
   >
     <slot />

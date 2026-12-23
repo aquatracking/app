@@ -120,8 +120,8 @@ const groups: { legend: string; bounds: [Bound, Bound] }[] = [
               }}</FieldLabel>
               <UnitInput
                 :id="`range-${bound}`"
-                :unit="props.trackedMeasure.measureType.unit"
                 v-model="bounds[bound]"
+                :unit="props.trackedMeasure.measureType.unit"
                 :name="bound"
                 type="text"
                 inputmode="decimal"

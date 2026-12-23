@@ -24,7 +24,7 @@ const { categoryLabel } = useLog()
 </script>
 
 <template>
-  <div role="group" :aria-label="props.label ?? t('log.choice')" class="flex flex-wrap gap-2 px-1">
+  <div role="group" :aria-label="props.label ?? t('log.choice')" class="flex flex-wrap gap-2">
     <Button
       v-for="code in [
         ...(props.withReading ? [READING_CHOICE] : []),

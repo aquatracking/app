@@ -414,8 +414,8 @@ watch(
               </FieldLabel>
               <UnitInput
                 id="plan-volume"
-                unit="L"
                 v-model="form.volume"
+                unit="L"
                 name="volumeLiters"
                 type="text"
                 inputmode="decimal"

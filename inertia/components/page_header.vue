@@ -33,7 +33,9 @@ const { t } = useI18n()
         <DropdownMenuTrigger as-child>
           <MoreButton
             :label="t('navigation.more_actions')"
-            :class="{ 'my-0 mr-0': $slots.actions }"
+            :class="{
+              'my-0 mr-0 max-md:[&:has(+[data-floating])]:-mr-3.5': $slots.actions,
+            }"
           />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" class="min-w-48">

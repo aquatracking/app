@@ -71,7 +71,7 @@ const sparkline = computed(() => {
       class="flex h-full flex-col gap-2 px-4 py-3 @[31rem]:py-4"
     >
       <div class="flex items-center justify-between gap-3 @[31rem]:contents">
-        <div class="flex min-w-0 flex-col gap-1.5 @[31rem]:contents">
+        <div class="flex max-w-1/2 shrink-0 flex-col gap-1.5 @[31rem]:contents">
           <h2 class="text-sm text-muted-foreground">{{ typeLabel(props.tile.measureType) }}</h2>
           <div
             class="flex-wrap items-center gap-1 @[31rem]:flex @[31rem]:min-h-5"
@@ -83,7 +83,7 @@ const sparkline = computed(() => {
         </div>
         <div
           v-if="props.tile.last"
-          class="flex shrink-0 flex-col items-end gap-0.5 text-right @[31rem]:contents"
+          class="flex min-w-0 flex-col items-end gap-0.5 text-right @[31rem]:contents"
         >
           <p
             class="text-xl tabular-nums @[31rem]:text-left @[31rem]:text-2xl"
