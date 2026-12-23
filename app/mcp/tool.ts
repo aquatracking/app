@@ -178,24 +178,16 @@ export async function runTool(
     const durationMs = DateTime.now().diff(startedAt).milliseconds
     if (!refusal) {
       /**
-       * Only the name, code and message of the error: a database error may
-       * carry the row, with the values sent, in its other properties. Its
-       * message has the query with these values: its constraint instead.
+       * Only the name, code and message of the error: a database error
+       * may carry the row, with the values sent, in its other properties.
        */
-      const { name, code, message, severity, constraint } = (error ?? {}) as {
+      const { name, code, message } = (error ?? {}) as {
         name?: string
         code?: string
         message?: string
-        severity?: string
-        constraint?: string
       }
       logger.error(
-        {
-          ...log,
-          outcome: 'E_INTERNAL',
-          durationMs,
-          error: severity ? { name, code, constraint } : { name, code, message },
-        },
+        { ...log, outcome: 'E_INTERNAL', durationMs, error: { name, code, message } },
         'MCP tool call'
       )
       return {

@@ -13,6 +13,7 @@ import {
   readingUrl,
   storeMeasures,
   vivariumTracking,
+  withQuery,
 } from '#tests/helpers/measures'
 
 const DAY = '2026-01-15'
@@ -54,8 +55,23 @@ test.group('Activity: changes', (group) => {
       { measuredAt: '2026-01-15T18:00', values: { ph: '40' } },
       { activity }
     )
-    refused.assertHeader('location', `${readingUrl(vivarium, '2026-01-15T18:00:00Z')}/edit`)
-    assert.deepEqual(await measuresOf(vivarium), ['2026-01-15T18:00:00Z ph=7'])
+    const form = withQuery(`${readingUrl(vivarium, '2026-01-15T18:00:00Z')}/edit`, { activity })
+    refused.assertHeader('location', form)
+    await storeMeasures(vivarium, '2026-01-16T18:00:00Z', { ph: 7.2 })
+    const conflict = await putReading(
+      client,
+      user,
+      vivarium,
+      '2026-01-15T18:00:00Z',
+      { measuredAt: '2026-01-16T18:00', values: { ph: '7.1' } },
+      { activity }
+    )
+    conflict.assertHeader('location', form)
+    assert.deepEqual(await measuresOf(vivarium), [
+      '2026-01-15T18:00:00Z ph=7',
+      '2026-01-16T18:00:00Z ph=7.2',
+    ])
+    await deleteReading(client, user, vivarium, '2026-01-16T18:00:00Z')
 
     const moved = await putReading(
       client,
@@ -269,7 +285,7 @@ test.group('Activity: changes', (group) => {
     assert.deepEqual(outline(props.days), ['2026-01-15: 18:00 ph=7, 18:00 pruning'])
     assert.isEmpty(props.readingFields)
 
-    const { activity } = props
+    const { activity } = await activityProps(client, user, vivarium, { type: 'ph', date: DAY })
     const reading = { measuredAt: '2026-01-15T18:00', values: { ph: '8' } }
     const note = { category: 'note', occurredAt: '2026-01-15T18:00', comment: 'Cloudy' }
     const remove = (path: string, form = {}) =>
@@ -300,6 +316,8 @@ test.group('Activity: changes', (group) => {
         message: 'This tank is archived: unarchive it to change it.',
       })
     }
+    const refused = await putReading(client, user, vivarium, at, reading, { activity })
+    refused.assertHeader('location', withQuery(`${readingUrl(vivarium, at)}/edit`, { activity }))
     assert.deepEqual(await measuresOf(vivarium), [`${at} ph=7`, `${at} temperature=25`])
     assert.deepEqual(await entriesOf(vivarium), [`${at} pruning`])
   })

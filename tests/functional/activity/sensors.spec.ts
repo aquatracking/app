@@ -97,12 +97,11 @@ test.group('Activity: sensors', (group) => {
       ({ device, measureType, count, min, max, average }) =>
         `${device.name} ${measureType.code} ${count}: ${min}-${max} ~${average}`
     )
-    assert.sameMembers(lines, [
+    assert.deepEqual(lines, [
       'probe A temperature 3: 19.4-25.1 ~23.2',
       'probe A ph 2: 7-7.5 ~7.25',
       'Probe b temperature 1: 21-21 ~21',
     ])
-    assert.equal(lines[2], 'Probe b temperature 1: 21-21 ~21')
   })
 
   test('ACT-18 a line has the worst status of its minimum and maximum, with the bound that has it', async ({

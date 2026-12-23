@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon'
 import Device from '#models/device'
+import MeasureType from '#models/measure_type'
 import { inject } from '@adonisjs/core'
 import type User from '#models/user'
 import type Vivarium from '#models/vivarium'
@@ -68,23 +69,29 @@ export class ActivityPage {
     const context = activityContext(qs, { hasDevices: devices.length > 0 })
     const { tab, type, category, device, date } = context
     const onDevices = tab === 'devices'
-    const types =
+
+    /**
+     * Read once for the props that need them, and not by a partial reload
+     * of the others.
+     */
+    const measuredTypes = once(async () =>
       tab === 'log'
         ? []
         : await this.readingService.measuredTypes(
             vivarium,
             onDevices ? (devices.find(({ id }) => id === device)?.id ?? 'device') : 'manual'
           )
-
-    /**
-     * Read once for the props that need them, and not by a partial reload
-     * of the others.
-     */
-    const page = once(() =>
-      this.activityService.page(vivarium, context, { types, devices }, user.timezone)
+    )
+    const page = once(async () =>
+      this.activityService.page(
+        vivarium,
+        context,
+        { types: await measuredTypes(), devices },
+        user.timezone
+      )
     )
     const targetRanges = once(() => this.trackedMeasureService.targetRanges(vivarium))
-    const detail = once(() => this.requestedDay(ctx, vivarium, devices, user))
+    const detail = once(() => this.requestedDay(ctx, devices, user))
 
     return {
       vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forViewer'),
@@ -105,10 +112,12 @@ export class ActivityPage {
        * The choices of the filters of the tab, null for a filter that is
        * not to show. Those of the categories are "logCategories".
        */
-      types:
-        tab === 'log' || (onDevices && types.length < 2 && type === null)
+      types: async () => {
+        const types = await measuredTypes()
+        return tab === 'log' || (onDevices && types.length < 2 && type === null)
           ? null
-          : MeasureTypeTransformer.transform(types),
+          : MeasureTypeTransformer.transform(types)
+      },
       devices:
         onDevices && (devices.length >= 2 || device !== null)
           ? devices.map(({ id, name }) => ({ id, name }))
@@ -190,17 +199,20 @@ export class ActivityPage {
    */
   private async requestedDay(
     { request }: Pick<HttpContext, 'request'>,
-    vivarium: Vivarium,
     devices: Device[],
     { timezone }: User
   ) {
     const { detailDate, detailDevice, detailType } = request.qs()
     const device = devices.find(({ id }) => id === detailDevice)
-    if (!device || typeof detailDate !== 'string' || !isDay(detailDate)) {
+    if (
+      !device ||
+      typeof detailDate !== 'string' ||
+      typeof detailType !== 'string' ||
+      !isDay(detailDate)
+    ) {
       return null
     }
-    const types = await this.readingService.measuredTypes(vivarium, device.id)
-    const measureType = types.find(({ code }) => code === detailType)
+    const measureType = await MeasureType.findBy('code', detailType)
     return measureType ? { date: detailDate, device, measureType, timezone } : null
   }
 }

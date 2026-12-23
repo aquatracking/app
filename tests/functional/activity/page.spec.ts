@@ -215,6 +215,27 @@ test.group('Activity: page', (group) => {
     )
   })
 
+  test('ACT-6 the header has a menu, for the chart, only when filtered by a parameter the tab offers', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumTracking(['ph', 'kh'])
+    await storeMeasures(vivarium, '2026-01-15T17:00:00Z', { ph: 7 })
+    await TrackedMeasure.query().where('vivarium_id', vivarium.id).delete()
+
+    for (const [qs, shown] of [
+      [{ type: 'ph' }, true],
+      [{ tab: 'readings', type: 'ph' }, true],
+      [{}, false],
+      [{ type: 'kh' }, false],
+      [{ tab: 'log', type: 'ph' }, false],
+      [{ category: 'note' }, false],
+    ] as [ActivityQs, boolean][]) {
+      const page = renderedPage(await activityPage(client, user, vivarium, qs))
+      assert.equal(page.includes('aria-label="More actions"'), shown, JSON.stringify(qs))
+    }
+  })
+
   test('ACT-7 filtered by a category, the page has only its entries; an unknown filter, or a category of another kind of vivarium, lists nothing', async ({
     client,
     assert,

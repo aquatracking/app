@@ -338,6 +338,31 @@ test.group('Activity: notes of the readings', (group) => {
     ])
   })
 
+  test('ACT-27 an assistant that joins notes longer than 2000 characters is refused with the reason, and nothing changes', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumTracking(['ph', 'kh'])
+    const { token } = await connectApp(user)
+    await postReading(client, user, vivarium, reading('18:00', { ph: '7' }, 'a'.repeat(1000)))
+    const measures = await measuresOf(vivarium)
+    const notes = await notesOf(vivarium)
+
+    const refused = await callTool(client, token, 'create_reading', {
+      vivariumId: vivarium.id,
+      measuredAt: '2026-01-15T18:00',
+      values: { kh: 6 },
+      note: 'b'.repeat(1000),
+    })
+    assert.isTrue(refused.isError)
+    assert.equal(
+      refused.text,
+      'note: The note of the merged reading is longer than 2,000 characters. Shorten it.'
+    )
+    assert.deepEqual(await measuresOf(vivarium), measures)
+    assert.deepEqual(await notesOf(vivarium), notes)
+  })
+
   test('ACT-27 the logs of a call have no note, whether it succeeds, is refused or fails in the database', async ({
     client,
     assert,

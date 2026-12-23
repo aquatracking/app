@@ -141,12 +141,28 @@ function known(options: string[], value: string | null) {
 }
 
 /**
- * A year being typed gives valid dates on the way ("0002"): they are not
- * asked for.
+ * A date being typed is valid on the way ("0002", then the 2nd of the
+ * 21st): it is asked for with Enter or on leaving the field, and at once
+ * when it is picked from the calendar.
  */
-function goTo(date: string) {
-  if (date !== '' && date < '1900') return
-  visit(given({ ...props.filters, date }))
+let typing = false
+function onDateKey(event: KeyboardEvent) {
+  if (event.key === 'Enter') goTo(event)
+  else if (/^(\d|Backspace|Delete|ArrowUp|ArrowDown)$/.test(event.key)) typing = true
+}
+
+function onDateChange(event: Event) {
+  if (!typing) goTo(event)
+}
+
+/**
+ * An incomplete date reads as an empty one, but does not clear the field.
+ */
+function goTo(event: Event) {
+  const field = event.target as HTMLInputElement
+  typing = false
+  if (field.validity.badInput || field.value === (props.date ?? '')) return
+  visit(given({ ...props.filters, date: field.value }))
 }
 
 const adding = ref(false)
@@ -302,7 +318,10 @@ function closeReading() {
           type="date"
           class="min-w-0 flex-1 md:w-auto md:flex-none"
           :model-value="props.date ?? ''"
-          @change="goTo(($event.target as HTMLInputElement).value)"
+          @keydown="onDateKey"
+          @pointerdown="typing = false"
+          @change="onDateChange"
+          @blur="goTo"
         />
       </label>
     </div>

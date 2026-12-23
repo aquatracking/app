@@ -49,7 +49,7 @@ const { typeLabel, formatValue } = useMeasures()
           :key="measure.id"
           class="flex flex-wrap items-baseline gap-x-1.5"
           :class="{
-            '-mx-1 rounded-sm bg-accent px-1': props.type === measure.measureType.code,
+            '-mx-1 rounded-sm px-1 ring-1 ring-primary/40': props.type === measure.measureType.code,
             'text-muted-foreground': props.type && props.type !== measure.measureType.code,
           }"
           :data-emphasis="
@@ -64,7 +64,7 @@ const { typeLabel, formatValue } = useMeasures()
             class="text-sm"
             :class="
               props.type === measure.measureType.code
-                ? 'font-medium text-accent-foreground'
+                ? 'font-medium text-foreground'
                 : 'text-muted-foreground'
             "
           >

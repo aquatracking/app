@@ -136,6 +136,13 @@ export function readingUrl(vivarium: Vivarium, measuredAt: string) {
   return `/vivariums/${vivarium.id}/readings/${measuredAt}`
 }
 
+/**
+ * An address with the query string of the page a change is made from.
+ */
+export function withQuery(path: string, qs: Record<string, string>) {
+  return Object.keys(qs).length > 0 ? `${path}?${new URLSearchParams(qs)}` : path
+}
+
 export function putReading(
   client: ApiClient,
   user: User,
@@ -148,7 +155,7 @@ export function putReading(
     .put(readingUrl(vivarium, measuredAt))
     .qs(qs)
     .withInertia()
-    .header('referer', `${readingUrl(vivarium, measuredAt)}/edit`)
+    .header('referer', withQuery(`${readingUrl(vivarium, measuredAt)}/edit`, qs))
     .json(data)
     .withCsrfToken()
     .loginAs(user)

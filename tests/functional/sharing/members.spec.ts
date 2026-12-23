@@ -178,7 +178,7 @@ test.group('Sharing', (group) => {
 
     const requests = {
       show: () => send(client.get(base)),
-      activity: () => send(client.get(`${base}/measures`)),
+      activity: () => send(client.get(`${base}/activity`)),
       chart: () => send(client.get(`${base}/charts/ph`)),
       edit: () => send(client.get(`${base}/edit`)),
       trackedMeasures: () => send(client.get(`${base}/tracked-measures`)),

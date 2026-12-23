@@ -132,7 +132,7 @@ test.group('Assistants: tools', (group) => {
     assert.deepEqual(await measuresOf(vivarium), ['2026-01-15T17:00:00Z ph=7'])
   })
 
-  test('MCP-17 the read tools return the values of the dashboard, the history and the chart', async ({
+  test('MCP-17 the read tools return the values of the dashboard, the activity and the chart', async ({
     client,
     assert,
   }) => {

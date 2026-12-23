@@ -44,7 +44,7 @@ C'est la première étape de la [refonte de l'interface](19-interface-redesign.m
 - Une page montre **20 jours** ayant au moins un élément de l'onglet et du filtre. Un jour n'est jamais coupé.
 - La page est désignée par son jour le plus récent, dans l'URL (`?date=2026-12-03`), et non par un numéro : une création ou une suppression ne décale pas les pages. Sans date, la liste part du jour le plus récent.
 - « **Plus anciens** » mène au jour d'activité qui suit le dernier affiché. « **Plus récents** » mène aux 20 jours d'activité qui précèdent dans la liste le premier affiché ; s'il y en a 20 ou moins, au début de la liste, sans date. Chaque bouton n'est affiché que s'il mène quelque part.
-- « **Aller au…** » (en : « Go to… ») : un champ date dans tous les onglets. La liste commence à ce jour ou, s'il n'a rien, au jour d'activité le plus proche **avant** lui. Les filtres sont gardés. Vider le champ revient au début.
+- « **Aller au…** » (en : « Go to… ») : un champ date dans tous les onglets. La liste commence à ce jour ou, s'il n'a rien, au jour d'activité le plus proche **avant** lui. Les filtres sont gardés. Vider le champ revient au début. Une date tapée au clavier est prise à la validation (Entrée, ou en quittant le champ), une date choisie dans le calendrier l'est aussitôt.
 - Une date postérieure au dernier jour d'activité donne le début de la liste. Une date antérieure au premier jour d'activité montre les 20 jours les plus anciens : la page n'est jamais vide à cause de sa date. Une date mal formée est ignorée.
 
 ### Relevé
@@ -166,7 +166,7 @@ C'est la première étape de la [refonte de l'interface](19-interface-redesign.m
 - **ACT-28** Pour un utilisateur `en`, la page affiche « Activity », « All », « Readings », « Log » et « Sensors », une entrée « Water change », et un refus est dans sa langue.
 
 ### Vérifiés à la main
-Dépliage d'une journée, « Voir la courbe », valeurs grisées et leur contraste, « Aller au… » sur téléphone, thèmes clair et sombre.
+Dépliage d'une journée, « Voir la courbe », valeurs grisées et leur contraste, « Aller au… » au clavier et sur téléphone, choix proposé par « Ajouter » selon l'onglet et le filtre, création dans une autre catégorie que celle du filtre, thèmes clair et sombre.
 
 ### Critères remplacés
 La PR de la feature modifie ces critères et les passages correspondants :

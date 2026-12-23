@@ -144,9 +144,11 @@ export default class Vivarium extends compose(VivariumSchema, withUuidV7) {
    * writes the row, waits for these transactions; a change that waited
    * for an archiving is refused (docs/features/04-vivariums.md).
    *
-   * In shared mode for a change of its content (readings, tracked
-   * measures), which does not write the row; for writing when the change
-   * writes it (form, image), so that two of them cannot deadlock.
+   * In shared mode for a change of its content (log, tracked measures),
+   * which does not write the row; for writing when the change writes it
+   * (form, image), so that two of them cannot deadlock, and for the
+   * readings, whose notes are joined one change at a time
+   * (docs/adr/0018-note-de-releve-hors-du-journal.md).
    *
    * @throws ArchivedVivariumException when it was archived meanwhile
    */
