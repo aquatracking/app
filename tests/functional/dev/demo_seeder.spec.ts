@@ -8,6 +8,7 @@ import PlannedEntry from '#models/planned_entry'
 import Vivarium from '#models/vivarium'
 import db from '@adonisjs/lucid/services/db'
 import testUtils from '@adonisjs/core/services/test_utils'
+import { activityProps, itemsOf } from '#tests/helpers/activity'
 import DemoSeeder, {
   DEMO_EMAIL,
   DEMO_MEMBER_EMAIL,
@@ -33,7 +34,7 @@ test.group('Demo data', (group) => {
       const vivariums = await Vivarium.query().withScopes((scopes) => scopes.accessibleBy(user))
       assert.lengthOf(vivariums, user.isAdmin ? 5 : 2)
       const paths = vivariums.flatMap(({ id }) =>
-        ['', '/measures', '/log', '/todo', '/charts/temperature', '/devices', '/members'].map(
+        ['', '/activity', '/todo', '/charts/temperature', '/devices', '/members'].map(
           (page) => `/vivariums/${id}${page}`
         )
       )
@@ -101,6 +102,34 @@ test.group('Demo data', (group) => {
       .firstOrFail()
     assert.equal(device.lastSentAt!.toMillis(), last.measuredAt.toMillis())
     assert.equal(device.lastStatus, 'accepted')
+  })
+
+  test('the activity has notes on readings, and days of a sensor with few and with many measures, one out of its limits', async ({
+    client,
+    assert,
+  }) => {
+    await new DemoSeeder(db.connection()).run()
+    const owner = await User.findByOrFail('email', DEMO_EMAIL)
+
+    const orphans = await db
+      .from('reading_notes as n')
+      .whereNotExists((query) =>
+        query
+          .from('measures as m')
+          .whereColumn('m.vivarium_id', 'n.vivarium_id')
+          .whereColumn('m.measured_at', 'n.measured_at')
+          .where('m.source', 'manual')
+      )
+    assert.isEmpty(orphans)
+    assert.isNotEmpty(await db.from('reading_notes'))
+
+    const { vivariumId } = await Device.firstOrFail()
+    const vivarium = await Vivarium.findOrFail(vivariumId)
+    const { days } = await activityProps(client, owner, vivarium, { tab: 'devices' })
+    const lines = itemsOf(days, 'device')
+    assert.isTrue(lines.some(({ count }) => count <= 60))
+    assert.isTrue(lines.some(({ count }) => count > 60))
+    assert.isTrue(lines.some(({ status, bound }) => status === 'alert' && bound === 'max'))
   })
 
   test('a database with a user is left untouched', async ({ assert }) => {

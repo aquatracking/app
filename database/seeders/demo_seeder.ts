@@ -4,6 +4,8 @@ import User from '#models/user'
 import Measure from '#models/measure'
 import LogEntry from '#models/log_entry'
 import MeasureType from '#models/measure_type'
+import ReadingNote from '#models/reading_note'
+import TrackedMeasure from '#models/tracked_measure'
 import Inhabitant from '#models/inhabitant'
 import PlannedEntry from '#models/planned_entry'
 import type Vivarium from '#models/vivarium'
@@ -32,6 +34,7 @@ export default class extends BaseSeeder {
   private today = this.now.startOf('day')
   private types = new Map<string, string>()
   private measures: Partial<Measure>[] = []
+  private notes: Partial<ReadingNote>[] = []
   private entries: Partial<LogEntry>[] = []
   private randomState = 42
 
@@ -70,6 +73,7 @@ export default class extends BaseSeeder {
     const archived = await this.archivedAquarium(owner)
 
     await Measure.createMany(this.measures)
+    await ReadingNote.createMany(this.notes)
     await LogEntry.createMany(this.entries)
     await archived.merge({ archivedAt: this.daysAgo(140).toUTC() }).save()
 
@@ -115,6 +119,8 @@ export default class extends BaseSeeder {
       }
     }
     this.measure(vivarium, 'no2', 75, 19, 0.02, 0, 3)
+    this.note(vivarium, 9, 19, 'Nitrates refaits deux fois, même valeur.')
+    this.note(vivarium, 30, 19, 'Bandelettes presque périmées.\nRefaire le KH en gouttes.')
 
     const waterChange = await this.task(vivarium, {
       category: 'water_change',
@@ -330,7 +336,9 @@ export default class extends BaseSeeder {
   }
 
   /**
-   * Measured every hour by a sensor, up to now.
+   * Measured by a sensor up to now: every hour, then every 10 minutes for
+   * the last three days, whose days are shown by hours, with a heat peak
+   * two days ago.
    */
   private async terrarium(owner: User) {
     const vivarium = await this.vivarium(owner, {
@@ -342,14 +350,25 @@ export default class extends BaseSeeder {
       heightCm: 60,
       startedOn: this.date(this.daysAgo(60)),
     })
+    const temperature = await TrackedMeasure.query()
+      .where('vivarium_id', vivarium.id)
+      .where('measure_type_id', this.types.get('temperature')!)
+      .firstOrFail()
+    await temperature.merge({ targetMin: 21, targetMax: 27, alertMax: 30 }).save()
+
     const devices = await app.container.make(DeviceService)
     const { device } = await devices.create(vivarium, 'Sonde du terrarium')
     const sent = { source: 'device', deviceId: device.id } as const
     const lastHour = this.now.startOf('hour')
-    for (let hours = 14 * 24; hours >= 0; hours--) {
-      const measuredAt = lastHour.minus({ hours })
+    const peak = this.daysAgo(2).set({ hour: 15 })
+    for (
+      let measuredAt = lastHour.minus({ hours: 14 * 24 });
+      measuredAt <= lastHour;
+      measuredAt = measuredAt.plus({ minutes: measuredAt < this.daysAgo(3) ? 60 : 10 })
+    ) {
       const isDay = measuredAt.hour >= 8 && measuredAt.hour < 20
-      this.measureAt(vivarium, 'temperature', measuredAt, isDay ? 25 : 22, 0.5, 1, sent)
+      const value = measuredAt.hasSame(peak, 'hour') ? 33 : isDay ? 25 : 22
+      this.measureAt(vivarium, 'temperature', measuredAt, value, 0.5, 1, sent)
       this.measureAt(vivarium, 'humidity', measuredAt, isDay ? 80 : 90, 3, 0, sent)
     }
     await device.merge({ lastSentAt: lastHour.toUTC(), lastStatus: 'accepted' }).save()
@@ -460,6 +479,17 @@ export default class extends BaseSeeder {
       value: Number((value + (this.random() * 2 - 1) * spread).toFixed(decimals)),
       measuredAt: measuredAt.toUTC(),
       ...origin,
+    })
+  }
+
+  /**
+   * Adds a note to the reading of this day and hour.
+   */
+  private note(vivarium: Vivarium, daysAgo: number, hour: number, note: string) {
+    this.notes.push({
+      vivariumId: vivarium.id,
+      measuredAt: this.daysAgo(daysAgo).set({ hour }).toUTC(),
+      note,
     })
   }
 
