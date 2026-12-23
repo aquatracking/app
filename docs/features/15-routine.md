@@ -80,7 +80,7 @@ Une tâche récurrente a l'une de ces formes :
   - E égale à T : **aujourd'hui**, « Aujourd'hui » ;
   - E avant T : **en retard**, « En retard d'un jour », « En retard de N jours ».
 - Une tâche ou une prévision **due** est aujourd'hui ou en retard. Seules les dues rejoignent la liste « À faire » de l'accueil et les compteurs de marques des cartes ; celles à venir sont dans l'agenda, et dans « N cette semaine » pour les 7 prochains jours.
-- Comme les marques des niveaux ([14](14-measure-schedule.md#tableau-de-bord-07)), elles n'emploient pas les couleurs d'état, réservées aux plages cibles ([ui.md](../ui.md#identité-visuelle)) : « En retard » est un badge plein neutre, « Aujourd'hui » un badge en contour, « Dans N jours » un texte secondaire sans badge.
+- Comme les marques des niveaux ([14](14-measure-schedule.md#tableau-de-bord-07)), elles n'emploient pas les couleurs d'état, réservées aux plages cibles ([ui.md](../ui.md#identité-visuelle)) : « En retard » est une étiquette grise jusqu'à 7 jours, pleine et sombre au-delà, « Aujourd'hui » une étiquette en contour, « Dans N jours » un texte secondaire sans étiquette.
 - Les marques des paramètres (« à mesurer », « périmée ») ne changent pas.
 - Un vivarium **archivé** n'a ni échéance ni marque : ses tâches et prévisions sont affichées sans effet, et retrouvent leurs échéances au désarchivage.
 

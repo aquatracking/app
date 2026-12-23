@@ -87,11 +87,15 @@ Composants de shadcn-vue (`inertia/components/ui/`, ajoutés avec `pnpm shadcn-v
 | Fil d'Ariane | `Breadcrumb` |
 | Actions secondaires | `DropdownMenu` |
 | Confirmation d'une action destructive | `AlertDialog` |
-| Formulaire court sur desktop / mobile | `ResponsiveDialog` (`Dialog` / `Drawer`), pied fixe |
+| Formulaire court sur desktop / mobile | `ResponsiveDialog` (`Dialog` / `Drawer`) ; ses boutons dans un `DialogFooter` à la fin du formulaire, qui reste visible pendant que les champs défilent |
 | Bloc de contenu | `Card`, dessinée en tiroir |
 | Liste sans contenu | `Empty` |
 | Info-bulle d'une icône seule | `Tooltip` |
-| Section de formulaire | `Field`, `FieldSet`, `Separator` ; unité à droite dans le champ |
+| Section de formulaire | `Field`, `FieldSet`, `Separator` |
+| Quantité et son unité | `UnitInput`, unité à droite dans le champ et non dans le libellé |
+| Étiquette | `Badge` : neutre, en contour, pleine et sombre, destructive |
+| Menu `⋯` d'une page ou d'une ligne | `MoreButton`, qui aligne ses points sur la marge intérieure |
+| Action flottante sur mobile | `FloatingButton`, bouton ordinaire sur desktop |
 | Champ libre avec suggestions de valeurs déjà saisies | `SuggestionInput` (`Autocomplete` de reka-ui et liste du `Combobox`), jamais un `datalist` : sa liste, dessinée par le navigateur, se place mal sur mobile. Entrée envoie le texte saisi, et ne choisit une suggestion qu'après un déplacement dans la liste avec les flèches |
 
 Composants propres à l'application, un seul de chaque :
@@ -100,7 +104,9 @@ Composants propres à l'application, un seul de chaque :
 |---|---|
 | Cuve, mini-cuve | Représenter un vivarium, à partir de `VivariumPicture` |
 | Meuble et tuile | Paramètres suivis du tableau de bord |
-| État de mesure | Icône, libellé et couleur d'un état ou d'un niveau : **seul** composant qui connaît les couleurs d'état |
+| État de mesure (`MeasureState`) | Icône, libellé et couleur d'un état ou d'un niveau : **seul** composant qui connaît les couleurs d'état |
 | Rangée d'agenda | Une ligne de tâche, de prévision, de projection ou de mesure due, partagée par À faire, l'agenda global, le tableau de bord et Population |
 | Barre du bas, sélecteur de bac | Navigation |
 | Courbe en escalier | Nombre d'un habitant |
+
+État de mesure est en place ; les autres arrivent avec les [étapes 4 à 7](features/19-interface-redesign.md#étapes) de la refonte.

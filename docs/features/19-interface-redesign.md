@@ -20,14 +20,14 @@ Une PR par étape, dans cet ordre. Une étape ne laisse jamais l'application ent
 |---|---|---|
 | 1. Activité (livrée) | Historique et Journal deviennent une seule page, avec les mesures de capteur agrégées par jour. Elle a sa propre spec, la [20](20-activity.md), qui ajoute aussi la note de relevé | ACT-1 à 28 |
 | 2. Jetons (livrée) | Couleurs, police, rayon des fenêtres. Le plateau et le tiroir arrivent avec leurs composants | UIX-1, 2 |
-| 3. Composants | Composants de [ui.md](../ui.md#composants) et page de développement `/dev/styleguide` qui les montre | UIX-3 |
+| 3. Composants (livrée) | Composants de shadcn-vue et « État de mesure » de [ui.md](../ui.md#composants), page de développement `/dev/styleguide` qui les montre. Les autres composants propres à l'application arrivent avec la première étape qui s'en sert, et s'ajoutent alors à cette page : barre du bas, sélecteur et mini-cuve (4), cuve, meuble et tuile (5), rangée d'agenda (6), courbe en escalier (7) | UIX-3 |
 | 4. Navigation | Barre du bas, barre latérale, sélecteur, fenêtre « Ajouter », onglets des Réglages | UIX-4 à 13 |
 | 5. Accueil et tableau de bord | | UIX-14 à 19 |
 | 6. À faire et agenda | | UIX-20 à 29 |
 | 7. Population | | UIX-30 à 35 |
 | 8. Graphes et réglages | | UIX-36, 37 |
 
-**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place ; les étapes 1 et 2 sont livrées.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
+**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place ; les étapes 1 à 3 sont livrées.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
 
 ## Règles métier
 
@@ -125,7 +125,7 @@ Les trois onglets et leurs URL ne changent pas. L'agenda montre la semaine en en
 Aucune table ni colonne, sauf la note de relevé, ajoutée par la [20](20-activity.md#données).
 
 ## Routes et pages
-`GET /dev/styleguide` (étape 3) : vitrine des composants, 404 décidé à chaque requête quand l'application tourne en production. La route d'Activité est décrite dans la [20](20-activity.md#routes-et-pages). Aucune autre route nouvelle. `todo/index` et `agenda/index` n'acceptent plus `?slice=` ni `?slices=`.
+`GET /dev/styleguide` (étape 3) : vitrine des composants, accessible sans connexion, 404 décidé à chaque requête quand l'application tourne en production (la même page qu'une URL inconnue). Elle réutilise les vrais composants, sans copie. C'est un outil de développement : ses propres textes sont en français, écrits dans la page et non dans `resources/lang`, seule exception à la règle des deux langues. La route d'Activité est décrite dans la [20](20-activity.md#routes-et-pages). Aucune autre route nouvelle. `todo/index` et `agenda/index` n'acceptent plus `?slice=` ni `?slices=`.
 
 Les écritures faites depuis une **fenêtre** (entrée, relevé, prévision, tâche récurrente) reviennent à la page qui l'a ouverte. Le champ `from` désigne cette page par une valeur d'une liste fixe, étendue aux nouvelles pages (tableau de bord, graphe et son paramètre, Activité et ses filtres, Réglages…), jamais par une URL ; le serveur construit l'adresse, sur le vivarium concerné ou, pour `agenda`, celle de l'agenda global. Une valeur absente ou inconnue donne le retour d'avant.
 
