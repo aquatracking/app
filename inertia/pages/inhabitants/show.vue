@@ -7,7 +7,6 @@ import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
-import { useLog } from '~/composables/use_log'
 import { useDates } from '~/composables/use_dates'
 import { usePopulation } from '~/composables/use_population'
 import PageHeader from '~/components/page_header.vue'
@@ -55,8 +54,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const { timeLabel } = useLog()
-const { formatDate } = useDates()
+const { formatDate, formatTime } = useDates()
 const { countLabel, movementDetails, formatCount, longDate } = usePopulation()
 
 /**
@@ -120,7 +118,7 @@ const status = computed(() => {
           :vivarium="props.vivarium"
           :categories="props.logCategories"
           :dose-units="props.doseUnits"
-          initial-category="inhabitants"
+          initial-choice="inhabitants"
           :inhabitant="props.inhabitant.id"
           :qs="qs"
         />
@@ -173,7 +171,7 @@ const status = computed(() => {
             class="flex w-28 shrink-0 flex-col text-sm text-muted-foreground"
           >
             <span>{{ formatDate(entry.occurredAt) }}</span>
-            <span>{{ timeLabel(entry.occurredAt) }}</span>
+            <span>{{ formatTime(entry.occurredAt) }}</span>
           </time>
           <div class="flex min-w-0 flex-1 flex-col gap-0.5">
             <p class="flex flex-wrap items-baseline gap-x-2">

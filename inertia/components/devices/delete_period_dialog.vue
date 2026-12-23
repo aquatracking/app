@@ -32,6 +32,15 @@ const props = defineProps<{
   vivariumId: string
   device: { id: string; name: string }
   types: { code: string }[]
+  /**
+   * Period and parameter the window opens on, as the unfolded day of a
+   * sensor gives them (docs/features/20-activity.md).
+   */
+  initial?: { from: string; to: string; type: string }
+  /**
+   * What the server needs to go back to the activity page.
+   */
+  qs?: Record<string, string>
 }>()
 const open = defineModel<boolean>('open', { default: false })
 
@@ -39,9 +48,9 @@ const { t } = useI18n()
 const { typeLabel, localNow } = useMeasures()
 const page = usePage<{ periodCount?: { deviceId: string; count: number } | null }>()
 
-const from = ref(localNow())
-const to = ref(localNow())
-const type = ref('')
+const from = ref(props.initial?.from ?? localNow())
+const to = ref(props.initial?.to ?? localNow())
+const type = ref(props.initial?.type ?? '')
 const count = ref<number | null>(null)
 const confirming = ref(false)
 const form = ref<HTMLElement | null>(null)
@@ -92,6 +101,7 @@ function submit() {
         v-slot="{ errors, processing }"
         route="device_measures.destroy_period"
         :params="{ id: props.vivariumId, deviceId: props.device.id }"
+        :qs="props.qs"
         :options="{ preserveScroll: true }"
         class="flex flex-col gap-4"
         @success="open = false"

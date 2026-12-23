@@ -1,21 +1,9 @@
 {
-  "chart": "View chart",
-  "title": "History",
-  "filter": {
-    "label": "Parameter",
-    "all": "All parameters"
-  },
-  "empty": "No reading yet.",
-  "empty_filtered": "No measure of this parameter.",
-  "pagination": {
-    "previous": "Newer",
-    "next": "Older",
-    "page": "Page {page} of {last}"
-  },
   "reading": {
     "edit": "Edit",
     "edit_title": "Edit the reading",
     "measured_at": "Date and time",
+    "note": "Note",
     "submit": "Save",
     "cancel": "Cancel",
     "no_tracked_measures": "This tank tracks no parameter: add tracked parameters to enter a reading.",
@@ -27,7 +15,7 @@
     "deleted": "Reading deleted ({count, plural, one {# measure} other {# measures}}).",
     "delete": "Delete the reading",
     "delete_title": "Delete the reading of {date}?",
-    "delete_description": "{count, plural, one {Its measure will be} other {Its # measures will be}} permanently deleted.",
+    "delete_description": "{note, select, yes {{count, plural, one {Its measure and its note} other {Its # measures and their note}}} other {{count, plural, one {Its measure} other {Its # measures}}}} will be permanently deleted.",
     "delete_submit": "Delete",
     "actions": "Actions for the reading of {date}"
   }

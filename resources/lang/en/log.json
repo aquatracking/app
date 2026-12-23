@@ -1,6 +1,4 @@
 {
-  "title": "Log",
-  "description": "What was done to the tank, besides the measures.",
   "new": "New entry",
   "add": "Add",
   "reading": "Reading",
@@ -25,14 +23,8 @@
     "pump": "{count, plural, one {pump} other {pumps}}"
   },
   "filter": {
-    "label": "Category",
-    "all": "All categories"
+    "label": "Category"
   },
-  "empty": {
-    "title": "The log is empty",
-    "description": "Note here the water changes, product dosings, maintenance and prunings, to find what was done and when."
-  },
-  "empty_filtered": "No entry of this category",
   "volume": "{volume} L",
   "percent": "{percent}%",
   "percent_below_one": "< 1%",

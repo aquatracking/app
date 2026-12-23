@@ -6,5 +6,74 @@
     "readings": "Readings",
     "log": "Log",
     "devices": "Sensors"
+  },
+  "chart": "View chart",
+  "filter": {
+    "label": "Parameter or category",
+    "type": "Parameter",
+    "device": "Sensor",
+    "types": "Parameters",
+    "categories": "Categories",
+    "all": "All parameters and categories",
+    "all_types": "All parameters",
+    "all_categories": "All categories",
+    "all_devices": "All sensors"
+  },
+  "go_to": "Go to…",
+  "days": {
+    "today": "Today, {date}",
+    "yesterday": "Yesterday, {date}"
+  },
+  "reading": {
+    "parameters": "{count, plural, one {# parameter} other {# parameters}}"
+  },
+  "status": {
+    "min": {
+      "watch": "Min to watch",
+      "alert": "Min out of limits"
+    },
+    "max": {
+      "watch": "Max to watch",
+      "alert": "Max out of limits"
+    },
+    "both": {
+      "watch": "Min and max to watch",
+      "alert": "Min and max out of limits"
+    }
+  },
+  "device": {
+    "measures": "{count, plural, one {# measure} other {# measures}}",
+    "range": "{min} to {max}",
+    "average": "avg. {value}",
+    "loading": "Loading…",
+    "failed": "The measures could not be loaded.",
+    "retry": "Try again",
+    "none": "There are no measures left here.",
+    "chart": "View curve",
+    "delete_period": "Delete a period…"
+  },
+  "pagination": {
+    "label": "Other days",
+    "older": "Older",
+    "newer": "Newer"
+  },
+  "empty": {
+    "filtered": "Nothing with this filter",
+    "all": {
+      "title": "No activity",
+      "description": "The readings and log entries of this tank will show here, day by day."
+    },
+    "readings": {
+      "title": "No readings",
+      "description": "The values you enter by hand will show here."
+    },
+    "log": {
+      "title": "No entries",
+      "description": "Record water changes, product dosing, maintenance and pruning here, to find out what was done and when."
+    },
+    "devices": {
+      "title": "No sensor measures",
+      "description": "The measures sent by the sensors of this tank will show here, summed up by day."
+    }
   }
 }

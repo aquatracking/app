@@ -16,15 +16,13 @@ import {
 } from '~/components/ui/dropdown-menu'
 
 /**
- * Actions of a reading of the activity: edit it and, unless the activity
- * is filtered by type, delete it. A menu with both, a button with "Edit"
- * alone (docs/ui.md).
+ * Actions of a reading of the activity, in a menu (docs/ui.md): edit it or
+ * delete it whole.
  */
 const props = defineProps<{
   vivarium: Pick<Data.Vivarium, 'id'>
-  reading: Pick<Data.Reading, 'measuredAt' | 'measures'>
+  reading: Pick<Data.Reading, 'measuredAt' | 'measures' | 'note'>
   qs: Record<string, string | number>
-  deletable: boolean
 }>()
 
 const { t } = useI18n()
@@ -33,16 +31,7 @@ const deleting = ref(false)
 </script>
 
 <template>
-  <Button v-if="!props.deletable" variant="ghost" size="sm" as-child>
-    <Link
-      route="measures.edit_reading"
-      :params="{ id: props.vivarium.id, measuredAt: props.reading.measuredAt }"
-      :qs="props.qs"
-      preserve-scroll
-      ><Pencil />{{ t('measures.reading.edit') }}</Link
-    >
-  </Button>
-  <DropdownMenu v-else>
+  <DropdownMenu>
     <DropdownMenuTrigger as-child>
       <Button
         variant="ghost"
@@ -71,7 +60,6 @@ const deleting = ref(false)
     </DropdownMenuContent>
   </DropdownMenu>
   <DeleteReadingDialog
-    v-if="props.deletable"
     v-model:open="deleting"
     :vivarium="props.vivarium"
     :reading="props.reading"

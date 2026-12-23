@@ -106,10 +106,6 @@
     "manual_exists": "A reading of the parameter {type} already exists at this minute."
   },
   "history": {
-    "source": "Source",
-    "readings": "Readings",
-    "all": "All sensors",
-    "empty": "No measure of a sensor.",
     "delete": "Delete",
     "delete_title": "Delete the measure of {date}?",
     "delete_description": "{type}: {value}, sent by {name}. It will be deleted for good.",
