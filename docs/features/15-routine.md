@@ -285,7 +285,7 @@ Mêmes validators, policy et services que l'interface. Les dates d'échéance so
 - **RTN-20** Changer la catégorie d'une entrée liée retire son lien ; supprimer une tâche récurrente garde ses entrées, sans lien.
 - **RTN-21** Une entrée « entretien » saisie sans lien, dont la tâche est exactement celle d'une tâche récurrente, ne fait pas avancer la tâche.
 - **RTN-22** Les pages qui ont le formulaire d'entrée, rendues par le serveur (SSR), reçoivent les tâches récurrentes et les entrées prévues du vivarium, et seulement les siennes, chaque prévision avec sa marque ; sur un vivarium archivé, aucune.
-- **RTN-39** Une entrée du journal créée depuis la page Journal avec `plannedEntryId` crée l'entrée et supprime la prévision ; une prévision d'un autre vivarium, d'une autre catégorie ou supprimée entre-temps est refusée et rien n'est créé ; `recurringTaskId` et `plannedEntryId` ensemble sont refusés ; `plannedEntryId` à la modification d'une entrée est refusé.
+- **RTN-39** Une entrée du journal créée depuis Activité avec `plannedEntryId` crée l'entrée et supprime la prévision ; une prévision d'un autre vivarium, d'une autre catégorie ou supprimée entre-temps est refusée et rien n'est créé ; `recurringTaskId` et `plannedEntryId` ensemble sont refusés ; `plannedEntryId` à la modification d'une entrée est refusé.
 - **RTN-23** Le journal affiche l'icône de répétition sur une entrée liée, et pas sur une autre.
 - **RTN-60** La page « À faire » et l'agenda global, rendus par le serveur (SSR), reçoivent les consignes de chaque tâche et prévision, et aucune pour une projection ; l'entrée créée par « Fait » sur une tâche qui a des consignes a le commentaire envoyé, et aucune colonne de `log_entries` ne reçoit les consignes.
 

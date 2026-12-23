@@ -18,7 +18,7 @@ Une PR par étape, dans cet ordre. Une étape ne laisse jamais l'application ent
 
 | Étape | Contenu | Critères |
 |---|---|---|
-| 1. Activité | Historique et Journal deviennent une seule page, avec les mesures de capteur agrégées par jour. Elle a sa propre spec, la [20](20-activity.md), qui ajoute aussi la note de relevé | ACT-1 à 28 |
+| 1. Activité (livrée) | Historique et Journal deviennent une seule page, avec les mesures de capteur agrégées par jour. Elle a sa propre spec, la [20](20-activity.md), qui ajoute aussi la note de relevé | ACT-1 à 28 |
 | 2. Jetons | Couleurs, police, rayons | UIX-1, 2 |
 | 3. Composants | Composants de [ui.md](../ui.md#composants) et page de développement `/dev/styleguide` qui les montre | UIX-3 |
 | 4. Navigation | Barre du bas, barre latérale, sélecteur, fenêtre « Ajouter », onglets des Réglages | UIX-4 à 13 |
@@ -27,7 +27,7 @@ Une PR par étape, dans cet ordre. Une étape ne laisse jamais l'application ent
 | 7. Population | | UIX-30 à 35 |
 | 8. Graphes et réglages | | UIX-36, 37 |
 
-**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
+**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place ; l'étape 1 est livrée.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
 
 ## Règles métier
 
@@ -44,7 +44,7 @@ Une PR par étape, dans cet ordre. Une étape ne laisse jamais l'application ent
 - La fenêtre commence par trois choix : « **Relevé** », « **Entrée du journal** », « **Prévoir** ». La catégorie d'une entrée ou d'une prévision se choisit dans une **liste déroulante**. « Prévoir » garde « Une fois » ou « Régulièrement ».
 - Elle s'ouvre sur « Prévoir » depuis la page « À faire », sur « Relevé » ailleurs. Depuis Activité filtrée sur le journal, elle s'ouvre sur « Entrée du journal ».
 - Changer de choix garde ce que les choix ont en commun : la date et l'heure entre Relevé et Entrée du journal ; la catégorie, l'habitant et le commentaire entre Entrée du journal et Prévoir.
-- Les champs, les validations et la règle « Réalise » ne changent pas. Après enregistrement, on revient sur la page d'où l'on vient, avec la fenêtre fermée, et non plus au tableau de bord ou à « À faire ». Une création depuis Activité (relevé ou entrée) y revient au début de la liste, avec le filtre seulement s'il laisse voir ce qui vient d'être créé. Les autres retours des specs restent : page Population quand la fiche d'un habitant est supprimée, liste avec son filtre et sa page après la modification ou la suppression d'un relevé.
+- Les champs, les validations et la règle « Réalise » ne changent pas. Après enregistrement, on revient sur la page d'où l'on vient, avec la fenêtre fermée, et non plus au tableau de bord ou à « À faire ». Une création depuis Activité (relevé ou entrée) y revient au début de la liste, avec le filtre seulement s'il laisse voir ce qui vient d'être créé. Les autres retours des specs restent : page Population quand la fiche d'un habitant est supprimée, Activité avec son onglet, son filtre et sa date après la modification ou la suppression d'un relevé.
 - Les **données** de la fenêtre (paramètres, catégories, tâches et prévisions à réaliser, habitants) sont chargées à son ouverture, « Fait » compris. Pendant ce temps, elle est ouverte et montre un chargement. Sans réseau : « Pas de connexion » et « Réessayer », dans la fenêtre. Une fois chargées, la saisie reste possible si le réseau tombe, comme avant ([09](09-pwa.md)). Après un refus de validation, la fenêtre garde sa saisie et ses choix. Une mise à jour en direct ne recharge que des données déjà chargées.
 - « Prévoir » est absent de la fenêtre ouverte sur un habitant (« Nouvelle entrée »), qui ne crée qu'une entrée du journal.
 

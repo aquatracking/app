@@ -3,7 +3,7 @@
 ## Objectif
 Lire au même endroit ce qui a été mesuré et ce qui a été fait, jour par jour. La page « Activité » remplace les pages Historique ([06](06-measures.md), [12](12-sensors.md)) et Journal ([13](13-log.md)). Elle rend aussi les mesures de capteur lisibles, une ligne par jour au lieu d'une par mesure, et permet de noter un relevé.
 
-C'est la première étape de la [refonte de l'interface](19-interface-redesign.md#étapes). Tant qu'elle n'est pas livrée, les specs 06, 12 et 13 décrivent ce qui est en place.
+C'est la première étape de la [refonte de l'interface](19-interface-redesign.md#étapes).
 
 ## User stories
 - En tant qu'utilisateur, je veux voir le changement d'eau de samedi à côté des relevés qui l'entourent.
@@ -49,7 +49,7 @@ C'est la première étape de la [refonte de l'interface](19-interface-redesign.m
 
 ### Relevé
 - Icône, « Relevé », nombre de paramètres et heure, puis chaque valeur dans l'ordre du catalogue avec son paramètre et son unité, telle que saisie ([06](06-measures.md#historique)), et la note s'il y en a une, en entier.
-- Une valeur à surveiller ou hors limites selon la plage **actuelle** a la couleur, l'icône et le libellé de son état ([10](10-target-ranges.md#historique-06)). Les autres n'ont pas de marque.
+- Une valeur à surveiller ou hors limites selon la plage **actuelle** a la couleur, l'icône et le libellé de son état ([10](10-target-ranges.md#activité-20)). Les autres n'ont pas de marque.
 - **Filtré sur un paramètre, le relevé reste entier** : le paramètre filtré ressort, les autres valeurs sont grisées, à leur place habituelle. Une valeur grisée garde la marque de son état en couleur : un filtre ne cache pas un problème.
 - Menu `⋯` : « Modifier » et « Supprimer le relevé », **y compris filtré**, puisque tout ce qui serait supprimé est affiché. Modifier et supprimer suivent la [06](06-measures.md#modifier-un-relevé).
 
@@ -114,10 +114,11 @@ C'est la première étape de la [refonte de l'interface](19-interface-redesign.m
 |---|---|---|---|
 | GET | `/vivariums/:id/activity` | `activity.index` | `activity/index` |
 | GET | `/vivariums/:id/readings/:measuredAt/edit` | `measures.editReading` | — (fenêtre sur `activity/index`) |
-| GET | `/vivariums/:id/measures`, `/vivariums/:id/log` | redirection | — |
+| GET | `/vivariums/:id/measures` | `activity.readings` | redirection vers `activity.index` |
+| GET | `/vivariums/:id/log` | `activity.log` | redirection vers `activity.index` |
 
 - Le détail d'une journée de capteur et le nombre de mesures d'une période sont chargés par rechargement partiel d'`activity.index`, avec des paramètres distincts de ceux des filtres : une période sur tous les paramètres compte tous les paramètres, même si la page est filtrée. Une heure est désignée par son instant UTC.
-- Les routes d'écriture de la 06, de la 12 et de la 13 ne changent pas d'adresse. `measures/index` et `log_entries/index` disparaissent.
+- Les routes d'écriture de la 06, de la 12 et de la 13 ne changent pas d'adresse. `measures/index` et `log_entries/index` n'existent plus.
 - Le nombre de requêtes de la page ne dépend ni du nombre de jours, ni du nombre d'éléments affichés.
 
 ## Critères d'acceptation

@@ -22,9 +22,9 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 ### Ce que chacun peut faire
 | Action | Propriétaire | Membre |
 |---|---|---|
-| Consulter : tableau de bord, historique, graphes, image | oui | oui |
+| Consulter : tableau de bord, Activité, graphes, image | oui | oui |
 | Relevés : saisie, correction, suppression ([06](06-measures.md)) | oui | oui |
-| Journal : consultation, création, modification, suppression ([13](13-log.md)) | oui | oui |
+| Journal (dans Activité) : consultation, création, modification, suppression ([13](13-log.md)) | oui | oui |
 | Routine et entrées prévues : consultation, création, modification, réalisation, suppression, renoncement ([15](15-routine.md#qui-peut-faire-quoi)) | oui | oui |
 | Population : consultation, création d'un habitant, modification de sa fiche, mouvements ([17](17-population.md#qui-peut-faire-quoi)) | oui | oui |
 | Population : suppression d'un habitant | oui | non |
@@ -99,7 +99,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 `:memberId` est l'identifiant de la ligne de `vivarium_members`, contraint au format UUID. Un `:memberId` qui n'est pas un membre de ce vivarium répond 404.
 
 ## Critères d'acceptation
-- **SHR-1** Le propriétaire qui ajoute l'email d'un compte (en majuscules ou minuscules) en fait un membre : le vivarium apparaît sur l'accueil du membre avec « Partagé par » et le nom du propriétaire, et le membre consulte son tableau de bord, son historique, ses graphes et son image.
+- **SHR-1** Le propriétaire qui ajoute l'email d'un compte (en majuscules ou minuscules) en fait un membre : le vivarium apparaît sur l'accueil du membre avec « Partagé par » et le nom du propriétaire, et le membre consulte son tableau de bord, son Activité, ses graphes et son image.
 - **SHR-2** Ajouter un email sans compte, l'email du propriétaire ou celui d'un membre déjà présent est refusé avec un message sur le champ, dans la langue de l'utilisateur, et ne crée aucun membre.
 - **SHR-3** Deux ajouts simultanés du même email créent un seul membre ; l'autre ajout est refusé avec la notification « membre déjà présent ».
 - **SHR-4** Un utilisateur qui n'est ni propriétaire ni membre, administrateur compris, reçoit 404 sur toutes les routes du vivarium, page « Partage » et routes des membres comprises.
@@ -113,4 +113,4 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 - **SHR-12** Sur l'accueil, la carte d'un vivarium partagé par l'utilisateur porte « Partagé avec N personnes » ; celle d'un vivarium partagé avec lui porte « Partagé par » et le nom du propriétaire ; un vivarium non partagé ne porte aucune mention.
 - **SHR-13** Supprimer le compte d'un membre supprime son adhésion et laisse le vivarium à son propriétaire. Supprimer le compte du propriétaire supprime le vivarium et ses membres. La liste des utilisateurs de l'administration donne, pour chaque compte, le nombre de ses vivariums partagés, affiché dans la confirmation de suppression.
 - **SHR-14** L'application connectée d'un membre : `list_vivariums` renvoie les vivariums partagés avec lui, avec le nom du propriétaire, et ses propres vivariums marqués comme les siens ; `get_vivarium`, `list_readings` et `get_series` fonctionnent sur un vivarium partagé ; avec `write`, `create_reading` et `update_reading` aussi, mais `set_target_range` est refusé (« Réservé au propriétaire du bac ») sans rien modifier. Après son retrait, ces outils renvoient « bac introuvable ».
-- **SHR-15** Un relevé saisi le 15 janvier à 18:00 par un membre en `America/Toronto` est enregistré à `23:00Z` et apparaît à 00:00 le lendemain dans l'historique du propriétaire en `Europe/Paris`.
+- **SHR-15** Un relevé saisi le 15 janvier à 18:00 par un membre en `America/Toronto` est enregistré à `23:00Z` et apparaît à 00:00 le lendemain dans Activité du propriétaire en `Europe/Paris`.

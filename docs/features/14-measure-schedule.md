@@ -96,8 +96,8 @@ Savoir quand refaire un test : pour chaque paramètre suivi, dire à quel rythme
 - Le nombre de requêtes de l'accueil reste constant (TGT-15). La requête qui lit la dernière valeur de chaque mesure suivie des vivariums affichés ([data-model](../data-model.md#requêtes-clés)) est modifiée : elle donne aussi l'instant de cette valeur et le code du type, est triée par position, et couvre les mesures suivies qui ont une borne **ou une durée**, y compris celles qui n'ont encore aucune mesure.
 - Les tâches récurrentes et les entrées prévues y sont ajoutées par [15](15-routine.md#accueil-04-14) ; la liste accueillera plus tard les capteurs silencieux ([feuille de route](../vision.md#mesures)).
 
-### Historique ([06](06-measures.md))
-- Rien ne change : l'historique montre des valeurs passées, pas ce qui reste à faire.
+### Activité ([20](20-activity.md))
+- Rien ne change : Activité montre des valeurs passées, pas ce qui reste à faire.
 
 ### Assistants ([08](08-mcp.md))
 - `get_vivarium` renvoie, pour chaque mesure suivie : `measureEveryDays` et `staleAfterDays` (`null` si absente), `dueAt` (l'échéance, en UTC et en heure locale comme les autres instants ; `null` sans rythme ou sans mesure) et `dueStatus` (`due`, `stale` ou `null`). Sur un vivarium archivé, `dueAt` et `dueStatus` sont `null`.
