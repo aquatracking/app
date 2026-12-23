@@ -2,6 +2,7 @@ import { inject } from '@adonisjs/core'
 import Vivarium from '#models/vivarium'
 import type { HttpContext } from '@adonisjs/core/http'
 import VivariumPolicy from '#policies/vivarium_policy'
+import { WindowProps } from '#helpers/window_props'
 import VivariumMember from '#models/vivarium_member'
 import { addMemberValidator } from '#validators/vivarium_member'
 import VivariumTransformer from '#transformers/vivarium_transformer'
@@ -14,13 +15,16 @@ import VivariumMemberTransformer from '#transformers/vivarium_member_transformer
  */
 @inject()
 export default class VivariumMembersController {
-  constructor(protected vivariumMemberService: VivariumMemberService) {}
+  constructor(
+    protected vivariumMemberService: VivariumMemberService,
+    protected windowProps: WindowProps
+  ) {}
 
   /**
    * The members page, seen by the owner and the members. Only the owner
    * gets the emails of the members.
    */
-  async index({ params, auth, bouncer, inertia }: HttpContext) {
+  async index({ params, auth, bouncer, inertia, i18n }: HttpContext) {
     const vivarium = await Vivarium.query()
       .where('id', params.id)
       .withScopes((scopes) => scopes.withSharing())
@@ -36,6 +40,7 @@ export default class VivariumMembersController {
       members: (await bouncer.with(VivariumPolicy).allows('removeMember', vivarium))
         ? VivariumMemberTransformer.transform(members).useVariant('forOwner')
         : VivariumMemberTransformer.transform(members),
+      ...this.windowProps.props({ auth, inertia, i18n }, vivarium),
     })
   }
 

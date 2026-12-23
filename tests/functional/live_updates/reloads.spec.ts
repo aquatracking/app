@@ -10,7 +10,13 @@ import { AgendaService } from '#services/agenda_service'
 import { ReadingService } from '#services/reading_service'
 import { postEntry, vivariumWithLog } from '#tests/helpers/log'
 import { storeMeasures, vivariumTracking } from '#tests/helpers/measures'
-import { countQueries, setSchedule, type HomeProps, type TileProps } from '#tests/helpers/schedule'
+import {
+  countCalls,
+  countQueries,
+  setSchedule,
+  type HomeProps,
+  type TileProps,
+} from '#tests/helpers/schedule'
 import { createDevice, freezeNow, sendMeasures, unfreezeNow } from '#tests/helpers/devices'
 import { daysOf, dueOf, storePlanned, storeTask, todoUrl } from '#tests/helpers/routine'
 
@@ -18,28 +24,6 @@ import { daysOf, dueOf, storePlanned, storeTask, todoUrl } from '#tests/helpers/
  * The partial reloads of the pages that follow the changes
  * (docs/features/16-live-updates.md, "Pages qui se mettent à jour").
  */
-
-/**
- * Counts the calls of a method of a service while "run" runs.
- */
-async function countCalls<Service extends object>(
-  service: { prototype: Service },
-  method: keyof Service,
-  run: () => Promise<unknown>
-) {
-  const original = service.prototype[method] as (...args: unknown[]) => unknown
-  let calls = 0
-  service.prototype[method] = function (this: Service, ...args: unknown[]) {
-    calls++
-    return original.apply(this, args)
-  } as Service[keyof Service]
-  try {
-    await run()
-  } finally {
-    service.prototype[method] = original as Service[keyof Service]
-  }
-  return calls
-}
 
 function partialReload<Page extends keyof InertiaPages>(
   client: ApiClient,

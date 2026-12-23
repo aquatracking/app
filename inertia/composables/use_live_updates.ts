@@ -177,7 +177,8 @@ export interface LiveUpdatesOptions {
    */
   enabled?: () => boolean
   /**
-   * The props to reload for the topics received.
+   * The props to reload for the topics received, besides the number due
+   * and the data of a window, that every page reloads.
    */
   props: (topics: Set<LiveTopic>) => string[]
   /**
@@ -198,7 +199,7 @@ export interface LiveUpdatesOptions {
  * progress, which starts again after it with the new query string.
  */
 export function useLiveUpdates(options: LiveUpdatesOptions) {
-  const page = usePage()
+  const page = usePage<{ windowVivariumId?: string | null }>()
   const pending = new Set<LiveTopic>()
   let timer: ReturnType<typeof setTimeout> | undefined
   let reloading = false
@@ -220,13 +221,18 @@ export function useLiveUpdates(options: LiveUpdatesOptions) {
     timer = undefined
     if (reloading || !active) return
     const topics = new Set(pending)
-    const only = [...new Set(options.props(topics))]
+    const { windowVivariumId } = page.props
+    const only = [
+      ...new Set([...options.props(topics), 'dueCount', ...windowProps(topics, page.props)]),
+    ]
     pending.clear()
-    if (only.length === 0) return
     reloading = true
     router.reload({
       only,
-      data: options.data?.(),
+      data: {
+        ...options.data?.(),
+        ...(windowVivariumId ? { vivarium: windowVivariumId } : {}),
+      },
       preserveUrl: true,
       /**
        * The errors of a window open stay shown.
@@ -303,32 +309,25 @@ export function useLiveUpdates(options: LiveUpdatesOptions) {
 }
 
 /**
- * Whether the topics received concern the log or the routine.
- */
-function routineChanged(topics: Set<LiveTopic>) {
-  return topics.has('log') || topics.has('routine')
-}
-
-/**
- * Props of the form of a log entry to reload on a change of the log or of
- * the routine: the options of the "Completes" field, those of the
- * "Inhabitant" field (docs/features/17-population.md), whose planned
+ * Data of the windows to reload on a change of the log or of the routine
+ * (docs/features/19-interface-redesign.md, "Fenêtre Ajouter"): the options
+ * of the "Completes" field, those of the "Inhabitant" field, whose planned
  * inhabitants also change with the routine
  * (docs/features/18-planned-inhabitants.md), and the suggestions of the
- * log only when the window has already loaded them.
+ * log, each only when a window has already loaded it. On the global
+ * agenda, they are those of the vivarium of the window.
  */
-export function logFormLiveProps(
-  topics: Set<LiveTopic>,
-  props: { productSuggestions?: unknown; taskSuggestions?: unknown }
-) {
-  if (!routineChanged(topics)) return []
-  return [
-    'recurringTaskOptions',
-    'plannedEntryOptions',
-    'inhabitantOptions',
-    ...(props.productSuggestions !== undefined ? ['productSuggestions'] : []),
-    ...(props.taskSuggestions !== undefined ? ['taskSuggestions'] : []),
-  ]
+const WINDOW_PROPS = [
+  'recurringTaskOptions',
+  'plannedEntryOptions',
+  'inhabitantOptions',
+  'productSuggestions',
+  'taskSuggestions',
+]
+function windowProps(topics: Set<LiveTopic>, props: Record<string, unknown>) {
+  if (!topics.has('log') && !topics.has('routine')) return []
+  const loaded = WINDOW_PROPS.filter((name) => props[name] !== undefined)
+  return loaded.length > 0 ? ['windowVivariumId', ...loaded] : []
 }
 
 /**

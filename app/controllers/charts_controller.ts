@@ -4,16 +4,11 @@ import Vivarium from '#models/vivarium'
 import { errors as lucidErrors } from '@adonisjs/lucid'
 import type { HttpContext } from '@adonisjs/core/http'
 import VivariumPolicy from '#policies/vivarium_policy'
-import { ReadingService } from '#services/reading_service'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import MeasureTypeTransformer from '#transformers/measure_type_transformer'
 import MeasureSeriesTransformer from '#transformers/measure_series_transformer'
 import { CHART_RANGES, MeasureSeriesService } from '#services/measure_series_service'
-import MeasureTypeDefinitionTransformer from '#transformers/measure_type_definition_transformer'
-import { LogEntryService } from '#services/log_entry_service'
-import { InhabitantService } from '#services/inhabitant_service'
-import { AgendaService } from '#services/agenda_service'
-import { logFormProps } from '#helpers/log_form_props'
+import { WindowProps } from '#helpers/window_props'
 
 /**
  * Chart of a measure type of a vivarium (docs/features/07-charts.md),
@@ -24,10 +19,7 @@ import { logFormProps } from '#helpers/log_form_props'
 export default class ChartsController {
   constructor(
     protected measureSeriesService: MeasureSeriesService,
-    protected readingService: ReadingService,
-    protected logEntryService: LogEntryService,
-    protected agendaService: AgendaService,
-    protected inhabitantService: InhabitantService
+    protected windowProps: WindowProps
   ) {}
 
   async show({ params, auth, bouncer, request, inertia, i18n }: HttpContext) {
@@ -47,10 +39,8 @@ export default class ChartsController {
       trackedTypes: MeasureTypeTransformer.transform(types.tracked),
       ranges: [...CHART_RANGES],
       /**
-       * Evaluated on demand: a partial reload of the suggestions of the
-       * log does not compute the series again (docs/features/13-log.md),
-       * nor a live update of the series the "Add" window
-       * (docs/features/16-live-updates.md).
+       * Evaluated on demand: a partial reload of the data of the "Add"
+       * window does not compute the series again.
        */
       series: async () =>
         MeasureSeriesTransformer.transform(
@@ -61,20 +51,7 @@ export default class ChartsController {
             schedule: types.trackedMeasure?.schedule ?? null,
           })
         ),
-      readingFields: async () =>
-        MeasureTypeDefinitionTransformer.transform(
-          vivarium.isArchived ? [] : await this.readingService.fieldTypes(vivarium)
-        ),
-      ...logFormProps(
-        { inertia, i18n },
-        {
-          log: this.logEntryService,
-          agenda: this.agendaService,
-          inhabitants: this.inhabitantService,
-        },
-        user,
-        vivarium
-      ),
+      ...this.windowProps.props({ auth, inertia, i18n }, vivarium),
     })
   }
 }

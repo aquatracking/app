@@ -8,7 +8,7 @@ import { Link } from '@adonisjs/inertia/vue'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
 import { useVivarium } from '~/composables/use_vivarium'
-import { logFormLiveProps, useLiveUpdates } from '~/composables/use_live_updates'
+import { useLiveUpdates } from '~/composables/use_live_updates'
 import PageHeader from '~/components/page_header.vue'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
 import VivariumSharing from '~/components/vivariums/vivarium_sharing.vue'
@@ -36,22 +36,6 @@ defineOptions({ layout: AppLayout })
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forDashboard']
   tiles: Data.Tile[]
-  readingFields: Data.MeasureTypeDefinition[]
-  logCategories: Data.LogCategory[]
-  doseUnits: string[]
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
-  /**
-   * Options of the "Completes" field of the form of a log entry, read by
-   * it from the page (docs/features/15-routine.md).
-   */
-  recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
-  plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
-  /**
-   * Options of the "Inhabitant" field of the form of a log entry
-   * (docs/features/17-population.md).
-   */
-  inhabitantOptions: Data.Inhabitant.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()
@@ -65,10 +49,7 @@ const { profileLabel, ageLabel, volumeLabel } = useVivarium()
 useLiveUpdates({
   vivariumId: () => props.vivarium.id,
   enabled: () => !props.vivarium.isArchived,
-  props: (topics) => [
-    ...(topics.has('measures') ? ['tiles'] : []),
-    ...logFormLiveProps(topics, props),
-  ],
+  props: (topics) => (topics.has('measures') ? ['tiles'] : []),
 })
 
 /**
@@ -115,15 +96,7 @@ onMounted(() => {
           {{ props.vivarium.description }}
         </p>
         <template v-if="!props.vivarium.isArchived" #actions>
-          <AddDialog
-            v-model:open="adding"
-            :vivarium="props.vivarium"
-            :reading-fields="props.readingFields"
-            :categories="props.logCategories"
-            :dose-units="props.doseUnits"
-            :product-suggestions="props.productSuggestions"
-            :task-suggestions="props.taskSuggestions"
-          />
+          <AddDialog v-model:open="adding" :vivarium="props.vivarium" />
         </template>
       </PageHeader>
     </div>

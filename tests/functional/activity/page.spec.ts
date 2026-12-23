@@ -268,7 +268,7 @@ test.group('Activity: page', (group) => {
     const props = await activityProps(client, user, dry.vivarium, { category: 'water_change' })
     assert.isEmpty(props.days)
     assert.notInclude(
-      props.logCategories.map(({ code }) => code),
+      props.categories!.map(({ code }) => code),
       'water_change'
     )
   })

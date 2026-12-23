@@ -38,19 +38,6 @@ const props = defineProps<{
   canDelete: boolean
   planned: Data.AgendaItem[]
   today: string
-  recurrenceOptions: {
-    frequencies: string[]
-    maxIntervals: Record<string, number>
-    monthWeeks: number[]
-    weekdays: number[]
-  }
-  logCategories: Data.LogCategory[]
-  doseUnits: string[]
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
-  recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
-  plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
-  inhabitantOptions: Data.Inhabitant.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()
@@ -116,8 +103,6 @@ const status = computed(() => {
         <AddDialog
           v-model:open="adding"
           :vivarium="props.vivarium"
-          :categories="props.logCategories"
-          :dose-units="props.doseUnits"
           initial-choice="inhabitants"
           :inhabitant="props.inhabitant.id"
           :qs="qs"
@@ -146,12 +131,7 @@ const status = computed(() => {
     <PlannedSection
       :items="props.planned"
       :vivarium="props.vivarium"
-      :categories="props.logCategories"
-      :dose-units="props.doseUnits"
-      :recurrence-options="props.recurrenceOptions"
       :today="props.today"
-      :product-suggestions="props.productSuggestions"
-      :task-suggestions="props.taskSuggestions"
       :return-to="{ from: 'inhabitant', inhabitant: props.inhabitant.id }"
     />
 
@@ -243,8 +223,6 @@ const status = computed(() => {
       <EditLogEntryDialog
         :vivarium="props.vivarium"
         :entry="edited"
-        :categories="props.logCategories"
-        :dose-units="props.doseUnits"
         :qs="qs"
         @close="editedId = null"
       />

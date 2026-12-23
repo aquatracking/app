@@ -41,23 +41,6 @@ const props = defineProps<{
   speciesSuggestions?: Data.SpeciesSuggestion[]
   planned: Data.AgendaItem[]
   today: string
-  recurrenceOptions: {
-    frequencies: string[]
-    maxIntervals: Record<string, number>
-    monthWeeks: number[]
-    weekdays: number[]
-  }
-  logCategories: Data.LogCategory[]
-  doseUnits: string[]
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
-  /**
-   * Options of the "Completes" and "Inhabitant" fields of the form of a
-   * log entry, read by it from the page.
-   */
-  recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
-  plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
-  inhabitantOptions: Data.Inhabitant.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()
@@ -138,12 +121,7 @@ const creating = ref(false)
     <PlannedSection
       :items="props.planned"
       :vivarium="props.vivarium"
-      :categories="props.logCategories"
-      :dose-units="props.doseUnits"
-      :recurrence-options="props.recurrenceOptions"
       :today="props.today"
-      :product-suggestions="props.productSuggestions"
-      :task-suggestions="props.taskSuggestions"
       :return-to="{ from: 'population' }"
     />
 

@@ -1,19 +1,14 @@
 import { DateTime } from 'luxon'
 import { inject } from '@adonisjs/core'
 import Vivarium from '#models/vivarium'
-import { redirectToRoutine } from '#helpers/routine_return'
+import { redirectFromWindow, redirectToActivity } from '#helpers/window_return'
 import { errors as lucidErrors } from '@adonisjs/lucid'
 import { readingValidator } from '#validators/reading'
 import type { HttpContext } from '@adonisjs/core/http'
 import VivariumPolicy from '#policies/vivarium_policy'
 import { ReadingService, type Reading } from '#services/reading_service'
 import { ActivityPage } from '#helpers/activity_page'
-import {
-  activityQs,
-  redirectToActivity,
-  redirectToCreated,
-  requestedActivity,
-} from '#helpers/activity_context'
+import { activityQs, requestedActivity } from '#helpers/activity_context'
 
 /**
  * Readings of a vivarium (docs/features/06-measures.md), shown by the activity
@@ -29,8 +24,8 @@ export default class MeasuresController {
   ) {}
 
   /**
-   * Saves the form of a new reading, then goes back to the dashboard, or to the
-   * page it was opened from.
+   * Saves the form of a new reading, then goes back to the page the window was
+   * opened on ("from"), the dashboard by default.
    */
   async storeReading({ params, auth, bouncer, request, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
@@ -47,13 +42,10 @@ export default class MeasuresController {
      */
     const reading = await this.readingService.find(vivarium, data.measuredAt.startOf('minute'))
     const types = reading?.measures.map(({ measureType }) => measureType.code) ?? []
-    if (
-      redirectToCreated({ request, response }, vivarium, { types }) ||
-      redirectToRoutine({ request, response }, vivarium)
-    ) {
-      return
-    }
-    return response.redirect().toRoute('vivariums.show', { id: vivarium.id })
+    return redirectFromWindow({ request, response }, vivarium, {
+      otherwise: 'dashboard',
+      created: { types },
+    })
   }
 
   /**

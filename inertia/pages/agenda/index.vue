@@ -8,7 +8,7 @@ import type { Data } from '@generated/data'
 import { Button } from '~/components/ui/button'
 import FloatingButton from '~/components/floating_button.vue'
 import { useI18n } from '~/composables/use_i18n'
-import { agendaSlicesShown, logFormLiveProps, useLiveUpdates } from '~/composables/use_live_updates'
+import { agendaSlicesShown, useLiveUpdates } from '~/composables/use_live_updates'
 import PageHeader from '~/components/page_header.vue'
 import AddDialog from '~/components/log_entries/add_dialog.vue'
 import AgendaView from '~/components/routine/agenda_view.vue'
@@ -30,41 +30,16 @@ defineOptions({ layout: AppLayout })
  * agenda of all the vivariums in service the user owns or is a member
  * of, each line with its vivarium. "Done", "Reading" and the "⋯" menu act
  * on the vivarium of the line, with the windows of its "To do" page, and
- * come back here; "Plan" starts with the choice of the vivarium. The
- * suggestions of the log are read for the vivarium of the open window
- * ("?vivarium=").
+ * come back here; "Plan" starts with the choice of the vivarium.
  */
 const props = defineProps<{
-  vivariums: Data.Vivarium.Variants['forAgenda'][]
+  vivariums: Data.Vivarium.Variants['forViewer'][]
   today: string
   agendaDue: Data.AgendaItem[]
   agendaDays: Data.AgendaDay[]
   agendaNext: number | null
   agendaEmpty: boolean
   agendaLimit: string
-  measureTypes: Data.MeasureTypeDefinition[]
-  logCategories: Data.LogCategory[]
-  doseUnits: string[]
-  recurrenceOptions: {
-    frequencies: string[]
-    maxIntervals: Record<string, number>
-    monthWeeks: number[]
-    weekdays: number[]
-  }
-  suggestionsVivariumId?: string | null
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
-  /**
-   * Options of the "Completes" field of the form of a log entry, read by
-   * it from the page (docs/features/15-routine.md).
-   */
-  recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
-  plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
-  /**
-   * Options of the "Inhabitant" field of the form of a log entry
-   * (docs/features/17-population.md).
-   */
-  inhabitantOptions: Data.Inhabitant.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()
@@ -72,45 +47,15 @@ const returnTo = { from: 'agenda' } as const
 
 /**
  * What is due and the slices of the agenda shown, read again at once,
- * follow every change of the vivariums, the "Completes" field their log
- * and routine (docs/features/16-live-updates.md). The product
- * suggestions are those of the vivarium they were read for.
+ * follow every change of the vivariums
+ * (docs/features/16-live-updates.md).
  */
 useLiveUpdates({
-  props: (topics) => {
-    const form = logFormLiveProps(topics, props)
-    return [
-      'agendaDue',
-      'agendaDays',
-      'agendaNext',
-      'agendaEmpty',
-      ...form,
-      ...(form.includes('productSuggestions') ? ['suggestionsVivariumId'] : []),
-    ]
-  },
-  data: () => ({
-    slices: agendaSlicesShown(props),
-    ...(props.suggestionsVivariumId ? { vivarium: props.suggestionsVivariumId } : {}),
-  }),
+  props: () => ['agendaDue', 'agendaDays', 'agendaNext', 'agendaEmpty'],
+  data: () => ({ slices: agendaSlicesShown(props) }),
 })
 
 const vivariumOf = (id: string) => props.vivariums.find((vivarium) => vivarium.id === id)!
-const categoriesOf = (vivarium: Data.Vivarium.Variants['forAgenda']) =>
-  props.logCategories.filter(({ code }) => vivarium.categoryCodes.includes(code))
-/**
- * The fields of a reading of a vivarium, in the order of its tracked
- * measures: the types are those of all the vivariums, in another order.
- */
-const readingFieldsOf = (vivarium: Data.Vivarium.Variants['forAgenda']) =>
-  vivarium.readingCodes.flatMap((code) => props.measureTypes.filter((type) => type.code === code))
-
-/**
- * The suggestions of products, when read for this vivarium: otherwise
- * the form reads them.
- */
-function productSuggestionsFor(vivariumId: string) {
-  return props.suggestionsVivariumId === vivariumId ? props.productSuggestions : undefined
-}
 
 const empty = computed(() => props.agendaEmpty)
 
@@ -134,9 +79,6 @@ function completeItem(item: Data.AgendaItem) {
     ? { kind: 'recurring', template: item.task, vivarium }
     : { kind: 'planned', template: item.entry!, vivarium }
 }
-const completingVivarium = computed(() =>
-  completing.value ? vivariumOf(completing.value.vivarium.id) : null
-)
 
 const readingVivariumId = ref<string | null>(null)
 const readingVivarium = computed(() =>
@@ -204,40 +146,17 @@ const readingOpen = computed({
       <PlanDialog
         v-model:open="planning"
         :vivariums="props.vivariums"
-        :categories="props.logCategories"
-        :dose-units="props.doseUnits"
-        :recurrence-options="props.recurrenceOptions"
         :today="props.today"
         :editing="editing"
         choose-vivarium
-        :product-suggestions="props.productSuggestions"
-        :task-suggestions="props.taskSuggestions"
-        :suggestions-vivarium-id="props.suggestionsVivariumId"
         :return-to="returnTo"
       />
-      <CompleteDialog
-        :completing="completing"
-        :categories="completingVivarium ? categoriesOf(completingVivarium) : []"
-        :dose-units="props.doseUnits"
-        :product-suggestions="
-          completing ? productSuggestionsFor(completing.vivarium.id) : undefined
-        "
-        :task-suggestions="props.taskSuggestions"
-        :suggestions-query="completing ? { vivarium: completing.vivarium.id } : undefined"
-        :return-to="returnTo"
-        @close="completing = null"
-      />
+      <CompleteDialog :completing="completing" :return-to="returnTo" @close="completing = null" />
       <AddDialog
         v-if="readingVivarium"
         v-model:open="readingOpen"
         :vivarium="readingVivarium"
-        :reading-fields="readingFieldsOf(readingVivarium)"
-        :categories="categoriesOf(readingVivarium)"
-        :dose-units="props.doseUnits"
         :qs="returnTo"
-        :product-suggestions="productSuggestionsFor(readingVivarium.id)"
-        :task-suggestions="props.taskSuggestions"
-        :suggestions-query="{ vivarium: readingVivarium.id }"
         without-trigger
       />
     </template>

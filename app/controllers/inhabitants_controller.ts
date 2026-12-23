@@ -1,19 +1,16 @@
 import { DateTime } from 'luxon'
 import { inject } from '@adonisjs/core'
-import type User from '#models/user'
 import Vivarium from '#models/vivarium'
 import { pageQs } from '#helpers/page_qs'
 import type Inhabitant from '#models/inhabitant'
 import { errors as lucidErrors } from '@adonisjs/lucid'
 import type { HttpContext } from '@adonisjs/core/http'
 import VivariumPolicy from '#policies/vivarium_policy'
-import { logFormProps } from '#helpers/log_form_props'
+import { WindowProps } from '#helpers/window_props'
 import type PlannedEntry from '#models/planned_entry'
 import type RecurringTask from '#models/recurring_task'
-import { recurrenceOptions } from '#helpers/agenda_props'
 import { AgendaService, type Viewer, type VivariumRoutine } from '#services/agenda_service'
 import AgendaItemTransformer from '#transformers/agenda_item_transformer'
-import { LogEntryService } from '#services/log_entry_service'
 import { InhabitantService } from '#services/inhabitant_service'
 import LogEntryTransformer from '#transformers/log_entry_transformer'
 import VivariumTransformer from '#transformers/vivarium_transformer'
@@ -37,8 +34,8 @@ import {
 export default class InhabitantsController {
   constructor(
     protected inhabitantService: InhabitantService,
-    protected logEntryService: LogEntryService,
-    protected agendaService: AgendaService
+    protected agendaService: AgendaService,
+    protected windowProps: WindowProps
   ) {}
 
   /**
@@ -67,8 +64,7 @@ export default class InhabitantsController {
         )
       ),
       ...this.plannedProps(
-        { inertia, i18n },
-        user,
+        { auth, inertia, i18n },
         vivarium,
         ({ category }) => category === 'inhabitants'
       ),
@@ -139,8 +135,7 @@ export default class InhabitantsController {
       pagination: { currentPage: page, lastPage },
       canDelete,
       ...this.plannedProps(
-        { inertia, i18n },
-        user,
+        { auth, inertia, i18n },
         vivarium,
         ({ inhabitantId }) => inhabitantId === inhabitant.id
       ),
@@ -188,16 +183,15 @@ export default class InhabitantsController {
    * The "Planned" section of a page of the population and what its
    * windows need (docs/features/17-population.md, "Prévu d'un
    * habitant"): the recurring tasks in progress and the planned entries
-   * that "keep" retains, read once with the routine of the vivarium for
-   * the "Completes" field, whatever their number; the form of a log
-   * entry, for "Done", and the "Plan" window, for "Edit".
+   * that "keep" retains, whatever their number.
    */
   private plannedProps(
-    { inertia, i18n }: Pick<HttpContext, 'inertia' | 'i18n'>,
-    user: User,
+    ctx: Pick<HttpContext, 'auth' | 'inertia' | 'i18n'>,
     vivarium: Vivarium,
     keep: (template: RecurringTask | PlannedEntry) => boolean
   ) {
+    const { i18n } = ctx
+    const user = ctx.auth.getUserOrFail()
     const viewer: Viewer = { timezone: user.timezone, now: DateTime.now(), i18n }
     let loaded: Promise<VivariumRoutine> | undefined
     const routine = () =>
@@ -214,18 +208,7 @@ export default class InhabitantsController {
           vivarium.isArchived
         ),
       today: this.agendaService.today(viewer),
-      recurrenceOptions: recurrenceOptions(),
-      ...logFormProps(
-        { inertia, i18n },
-        {
-          log: this.logEntryService,
-          agenda: this.agendaService,
-          inhabitants: this.inhabitantService,
-        },
-        user,
-        vivarium,
-        routine
-      ),
+      ...this.windowProps.props(ctx, vivarium, routine),
     }
   }
 

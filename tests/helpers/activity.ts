@@ -38,8 +38,7 @@ export interface ActivityProps {
   activity: string
   editedReading: InferVariants<ReadingTransformer>['forEdit'] | null
   editedFields: { code: string }[]
-  readingFields: { code: string }[]
-  logCategories: { code: string }[]
+  categories: { code: string }[] | null
 }
 
 export function activityUrl(vivarium: Vivarium) {

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue'
-import { router, usePage } from '@inertiajs/vue3'
 import { Form } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Input } from '~/components/ui/input'
@@ -13,7 +12,8 @@ import { useI18n } from '~/composables/use_i18n'
 import { useLog } from '~/composables/use_log'
 import SuggestionInput from '~/components/suggestion_input.vue'
 import InhabitantFields from '~/components/inhabitants/inhabitant_fields.vue'
-import type { InhabitantOption } from '~/composables/use_population'
+import { provideWindowData } from '~/composables/use_window_data'
+import WindowLoading from '~/components/window_loading.vue'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { type RoutineReturn, returnQs, useRoutine } from '~/composables/use_routine'
@@ -35,12 +35,11 @@ export type PlanEditing =
   | { kind: 'planned'; template: Data.PlannedEntry }
 
 /**
- * A vivarium the window can plan on, with the categories of its log.
+ * A vivarium the window can plan on.
  */
 export interface PlanVivarium {
   id: string
   name: string
-  categoryCodes: string[]
 }
 
 /**
@@ -62,14 +61,6 @@ export interface PlanVivarium {
  */
 const props = defineProps<{
   vivariums: PlanVivarium[]
-  categories: Data.LogCategory[]
-  doseUnits: string[]
-  recurrenceOptions: {
-    frequencies: string[]
-    maxIntervals: Record<string, number>
-    monthWeeks: number[]
-    weekdays: number[]
-  }
   /**
    * Today for the user ("YYYY-MM-DD"), from the server.
    */
@@ -79,18 +70,10 @@ const props = defineProps<{
    * With several vivariums (global agenda), the "Tank" field.
    */
   chooseVivarium?: boolean
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
-  /**
-   * The vivarium the product suggestions were read for, on the global
-   * agenda.
-   */
-  suggestionsVivariumId?: string | null
   returnTo: RoutineReturn
 }>()
 const open = defineModel<boolean>('open', { default: false })
 
-const page = usePage<{ inhabitantOptions?: InhabitantOption[] }>()
 const { t } = useI18n()
 const { categoryLabel, inputQuantity, unitLabel } = useLog()
 const { weekdayName, recurrenceSummary } = useRoutine()
@@ -129,6 +112,9 @@ const defaults = () => ({
   endsOn: '',
 })
 const form = reactive(defaults())
+const { data, ready, failed, load, request } = provideWindowData(() =>
+  open.value && form.vivariumId ? form.vivariumId : null
+)
 
 /**
  * The recurrence of the edited task when the window opened: changing it
@@ -213,9 +199,7 @@ watch(recurrenceKey, (key) => {
 })
 
 const vivarium = computed(() => props.vivariums.find(({ id }) => id === form.vivariumId))
-const categories = computed(() =>
-  props.categories.filter(({ code }) => vivarium.value?.categoryCodes.includes(code))
-)
+const categories = computed(() => data.logCategories ?? [])
 const category = computed(() => categories.value.find(({ code }) => code === form.category))
 const has = (field: string) => category.value !== undefined && field in category.value.fields
 
@@ -225,11 +209,11 @@ const has = (field: string) => category.value !== undefined && field in category
  * (docs/features/17-population.md).
  */
 watch(
-  () => form.vivariumId,
+  () => [form.vivariumId, ready.value],
   () => {
+    if (!ready.value) return
     if (form.category && !category.value) form.category = ''
-    const inhabitant = page.props.inhabitantOptions?.find(({ id }) => id === form.inhabitantId)
-    if (inhabitant && inhabitant.vivariumId !== form.vivariumId) form.inhabitantId = ''
+    if (!data.inhabitantOptions!.some(({ id }) => id === form.inhabitantId)) form.inhabitantId = ''
   }
 )
 
@@ -245,7 +229,7 @@ const ofPlannedInhabitant = computed(
     props.editing.template.inhabitantId !== null &&
     (props.editing.template.movement === 'arrival' ||
       props.editing.template.movement === 'birth') &&
-    (page.props.inhabitantOptions?.find(({ id }) => id === props.editing!.template.inhabitantId)
+    (data.inhabitantOptions?.find(({ id }) => id === props.editing!.template.inhabitantId)
       ?.planned ??
       false)
 )
@@ -301,35 +285,17 @@ const params = computed(() => {
 
 /**
  * The suggestions of the log are loaded once a category that has a
- * product or a task is chosen, for the vivarium chosen on the global
- * agenda. Without network, the fields stay free ones.
+ * product or a task is chosen. Without network, the fields stay free
+ * ones.
  */
-const productSuggestions = computed(() =>
-  props.chooseVivarium && props.suggestionsVivariumId !== form.vivariumId
-    ? undefined
-    : props.productSuggestions
-)
-const productNames = computed(() => (productSuggestions.value ?? []).map(({ name }) => name))
+const productNames = computed(() => (data.productSuggestions ?? []).map(({ name }) => name))
 watch(
   () => [category.value?.code, form.vivariumId, open.value],
   () => {
     if (!open.value || !category.value) return
-    const missing = [
-      ...(has('productName') && productSuggestions.value === undefined
-        ? ['productSuggestions', 'suggestionsVivariumId']
-        : []),
-      ...(has('task') && props.taskSuggestions === undefined ? ['taskSuggestions'] : []),
-    ]
-    if (missing.length > 0) {
-      router.reload({
-        only: missing,
-        data: props.chooseVivarium ? { vivarium: form.vivariumId } : undefined,
-        preserveUrl: props.chooseVivarium,
-        onNetworkError: () => false,
-      })
-    }
-  },
-  { immediate: true }
+    if (has('productName')) request(['productSuggestions'])
+    if (has('task')) request(['taskSuggestions'])
+  }
 )
 </script>
 
@@ -362,7 +328,8 @@ watch(
           </NativeSelect>
         </Field>
 
-        <template v-if="vivarium">
+        <WindowLoading v-if="vivarium && !ready" :failed="failed" @retry="load" />
+        <template v-else-if="vivarium">
           <Field
             v-if="props.editing?.kind !== 'recurring' && !ofPlannedInhabitant"
             :data-invalid="!!formErrors.category"
@@ -470,7 +437,7 @@ watch(
                   :aria-invalid="!!formErrors.doseUnit"
                 >
                   <NativeSelectOption value="">{{ t('log.form.no_unit') }}</NativeSelectOption>
-                  <NativeSelectOption v-for="unit in props.doseUnits" :key="unit" :value="unit">
+                  <NativeSelectOption v-for="unit in data.doseUnits" :key="unit" :value="unit">
                     {{ unitLabel(unit, 2) }}
                   </NativeSelectOption>
                 </NativeSelect>
@@ -487,7 +454,7 @@ watch(
                 id="plan-task"
                 v-model="form.task"
                 name="task"
-                :suggestions="props.taskSuggestions ?? []"
+                :suggestions="data.taskSuggestions ?? []"
                 maxlength="100"
                 :aria-invalid="!!formErrors.task"
               />
@@ -573,7 +540,7 @@ watch(
                   name="interval"
                   type="number"
                   min="1"
-                  :max="props.recurrenceOptions.maxIntervals[form.frequency]"
+                  :max="data.recurrenceOptions!.maxIntervals[form.frequency]"
                   class="w-20"
                   required
                   :aria-invalid="!!formErrors.interval"
@@ -586,7 +553,7 @@ watch(
                   :aria-invalid="!!formErrors.frequency"
                 >
                   <NativeSelectOption
-                    v-for="frequency in props.recurrenceOptions.frequencies"
+                    v-for="frequency in data.recurrenceOptions!.frequencies"
                     :key="frequency"
                     :value="frequency"
                   >
@@ -602,7 +569,7 @@ watch(
                 <FieldLabel>{{ t('routine.form.weekdays') }}</FieldLabel>
                 <div class="flex flex-wrap gap-x-4 gap-y-2">
                   <label
-                    v-for="weekday in props.recurrenceOptions.weekdays"
+                    v-for="weekday in data.recurrenceOptions!.weekdays"
                     :key="weekday"
                     class="flex items-center gap-1.5 text-sm"
                   >
@@ -649,7 +616,7 @@ watch(
                       :disabled="form.monthMode !== 'rank'"
                     >
                       <NativeSelectOption
-                        v-for="rank in props.recurrenceOptions.monthWeeks"
+                        v-for="rank in data.recurrenceOptions!.monthWeeks"
                         :key="rank"
                         :value="rank"
                         >{{ t(`routine.ranks.${rank}`) }}</NativeSelectOption
@@ -661,7 +628,7 @@ watch(
                       :disabled="form.monthMode !== 'rank'"
                     >
                       <NativeSelectOption
-                        v-for="weekday in props.recurrenceOptions.weekdays"
+                        v-for="weekday in data.recurrenceOptions!.weekdays"
                         :key="weekday"
                         :value="weekday"
                         >{{ weekdayName(weekday) }}</NativeSelectOption
@@ -730,7 +697,7 @@ watch(
         <Button type="button" variant="secondary" @click="open = false">
           {{ t('routine.form.cancel') }}
         </Button>
-        <Button type="submit" :disabled="processing || !vivarium">{{
+        <Button type="submit" :disabled="processing || !vivarium || !ready">{{
           t('routine.form.submit')
         }}</Button>
       </DialogFooter>

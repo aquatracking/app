@@ -3,7 +3,6 @@ import type User from '#models/user'
 import type Vivarium from '#models/vivarium'
 import type { MeasureOverview } from '#services/tracked_measure_service'
 import type { RoutineOverview } from '#services/agenda_service'
-import { logCategoriesFor } from '#catalog/log_categories'
 import { BaseTransformer } from '@adonisjs/core/transformers'
 import { urlFor } from '@adonisjs/core/services/url_builder'
 
@@ -87,9 +86,13 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
    * most overdue first (docs/features/15-routine.md).
    */
   forTodo() {
+    const { id, kind, name, imageUrl } = this.toObject()
     const { staleTypes, dueTypes } = this.overview!
     return {
-      ...this.forNavigation(),
+      id,
+      kind,
+      name,
+      imageUrl,
       staleTypes,
       dueTypes,
       dueTasks: (this.routine?.dueTasks ?? []).map(({ title, mark }) => ({ title, mark })),
@@ -111,25 +114,13 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
   }
 
   /**
-   * A vivarium of the global agenda (docs/features/15-routine.md): what
-   * its windows need, the codes of the categories of its log and those of
-   * the fields of its reading ("$extras.readingCodes").
-   */
-  forAgenda() {
-    return {
-      ...this.forViewer(),
-      categoryCodes: logCategoriesFor(this.resource.kind).map(({ code }) => code),
-      readingCodes: (this.resource.$extras.readingCodes ?? []) as string[],
-    }
-  }
-
-  /**
-   * A vivarium in the selector of the sidebar, shown on every page of a
-   * signed-in user (docs/ui.md).
+   * A vivarium in the selector of the navigation, shown on every page of
+   * a signed-in user (docs/ui.md): what its line shows, and whether the
+   * viewer owns it, as a vivarium shared with them is marked.
    */
   forNavigation() {
-    const { id, kind, name, imageUrl } = this.toObject()
-    return { id, kind, name, imageUrl }
+    const { id, kind, name, imageUrl, waterType, climate, volumeLiters, isOwner } = this.forViewer()
+    return { id, kind, name, imageUrl, waterType, climate, volumeLiters, isOwner }
   }
 
   /**

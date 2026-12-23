@@ -6,6 +6,7 @@ import type User from '#models/user'
 import Vivarium from '#models/vivarium'
 import UserTransformer from '#transformers/user_transformer'
 import VivariumTransformer from '#transformers/vivarium_transformer'
+import { AgendaService } from '#services/agenda_service'
 import BaseInertiaMiddleware from '@adonisjs/inertia/inertia_middleware'
 
 /**
@@ -48,6 +49,7 @@ export default class InertiaMiddleware extends BaseInertiaMiddleware {
      * is raised before them: never assume the HttpContext is fully hydrated.
      */
     const { auth, i18n } = ctx as Partial<HttpContext>
+    const vivariums = auth?.user ? await this.vivariumsInService(auth.user) : []
 
     /**
      * Data shared with all Inertia pages. Make sure you are using
@@ -72,20 +74,51 @@ export default class InertiaMiddleware extends BaseInertiaMiddleware {
        * whether it is expanded, collapsed only when the browser said so.
        */
       navigationVivariums: ctx.inertia.always(
-        auth?.user ? await this.navigationVivariums(auth.user) : undefined
+        auth?.user
+          ? VivariumTransformer.transform(vivariums, auth.user).useVariant('forNavigation')
+          : undefined
       ),
+      /**
+       * The number next to "To do" on the pages of a vivarium, next to
+       * "Agenda" on the others (docs/features/19-interface-redesign.md,
+       * "Nombre dû"). Lazy: computed at each visit, and by a partial
+       * reload only when it asks for it, as a live update does.
+       */
+      dueCount: () => this.dueCount(ctx, vivariums),
       sidebarOpen: ctx.inertia.always(
         ctx.request.plainCookie(SIDEBAR_COOKIE, { encoded: false }) !== 'false'
       ),
     }
   }
 
-  private async navigationVivariums(user: User) {
-    const vivariums = await Vivarium.query()
+  private vivariumsInService(user: User) {
+    return Vivarium.query()
       .withScopes((scopes) => scopes.accessibleBy(user))
       .withScopes((scopes) => scopes.active())
       .orderBy('name', 'asc')
-    return VivariumTransformer.transform(vivariums, user).useVariant('forNavigation')
+  }
+
+  /**
+   * What is due on the vivarium of the page, or on all those in service
+   * the user sees. Null on an archived vivarium, or one they do not see,
+   * and without a signed-in user.
+   */
+  private async dueCount(ctx: HttpContext, inService: Vivarium[]) {
+    const { auth, i18n, route, params } = ctx as Partial<HttpContext>
+    if (!auth?.user || !i18n) {
+      return null
+    }
+    const onVivarium = route?.pattern.startsWith('/vivariums/:id') ?? false
+    const vivariums = onVivarium ? inService.filter(({ id }) => id === params?.id) : inService
+    if (onVivarium && vivariums.length === 0) {
+      return null
+    }
+    const agendaService = await ctx.containerResolver.make(AgendaService)
+    return agendaService.dueCount(vivariums, {
+      timezone: auth.user.timezone,
+      now: DateTime.now(),
+      i18n,
+    })
   }
 
   flash(ctx: HttpContext) {

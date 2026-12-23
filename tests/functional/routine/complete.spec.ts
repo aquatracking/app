@@ -11,7 +11,14 @@ import { vivariumTracking } from '#tests/helpers/measures'
 import { fieldErrors, renderedPage } from '#tests/helpers/responses'
 import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { waitForLockWaiters } from '#tests/helpers/locks'
-import { logEntries, postEntry, putEntry, storeEntry, vivariumWithLog } from '#tests/helpers/log'
+import {
+  logEntries,
+  postEntry,
+  putEntry,
+  reloadedProp,
+  storeEntry,
+  vivariumWithLog,
+} from '#tests/helpers/log'
 import { activityPage, activityUrl, renderedEntries } from '#tests/helpers/activity'
 import {
   sendForm,
@@ -265,29 +272,41 @@ test.group('Routine: completing', (group) => {
     )
     await storeTask(other, { category: 'pruning' }, { frequency: 'day', startsOn: '2026-12-01' })
     await storePlanned(other, { category: 'pruning' })
+    const pages = [
+      [activityUrl(vivarium), 'activity/index'],
+      [`/vivariums/${vivarium.id}`, 'vivariums/show'],
+      [`/vivariums/${vivarium.id}/charts/ph`, 'charts/show'],
+      [`/vivariums/${vivarium.id}/todo`, 'todo/index'],
+    ]
+    const options = (url: string, component: string, prop: string) =>
+      reloadedProp<Record<string, unknown>[]>(client, user, url, component, prop)
 
-    for (const url of [
-      activityUrl(vivarium),
-      `/vivariums/${vivarium.id}`,
-      `/vivariums/${vivarium.id}/charts/ph`,
-      `/vivariums/${vivarium.id}/todo`,
-    ]) {
+    for (const [url, component] of pages) {
       const rendered = await client.get(url).loginAs(user)
       rendered.assertStatus(200)
       assert.isNotEmpty(renderedPage(rendered))
 
-      const response = await client.get(url).withInertia().loginAs(user)
+      const tasks = await options(url, component, 'recurringTaskOptions')
+      const plannedEntries = await options(url, component, 'plannedEntryOptions')
       assert.deepEqual(
-        (response.inertiaProps.recurringTaskOptions as Record<string, unknown>[]).map(
-          ({ id, category, title, task: name, ended }) => ({ id, category, title, name, ended })
-        ),
+        tasks.map(({ id, category, title, task: name, ended }) => ({
+          id,
+          category,
+          title,
+          name,
+          ended,
+        })),
         [{ id: task.id, category: 'maintenance', title: 'Filter', name: 'Filter', ended: false }],
         url
       )
       assert.deepEqual(
-        (response.inertiaProps.plannedEntryOptions as Record<string, unknown>[]).map(
-          ({ id, title, productName, dueOn, mark }) => ({ id, title, productName, dueOn, mark })
-        ),
+        plannedEntries.map(({ id, title, productName, dueOn, mark }) => ({
+          id,
+          title,
+          productName,
+          dueOn,
+          mark,
+        })),
         [
           {
             id: planned.id,
@@ -302,15 +321,9 @@ test.group('Routine: completing', (group) => {
     }
 
     await vivarium.merge({ archivedAt: DateTime.now() }).save()
-    for (const url of [
-      activityUrl(vivarium),
-      `/vivariums/${vivarium.id}`,
-      `/vivariums/${vivarium.id}/charts/ph`,
-      `/vivariums/${vivarium.id}/todo`,
-    ]) {
-      const response = await client.get(url).withInertia().loginAs(user)
-      assert.deepEqual(response.inertiaProps.recurringTaskOptions, [], url)
-      assert.deepEqual(response.inertiaProps.plannedEntryOptions, [], url)
+    for (const [url, component] of pages) {
+      assert.deepEqual(await options(url, component, 'recurringTaskOptions'), [], url)
+      assert.deepEqual(await options(url, component, 'plannedEntryOptions'), [], url)
     }
   })
 
@@ -329,7 +342,7 @@ test.group('Routine: completing', (group) => {
     const foreign = await storePlanned(other, { category: 'pruning' })
     const product = await storePlanned(vivarium, { category: 'product' })
     const pruning = { category: 'pruning', occurredAt: OCCURRED_AT }
-    const fromLog = { activity: 'tab=log' }
+    const fromLog = { from: 'activity', activity: 'tab=log' }
 
     for (const [form, field, message] of [
       [{ plannedEntryId: foreign.id }, 'plannedEntryId', 'This planned entry no longer exists.'],
@@ -421,18 +434,23 @@ test.group('Routine: completing', (group) => {
       { frequency: 'day', startsOn: '2026-12-01' }
     )
 
-    const response = await todoPage(client, user, vivarium, '?tab=routine')
+    const url = `/vivariums/${vivarium.id}/todo?tab=routine`
+    const options = await reloadedProp<{ id: string; ended: boolean }[]>(
+      client,
+      user,
+      url,
+      'todo/index',
+      'recurringTaskOptions'
+    )
 
     assert.deepEqual(
-      (response.inertiaProps.recurringTaskOptions as { id: string; ended: boolean }[]).map(
-        ({ id, ended: isEnded }) => [id, isEnded]
-      ),
+      options.map(({ id, ended: isEnded }) => [id, isEnded]),
       [
         [running.id, false],
         [ended.id, true],
       ]
     )
-    const rendered = await client.get(`/vivariums/${vivarium.id}/todo?tab=routine`).loginAs(user)
+    const rendered = await client.get(url).loginAs(user)
     assert.include(renderedPage(rendered), 'Ended on Saturday, December 5')
   })
 

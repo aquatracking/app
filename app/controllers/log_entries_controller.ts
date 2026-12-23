@@ -1,12 +1,6 @@
 import { inject } from '@adonisjs/core'
 import Vivarium from '#models/vivarium'
-import { pageQs } from '#helpers/page_qs'
-import { redirectToActivity, redirectToCreated } from '#helpers/activity_context'
-import {
-  redirectToInhabitant,
-  redirectToPopulation,
-  redirectToRoutine,
-} from '#helpers/routine_return'
+import { redirectFromWindow } from '#helpers/window_return'
 import { errors as lucidErrors } from '@adonisjs/lucid'
 import type { HttpContext } from '@adonisjs/core/http'
 import VivariumPolicy from '#policies/vivarium_policy'
@@ -24,13 +18,8 @@ export default class LogEntriesController {
   constructor(protected logEntryService: LogEntryService) {}
 
   /**
-   * Saves a new entry, then goes back to the dashboard, or to the start
-   * of the activity when it was created from there ("activity",
-   * docs/features/20-activity.md), or to the "To do" page or the global
-   * agenda ("from=todo", "from=agenda",
-   * docs/features/15-routine.md), or to the population or the page of
-   * an inhabitant ("from=population", "from=inhabitant",
-   * docs/features/17-population.md).
+   * Saves a new entry, then goes back to the page the window was opened
+   * on ("from"), the dashboard by default.
    */
   async store({ params, auth, bouncer, request, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
@@ -52,20 +41,16 @@ export default class LogEntriesController {
             count: remainingPlanned,
           })
     )
-    if (
-      redirectToCreated({ request, response }, vivarium, { category: data.category }) ||
-      redirectToRoutine({ request, response }, vivarium) ||
-      redirectToPopulation({ request, response }, vivarium)
-    ) {
-      return
-    }
-    return response.redirect().withQs(false).toRoute('vivariums.show', { id: vivarium.id })
+    return redirectFromWindow({ request, response }, vivarium, {
+      otherwise: 'dashboard',
+      created: { category: data.category },
+    })
   }
 
   /**
-   * Saves the edited entry, then goes back to the activity, with the
-   * same tab, filters and date, or to the same page of the inhabitant it was edited
-   * from ("from=inhabitant").
+   * Saves the edited entry, then goes back to the page it was edited
+   * from ("from"), by default the activity, with the same tab, filters
+   * and date.
    */
   async update({ params, auth, bouncer, request, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
@@ -85,16 +70,13 @@ export default class LogEntriesController {
     })
 
     session.notify('success', i18n.t('log.entry.updated'))
-    if (redirectToInhabitant({ request, response }, vivarium, pageQs(request.qs()))) {
-      return
-    }
-    return redirectToActivity({ request, response }, vivarium)
+    return redirectFromWindow({ request, response }, vivarium, { otherwise: 'activity' })
   }
 
   /**
-   * Deletes the entry, then goes back to the activity, with the same
-   * tab, filters and date, or to the page of the inhabitant it was deleted from
-   * ("from=inhabitant"): the last page when that one no longer exists.
+   * Deletes the entry, then goes back as after an edition: to the last
+   * page of the entries of an inhabitant when the one it was deleted from
+   * no longer exists.
    */
   async destroy({ params, bouncer, request, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
@@ -104,10 +86,7 @@ export default class LogEntriesController {
     await this.logEntryService.destroy(vivarium, entry)
 
     session.notify('success', i18n.t('log.entry.deleted'))
-    if (redirectToInhabitant({ request, response }, vivarium, pageQs(request.qs()))) {
-      return
-    }
-    return redirectToActivity({ request, response }, vivarium)
+    return redirectFromWindow({ request, response }, vivarium, { otherwise: 'activity' })
   }
 
   /**

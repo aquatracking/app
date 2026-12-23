@@ -144,7 +144,7 @@ C'est la première étape de la [refonte de l'interface](19-interface-redesign.m
 ### Relevés et entrées
 - **ACT-13** Chaque valeur a son état selon la plage actuelle, y compris une valeur qui n'est pas celle du filtre, et aucun pour un type sans borne ou qui n'est plus suivi.
 - **ACT-14** Après modification ou suppression d'un relevé ou d'une entrée, retour avec le même onglet, le même filtre et la même date, même si ce jour n'a plus d'élément ; supprimer le seul élément du jour le plus ancien, page ouverte sur lui, montre les 20 jours les plus anciens.
-- **ACT-15** Un relevé créé depuis `?type=ph` revient au début avec ce filtre s'il contient un pH, sur « Tout » sans filtre sinon ; une entrée créée depuis l'onglet Relevés revient sur « Tout ». Un entretien créé depuis `?category=water_change` est enregistré comme entretien et revient sur « Tout ». Une entrée créée depuis le tableau de bord ou un graphe revient au tableau de bord.
+- **ACT-15** Un relevé créé depuis `?type=ph` revient au début avec ce filtre s'il contient un pH, sur « Tout » sans filtre sinon ; une entrée créée depuis l'onglet Relevés revient sur « Tout ». Un entretien créé depuis `?category=water_change` est enregistré comme entretien et revient sur « Tout ». Une entrée créée depuis le tableau de bord ou un graphe revient sur cette page.
 - **ACT-16** Sur un vivarium archivé, la page n'a ni « Ajouter », ni action d'écriture, et toute écriture reste refusée avec la notification « bac archivé », y compris envoyée pendant l'archivage.
 
 ### Capteurs

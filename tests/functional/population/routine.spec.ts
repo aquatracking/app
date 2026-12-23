@@ -6,8 +6,8 @@ import RecurringTask from '#models/recurring_task'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { preselectCompletion } from '#helpers/completion'
 import { fieldErrors } from '#tests/helpers/responses'
-import { postEntry, vivariumWithLog } from '#tests/helpers/log'
-import { plannedUrl, sendForm, tasksUrl, todoProps } from '#tests/helpers/routine'
+import { postEntry, reloadedProp, vivariumWithLog } from '#tests/helpers/log'
+import { plannedUrl, sendForm, tasksUrl, todoProps, todoUrl } from '#tests/helpers/routine'
 import {
   movementForm,
   movementsOf,
@@ -175,15 +175,16 @@ test.group('Population: routine', (group) => {
       })
     }
     const free = await RecurringTask.query().whereNull('inhabitant_id').firstOrFail()
-    const props = await todoProps(client, user, vivarium)
-    const options = props.recurringTaskOptions as {
-      id: string
-      task: string | null
-      productName: string | null
-      inhabitantId: string | null
-      movement: string | null
-      ended: boolean
-    }[]
+    const options = await reloadedProp<
+      {
+        id: string
+        task: string | null
+        productName: string | null
+        inhabitantId: string | null
+        movement: string | null
+        ended: boolean
+      }[]
+    >(client, user, todoUrl(vivarium), 'todo/index', 'recurringTaskOptions')
 
     const preselect = (inhabitantId: string, movement: string) =>
       preselectCompletion({

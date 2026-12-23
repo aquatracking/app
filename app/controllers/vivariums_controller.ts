@@ -4,18 +4,14 @@ import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
 import VivariumPolicy from '#policies/vivarium_policy'
 import { VivariumService } from '#services/vivarium_service'
-import { ReadingService } from '#services/reading_service'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
-import { LogEntryService } from '#services/log_entry_service'
-import { InhabitantService } from '#services/inhabitant_service'
 import { AgendaService } from '#services/agenda_service'
-import { logFormProps } from '#helpers/log_form_props'
+import { WindowProps } from '#helpers/window_props'
 import TileTransformer from '#transformers/tile_transformer'
 import { MeasureSeriesService } from '#services/measure_series_service'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import VivariumKindTransformer from '#transformers/vivarium_kind_transformer'
 import type User from '#models/user'
-import MeasureTypeDefinitionTransformer from '#transformers/measure_type_definition_transformer'
 import { createVivariumValidator, updateVivariumValidator } from '#validators/vivarium'
 
 /**
@@ -27,12 +23,10 @@ import { createVivariumValidator, updateVivariumValidator } from '#validators/vi
 @inject()
 export default class VivariumsController {
   constructor(
-    protected readingService: ReadingService,
     protected vivariumService: VivariumService,
     protected trackedMeasureService: TrackedMeasureService,
-    protected logEntryService: LogEntryService,
     protected agendaService: AgendaService,
-    protected inhabitantService: InhabitantService
+    protected windowProps: WindowProps
   ) {}
 
   /**
@@ -104,12 +98,8 @@ export default class VivariumsController {
 
   /**
    * Dashboard of the vivarium: its header, one tile per tracked measure
-   * and the "Add" window: the reading form, whose fields are the tracked
-   * measures (none when archived), and the form of a log entry
-   * (docs/features/13-log.md). The tiles and the window are evaluated on
-   * demand: a partial reload of the suggestions of the log does not
-   * compute the tiles again, nor a live update of the tiles the window
-   * (docs/features/16-live-updates.md).
+   * and the "Add" window. The tiles are evaluated on demand: a partial
+   * reload of the data of the window does not compute them again.
    */
   @inject()
   async show(
@@ -130,24 +120,11 @@ export default class VivariumsController {
         TileTransformer.transform(
           await measureSeriesService.tiles(vivarium, { timezone: user.timezone, now })
         ),
-      readingFields: async () =>
-        MeasureTypeDefinitionTransformer.transform(
-          vivarium.isArchived ? [] : await this.readingService.fieldTypes(vivarium)
-        ),
-      ...logFormProps(
-        { inertia, i18n },
-        {
-          log: this.logEntryService,
-          agenda: this.agendaService,
-          inhabitants: this.inhabitantService,
-        },
-        user,
-        vivarium
-      ),
+      ...this.windowProps.props({ auth, inertia, i18n }, vivarium),
     })
   }
 
-  async edit({ params, auth, bouncer, inertia }: HttpContext) {
+  async edit({ params, auth, bouncer, inertia, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('update', vivarium)
     const user = auth.getUserOrFail()
@@ -158,6 +135,7 @@ export default class VivariumsController {
       kinds: VivariumKindTransformer.transform([...VIVARIUM_KINDS]),
       waterTypes: [...WATER_TYPES],
       climates: [...CLIMATES],
+      ...this.windowProps.props({ auth, inertia, i18n }, vivarium),
     })
   }
 

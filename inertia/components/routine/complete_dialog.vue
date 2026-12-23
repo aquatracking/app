@@ -5,6 +5,8 @@ import { useI18n } from '~/composables/use_i18n'
 import { useMeasures } from '~/composables/use_measures'
 import { type LogEntryDraft, useLog } from '~/composables/use_log'
 import { type RoutineReturn, returnQs } from '~/composables/use_routine'
+import { provideWindowData } from '~/composables/use_window_data'
+import WindowLoading from '~/components/window_loading.vue'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
 import LogEntryForm from '~/components/log_entries/log_entry_form.vue'
 
@@ -46,11 +48,6 @@ export interface Completing {
  */
 const props = defineProps<{
   completing: Completing | null
-  categories: Data.LogCategory[]
-  doseUnits: string[]
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
-  suggestionsQuery?: Record<string, string>
   returnTo: RoutineReturn
 }>()
 const emit = defineEmits<{ close: [] }>()
@@ -58,6 +55,7 @@ const emit = defineEmits<{ close: [] }>()
 const { t } = useI18n()
 const { localNow } = useMeasures()
 const { inputQuantity } = useLog()
+const { data, ready, failed, load } = provideWindowData(() => props.completing?.vivarium.id ?? null)
 
 const occurredAt = ref<string>()
 const draft = ref<LogEntryDraft>()
@@ -90,7 +88,7 @@ watch(
 )
 
 const category = computed(() =>
-  props.categories.find(({ code }) => code === props.completing?.template.category)
+  data.logCategories?.find(({ code }) => code === props.completing?.template.category)
 )
 </script>
 
@@ -100,20 +98,17 @@ const category = computed(() =>
     :title="t('log.new')"
     @update:open="(open) => open || emit('close')"
   >
-    <div v-if="props.completing && category" class="flex flex-col gap-4">
+    <WindowLoading v-if="props.completing && !ready" :failed="failed" @retry="load" />
+    <div v-else-if="props.completing && category" class="flex flex-col gap-4">
       <LogEntryForm
         :key="props.completing.template.id"
         v-model:occurred-at="occurredAt"
         :vivarium="props.completing.vivarium"
         :category="category"
-        :dose-units="props.doseUnits"
         :draft="draft"
         :completes="{ kind: props.completing.kind, id: props.completing.template.id }"
         :inhabitant-fixed="props.completing.template.inhabitantId !== null"
         :qs="returnQs(props.returnTo)"
-        :product-suggestions="props.productSuggestions"
-        :task-suggestions="props.taskSuggestions"
-        :suggestions-query="props.suggestionsQuery"
         @success="emit('close')"
         @cancel="emit('close')"
       >

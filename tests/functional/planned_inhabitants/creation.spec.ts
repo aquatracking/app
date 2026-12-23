@@ -305,20 +305,23 @@ test.group('Planned inhabitants: creation', (group) => {
       })
     }
 
-    for (const url of [
-      `/vivariums/${vivarium.id}`,
-      activityUrl(vivarium),
-      `/vivariums/${vivarium.id}/todo`,
-      populationUrl(vivarium),
-      populationUrl(vivarium, zebra),
-      '/agenda',
+    for (const [url, component] of [
+      [`/vivariums/${vivarium.id}`, 'vivariums/show'],
+      [activityUrl(vivarium), 'activity/index'],
+      [`/vivariums/${vivarium.id}/todo`, 'todo/index'],
+      [populationUrl(vivarium), 'inhabitants/index'],
+      [populationUrl(vivarium, zebra), 'inhabitants/show'],
+      [`/agenda?vivarium=${vivarium.id}`, 'agenda/index'],
     ]) {
       const rendered = await client.get(url).loginAs(user)
       rendered.assertStatus(200)
-      const response = await client.get(url).withInertia().loginAs(user)
-      const options = response.inertiaProps.inhabitantOptions as (InhabitantProps & {
-        planned: boolean
-      })[]
+      const options = await reloadedProp<(InhabitantProps & { planned: boolean })[]>(
+        client,
+        user,
+        url,
+        component,
+        'inhabitantOptions'
+      )
       assert.deepEqual(
         options.map(
           ({ displayName, planned: isPlanned, former }) =>

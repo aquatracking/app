@@ -9,6 +9,8 @@ import { useI18n } from '~/composables/use_i18n'
 import { READING_CHOICE } from '~/composables/use_log'
 import { useMeasures } from '~/composables/use_measures'
 import ReadingForm from '~/components/measures/reading_form.vue'
+import { provideWindowData } from '~/composables/use_window_data'
+import WindowLoading from '~/components/window_loading.vue'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
 import EntryChoice from '~/components/log_entries/entry_choice.vue'
 import LogEntryForm from '~/components/log_entries/log_entry_form.vue'
@@ -19,21 +21,17 @@ import LogEntryForm from '~/components/log_entries/log_entry_form.vue'
  * of the screen on mobile, that opens a window, or a panel from the
  * bottom on mobile, to create a reading or an entry of the log.
  *
- * With "readingFields", "Add": the choice starts with "Reading", on
- * which the window opens, so that entering a reading takes no more step
- * than before, unless the page gives another choice. Without tracked measures, it invites
- * to add some instead (docs/features/06-measures.md), or to ask the
- * owner, who alone changes them. Without "readingFields" (page of an
- * inhabitant), "New entry": the categories only.
+ * "Add": the choice starts with "Reading", on which the window opens,
+ * unless the page gives another choice. Without tracked measures, it
+ * invites to add some instead (docs/features/06-measures.md), or to ask
+ * the owner, who alone changes them. With "inhabitant" (its page), "New
+ * entry": the categories only.
  */
 const props = defineProps<{
   vivarium: Pick<Data.Vivarium.Variants['forViewer'], 'id' | 'isOwner' | 'volumeLiters'>
-  categories: Data.LogCategory[]
-  doseUnits: string[]
-  readingFields?: Data.MeasureTypeDefinition[]
   /**
    * Choice the window opens on: "reading", a category, or null for none.
-   * By default the reading, or none without "readingFields".
+   * By default the reading, or none with "inhabitant".
    */
   initialChoice?: string | null
   /**
@@ -42,9 +40,6 @@ const props = defineProps<{
    * routine (docs/features/15-routine.md).
    */
   qs?: Record<string, string | number>
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
-  suggestionsQuery?: Record<string, string>
   /**
    * Opened by the page ("Reading" of a line of the "To do" page), without
    * a button of its own.
@@ -61,8 +56,11 @@ const open = defineModel<boolean>('open', { default: false })
 
 const { t } = useI18n()
 const { localNow } = useMeasures()
+const { data, ready, failed, load } = provideWindowData(() =>
+  open.value ? props.vivarium.id : null
+)
 
-const withReading = computed(() => props.readingFields !== undefined)
+const withReading = computed(() => props.inhabitant === undefined)
 const label = computed(() => (withReading.value ? t('log.add') : t('log.new')))
 
 const choice = ref<string | null>(null)
@@ -89,7 +87,7 @@ watch(
   { immediate: true }
 )
 
-const category = computed(() => props.categories.find(({ code }) => code === choice.value))
+const category = computed(() => data.logCategories?.find(({ code }) => code === choice.value))
 </script>
 
 <template>
@@ -97,20 +95,21 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
     <template v-if="!props.withoutTrigger" #trigger>
       <FloatingButton> <Plus />{{ label }} </FloatingButton>
     </template>
-    <div v-if="open" class="flex flex-col gap-4">
+    <WindowLoading v-if="open && !ready" :failed="failed" @retry="load" />
+    <div v-else-if="open" class="flex flex-col gap-4">
       <EntryChoice
         v-if="!props.inhabitant"
         v-model="choice"
-        :categories="props.categories"
+        :categories="data.logCategories!"
         :with-reading="withReading"
       />
 
-      <template v-if="choice === READING_CHOICE && props.readingFields">
+      <template v-if="withReading && choice === READING_CHOICE">
         <ReadingForm
-          v-if="props.readingFields.length > 0"
+          v-if="data.readingFields!.length > 0"
           v-model:measured-at="occurredAt"
           :vivarium="props.vivarium"
-          :fields="props.readingFields"
+          :fields="data.readingFields!"
           :qs="props.qs"
           @success="open = false"
           @cancel="open = false"
@@ -136,11 +135,7 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
         v-model:occurred-at="occurredAt"
         :vivarium="props.vivarium"
         :category="category"
-        :dose-units="props.doseUnits"
         :qs="props.qs"
-        :product-suggestions="props.productSuggestions"
-        :task-suggestions="props.taskSuggestions"
-        :suggestions-query="props.suggestionsQuery"
         :inhabitant="props.inhabitant"
         @success="open = false"
         @cancel="open = false"

@@ -53,6 +53,7 @@ const props = defineProps<{
   date: string | null
   today: string
   types: Data.MeasureType[] | null
+  categories: Data.LogCategory[] | null
   devices: { id: string; name: string }[] | null
   days: Data.ActivityDay[]
   older: Record<string, string> | null
@@ -63,14 +64,6 @@ const props = defineProps<{
   periodCount?: { deviceId: string; count: number } | null
   editedReading: Data.Reading.Variants['forEdit'] | null
   editedFields: Data.MeasureTypeDefinition[]
-  readingFields: Data.MeasureTypeDefinition[]
-  logCategories: Data.LogCategory[]
-  doseUnits: string[]
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
-  recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
-  plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
-  inhabitantOptions: Data.Inhabitant.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()
@@ -84,6 +77,7 @@ const { dayHeading } = useActivity()
  * filter under its own name, which would win over a field of the form.
  */
 const writeQs = computed(() => ({ activity: props.activity }))
+const addQs = computed(() => ({ from: 'activity', ...writeQs.value }))
 
 const filtered = computed(() => Object.values(props.filters).some((filter) => filter !== null))
 
@@ -121,7 +115,7 @@ const FILTER_ALL = {
   devices: 'activity.filter.all_types',
 } as const
 const offeredTypes = computed(() => (props.tab === 'log' ? [] : (props.types ?? [])))
-const offeredCategories = computed(() => (props.tab === 'readings' ? [] : props.logCategories))
+const offeredCategories = computed(() => props.categories ?? [])
 const filterValue = computed(() => {
   const { type, category } = props.filters
   if (type) return offeredTypes.value.some(({ code }) => code === type) ? `type:${type}` : ''
@@ -180,7 +174,7 @@ function goTo(event: Event) {
 const adding = ref(false)
 const initialChoice = computed(() => {
   const category = known(
-    props.logCategories.map(({ code }) => code),
+    offeredCategories.value.map(({ code }) => code),
     props.filters.category
   )
   return category || (props.tab === 'log' ? null : READING_CHOICE)
@@ -217,13 +211,8 @@ function closeReading() {
         <AddDialog
           v-model:open="adding"
           :vivarium="props.vivarium"
-          :reading-fields="props.readingFields"
-          :categories="props.logCategories"
-          :dose-units="props.doseUnits"
           :initial-choice="initialChoice"
-          :qs="writeQs"
-          :product-suggestions="props.productSuggestions"
-          :task-suggestions="props.taskSuggestions"
+          :qs="addQs"
         />
       </template>
       <template v-if="chartType" #menu>
@@ -415,11 +404,7 @@ function closeReading() {
       <EditLogEntryDialog
         :vivarium="props.vivarium"
         :entry="editedEntry"
-        :categories="props.logCategories"
-        :dose-units="props.doseUnits"
         :qs="writeQs"
-        :product-suggestions="props.productSuggestions"
-        :task-suggestions="props.taskSuggestions"
         @close="editedId = null"
       />
       <ResponsiveDialog

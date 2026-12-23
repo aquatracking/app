@@ -8,7 +8,7 @@ import type { Data } from '@generated/data'
 import { Button } from '~/components/ui/button'
 import FloatingButton from '~/components/floating_button.vue'
 import { useI18n } from '~/composables/use_i18n'
-import { agendaSlicesShown, logFormLiveProps, useLiveUpdates } from '~/composables/use_live_updates'
+import { agendaSlicesShown, useLiveUpdates } from '~/composables/use_live_updates'
 import PageHeader from '~/components/page_header.vue'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import AddDialog from '~/components/log_entries/add_dialog.vue'
@@ -48,28 +48,6 @@ const props = defineProps<{
   agendaNext: number | null
   agendaEmpty: boolean
   agendaLimit: string
-  readingFields: Data.MeasureTypeDefinition[]
-  recurrenceOptions: {
-    frequencies: string[]
-    maxIntervals: Record<string, number>
-    monthWeeks: number[]
-    weekdays: number[]
-  }
-  logCategories: Data.LogCategory[]
-  doseUnits: string[]
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
-  /**
-   * Options of the "Completes" field of the form of a log entry, read by
-   * it from the page (docs/features/15-routine.md).
-   */
-  recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
-  plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
-  /**
-   * Options of the "Inhabitant" field of the form of a log entry
-   * (docs/features/17-population.md).
-   */
-  inhabitantOptions: Data.Inhabitant.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()
@@ -85,12 +63,10 @@ const archived = computed(() => props.vivarium.isArchived)
 useLiveUpdates({
   vivariumId: () => props.vivarium.id,
   enabled: () => !archived.value,
-  props: (topics) => [
-    ...(props.tab === 'agenda'
+  props: () =>
+    props.tab === 'agenda'
       ? ['agendaDue', 'agendaDays', 'agendaNext', 'agendaEmpty', 'recurringTasks', 'plannedEntries']
-      : [props.tab === 'routine' ? 'recurringTasks' : 'plannedEntries']),
-    ...logFormLiveProps(topics, props),
-  ],
+      : [props.tab === 'routine' ? 'recurringTasks' : 'plannedEntries'],
   data: () => (props.tab === 'agenda' ? { slices: agendaSlicesShown(props) } : {}),
 })
 const returnTo = computed<RoutineReturn>(() => ({ from: 'todo', tab: props.tab }))
@@ -107,14 +83,6 @@ const undated = computed(() => props.plannedEntries.filter(({ dueOn }) => dueOn 
 const emptyAgenda = computed(
   () => props.recurringTasks.length === 0 && props.plannedEntries.length === 0 && props.agendaEmpty
 )
-
-const planVivariums = computed(() => [
-  {
-    id: props.vivarium.id,
-    name: props.vivarium.name,
-    categoryCodes: props.logCategories.map(({ code }) => code),
-  },
-])
 
 const planning = ref(false)
 const editing = ref<PlanEditing | null>(null)
@@ -290,34 +258,16 @@ const reading = ref(false)
     <template v-if="!archived">
       <PlanDialog
         v-model:open="planning"
-        :vivariums="planVivariums"
-        :categories="props.logCategories"
-        :dose-units="props.doseUnits"
-        :recurrence-options="props.recurrenceOptions"
+        :vivariums="[props.vivarium]"
         :today="props.today"
         :editing="editing"
-        :product-suggestions="props.productSuggestions"
-        :task-suggestions="props.taskSuggestions"
         :return-to="returnTo"
       />
-      <CompleteDialog
-        :completing="completing"
-        :categories="props.logCategories"
-        :dose-units="props.doseUnits"
-        :product-suggestions="props.productSuggestions"
-        :task-suggestions="props.taskSuggestions"
-        :return-to="returnTo"
-        @close="completing = null"
-      />
+      <CompleteDialog :completing="completing" :return-to="returnTo" @close="completing = null" />
       <AddDialog
         v-model:open="reading"
         :vivarium="props.vivarium"
-        :reading-fields="props.readingFields"
-        :categories="props.logCategories"
-        :dose-units="props.doseUnits"
         :qs="props.tab === 'agenda' ? { from: 'todo' } : { from: 'todo', tab: props.tab }"
-        :product-suggestions="props.productSuggestions"
-        :task-suggestions="props.taskSuggestions"
         without-trigger
       />
     </template>

@@ -88,9 +88,9 @@ app/
   helpers/activity_context.ts    # onglet, filtre et date d'Activité dans la query string, et le paramètre de retour `activity`
   helpers/activity_page.ts       # rendu de la page Activité, partagé avec les redirections
   helpers/page_qs.ts             # page d'une liste dans la query string
-  helpers/log_form_props.ts      # props du formulaire d'entrée, partagées par Activité, le tableau de bord et les graphes
+  helpers/window_props.ts        # données des fenêtres « Ajouter », « Prévoir » et « Fait », chargées à leur ouverture
   helpers/routine_labels.ts      # titre d'un modèle et récapitulatif d'une récurrence dans la langue de l'utilisateur
-  helpers/routine_return.ts      # page où revenir après « Prévoir » ou « Fait » (page À faire, accueil, agenda global)
+  helpers/window_return.ts       # page où revenir après l'écriture d'une fenêtre, d'après `from`
   helpers/completion.ts          # présélection du champ « Réalise », calculée par la page pendant la saisie : seul helper importé par les pages (option `allowed` de la règle ESLint)
   helpers/agenda_props.ts        # props de l'agenda (ce qui est dû, tranches de 4 semaines), partagées par la page À faire et l'agenda global
   events/                        # events métier émis par les services après commit (ReadingRecorded, LogEntryCorrected…)

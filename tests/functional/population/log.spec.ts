@@ -11,6 +11,7 @@ import { fieldErrors, renderedPage } from '#tests/helpers/responses'
 import {
   logEntries,
   postEntry,
+  reloadedProp,
   putEntry,
   storeEntry,
   terrarium,
@@ -237,7 +238,7 @@ test.group('Population: log', (group) => {
       [vivarium, inhabitant.id],
       [dry, gecko.id],
     ] as const) {
-      const { days, logCategories } = await activityProps(client, user, tank, {
+      const { days, categories } = await activityProps(client, user, tank, {
         category: 'inhabitants',
       })
       assert.deepEqual(
@@ -245,7 +246,7 @@ test.group('Population: log', (group) => {
         [expected]
       )
       assert.include(
-        logCategories.map(({ code }) => code),
+        categories!.map(({ code }) => code),
         'inhabitants'
       )
     }
@@ -266,17 +267,23 @@ test.group('Population: log', (group) => {
     const { vivarium: other } = await vivariumWithLog({}, user)
     await storeInhabitant(other, { species: 'Elsewhere' })
 
-    for (const url of [
-      `/vivariums/${vivarium.id}`,
-      `/vivariums/${vivarium.id}/charts/ph`,
-      activityUrl(vivarium),
-      `/vivariums/${vivarium.id}/todo`,
-      populationUrl(vivarium, zebra),
+    for (const [url, component] of [
+      [`/vivariums/${vivarium.id}`, 'vivariums/show'],
+      [`/vivariums/${vivarium.id}/charts/ph`, 'charts/show'],
+      [activityUrl(vivarium), 'activity/index'],
+      [`/vivariums/${vivarium.id}/todo`, 'todo/index'],
+      [populationUrl(vivarium, zebra), 'inhabitants/show'],
+      [`/agenda?vivarium=${vivarium.id}`, 'agenda/index'],
     ]) {
       const rendered = await client.get(url).loginAs(user)
       rendered.assertStatus(200)
-      const response = await client.get(url).withInertia().loginAs(user)
-      const options = response.inertiaProps.inhabitantOptions as InhabitantProps[]
+      const options = await reloadedProp<InhabitantProps[]>(
+        client,
+        user,
+        url,
+        component,
+        'inhabitantOptions'
+      )
       assert.deepEqual(
         options.map(
           ({ displayName, count, former }) => `${displayName} ${count}${former ? ' former' : ''}`
@@ -285,13 +292,6 @@ test.group('Population: log', (group) => {
         url
       )
     }
-    const agenda = await client.get('/agenda').withInertia().loginAs(user)
-    assert.sameMembers(
-      (agenda.inertiaProps.inhabitantOptions as InhabitantProps[]).map(
-        ({ displayName }) => displayName
-      ),
-      ['Anubias', 'Zebra danio', 'Guppy', 'Elsewhere']
-    )
   })
 
   test('POP-29 the global agenda makes the same number of queries with 1 and 10 vivariums, and with 1 and 10 inhabitants per vivarium', async ({
@@ -299,15 +299,24 @@ test.group('Population: log', (group) => {
     assert,
   }) => {
     const user = await UserFactory.create()
+    const vivariums: Vivarium[] = []
+    const options = (viewer: User, api: ApiClient) =>
+      reloadedProp<unknown[]>(
+        api,
+        viewer,
+        `/agenda?vivarium=${vivariums[0].id}`,
+        'agenda/index',
+        'inhabitantOptions'
+      )
     const countQueries = async (viewer: User, api: ApiClient) => {
       let queries = 0
       const count = () => queries++
       db.connection().getWriteClient().on('query', count)
       await api.get('/agenda').withInertia().loginAs(viewer)
+      await options(viewer, api)
       db.connection().getWriteClient().off('query', count)
       return queries
     }
-    const vivariums: Vivarium[] = []
     const populate = async (tank: Vivarium, from: number, to: number) => {
       for (let index = from; index < to; index++) {
         const inhabitant = await storeInhabitant(tank, { species: `Species ${index}` })
@@ -332,7 +341,6 @@ test.group('Population: log', (group) => {
       await populate(tank, 1, 10)
     }
     assert.equal(await countQueries(user, client), withOne)
-    const agenda = await client.get('/agenda').withInertia().loginAs(user)
-    assert.lengthOf(agenda.inertiaProps.inhabitantOptions as unknown[], 100)
+    assert.lengthOf(await options(user, client), 10)
   })
 })

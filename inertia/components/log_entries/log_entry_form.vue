@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, watch } from 'vue'
-import { router, usePage } from '@inertiajs/vue3'
 import { Form } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Input } from '~/components/ui/input'
@@ -11,10 +10,10 @@ import { Textarea } from '~/components/ui/textarea'
 import SuggestionInput from '~/components/suggestion_input.vue'
 import CompletesField from '~/components/log_entries/completes_field.vue'
 import InhabitantFields from '~/components/inhabitants/inhabitant_fields.vue'
-import type { InhabitantOption } from '~/composables/use_population'
 import type { Completion } from '#helpers/completion'
 import { useI18n } from '~/composables/use_i18n'
 import { type LogEntryDraft, parseVolume, useLog } from '~/composables/use_log'
+import { useWindowData } from '~/composables/use_window_data'
 import { useMeasures } from '~/composables/use_measures'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '~/components/ui/field'
@@ -30,15 +29,12 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '~/c
 const props = defineProps<{
   vivarium: Pick<Data.Vivarium, 'id' | 'volumeLiters'>
   category: Data.LogCategory
-  doseUnits: string[]
   entry?: Data.LogEntry
   /**
    * What the server needs to go back to the page: "activity" from the
    * activity page (docs/features/20-activity.md).
    */
   qs?: Record<string, string | number>
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
   /**
    * What is entered, when the window keeps it across a change of
    * category ("Edit"). Without it, the form starts from the entry, or
@@ -50,12 +46,6 @@ const props = defineProps<{
    * by "Done" (docs/features/15-routine.md).
    */
   completes?: Completion
-  /**
-   * Query of the partial reload of the suggestions, on a page of several
-   * vivariums (global agenda): the vivarium they are read for, sent back
-   * as "suggestionsVivariumId".
-   */
-  suggestionsQuery?: Record<string, string>
   /**
    * The inhabitant of a new entry, chosen and not modifiable: "New entry"
    * of the page of an inhabitant (docs/features/17-population.md).
@@ -109,12 +99,8 @@ const inhabitantFixed = computed(
  * Without any inhabitant on the vivarium, the form of an "inhabitants"
  * entry only invites to create one.
  */
-const page = usePage<{ inhabitantOptions?: InhabitantOption[] }>()
-const noInhabitant = computed(
-  () =>
-    has('inhabitantId') &&
-    !(page.props.inhabitantOptions ?? []).some(({ vivariumId }) => vivariumId === props.vivarium.id)
-)
+const { data, request } = useWindowData()
+const noInhabitant = computed(() => has('inhabitantId') && data.inhabitantOptions?.length === 0)
 
 /**
  * Share of the vivarium the volume being entered renews, shown under
@@ -146,7 +132,7 @@ const clearsFields = computed(() => {
   )
 })
 
-const productNames = computed(() => (props.productSuggestions ?? []).map(({ name }) => name))
+const productNames = computed(() => (data.productSuggestions ?? []).map(({ name }) => name))
 
 /**
  * Choosing a suggested product pre-fills its dose and unit. They go
@@ -162,7 +148,7 @@ function prefillDose() {
     (fields.doseUnit === '' || fields.doseUnit === prefilled.doseUnit)
   if (!untouched) return
   const entered = fields.productName.trim().toLocaleLowerCase()
-  const suggestion = props.productSuggestions?.find(
+  const suggestion = data.productSuggestions?.find(
     ({ name }) => name.toLocaleLowerCase() === entered
   )
   prefilled.dose = inputQuantity(suggestion?.dose ?? null)
@@ -173,32 +159,13 @@ function prefillDose() {
 watch(() => fields.productName, prefillDose)
 
 /**
- * The suggestions are not sent with the page: each is loaded once its
- * category is chosen. Without network, the field stays a free one,
- * without the "no connection" notification. A refused form reloads the
- * page without them: they are loaded again.
+ * The suggestions are not loaded with the window: each is once its
+ * category is chosen. Without network, the field stays a free one.
  */
-function loadSuggestions() {
-  const missing = [
-    ...(has('productName') && props.productSuggestions === undefined ? ['productSuggestions'] : []),
-    ...(has('task') && props.taskSuggestions === undefined ? ['taskSuggestions'] : []),
-  ]
-  if (missing.length > 0) {
-    router.reload({
-      only: props.suggestionsQuery ? [...missing, 'suggestionsVivariumId'] : missing,
-      data: props.suggestionsQuery,
-      preserveUrl: props.suggestionsQuery !== undefined,
-      onNetworkError: () => false,
-    })
-  }
-}
-onMounted(loadSuggestions)
-watch(
-  () => [props.productSuggestions, props.taskSuggestions],
-  () => {
-    if (Object.keys(usePage().props.errors ?? {}).length > 0) loadSuggestions()
-  }
-)
+onMounted(() => {
+  if (has('productName')) request(['productSuggestions'])
+  if (has('task')) request(['taskSuggestions'])
+})
 </script>
 
 <template>
@@ -320,7 +287,7 @@ watch(
             :aria-invalid="!!errors.doseUnit"
           >
             <NativeSelectOption value="">{{ t('log.form.no_unit') }}</NativeSelectOption>
-            <NativeSelectOption v-for="unit in props.doseUnits" :key="unit" :value="unit">
+            <NativeSelectOption v-for="unit in data.doseUnits" :key="unit" :value="unit">
               {{ unitLabel(unit, 2) }}
             </NativeSelectOption>
           </NativeSelect>
@@ -334,7 +301,7 @@ watch(
           id="log-task"
           v-model="fields.task"
           name="task"
-          :suggestions="props.taskSuggestions ?? []"
+          :suggestions="data.taskSuggestions ?? []"
           maxlength="100"
           required
           :aria-invalid="!!errors.task"

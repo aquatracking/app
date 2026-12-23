@@ -8,7 +8,7 @@ import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { Link, useRouter } from '@adonisjs/inertia/vue'
 import { useMeasures } from '~/composables/use_measures'
-import { logFormLiveProps, useLiveUpdates } from '~/composables/use_live_updates'
+import { useLiveUpdates } from '~/composables/use_live_updates'
 import { Alert, AlertDescription } from '~/components/ui/alert'
 import VariationLabel from '~/components/charts/variation_label.vue'
 import MeasureSourceIcon from '~/components/charts/measure_source_icon.vue'
@@ -57,22 +57,6 @@ const props = defineProps<{
   trackedTypes: Data.MeasureType[]
   ranges: string[]
   series: Data.MeasureSeries
-  readingFields: Data.MeasureTypeDefinition[]
-  logCategories: Data.LogCategory[]
-  doseUnits: string[]
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
-  /**
-   * Options of the "Completes" field of the form of a log entry, read by
-   * it from the page (docs/features/15-routine.md).
-   */
-  recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
-  plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
-  /**
-   * Options of the "Inhabitant" field of the form of a log entry
-   * (docs/features/17-population.md).
-   */
-  inhabitantOptions: Data.Inhabitant.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()
@@ -90,10 +74,7 @@ const { boundsLabel } = useTargetRanges()
 useLiveUpdates({
   vivariumId: () => props.vivarium.id,
   enabled: () => !props.vivarium.isArchived,
-  props: (topics) => [
-    ...(topics.has('measures') ? ['series'] : []),
-    ...logFormLiveProps(topics, props),
-  ],
+  props: (topics) => (topics.has('measures') ? ['series'] : []),
 })
 
 /**
@@ -348,14 +329,7 @@ function changeType(event: Event) {
         </span>
       </template>
       <template v-if="!props.vivarium.isArchived" #actions>
-        <AddDialog
-          :vivarium="props.vivarium"
-          :reading-fields="props.readingFields"
-          :categories="props.logCategories"
-          :dose-units="props.doseUnits"
-          :product-suggestions="props.productSuggestions"
-          :task-suggestions="props.taskSuggestions"
-        />
+        <AddDialog :vivarium="props.vivarium" />
       </template>
       <template v-if="isTracked && props.vivarium.isOwner && !props.vivarium.isArchived" #menu>
         <DropdownMenuItem as-child>

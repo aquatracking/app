@@ -101,9 +101,8 @@ Liste fixe, définie dans le code (`app/catalog/log_categories.ts`) ; libellés 
 ### Créer une entrée
 - Par « Ajouter » sur le tableau de bord, les graphes et Activité, en choisissant une catégorie.
 - Après enregistrement, notification « Entrée ajoutée au journal » et :
-  - depuis le tableau de bord ou un graphe : retour au **tableau de bord**, comme un relevé ([06](06-measures.md)) ;
-  - depuis Activité : retour sur Activité, au début de la liste, avec l'onglet et le filtre s'ils laissent voir l'entrée créée ([20](20-activity.md#ajouter)) ;
-  - depuis la page « À faire » d'un vivarium (`from=todo`) ou l'agenda global (`from=agenda`) : retour sur cette page ([15](15-routine.md#ajouts-à-la-feature-13)).
+  - depuis une page du bac ou l'agenda global : retour sur **cette page**, comme un relevé ([06](06-measures.md), [19](19-interface-redesign.md#routes-et-pages)) ;
+  - depuis Activité : au début de la liste, avec l'onglet et le filtre s'ils laissent voir l'entrée créée ([20](20-activity.md#ajouter)).
 - Deux envois du même formulaire créent deux entrées (pas d'unicité) : le bouton est désactivé pendant l'envoi.
 
 ### Modifier une entrée
@@ -171,13 +170,13 @@ Mêmes validators, policy et services que l'interface. Instants renvoyés en ISO
 
 `:entryId` est contraint au format UUID ; une entrée qui n'appartient pas au vivarium de l'URL répond 404. `GET /vivariums/:id/log` redirige vers Activité ([20](20-activity.md#routes-et-pages)).
 
-Les trois pages (`activity/index`, `vivariums/show`, `charts/show`) reçoivent les catégories valables pour le vivarium et les unités de dose. Les suggestions de produits et celles de tâches sont deux props facultatives, absentes du premier rendu et chargées chacune par rechargement partiel. Sur `vivariums/show` et `charts/show`, les props coûteuses (tuiles, série) sont évaluées à la demande : présentes au premier rendu, elles ne sont pas recalculées par ce rechargement partiel.
+Les catégories valables pour le vivarium, les unités de dose et les autres données de la fenêtre sont absentes du premier rendu : la page les demande à son ouverture, par un rechargement partiel ([19](19-interface-redesign.md)). Les suggestions de produits et celles de tâches sont deux props facultatives, absentes du premier rendu et chargées chacune par rechargement partiel. Sur `vivariums/show` et `charts/show`, les props coûteuses (tuiles, série) sont évaluées à la demande : présentes au premier rendu, elles ne sont pas recalculées par ce rechargement partiel.
 
 ## Critères d'acceptation
 
 ### Création et validation
 - **LOG-1** Créer un changement d'eau de `20,5` L sur un aquarium de 60 L enregistre une entrée `water_change` de 20,5 L avec l'utilisateur comme auteur ; Activité, rendue par le serveur (SSR), l'affiche avec « 20,5 L · 34 % ». `20.5` et `20,500` donnent la même entrée. Sur un bac sans volume net, seul « 20,5 L » est affiché.
-- **LOG-2** Un changement d'eau sur un terrarium est refusé ; les catégories envoyées aux pages d'un terrarium ne contiennent ni `water_change` ni `top_off`, celles d'un aquarium et d'un paludarium les contiennent.
+- **LOG-2** Un changement d'eau sur un terrarium est refusé ; les catégories chargées par la fenêtre d'un terrarium ne contiennent ni `water_change` ni `top_off`, celles d'un aquarium et d'un paludarium les contiennent.
 - **LOG-3** Un changement d'eau sans volume, avec un volume de 0, de `1000000` ou de `20,555` est refusé avec un message sur le champ, et rien n'est créé ; `999999,99` et `0,25` sont acceptés.
 - **LOG-4** Un champ étranger à la catégorie envoyée (un nom de produit avec `water_change`, un volume avec `note`) est refusé, à la création comme à la modification.
 - **LOG-5** Un ajout de produit sans nom, avec un nom fait d'espaces ou de 101 caractères est refusé ; « ` Seachem Prime ` » est enregistré sans ses espaces et avec sa casse ; un produit sans dose ni unité est accepté.
@@ -216,7 +215,7 @@ Les trois pages (`activity/index`, `vivariums/show`, `charts/show`) reçoivent l
 
 ### Fenêtre « Ajouter »
 - **LOG-30** Le tableau de bord, la page d'un graphe et Activité rendus par le serveur ont « Ajouter » comme action principale ; aucune sur un vivarium archivé.
-- **LOG-31** Une entrée créée depuis le tableau de bord ou un graphe revient au tableau de bord avec la notification ; depuis Activité, voir [ACT-15](20-activity.md#critères-dacceptation).
+- **LOG-31** Une entrée créée depuis le tableau de bord ou un graphe revient sur cette page avec la notification ; depuis Activité, voir [ACT-15](20-activity.md#critères-dacceptation).
 
 ### Assistants
 - **LOG-32** `list_log_entries` renvoie les entrées (de la plus récente à la plus ancienne, 20 jours par page, filtre de catégorie), limitées aux jours locaux de `from` à `to`, avec l'instant en UTC et en heure locale, le pourcentage du changement d'eau et le nom de l'auteur (`null` pour un compte supprimé) ; une date mal formée est refusée ; une catégorie inconnue renvoie une liste vide.

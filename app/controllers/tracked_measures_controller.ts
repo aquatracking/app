@@ -3,6 +3,7 @@ import Vivarium from '#models/vivarium'
 import type { HttpContext } from '@adonisjs/core/http'
 import TrackedMeasure from '#models/tracked_measure'
 import VivariumPolicy from '#policies/vivarium_policy'
+import { WindowProps } from '#helpers/window_props'
 import { MeasureTypeCatalog } from '#catalog/measure_types'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
@@ -22,11 +23,12 @@ import {
 @inject()
 export default class TrackedMeasuresController {
   constructor(
+    protected windowProps: WindowProps,
     protected trackedMeasureService: TrackedMeasureService,
     protected catalog: MeasureTypeCatalog
   ) {}
 
-  async index({ params, auth, bouncer, inertia }: HttpContext) {
+  async index({ params, auth, bouncer, inertia, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('manage', vivarium)
 
@@ -45,6 +47,7 @@ export default class TrackedMeasuresController {
         vivarium.waterType
       ),
       addableTypes: MeasureTypeTransformer.transform(addableTypes),
+      ...this.windowProps.props({ auth, inertia, i18n }, vivarium),
     })
   }
 

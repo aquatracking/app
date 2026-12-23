@@ -8,6 +8,7 @@ import VivariumPolicy from '#policies/vivarium_policy'
 import { DeviceService } from '#services/device_service'
 import { urlFor } from '@adonisjs/core/services/url_builder'
 import { periodCount } from '#helpers/period_count'
+import { WindowProps } from '#helpers/window_props'
 import DeviceTransformer from '#transformers/device_transformer'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
@@ -26,7 +27,8 @@ export default class DevicesController {
     protected deviceService: DeviceService,
     protected deviceMeasureService: DeviceMeasureService,
     protected trackedMeasureService: TrackedMeasureService,
-    protected readingService: ReadingService
+    protected readingService: ReadingService,
+    protected windowProps: WindowProps
   ) {}
 
   /**
@@ -35,7 +37,7 @@ export default class DevicesController {
    * that deletes a period reloads "periodCount" alone, the other props
    * being lazy.
    */
-  async index({ params, auth, bouncer, request, inertia }: HttpContext) {
+  async index({ params, auth, bouncer, request, inertia, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
     const user = auth.getUserOrFail()
@@ -65,6 +67,7 @@ export default class DevicesController {
       periodCount: inertia.optional(() =>
         periodCount({ request, auth }, this.deviceMeasureService, vivarium)
       ),
+      ...this.windowProps.props({ auth, inertia, i18n }, vivarium),
     })
   }
 
