@@ -10,10 +10,13 @@ import { expectStatus } from '#tests/helpers/assistants'
 import { storeMeasures, vivariumTracking } from '#tests/helpers/measures'
 import {
   activityDetail,
+  activityPage,
   activityProps,
   activityUrl,
   itemsOf,
   memberOf,
+  renderedDeviceDays,
+  renderedMarks,
 } from '#tests/helpers/activity'
 import {
   asUser,
@@ -136,6 +139,22 @@ test.group('Activity: sensors', (group) => {
       items.map(({ status, bound }) => [status, bound]),
       cases.map(([, , status, bound]) => [status, bound])
     )
+
+    /**
+     * As rendered by the server (SSR), in the language of the user.
+     */
+    const french = await memberOf(vivarium, { locale: 'fr' })
+    const page = await activityPage(client, french, vivarium, { tab: 'devices' })
+    assert.lengthOf(renderedDeviceDays(page), cases.length)
+    assert.deepEqual(renderedMarks(page).reverse(), [
+      'alert: Min hors limites',
+      'alert: Max hors limites',
+      'watch: Max à surveiller',
+      'watch: Min à surveiller',
+      'alert: Min et max hors limites',
+      'alert: Hors limites',
+      'alert: Hors limites',
+    ])
 
     await setRange(vivarium, 'temperature', {})
     const [last] = await deviceItems(client, user, vivarium)

@@ -5,17 +5,27 @@ import TrackedMeasure from '#models/tracked_measure'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { setRange } from '#tests/helpers/schedule'
-import { renderedPage } from '#tests/helpers/responses'
+import {
+  fieldErrors,
+  renderedButtons,
+  renderedPage,
+  selectedOptions,
+  textOf,
+} from '#tests/helpers/responses'
 import { sidebarSections } from '#tests/helpers/vivariums'
-import { storeEntry, terrarium } from '#tests/helpers/log'
+import { postEntry, storeEntry, terrarium } from '#tests/helpers/log'
 import { createDevice, storeDeviceMeasures } from '#tests/helpers/devices'
 import { deleteReading, storeMeasures, vivariumTracking } from '#tests/helpers/measures'
 import {
+  activityPage,
   activityProps,
   activityUrl,
   itemsOf,
   memberOf,
   outline,
+  renderedEntries,
+  renderedMarks,
+  renderedReadings,
   type ActivityQs,
 } from '#tests/helpers/activity'
 
@@ -269,6 +279,115 @@ test.group('Activity: page', (group) => {
     assert.deepEqual(filters, { ...none, category: 'note' })
   })
 
+  test('ACT-8 the page rendered by the server has the tab and the filters of the URL selected', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumTracking(['ph', 'temperature'])
+    const { device } = await createDevice(vivarium, 'Probe A')
+    const { device: other } = await createDevice(vivarium, 'Probe B')
+    await storeMeasures(vivarium, '2026-01-15T17:00:00Z', { ph: 7 })
+    await storeEntry(vivarium, user, 'water_change', '2026-01-15T18:00:00Z', { volumeLiters: 20 })
+    await storeDeviceMeasures(device, '2026-01-15T19:00:00Z', { temperature: 25, ph: 7 })
+    await storeDeviceMeasures(other, '2026-01-15T20:00:00Z', { temperature: 25, ph: 7 })
+
+    for (const [qs, tab, selected] of [
+      [{}, 'All', { 'activity-filter': '' }],
+      [{ type: 'ph', category: 'water_change' }, 'All', { 'activity-filter': 'type:ph' }],
+      [{ category: 'water_change' }, 'All', { 'activity-filter': 'category:water_change' }],
+      [{ tab: 'readings', type: 'ph' }, 'Readings', { 'activity-filter': 'type:ph' }],
+      [{ tab: 'readings', category: 'water_change' }, 'Readings', { 'activity-filter': '' }],
+      [
+        { tab: 'log', category: 'water_change' },
+        'Log',
+        { 'activity-filter': 'category:water_change' },
+      ],
+      [{ tab: 'log', type: 'ph' }, 'Log', { 'activity-filter': '' }],
+      [
+        { tab: 'devices', device: device.id, type: 'ph' },
+        'Sensors',
+        { 'activity-device': device.id, 'activity-type': 'ph' },
+      ],
+      [{ tab: 'devices' }, 'Sensors', { 'activity-device': '', 'activity-type': '' }],
+    ] as [ActivityQs, string, Record<string, string>][]) {
+      const page = await activityPage(client, user, vivarium, qs)
+      const tabs = [...renderedPage(page).matchAll(/<a[^>]*\srole="tab"[^>]*>[\s\S]*?<\/a>/g)]
+      assert.deepEqual(
+        tabs
+          .filter(([html]) => html.includes('aria-selected="true"'))
+          .map(([html]) => textOf(html)),
+        [tab],
+        JSON.stringify(qs)
+      )
+      for (const [select, value] of Object.entries(selected)) {
+        assert.deepEqual(selectedOptions(page, select), [value], JSON.stringify(qs))
+      }
+    }
+  })
+
+  test(
+    'ACT-8 the category {category} on a {kind} lists nothing, with all the categories as the choice of the filter'
+  )
+    .with([
+      { kind: 'aquarium', category: 'feeding' },
+      { kind: 'terrarium', category: 'water_change' },
+      { kind: 'terrarium', category: 'top_off' },
+    ] as const)
+    .run(async ({ client, assert }, { kind, category }) => {
+      const { user, vivarium } =
+        kind === 'terrarium' ? await terrarium() : await vivariumTracking([])
+      await storeEntry(vivarium, user, 'pruning', '2026-01-15T18:00:00Z')
+
+      const page = await activityPage(client, user, vivarium, { tab: 'log', category })
+
+      assert.deepEqual(renderedEntries(page), [])
+      assert.deepEqual(selectedOptions(page, 'activity-filter'), [''])
+      assert.include(textOf(renderedPage(page)), 'All categories')
+      assert.include(textOf(renderedPage(page)), 'Nothing with this filter')
+    })
+
+  test('LOG-14 a tab without anything shows its empty state and "Add", except the sensors, and a filter without result says so', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumTracking(['ph', 'kh'])
+    await createDevice(vivarium, 'Probe')
+    const filteredText = 'Nothing with this filter'
+
+    for (const [tab, title, buttons] of [
+      ['all', 'No activity', ['Add', 'Add']],
+      ['readings', 'No readings', ['Add', 'Add']],
+      ['log', 'No entries', ['Add', 'Add']],
+      ['devices', 'No sensor measures', ['Add']],
+    ] as const) {
+      const empty = await activityPage(client, user, vivarium, { tab })
+      assert.include(textOf(renderedPage(empty)), title)
+      assert.notInclude(textOf(renderedPage(empty)), filteredText)
+      assert.deepEqual(
+        renderedButtons(empty).filter((button) => button === 'Add'),
+        [...buttons],
+        tab
+      )
+    }
+
+    await storeMeasures(vivarium, '2026-01-15T17:00:00Z', { ph: 7 })
+    await storeEntry(vivarium, user, 'pruning', '2026-01-15T18:00:00Z')
+    for (const [qs, title] of [
+      [{ category: 'water_change' }, 'No activity'],
+      [{ tab: 'log', category: 'water_change' }, 'No entries'],
+      [{ tab: 'readings', type: 'kh' }, 'No readings'],
+    ] as [ActivityQs, string][]) {
+      const page = await activityPage(client, user, vivarium, qs)
+      assert.include(textOf(renderedPage(page)), filteredText)
+      assert.notInclude(textOf(renderedPage(page)), title)
+      assert.deepEqual([...renderedEntries(page), ...renderedReadings(page)], [])
+      assert.deepEqual(
+        renderedButtons(page).filter((button) => button === 'Add'),
+        ['Add']
+      )
+    }
+  })
+
   test('ACT-9 the parameter does not go to nor from the sensors, the date does; a sensor and a parameter combine, among the parameters of the sensor, and a list of one choice is not offered', async ({
     client,
     assert,
@@ -355,19 +474,62 @@ test.group('Activity: page', (group) => {
 
     assert.deepEqual(await statuses(), { ph: 'on_target', kh: 'watch', gh: null, no3: 'alert' })
 
+    /**
+     * As rendered by the server (SSR): a label, not only a colour, and no
+     * mark for a value on target or without a range.
+     */
+    for (const qs of [{}, { type: 'ph' }] as ActivityQs[]) {
+      const page = await activityPage(client, user, vivarium, qs)
+      assert.deepEqual(renderedMarks(page).sort(), ['alert: Out of limits', 'watch: Watch'])
+    }
+
     await setRange(vivarium, 'kh', { targetMax: 10 })
     const untracked = await setRange(vivarium, 'no3', { alertMax: 50 })
     await untracked.delete()
     assert.deepEqual(await statuses(), { ph: 'on_target', kh: 'on_target', gh: null, no3: null })
   })
 
-  test('ACT-28 the title, the navigation and a refusal are in the language of the user', async ({
+  test('ACT-28 the title, the navigation, the tabs, an entry and a refusal are in the language of the user', async ({
     client,
     assert,
   }) => {
     const { user, vivarium } = await vivariumTracking(['ph'])
     const french = await memberOf(vivarium, { locale: 'fr' })
     await storeMeasures(vivarium, '2026-01-15T17:00:00Z', { ph: 7 })
+    await storeEntry(vivarium, user, 'water_change', '2026-01-15T18:00:00Z', { volumeLiters: 20 })
+    await createDevice(vivarium, 'Probe')
+
+    for (const [viewer, tabs, entry, add, required] of [
+      [
+        user,
+        ['All', 'Readings', 'Log', 'Sensors'],
+        'Water change – 20 L 6:00 PM',
+        'Add',
+        'This field is required',
+      ],
+      [
+        french,
+        ['Tout', 'Relevés', 'Journal', 'Capteurs'],
+        "Changement d'eau – 20 L 18:00",
+        'Ajouter',
+        'Ce champ est obligatoire',
+      ],
+    ] as const) {
+      const page = await activityPage(client, viewer, vivarium)
+      const links = renderedPage(page).matchAll(/<a[^>]*\srole="tab"[^>]*>([\s\S]*?)<\/a>/g)
+      assert.deepEqual(
+        [...links].map(([, label]) => textOf(label)),
+        [...tabs]
+      )
+      assert.isTrue(renderedEntries(page)[0].startsWith(entry), renderedEntries(page)[0])
+      assert.include(renderedButtons(page), add)
+      const refused = await postEntry(client, viewer, vivarium, {
+        category: 'water_change',
+        occurredAt: '2026-01-15T18:00',
+      })
+      assert.deepEqual(fieldErrors(refused, 'volumeLiters'), [required])
+    }
+
     await vivarium.merge({ archivedAt: DateTime.now() }).save()
 
     for (const [viewer, title, message] of [

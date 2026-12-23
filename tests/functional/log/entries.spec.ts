@@ -6,7 +6,13 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
 import { fieldErrors } from '#tests/helpers/responses'
-import { activityProps, itemsOf, type ActivityProps } from '#tests/helpers/activity'
+import {
+  activityPage,
+  activityProps,
+  itemsOf,
+  renderedEntries,
+  type ActivityProps,
+} from '#tests/helpers/activity'
 import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { measuresOf, storeMeasures, vivariumTracking } from '#tests/helpers/measures'
 import { entriesOf, logEntries, postEntry, terrarium, vivariumWithLog } from '#tests/helpers/log'
@@ -43,6 +49,9 @@ test.group('Log entries: creation and validation', (group) => {
     assert.equal(entry.authorId, user.id)
     const [shown] = await logEntries(client, user, vivarium)
     assert.include(shown, { volumeLiters: 20.5, waterChangePercent: 34 })
+    assert.deepEqual(renderedEntries(await activityPage(client, user, vivarium, { tab: 'log' })), [
+      "Changement d'eau – 20,5 L · 34 % 18:00",
+    ])
 
     for (const volumeLiters of ['20.5', '20,500']) {
       await postEntry(client, user, vivarium, {
@@ -72,6 +81,9 @@ test.group('Log entries: creation and validation', (group) => {
 
     const [shown] = await logEntries(client, user, vivarium)
     assert.include(shown, { volumeLiters: 20.5, waterChangePercent: null })
+    assert.deepEqual(renderedEntries(await activityPage(client, user, vivarium, { tab: 'log' })), [
+      "Changement d'eau – 20,5 L 18:00",
+    ])
   })
 
   test('LOG-2 a water change on a terrarium is refused', async ({ client, assert }) => {
@@ -296,6 +308,19 @@ test.group('Log entries: creation and validation', (group) => {
         ['Seachem Flourish', 3, 'drop'],
       ]
     )
+    assert.deepEqual(renderedEntries(await activityPage(client, user, vivarium, { tab: 'log' })), [
+      'Ajout de produit – Easy-Life Profito · 5,5 mL 18:00',
+      'Ajout de produit – JBL Ferropol · 1 goutte 17:00',
+      'Ajout de produit – Seachem Flourish · 3 gouttes 16:00',
+    ])
+
+    user.locale = 'en'
+    await user.save()
+    assert.deepEqual(renderedEntries(await activityPage(client, user, vivarium, { tab: 'log' })), [
+      'Product dosing – Easy-Life Profito · 5.5 mL 6:00 PM',
+      'Product dosing – JBL Ferropol · 1 drop 5:00 PM',
+      'Product dosing – Seachem Flourish · 3 drops 4:00 PM',
+    ])
   })
 
   test('LOG-7 a note without a comment or with a comment of spaces is refused, a pruning without a comment is accepted', async ({
@@ -468,6 +493,10 @@ test.group('Log entries: creation and validation', (group) => {
         [null, null],
       ]
     )
+    assert.deepEqual(renderedEntries(await activityPage(client, user, vivarium, { tab: 'log' })), [
+      "Compensation d'évaporation – 1,5 L 18:00",
+      "Compensation d'évaporation 17:00",
+    ])
   })
 
   test('LOG-39 a top-off is refused on a terrarium, and with a volume of 0 or of 1,555', async ({
@@ -545,5 +574,8 @@ test.group('Log entries: creation and validation', (group) => {
     ])
     const [shown] = await logEntries(client, user, vivarium)
     assert.equal(shown.task, 'Rinçage du préfiltre')
+    assert.deepEqual(renderedEntries(await activityPage(client, user, vivarium, { tab: 'log' })), [
+      'Entretien – Rinçage du préfiltre 18:00',
+    ])
   })
 })

@@ -2,7 +2,8 @@ import { DateTime } from 'luxon'
 import { test } from '@japa/runner'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { createDevice, storeDeviceMeasures } from '#tests/helpers/devices'
-import { activityProps, activityUrl, outline } from '#tests/helpers/activity'
+import { renderedButtons, renderedPage } from '#tests/helpers/responses'
+import { activityPage, activityProps, activityUrl, outline } from '#tests/helpers/activity'
 import { deleteEntry, entriesOf, postEntry, putEntry, storeEntry } from '#tests/helpers/log'
 import {
   deleteReading,
@@ -240,7 +241,7 @@ test.group('Activity: changes', (group) => {
     reading.assertHeader('location', dashboard)
   })
 
-  test('ACT-16 on an archived vivarium, the page stays readable and offers no field to add, and every change from it is refused', async ({
+  test('ACT-16 on an archived vivarium, the page stays readable without "Add" nor any action to write, and every change from it is refused', async ({
     client,
     assert,
   }) => {
@@ -250,8 +251,20 @@ test.group('Activity: changes', (group) => {
     await storeMeasures(vivarium, at, { ph: 7 })
     const entry = await storeEntry(vivarium, user, 'pruning', at)
     const [measure] = await storeDeviceMeasures(device, at, { temperature: 25 })
+    const actions = async (tab: string) => {
+      const page = await activityPage(client, user, vivarium, { tab })
+      return {
+        add: renderedButtons(page).filter((button) => button === 'Add').length,
+        menus: [...renderedPage(page).matchAll(/aria-label="Actions (?:for|of) the /g)].length,
+      }
+    }
+    assert.deepEqual(await actions('all'), { add: 1, menus: 2 })
+    assert.deepEqual(await actions('devices'), { add: 1, menus: 0 })
     await vivarium.merge({ archivedAt: DateTime.now() }).save()
 
+    for (const tab of ['all', 'readings', 'log', 'devices']) {
+      assert.deepEqual(await actions(tab), { add: 0, menus: 0 }, tab)
+    }
     const props = await activityProps(client, user, vivarium)
     assert.deepEqual(outline(props.days), ['2026-01-15: 18:00 ph=7, 18:00 pruning'])
     assert.isEmpty(props.readingFields)

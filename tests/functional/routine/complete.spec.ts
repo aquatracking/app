@@ -12,7 +12,7 @@ import { fieldErrors, renderedPage } from '#tests/helpers/responses'
 import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { waitForLockWaiters } from '#tests/helpers/locks'
 import { logEntries, postEntry, putEntry, storeEntry, vivariumWithLog } from '#tests/helpers/log'
-import { activityUrl } from '#tests/helpers/activity'
+import { activityPage, activityUrl, renderedEntries } from '#tests/helpers/activity'
 import {
   sendForm,
   stateOf,
@@ -381,7 +381,10 @@ test.group('Routine: completing', (group) => {
     assert.isNotEmpty(fieldErrors(edited, 'plannedEntryId'))
   })
 
-  test('RTN-23 the log tells a linked entry from another', async ({ client, assert }) => {
+  test('RTN-23 the log shows the repeat icon on a linked entry, and not on another', async ({
+    client,
+    assert,
+  }) => {
     const { user, vivarium } = await vivariumWithLog()
     const task = await storeTask(
       vivarium,
@@ -396,6 +399,10 @@ test.group('Routine: completing', (group) => {
       entries.map(({ recurringTaskId }) => recurringTaskId),
       [task.id, null]
     )
+    const rendered = renderedEntries(await activityPage(client, user, vivarium))
+    assert.lengthOf(rendered, 2)
+    assert.include(rendered[0], 'Completes a task of the routine')
+    assert.notInclude(rendered[1], 'Completes a task of the routine')
   })
 
   test('RTN-56 the "Completes" field is told which tasks have ended, and an ended task shows when it ended', async ({

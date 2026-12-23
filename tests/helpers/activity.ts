@@ -1,7 +1,8 @@
 import type User from '#models/user'
 import type Vivarium from '#models/vivarium'
 import VivariumMember from '#models/vivarium_member'
-import type { ApiClient } from '@japa/api-client'
+import type { ApiClient, ApiResponse } from '@japa/api-client'
+import { renderedPage, textOf } from '#tests/helpers/responses'
 import { UserFactory } from '#database/factories/user_factory'
 import type ReadingTransformer from '#transformers/reading_transformer'
 import type { InferData, InferVariants } from '@adonisjs/core/types/transformers'
@@ -58,6 +59,63 @@ export async function activityProps(
   response.assertStatus(200)
   response.assertInertiaComponent('activity/index')
   return response.inertiaProps as unknown as ActivityProps
+}
+
+/**
+ * The page as rendered by the server (SSR).
+ */
+export async function activityPage(
+  client: ApiClient,
+  user: User,
+  vivarium: Vivarium,
+  qs: ActivityQs = {}
+) {
+  const response = await client.get(activityUrl(vivarium)).qs(qs).loginAs(user)
+  response.assertStatus(200)
+  return response
+}
+
+/**
+ * Texts of the rows of the page as rendered by the server (SSR): the
+ * readings, the log entries or the days of the sensors.
+ */
+function renderedRows(response: ApiResponse, attribute: string) {
+  const row = new RegExp(`<li[^>]*\\s${attribute}[=\\s>][\\s\\S]*?</li>`, 'g')
+  return [...renderedPage(response).matchAll(row)].map(([html]) => textOf(html))
+}
+
+export function renderedReadings(response: ApiResponse) {
+  return renderedRows(response, 'data-reading')
+}
+
+export function renderedEntries(response: ApiResponse) {
+  return renderedRows(response, 'data-entry')
+}
+
+export function renderedDeviceDays(response: ApiResponse) {
+  return renderedRows(response, 'data-device-day')
+}
+
+/**
+ * Marks of the statuses of the page as rendered by the server (SSR), as
+ * "<status>: <label>".
+ */
+export function renderedMarks(response: ApiResponse) {
+  return [
+    ...renderedPage(response).matchAll(/<span[^>]*\sdata-status="(\w+)"[^>]*>([\s\S]*?)<\/span>/g),
+  ].map(([, status, label]) => `${status}: ${textOf(label)}`)
+}
+
+/**
+ * Days of the page as rendered by the server (SSR): their local date and
+ * their header.
+ */
+export function renderedDays(response: ApiResponse) {
+  return [
+    ...renderedPage(response).matchAll(
+      /<section[^>]*\sdata-day="([^"]*)"[^>]*>\s*<h2[^>]*>([\s\S]*?)<\/h2>/g
+    ),
+  ].map(([, date, header]) => `${date} ${textOf(header)}`)
 }
 
 /**

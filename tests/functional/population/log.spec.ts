@@ -7,7 +7,7 @@ import type { ApiClient } from '@japa/api-client'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { vivariumTracking } from '#tests/helpers/measures'
-import { fieldErrors } from '#tests/helpers/responses'
+import { fieldErrors, renderedPage } from '#tests/helpers/responses'
 import {
   logEntries,
   postEntry,
@@ -16,7 +16,13 @@ import {
   terrarium,
   vivariumWithLog,
 } from '#tests/helpers/log'
-import { activityProps, activityUrl, itemsOf } from '#tests/helpers/activity'
+import {
+  activityPage,
+  activityProps,
+  activityUrl,
+  itemsOf,
+  renderedEntries,
+} from '#tests/helpers/activity'
 import {
   type InhabitantProps,
   movementForm,
@@ -201,7 +207,7 @@ test.group('Population: log', (group) => {
     assert.include(note.serialize(), { category: 'note', comment: 'Cloudy', inhabitantId: null })
   })
 
-  test('POP-28 the log gives the movement, the number and the inhabitant of an entry, and the filter "inhabitants" returns only these entries, on every kind of vivarium', async ({
+  test('POP-28 the log shows "Arrival · Neon tetra · 12" with a link to the inhabitant, and the filter "inhabitants" returns only these entries, on every kind of vivarium', async ({
     client,
     assert,
   }) => {
@@ -220,6 +226,12 @@ test.group('Population: log', (group) => {
       quantity: 12,
       inhabitant: { id: inhabitant.id, displayName: 'Neon tetra' },
     })
+    const page = await activityPage(client, user, vivarium)
+    assert.include(renderedEntries(page)[1], 'Arrival · Neon tetra · 12')
+    assert.match(
+      renderedPage(page),
+      new RegExp(`<a[^>]*href="${populationUrl(vivarium, inhabitant)}"[^>]*>Neon tetra</a>`)
+    )
 
     for (const [tank, expected] of [
       [vivarium, inhabitant.id],

@@ -5,11 +5,18 @@ import logger from '@adonisjs/core/services/logger'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { rowCount } from '#tests/helpers/devices'
-import { fieldErrors } from '#tests/helpers/responses'
+import { fieldErrors, renderedPage, textOf } from '#tests/helpers/responses'
 import { callTool, connectApp } from '#tests/helpers/assistants'
 import { entriesOf, storeEntry } from '#tests/helpers/log'
 import { fakeEvents, restoreEvents } from '#tests/helpers/live_updates'
-import { activityProps, itemsOf, memberOf, outline, type ActivityQs } from '#tests/helpers/activity'
+import {
+  activityPage,
+  activityProps,
+  itemsOf,
+  memberOf,
+  outline,
+  type ActivityQs,
+} from '#tests/helpers/activity'
 import {
   deleteReading,
   failWritesOf,
@@ -49,6 +56,12 @@ test.group('Activity: notes of the readings', (group) => {
     assert.deepEqual(await notesOf(vivarium), [`${AT} Unstable\nvalue`])
     assert.deepEqual(await entriesOf(vivarium), [`${LATER} note comment=Cloudy`])
 
+    const shownNotes = async (qs: ActivityQs) => {
+      const page = renderedPage(await activityPage(client, user, vivarium, qs))
+      return [...page.matchAll(/<p[^>]*\sdata-reading-note[^>]*>([\s\S]*?)<\/p>/g)].map(
+        ([, note]) => textOf(note)
+      )
+    }
     for (const qs of [{ tab: 'all' }, { tab: 'readings' }, { type: 'ph' }] as ActivityQs[]) {
       const { days } = await activityProps(client, user, vivarium, qs)
       assert.deepEqual(
@@ -56,10 +69,12 @@ test.group('Activity: notes of the readings', (group) => {
         ['Unstable\nvalue', null],
         JSON.stringify(qs)
       )
+      assert.deepEqual(await shownNotes(qs), ['Unstable value'], JSON.stringify(qs))
     }
     for (const qs of [{ tab: 'log' }, { category: 'note' }] as ActivityQs[]) {
       const { days } = await activityProps(client, user, vivarium, qs)
       assert.deepEqual(outline(days), ['2026-01-15: 19:00 note'], JSON.stringify(qs))
+      assert.deepEqual(await shownNotes(qs), [], JSON.stringify(qs))
     }
   })
 
