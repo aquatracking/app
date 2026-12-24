@@ -7,6 +7,7 @@ import { Button } from '~/components/ui/button'
 import { VueDraggable } from 'vue-draggable-plus'
 import { useI18n } from '~/composables/use_i18n'
 import { useMeasures } from '~/composables/use_measures'
+import { removeQueryParam } from '~/composables/use_query_param'
 import { Form, useRouter } from '@adonisjs/inertia/vue'
 import { GripVertical, ListChecks, Plus } from '@lucide/vue'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
@@ -49,16 +50,11 @@ onMounted(() => {
 
 /**
  * Opens or closes the ranges dialog of a type. Closing it removes
- * "?edit=" from the URL, keeping the state of Inertia, so that a reload
- * does not open it again.
+ * "?edit=" from the URL, so that a reload does not open it again.
  */
 function setEditing(code: string, open: boolean) {
   editing.value = open ? code : null
-  const url = new URL(window.location.href)
-  if (!open && url.searchParams.has('edit')) {
-    url.searchParams.delete('edit')
-    window.history.replaceState(window.history.state, '', url)
-  }
+  if (!open) removeQueryParam('edit')
 }
 
 /**

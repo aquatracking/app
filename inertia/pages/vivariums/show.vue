@@ -8,6 +8,7 @@ import { Link } from '@adonisjs/inertia/vue'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
 import { useVivarium } from '~/composables/use_vivarium'
+import { removeQueryParam } from '~/composables/use_query_param'
 import { useLiveUpdates } from '~/composables/use_live_updates'
 import PageHeader from '~/components/page_header.vue'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
@@ -58,20 +59,15 @@ useLiveUpdates({
  * "To do" list of the home page (docs/features/14-measure-schedule.md),
  * opens it on arrival, on a reading: read once mounted, so that SSR and
  * hydration match, and ignored on an archived vivarium. It is
- * removed from the URL as soon as it is read, keeping the state of
- * Inertia: a reload, or going back after the reading is saved (the
- * redirection adds an entry to the history), does not open the window
- * again.
+ * removed from the URL as soon as it is read: a reload, or going back
+ * after the reading is saved (the redirection adds an entry to the
+ * history), does not open the window again.
  */
 const { openAdd } = useAddWindow()
 onMounted(() => {
-  const url = new URL(window.location.href)
-  if (!url.searchParams.has('add')) {
-    return
-  }
-  if (url.searchParams.get('add') === 'reading') openAdd({ choice: 'reading' })
-  url.searchParams.delete('add')
-  window.history.replaceState(window.history.state, '', url)
+  const add = new URLSearchParams(window.location.search).get('add')
+  if (add === 'reading') openAdd({ choice: 'reading' })
+  removeQueryParam('add')
 })
 </script>
 

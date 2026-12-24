@@ -55,7 +55,9 @@ const emit = defineEmits<{ close: [] }>()
 const { t } = useI18n()
 const { localNow } = useMeasures()
 const { entryDraft } = useLog()
-const { data, ready, failed, load } = provideWindowData(() => props.completing?.vivarium.id ?? null)
+const { data, ready, failure, load } = provideWindowData(
+  () => props.completing?.vivarium.id ?? null
+)
 
 const occurredAt = ref<string>()
 const draft = ref<LogEntryDraft>()
@@ -85,7 +87,7 @@ const category = computed(() =>
     :title="t('log.new')"
     @update:open="(open) => open || emit('close')"
   >
-    <WindowLoading v-if="props.completing && !ready" :failed="failed" @retry="load" />
+    <WindowLoading v-if="props.completing && !ready" :failure="failure" @retry="load" />
     <div v-else-if="props.completing && category" class="flex flex-col gap-4">
       <LogEntryForm
         :key="props.completing.template.id"

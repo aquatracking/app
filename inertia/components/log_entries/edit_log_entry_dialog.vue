@@ -32,7 +32,7 @@ const emit = defineEmits<{ close: [] }>()
 
 const { t } = useI18n()
 const { entryDraft } = useLog()
-const { data, ready, failed, load } = provideWindowData(() =>
+const { data, ready, failure, load } = provideWindowData(() =>
   props.entry ? props.vivarium.id : null
 )
 
@@ -68,7 +68,7 @@ const category = computed(() => data.logCategories?.find(({ code }) => code === 
     :title="t('log.entry.edit_title')"
     @update:open="(open) => open || emit('close')"
   >
-    <WindowLoading v-if="props.entry && !ready" :failed="failed" @retry="load" />
+    <WindowLoading v-if="props.entry && !ready" :failure="failure" @retry="load" />
     <div v-else-if="props.entry" class="flex flex-col gap-4">
       <CategoryField v-if="!inhabitants" v-model="choice" :categories="choices" />
       <LogEntryForm

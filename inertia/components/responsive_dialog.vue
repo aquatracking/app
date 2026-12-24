@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3'
-import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { useIsMobile } from '~/composables/use_is_mobile'
 import {
   Dialog,
@@ -29,6 +29,17 @@ const props = defineProps<{ title: string; description?: string }>()
 const open = defineModel<boolean>('open', { default: false })
 
 const isMobile = useIsMobile()
+
+/**
+ * What had focus when the panel opened, and gets it back when it closes: a
+ * Drawer only knows its own trigger, while a Dialog does this by itself.
+ */
+const opener = shallowRef<HTMLElement | null>(null)
+watch(open, (isOpen) => {
+  if (!isOpen) return
+  const active = document.activeElement
+  opener.value = active instanceof HTMLElement && active !== document.body ? active : null
+})
 
 /**
  * The scroll padding keeps a focused field, or its error, above the footer.
@@ -68,7 +79,7 @@ const describedBy = computed(() => (props.description ? {} : { 'aria-describedby
     <DrawerTrigger v-if="$slots.trigger" as-child>
       <slot name="trigger" />
     </DrawerTrigger>
-    <DrawerContent v-bind="describedBy">
+    <DrawerContent v-bind="describedBy" :final-focus="opener ?? true">
       <DrawerHeader class="flex-row items-center gap-3">
         <slot name="picture" />
         <div class="flex min-w-0 flex-col gap-1.5">

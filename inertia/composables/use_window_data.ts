@@ -46,10 +46,15 @@ const NEEDED = [
 ] as const satisfies (keyof WindowData)[]
 const NAMES: (keyof WindowData)[] = [...NEEDED, 'productSuggestions', 'taskSuggestions']
 
+/**
+ * Why the data could not be loaded: no network, or an error of the server.
+ */
+export type WindowFailure = 'network' | 'server'
+
 interface WindowSource {
   data: Partial<WindowData>
   ready: Ref<boolean>
-  failed: Ref<boolean>
+  failure: Ref<WindowFailure | null>
   load: () => void
   /**
    * Loads the suggestions, once their category is chosen. Without
@@ -74,7 +79,7 @@ export function provideWindowData(vivariumId: () => string | null) {
   const page = usePage<Partial<WindowData> & { windowVivariumId?: string | null }>()
   const data = shallowReactive<Partial<WindowData>>({})
   const wanted = new Set<keyof WindowData>(NEEDED)
-  const failed = ref(false)
+  const failure = ref<WindowFailure | null>(null)
   const ready = computed(() => NEEDED.every((name) => data[name] !== undefined))
 
   function receive() {
@@ -99,14 +104,22 @@ export function provideWindowData(vivariumId: () => string | null) {
         : wanted.has(name) || page.props[name] !== undefined
     )
     if (only.length === 0) return
-    failed.value = false
+    failure.value = null
     router.reload({
       only: ['windowVivariumId', ...only],
       data: { vivarium: id },
       preserveUrl: true,
       preserveErrors: true,
       onNetworkError: () => {
-        failed.value = true
+        failure.value = 'network'
+        return false
+      },
+      /**
+       * The other errors, such as an access lost meanwhile, show their page.
+       */
+      onHttpException: ({ status }) => {
+        if (status < 500) return
+        failure.value = 'server'
         return false
       },
     })
@@ -142,7 +155,7 @@ export function provideWindowData(vivariumId: () => string | null) {
     load()
   })
 
-  const source = { data, ready, failed, load, request }
+  const source = { data, ready, failure, load, request }
   provide(windowKey, source)
   return source
 }

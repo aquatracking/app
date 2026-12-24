@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { cn } from 'cn'
 import { computed } from 'vue'
 import { Plus } from '@lucide/vue'
 import { Link } from '@adonisjs/inertia/vue'
@@ -31,7 +32,7 @@ const ENTRY =
   'relative flex h-16 w-full flex-col items-center justify-center gap-1 rounded-lg px-1 text-[0.78rem] font-medium text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50'
 const CURRENT = 'font-bold text-foreground'
 
-const entryClass = (current: boolean) => [ENTRY, { [CURRENT]: current }]
+const entryClass = (current: boolean) => cn(ENTRY, current && CURRENT)
 const currentPage = (section: Section) => (props.section === section ? 'page' : undefined)
 </script>
 
@@ -67,7 +68,7 @@ const currentPage = (section: Section) => (props.section === section ? 'page' : 
       <li v-if="!props.vivarium.isArchived">
         <button
           type="button"
-          :class="[ENTRY, 'font-semibold text-foreground']"
+          :class="cn(ENTRY, 'font-semibold text-foreground')"
           aria-haspopup="dialog"
           data-add
           @click="emit('add')"

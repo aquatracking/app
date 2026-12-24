@@ -72,7 +72,7 @@ const emit = defineEmits<{ success: []; cancel: [] }>()
 const { t } = useI18n()
 const { entryDraft, unitLabel } = useLog()
 const { weekdayName, recurrenceSummary } = useRoutine()
-const { data, ready, failed, load, request } = useWindowData()
+const { data, ready, failure, load, request } = useWindowData()
 
 /**
  * ISO day of the week of a local date: 1 is Monday.
@@ -254,7 +254,7 @@ watch(
         </NativeSelect>
       </Field>
 
-      <WindowLoading v-if="vivarium && !ready" :failed="failed" @retry="load" />
+      <WindowLoading v-if="vivarium && !ready" :failure="failure" @retry="load" />
       <template v-else-if="vivarium">
         <div
           v-if="!props.editing"

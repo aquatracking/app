@@ -52,7 +52,7 @@ const page = usePage()
 const now = useNow()
 const { entryDraft } = useLog()
 const { localNow } = useMeasures()
-const { data, ready, failed, load } = provideWindowData(() =>
+const { data, ready, failure, load } = provideWindowData(() =>
   open.value ? props.vivarium.id : null
 )
 
@@ -108,7 +108,7 @@ const LABELS = {
           >{{ t(LABELS[option]) }}</TabsTrigger
         >
       </TabsList>
-      <WindowLoading v-if="!ready" :failed="failed" @retry="load" />
+      <WindowLoading v-if="!ready" :failure="failure" @retry="load" />
       <template v-else>
         <TabsContent value="reading" class="flex flex-col gap-4">
           <ReadingForm

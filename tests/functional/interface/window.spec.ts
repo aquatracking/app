@@ -400,6 +400,22 @@ test.group('Window "Add": way back', (group) => {
     }
   })
 
+  test('UIX-13 what is planned from the activity, which does not show it, leads back to the same tab, filter and date', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumTracking(['ph'])
+    const activity = 'tab=log&category=note&date=2026-01-10'
+
+    const { planned, task } = await createFrom(client, user, vivarium, {
+      from: 'activity',
+      activity,
+    })
+
+    assert.equal(planned.header('location'), `${activityUrl(vivarium)}?${activity}`)
+    assert.equal(task.header('location'), `${activityUrl(vivarium)}?${activity}`)
+  })
+
   test('UIX-13 an entry edited or deleted leads back to the page it was changed from, to the activity by default', async ({
     client,
   }) => {
