@@ -80,15 +80,16 @@ const { targetLabel } = useTargetRanges()
           </p>
           <p
             v-if="props.tile.variation !== null"
-            class="text-[0.8125rem] whitespace-nowrap text-muted-foreground"
+            class="flex flex-wrap justify-end gap-x-1 text-[0.8125rem] whitespace-nowrap text-muted-foreground"
           >
             <VariationLabel
               :value="props.tile.variation"
               :decimals="props.tile.measureType.decimals"
             />
-            <template v-if="props.tile.variationPeriod === 'day'">{{
-              ` ${t('charts.tiles.over_day')}`
-            }}</template>
+            {{ ' ' }}
+            <span v-if="props.tile.variationPeriod === 'day'">{{
+              t('charts.tiles.over_day')
+            }}</span>
           </p>
         </template>
         <p v-else class="text-sm text-muted-foreground">{{ t('charts.tiles.no_measure') }}</p>

@@ -29,7 +29,7 @@ defineOptions({ layout: AppLayout })
  * below, with "Add" (a reading, feature 06, or an entry of the log,
  * feature 13) in the header. The places are lines, then a grid of two and
  * three columns. On desktop, what is due is on the right when there is
- * room for it beside three columns, else below, with the actions of the
+ * room for it beside two columns, else below, with the actions of the
  * "To do" page. The other pages of the vivarium are sections of the
  * sidebar (docs/ui.md).
  */

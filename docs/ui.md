@@ -48,7 +48,7 @@ Le HTML du serveur contient les deux ossatures, mobile et desktop, et le CSS cho
 - **Contrôles de 44 px** de haut, contour compris. Le `⋯` n'a pas de fond : sa cible fait 44 px, ses points s'alignent sur la marge intérieure.
 - Dans une liste, les **colonnes de droite** (bac, date, retard, nombre, actions) ont une largeur fixe et gardent leur place quand elles sont vides. Un nom trop long est coupé par « … », jamais la valeur.
 - Les blocs d'une même rangée ont la même hauteur, leur dernière ligne calée en bas.
-- Le meuble a 3 colonnes à partir de 1280 px, 2 à partir de 1024 px ; sur mobile, les tuiles sont des lignes.
+- Le meuble a 3 colonnes à partir de 1360 px, 2 à partir de 1024 px ; sur mobile, les tuiles sont des lignes.
 
 ## Actions
 
