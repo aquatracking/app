@@ -73,12 +73,12 @@ test.group('Vivariums', (group) => {
 
     response.assertStatus(200)
     response.assertInertiaComponent('vivariums/index')
-    const props = response.inertiaProps as { vivariums: { name: string }[]; hasArchived: boolean }
+    const props = response.inertiaProps as { vivariums: { name: string }[]; archivedCount: number }
     assert.deepEqual(
       props.vivariums.map((vivarium) => vivarium.name),
       ['Discus', 'Nano']
     )
-    assert.isTrue(props.hasArchived)
+    assert.equal(props.archivedCount, 1)
   })
 
   test('VIV-1 a user without vivarium sees the empty home page', async ({ client }) => {
@@ -87,7 +87,7 @@ test.group('Vivariums', (group) => {
     const response = await client.get('/').withInertia().loginAs(user)
 
     response.assertInertiaComponent('vivariums/index')
-    response.assertInertiaPropsContains({ vivariums: [], hasArchived: false })
+    response.assertInertiaPropsContains({ vivariums: [], archivedCount: 0 })
   })
 
   test('VIV-2 every route of the vivarium of another user answers 404', async ({
@@ -486,7 +486,7 @@ test.group('Vivariums', (group) => {
     await vivarium.refresh()
     assert.isNotNull(vivarium.archivedAt)
     const home = await client.get('/').withInertia().loginAs(user)
-    home.assertInertiaPropsContains({ vivariums: [], hasArchived: true })
+    home.assertInertiaPropsContains({ vivariums: [], archivedCount: 1 })
     const archived = await client.get('/vivariums/archived').withInertia().loginAs(user)
     archived.assertInertiaComponent('vivariums/archived')
     archived.assertInertiaPropsContains({ vivariums: [{ id: vivarium.id, isArchived: true }] })
@@ -505,7 +505,7 @@ test.group('Vivariums', (group) => {
     await vivarium.refresh()
     assert.isNull(vivarium.archivedAt)
     const home = await client.get('/').withInertia().loginAs(user)
-    home.assertInertiaPropsContains({ vivariums: [{ id: vivarium.id }], hasArchived: false })
+    home.assertInertiaPropsContains({ vivariums: [{ id: vivarium.id }], archivedCount: 0 })
     const archived = await client.get('/vivariums/archived').withInertia().loginAs(user)
     archived.assertInertiaPropsContains({ vivariums: [] })
   })

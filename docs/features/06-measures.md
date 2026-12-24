@@ -1,6 +1,6 @@
 # 06 — Mesures : relevé, historique, correction
 
-> L'historique des relevés est réuni au journal dans « [Activité](20-activity.md) », qui ajoute la note de relevé. La [refonte de l'interface](19-interface-redesign.md) change encore « Ajouter » : cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> L'historique des relevés est réuni au journal dans « [Activité](20-activity.md) », qui ajoute la note de relevé.
 
 ## Objectif
 Saisir en quelques secondes les valeurs d'un test et corriger une erreur de saisie. Les relevés passés se retrouvent dans Activité ([20](20-activity.md)).
@@ -14,7 +14,7 @@ Saisir en quelques secondes les valeurs d'un test et corriger une erreur de sais
 ## Règles métier
 
 ### Relevé ([ADR 0006](../adr/0006-releve-sans-entite.md))
-- Accessible depuis le tableau de bord du vivarium et depuis la page du graphe d'un type ([07](07-charts.md)) et depuis Activité ([20](20-activity.md#ajouter)), par l'action « Ajouter », commune au relevé et au journal et ouverte sur « Relevé » ([13](13-log.md#fenêtre--ajouter-)), toujours visible (action principale de l'en-tête sur desktop, bouton flottant sur mobile), sauf sur un vivarium archivé. S'ouvre dans une fenêtre sur desktop et dans un panneau qui monte du bas de l'écran sur mobile, avec les mêmes champs sur les deux pages.
+- Accessible par l'action « Ajouter », commune au relevé, au journal et aux prévisions ([13](13-log.md#fenêtre--ajouter-)) : dans l'en-tête du tableau de bord, du graphe d'un type ([07](07-charts.md)), de « À faire » et d'Activité ([20](20-activity.md#ajouter)) sur desktop, dans la barre du bas de toutes les pages du bac sur mobile, sauf sur un vivarium archivé. S'ouvre dans une fenêtre sur desktop et dans un panneau qui monte du bas de l'écran sur mobile, avec les mêmes champs partout.
 - Champs : date et heure (défaut maintenant), saisies et affichées dans le **fuseau de l'utilisateur** ([CONTEXT](../CONTEXT.md)), puis un champ numérique par **mesure suivie**, dans l'ordre des mesures suivies, avec l'unité affichée et au plus le nombre de décimales du type ([05](05-tracked-measures.md), sens de `decimals`), puis un champ « Note » facultatif ([20](20-activity.md#note-dun-relevé)).
 - Les champs vides sont ignorés. Il faut au moins une valeur.
 - Un nouveau relevé ne peut contenir que des types **suivis** par le vivarium (la modification accepte en plus les types déjà présents dans le groupe, voir plus bas).
@@ -27,7 +27,7 @@ Saisir en quelques secondes les valeurs d'un test et corriger une erreur de sais
 - Chaque valeur crée une `Measure` (`source = manual`), toutes avec le même `measured_at`. L'ensemble est enregistré dans une transaction.
 - **Mesure de capteur à la même minute** : un relevé qui tombe sur une minute où un capteur a envoyé un des types saisis remplace la mesure du capteur, sans conflit ([12](12-sensors.md#relevés-manuels-et-mesures-de-capteur-adr-0010)). Les règles d'unicité ci-dessous ne portent que sur les mesures manuelles.
 - **Unicité** : un vivarium ne peut pas avoir deux mesures du même type au même instant (contrainte unique en base). Si un nouveau relevé tombe sur une minute qui contient déjà une valeur d'un des types saisis, il est refusé en entier, avec un message qui propose de modifier le relevé existant. Cela empêche aussi les doublons par double envoi du formulaire : quand deux envois simultanés passent la vérification en même temps, la contrainte unique refuse le second, présenté comme le même conflit et jamais comme une erreur serveur.
-- Après enregistrement : retour au tableau de bord, mis à jour, avec un message « Relevé enregistré (n mesures) », y compris quand le relevé a été ouvert depuis la page du graphe. Ouvert depuis la page « À faire » d'un vivarium ou l'agenda global, il revient sur cette page ([15](15-routine.md#ajouts-à-la-feature-06)) ; depuis Activité, sur Activité ([20](20-activity.md#ajouter)).
+- Après enregistrement : retour au tableau de bord, mis à jour, avec un message « Relevé enregistré (n mesures) », ou à la page du bac, ou à l'agenda global, d'où la fenêtre a été ouverte ([19](19-interface-redesign.md#routes-et-pages)) ; depuis Activité, au début de la liste ([20](20-activity.md#ajouter)).
 - Impossible sur un vivarium archivé.
 - Si le vivarium ne suit aucun type, le formulaire n'a aucun champ de valeur : il invite à ajouter des mesures suivies ([05](05-tracked-measures.md)), avec un lien vers leur page.
 

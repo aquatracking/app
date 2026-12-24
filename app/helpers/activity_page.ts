@@ -15,15 +15,14 @@ import {
 } from '#helpers/activity_context'
 import { periodCount } from '#helpers/period_count'
 import { localDayStart } from '#helpers/local_days'
-import { logFormProps } from '#helpers/log_form_props'
-import { AgendaService } from '#services/agenda_service'
+import { WindowProps } from '#helpers/window_props'
 import { ActivityService } from '#services/activity_service'
-import { LogEntryService } from '#services/log_entry_service'
-import { InhabitantService } from '#services/inhabitant_service'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
 import { DeviceMeasureService } from '#services/device_measure_service'
 import { MeasureSeriesService } from '#services/measure_series_service'
 import { ReadingService, type Reading } from '#services/reading_service'
+import { logCategoriesFor } from '#catalog/log_categories'
+import LogCategoryTransformer from '#transformers/log_category_transformer'
 import ReadingTransformer from '#transformers/reading_transformer'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import DeviceDayTransformer from '#transformers/device_day_transformer'
@@ -44,9 +43,7 @@ export class ActivityPage {
     protected trackedMeasureService: TrackedMeasureService,
     protected deviceMeasureService: DeviceMeasureService,
     protected measureSeriesService: MeasureSeriesService,
-    protected logEntryService: LogEntryService,
-    protected agendaService: AgendaService,
-    protected inhabitantService: InhabitantService
+    protected windowProps: WindowProps
   ) {}
 
   /**
@@ -60,7 +57,7 @@ export class ActivityPage {
     qs: Record<string, unknown>,
     edited: Reading | null = null
   ) {
-    const { inertia, i18n } = ctx
+    const { inertia } = ctx
     const user = ctx.auth.getUserOrFail()
     const devices = await Device.query()
       .where('vivarium_id', vivarium.id)
@@ -110,7 +107,7 @@ export class ActivityPage {
       today: DateTime.now().setZone(user.timezone).toISODate()!,
       /**
        * The choices of the filters of the tab, null for a filter that is
-       * not to show. Those of the categories are "logCategories".
+       * not to show.
        */
       types: async () => {
         const types = await measuredTypes()
@@ -118,6 +115,10 @@ export class ActivityPage {
           ? null
           : MeasureTypeTransformer.transform(types)
       },
+      categories:
+        tab === 'all' || tab === 'log'
+          ? LogCategoryTransformer.transform(logCategoriesFor(vivarium.kind))
+          : null,
       devices:
         onDevices && (devices.length >= 2 || device !== null)
           ? devices.map(({ id, name }) => ({ id, name }))
@@ -175,20 +176,7 @@ export class ActivityPage {
       editedFields: MeasureTypeDefinitionTransformer.transform(
         edited ? await this.readingService.fieldTypes(vivarium, edited) : []
       ),
-      readingFields: async () =>
-        MeasureTypeDefinitionTransformer.transform(
-          vivarium.isArchived ? [] : await this.readingService.fieldTypes(vivarium)
-        ),
-      ...logFormProps(
-        { inertia, i18n },
-        {
-          log: this.logEntryService,
-          agenda: this.agendaService,
-          inhabitants: this.inhabitantService,
-        },
-        user,
-        vivarium
-      ),
+      ...this.windowProps.props(ctx, vivarium),
     }
   }
 

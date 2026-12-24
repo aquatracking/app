@@ -46,5 +46,10 @@ onUnmounted(() => stopListening?.())
 </script>
 
 <template>
-  <Toaster position="top-center" theme="system" />
+  <!-- Above the bottom bar of a vivarium -->
+  <Toaster
+    position="bottom-center"
+    :mobile-offset="{ bottom: 'calc(var(--bottom-inset, 0px) + 1rem)' }"
+    theme="system"
+  />
 </template>

@@ -3,18 +3,14 @@ import { inject } from '@adonisjs/core'
 import Vivarium from '#models/vivarium'
 import type { HttpContext } from '@adonisjs/core/http'
 import VivariumPolicy from '#policies/vivarium_policy'
-import { todoTab } from '#helpers/routine_return'
-import { logFormProps } from '#helpers/log_form_props'
-import { ReadingService } from '#services/reading_service'
-import { LogEntryService } from '#services/log_entry_service'
-import { InhabitantService } from '#services/inhabitant_service'
+import { todoTab } from '#helpers/window_return'
+import { WindowProps } from '#helpers/window_props'
 import { AgendaService, type Viewer } from '#services/agenda_service'
-import { agendaSlices, agendaSliceProps, recurrenceOptions } from '#helpers/agenda_props'
+import { agendaSlices, agendaSliceProps } from '#helpers/agenda_props'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import AgendaItemTransformer from '#transformers/agenda_item_transformer'
 import PlannedEntryTransformer from '#transformers/planned_entry_transformer'
 import RecurringTaskTransformer from '#transformers/recurring_task_transformer'
-import MeasureTypeDefinitionTransformer from '#transformers/measure_type_definition_transformer'
 
 /**
  * The "To do" page of a vivarium (docs/features/15-routine.md): its
@@ -28,9 +24,7 @@ import MeasureTypeDefinitionTransformer from '#transformers/measure_type_definit
 export default class TodoController {
   constructor(
     protected agendaService: AgendaService,
-    protected readingService: ReadingService,
-    protected logEntryService: LogEntryService,
-    protected inhabitantService: InhabitantService
+    protected windowProps: WindowProps
   ) {}
 
   async index({ params, auth, bouncer, request, inertia, i18n }: HttpContext) {
@@ -96,22 +90,7 @@ export default class TodoController {
         viewer,
         withAgenda ? agendaSlices({ request }) : null
       )),
-      readingFields: async () =>
-        MeasureTypeDefinitionTransformer.transform(
-          archived ? [] : await this.readingService.fieldTypes(vivarium)
-        ),
-      recurrenceOptions: recurrenceOptions(),
-      ...logFormProps(
-        { inertia, i18n },
-        {
-          log: this.logEntryService,
-          agenda: this.agendaService,
-          inhabitants: this.inhabitantService,
-        },
-        user,
-        vivarium,
-        routine
-      ),
+      ...this.windowProps.props({ auth, inertia, i18n }, vivarium, routine),
     })
   }
 }

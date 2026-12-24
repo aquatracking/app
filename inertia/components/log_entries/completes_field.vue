@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { usePage } from '@inertiajs/vue3'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
 import { useRoutine } from '~/composables/use_routine'
-import type { InhabitantOption } from '~/composables/use_population'
+import { useWindowData } from '~/composables/use_window_data'
 import { preselectCompletion, type Completion } from '#helpers/completion'
 import { Field, FieldDescription, FieldError, FieldLabel } from '~/components/ui/field'
 import {
@@ -13,15 +12,12 @@ import {
   NativeSelectOption,
 } from '~/components/ui/native-select'
 
-type TaskOption = Data.RecurringTask.Variants['forOption']
-type PlannedOption = Data.PlannedEntry.Variants['forOption']
-
 /**
  * The "Completes" field of the form of a log entry
  * (docs/features/15-routine.md): "None", then the recurring tasks of the
  * category on the vivarium ("Routine") and, for a new entry, its planned
  * entries ("Planned"). Shown only when there is one. The options are
- * those the page received ("recurringTaskOptions",
+ * those the window loaded ("recurringTaskOptions",
  * "plannedEntryOptions").
  *
  * Set by "Done" ("fixed"), it does not change. Otherwise, for a new
@@ -53,14 +49,10 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const { shortDate } = useRoutine()
-const page = usePage<{
-  recurringTaskOptions?: TaskOption[]
-  plannedEntryOptions?: PlannedOption[]
-  inhabitantOptions?: InhabitantOption[]
-}>()
+const { data } = useWindowData()
 
-const taskOptions = page.props.recurringTaskOptions ?? []
-const plannedOptions = page.props.plannedEntryOptions ?? []
+const taskOptions = data.recurringTaskOptions ?? []
+const plannedOptions = data.plannedEntryOptions ?? []
 
 const linkedId = computed(() =>
   props.entry && props.entry.category === props.category ? props.entry.recurringTaskId : null
@@ -91,9 +83,7 @@ const value = (completion: Completion | null) =>
  * (docs/features/18-planned-inhabitants.md, "Journal").
  */
 const inhabitantPlanned = computed(
-  () =>
-    (page.props.inhabitantOptions ?? []).find(({ id }) => id === props.inhabitantId)?.planned ??
-    false
+  () => (data.inhabitantOptions ?? []).find(({ id }) => id === props.inhabitantId)?.planned ?? false
 )
 
 /**

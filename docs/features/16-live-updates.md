@@ -60,9 +60,10 @@ Une page ouverte se met à jour toute seule quand un bac change ailleurs : une m
 | « À faire » (`/vivariums/:id/todo`) | ceux de ce bac | onglet affiché : ce qui est dû et les semaines affichées (Agenda), ou la liste (Routine, Prévu) | idem, et options des champs « Réalise » et habitant |
 | Agenda global (`/agenda`) | tous | ce qui est dû et les semaines affichées | idem, et options des champs « Réalise » et habitant |
 
+- Sur ces pages, le nombre dû de la navigation est rechargé à chaque signal.
 - Les pages d'un bac **archivé** n'ouvrent pas de flux : le bac est en lecture seule et ses données ne changent plus.
 - Les autres pages n'ouvrent pas de flux : Activité (avec ses corrections en place), population et page d'un habitant, réglages, mesures suivies, partage, capteurs. Recharger ces pages pendant qu'on corrige une ligne gênerait plus qu'il n'aiderait.
-- Seules les props listées sont rechargées. Un graphe ne recalcule pas sa série quand on coche une tâche, et le tableau de bord ne recalcule pas ses tuiles pour une entrée du journal. Les suggestions de produits et de tâches du journal ne sont rechargées que si la fenêtre les a déjà chargées.
+- Seules les props listées sont rechargées. Un graphe ne recalcule pas sa série quand on coche une tâche, et le tableau de bord ne recalcule pas ses tuiles pour une entrée du journal. Les options des fenêtres et les suggestions du journal ne sont rechargées que si une fenêtre les a déjà chargées.
 - **Semaines affichées de l'agenda** : la page redemande toutes les tranches de 4 semaines déjà chargées, en une seule réponse (`?slices=N`, les tranches 0 à N−1). Ces tranches **remplacent** les jours affichés au lieu de s'y ajouter : un jour vidé disparaît, aucun jour n'est en double, et le défilement et la suite du défilement infini sont conservés ([15](15-routine.md)).
 - La période d'un graphe et l'onglet de « À faire » sont conservés.
 - Une fenêtre ouverte (« Ajouter », « Prévoir », confirmation) reste ouverte et garde sa saisie, y compris ce qui est choisi dans « Réalise ». Les options de « Réalise » restent celles de l'ouverture de la fenêtre et sa présélection n'est pas recalculée. Si la tâche ou la prévision choisie a été réalisée ou supprimée ailleurs, l'envoi est refusé avec le message de la [15](15-routine.md) sur le champ.

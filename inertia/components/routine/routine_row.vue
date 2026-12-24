@@ -7,7 +7,8 @@ import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { LOG_ICONS } from '~/composables/use_log'
 import { useI18n } from '~/composables/use_i18n'
-import { type RoutineReturn, useRoutine } from '~/composables/use_routine'
+import { useRoutine } from '~/composables/use_routine'
+import type { WindowReturn } from '~/composables/use_window_return'
 import DueMarkBadge from '~/components/routine/due_mark_badge.vue'
 import RoutineActions from '~/components/routine/routine_actions.vue'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
@@ -47,7 +48,7 @@ const props = defineProps<{
    * title, is a link to its page (docs/features/18-planned-inhabitants.md).
    */
   linkInhabitant?: boolean
-  returnTo: RoutineReturn
+  returnTo: WindowReturn
 }>()
 const emit = defineEmits<{ done: []; edit: [] }>()
 

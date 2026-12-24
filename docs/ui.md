@@ -15,7 +15,7 @@ Règles de mise en page des pages Inertia. Elles s'appliquent à toute nouvelle 
 Les pages d'un utilisateur connecté utilisent le layout `app`. Un vivarium a cinq **sections** : Tableau de bord, À faire, Activité, Population, Réglages. Une page de détail sans entrée propre garde active celle d'où elle dépend : Population pour un habitant, Tableau de bord pour un graphe. Une page de configuration devient un onglet des Réglages ; une page consultée régulièrement (matériel) s'insère après Population.
 
 ### Desktop (à partir de 768 px)
-**Barre latérale** (`Sidebar`, 256 px), repliable en icônes (Ctrl/⌘+B), sans barre supérieure :
+**Barre latérale** (`Sidebar`, 256 px), repliable en icônes (bouton en bas de la barre, ou Ctrl/⌘+B), sans barre supérieure :
 - **sélecteur de bac** : mini-cuve et nom du vivarium ouvert, ou « Choisir un bac » ;
 - **groupe global** : Accueil, Agenda, avec le total dû hors d'un vivarium ;
 - **sections du contexte** : dans un vivarium, ses cinq sections, « À faire » avec le nombre dû ; dans l'administration, Utilisateurs et Invitations ; ailleurs, aucune ;
@@ -82,6 +82,7 @@ Composants de shadcn-vue (`inertia/components/ui/`, ajoutés avec `pnpm shadcn-v
 | Besoin | Composant |
 |---|---|
 | Navigation desktop, menu utilisateur | `Sidebar`, `DropdownMenu` |
+| Onglets-liens entre des pages (Réglages, administration sur mobile) | `LinkTabs` |
 | Bouton | `Button`, quatre variantes : principale, neutre, discrète, destructive |
 | Onglets, choix exclusif court | `Tabs`, en segments |
 | Fil d'Ariane | `Breadcrumb` |
@@ -109,4 +110,4 @@ Composants propres à l'application, un seul de chaque :
 | Barre du bas, sélecteur de bac | Navigation |
 | Courbe en escalier | Nombre d'un habitant |
 
-État de mesure est en place ; les autres arrivent avec les [étapes 4 à 7](features/19-interface-redesign.md#étapes) de la refonte.
+État de mesure, mini-cuve (`VivariumMini`), barre du bas (`BottomBar`) et sélecteur de bac (`VivariumSwitcher`) sont en place ; les autres arrivent avec les [étapes 5 à 7](features/19-interface-redesign.md#étapes) de la refonte.

@@ -22,7 +22,7 @@ const props = withDefaults(
   }
 )
 
-const { isMobile, state } = useSidebar()
+const { state } = useSidebar()
 
 const delegatedProps = reactiveOmit(props, 'tooltip')
 </script>
@@ -38,7 +38,7 @@ const delegatedProps = reactiveOmit(props, 'tooltip')
         <slot />
       </SidebarMenuButtonChild>
     </TooltipTrigger>
-    <TooltipContent side="right" align="center" :hidden="state !== 'collapsed' || isMobile">
+    <TooltipContent side="right" align="center" :hidden="state !== 'collapsed'">
       <template v-if="typeof tooltip === 'string'">
         {{ tooltip }}
       </template>

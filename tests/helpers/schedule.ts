@@ -229,3 +229,25 @@ export function renderedTiles(response: ApiResponse) {
     )
   )
 }
+
+/**
+ * Counts the calls of a method of a service while "run" runs.
+ */
+export async function countCalls<Service extends object>(
+  service: { prototype: Service },
+  method: keyof Service,
+  run: () => Promise<unknown>
+) {
+  const original = service.prototype[method] as (...args: unknown[]) => unknown
+  let calls = 0
+  service.prototype[method] = function (this: Service, ...args: unknown[]) {
+    calls++
+    return original.apply(this, args)
+  } as Service[keyof Service]
+  try {
+    await run()
+  } finally {
+    service.prototype[method] = original as Service[keyof Service]
+  }
+  return calls
+}

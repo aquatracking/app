@@ -3,6 +3,7 @@ import { DateTime } from 'luxon'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { selectedOptions } from '#tests/helpers/responses'
+import { reloadedProp } from '#tests/helpers/log'
 import { storeMeasures, vivariumTracking } from '#tests/helpers/measures'
 import { daysAgo } from '#tests/helpers/dates'
 import TrackedMeasure, { NO_TARGET_RANGE } from '#models/tracked_measure'
@@ -146,7 +147,8 @@ test.group('Charts', (group) => {
       .loginAs(user)
 
     response.assertStatus(200)
-    assert.deepEqual(response.inertiaProps.readingFields, [])
+    const url = `/vivariums/${vivarium.id}/charts/ph`
+    assert.deepEqual(await reloadedProp(client, user, url, 'charts/show', 'readingFields'), [])
   })
 
   test('CHT-9 the dashboard and the charts of the vivarium of another user are not found', async ({

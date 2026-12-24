@@ -1,6 +1,15 @@
 <script setup lang="ts">
-import { Archive, ChevronRight, Fish, Plus } from '@lucide/vue'
-import { Head } from '@inertiajs/vue3'
+import {
+  Archive,
+  CalendarDays,
+  ChevronRight,
+  Fish,
+  LogOut,
+  Plus,
+  Shield,
+  UserRound,
+} from '@lucide/vue'
+import { Head, usePage } from '@inertiajs/vue3'
 import AppLayout from '~/layouts/app.vue'
 import { Link } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
@@ -11,7 +20,7 @@ import { useLiveUpdates } from '~/composables/use_live_updates'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
 import VivariumCard from '~/components/vivariums/vivarium_card.vue'
 import PageHeader from '~/components/page_header.vue'
-import { DropdownMenuItem } from '~/components/ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '~/components/ui/dropdown-menu'
 import {
   Empty,
   EmptyContent,
@@ -32,15 +41,17 @@ defineOptions({ layout: AppLayout })
  * the "To do" page of its vivarium when it has a task or a planned entry
  * ("See"), else to its dashboard with the "Add" window open on a reading
  * ("?add=reading", "Reading"). Its label looks like a button without
- * being one.
+ * being one. The "⋯" menu has the archived vivariums and, on mobile, what
+ * the sidebar has on desktop.
  */
 const props = defineProps<{
   vivariums: Data.Vivarium.Variants['forCard'][]
   todo: Data.Vivarium.Variants['forTodo'][]
-  hasArchived: boolean
+  archivedCount: number
 }>()
 
 const { t } = useI18n()
+const page = usePage()
 
 /**
  * The cards and the "To do" list follow every change of the vivariums
@@ -73,15 +84,32 @@ function markLines(vivarium: Data.Vivarium.Variants['forTodo']) {
 
 <template>
   <Head :title="t('vivariums.title')" />
-  <PageHeader :title="t('vivariums.title')">
+  <PageHeader :title="t('vivariums.title')" :mobile-menu="props.archivedCount === 0">
     <template v-if="props.vivariums.length > 0" #actions>
       <Button as-child>
         <Link route="vivariums.create"><Plus />{{ t('vivariums.create') }}</Link>
       </Button>
     </template>
-    <template v-if="props.hasArchived" #menu>
-      <DropdownMenuItem as-child>
-        <Link route="vivariums.archived"><Archive />{{ t('vivariums.archived_link') }}</Link>
+    <template #menu>
+      <DropdownMenuItem class="md:hidden" as-child>
+        <Link route="agenda.index"><CalendarDays />{{ t('navigation.agenda') }}</Link>
+      </DropdownMenuItem>
+      <DropdownMenuItem v-if="props.archivedCount > 0" as-child>
+        <Link route="vivariums.archived"
+          ><Archive />{{ t('vivariums.archived_link', { count: props.archivedCount }) }}</Link
+        >
+      </DropdownMenuItem>
+      <DropdownMenuItem v-if="page.props.user?.isAdmin" class="md:hidden" as-child>
+        <Link route="admin.users.index"><Shield />{{ t('admin.title') }}</Link>
+      </DropdownMenuItem>
+      <DropdownMenuSeparator class="md:hidden" />
+      <DropdownMenuItem class="md:hidden" as-child>
+        <Link route="profile.edit"><UserRound />{{ t('profile.title') }}</Link>
+      </DropdownMenuItem>
+      <DropdownMenuItem class="md:hidden" as-child>
+        <Link route="session.destroy" as="button" class="w-full"
+          ><LogOut />{{ t('auth.logout') }}</Link
+        >
       </DropdownMenuItem>
     </template>
   </PageHeader>

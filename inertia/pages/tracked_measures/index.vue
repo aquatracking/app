@@ -7,11 +7,12 @@ import { Button } from '~/components/ui/button'
 import { VueDraggable } from 'vue-draggable-plus'
 import { useI18n } from '~/composables/use_i18n'
 import { useMeasures } from '~/composables/use_measures'
+import { removeQueryParam } from '~/composables/use_query_param'
 import { Form, useRouter } from '@adonisjs/inertia/vue'
 import { GripVertical, ListChecks, Plus } from '@lucide/vue'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { Field, FieldError, FieldLabel } from '~/components/ui/field'
-import PageHeader from '~/components/page_header.vue'
+import SettingsHeader from '~/components/vivariums/settings_header.vue'
 import SettingsSection from '~/components/settings_section.vue'
 import { Separator } from '~/components/ui/separator'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '~/components/ui/empty'
@@ -29,7 +30,7 @@ defineOptions({ layout: AppLayout })
  * (docs/features/05-tracked-measures.md).
  */
 const props = defineProps<{
-  vivarium: Data.Vivarium
+  vivarium: Data.Vivarium.Variants['forViewer']
   trackedMeasures: Data.TrackedMeasure[]
   addableTypes: Data.MeasureType[]
 }>()
@@ -40,25 +41,17 @@ const router = useRouter()
 
 /**
  * Code of the type whose ranges dialog is open. Read from the URL once
- * mounted, so that SSR and hydration match.
+ * mounted, so that SSR and hydration match, then removed from it, so that
+ * a reload, or going back, does not open the dialog again.
  */
 const editing = ref<string | null>(null)
 onMounted(() => {
-  editing.value = new URLSearchParams(window.location.search).get('edit')
+  const code = new URLSearchParams(window.location.search).get('edit')
+  if (code !== null) removeQueryParam('edit', () => (editing.value = code))
 })
 
-/**
- * Opens or closes the ranges dialog of a type. Closing it removes
- * "?edit=" from the URL, keeping the state of Inertia, so that a reload
- * does not open it again.
- */
 function setEditing(code: string, open: boolean) {
   editing.value = open ? code : null
-  const url = new URL(window.location.href)
-  if (!open && url.searchParams.has('edit')) {
-    url.searchParams.delete('edit')
-    window.history.replaceState(window.history.state, '', url)
-  }
 }
 
 /**
@@ -94,7 +87,7 @@ function move(index: number, offset: number) {
 
 <template>
   <Head :title="t('tracked_measures.title')" />
-  <PageHeader :title="t('tracked_measures.title')" />
+  <SettingsHeader :vivarium="props.vivarium" />
   <div>
     <SettingsSection
       :title="t('tracked_measures.list_title')"

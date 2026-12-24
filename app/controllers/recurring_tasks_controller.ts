@@ -4,7 +4,7 @@ import { errors as lucidErrors } from '@adonisjs/lucid'
 import type { HttpContext } from '@adonisjs/core/http'
 import VivariumPolicy from '#policies/vivarium_policy'
 import { RoutineService } from '#services/routine_service'
-import { backToRoutine } from '#helpers/routine_return'
+import { redirectFromWindow } from '#helpers/window_return'
 import { recurringTaskValidator } from '#validators/recurring_task'
 
 /**
@@ -27,7 +27,7 @@ export default class RecurringTasksController {
     await this.routineService.createRecurringTask(vivarium, data)
 
     session.notify('success', i18n.t('routine.notifications.task_created'))
-    return backToRoutine({ request, response }, vivarium)
+    return redirectFromWindow({ request, response }, vivarium, { otherwise: 'todo' })
   }
 
   /**
@@ -49,7 +49,7 @@ export default class RecurringTasksController {
     await this.routineService.updateRecurringTask(vivarium, task, data)
 
     session.notify('success', i18n.t('routine.notifications.task_updated'))
-    return backToRoutine({ request, response }, vivarium)
+    return redirectFromWindow({ request, response }, vivarium, { otherwise: 'todo' })
   }
 
   /**
@@ -63,7 +63,7 @@ export default class RecurringTasksController {
     await this.routineService.destroyRecurringTask(vivarium, task)
 
     session.notify('success', i18n.t('routine.notifications.task_deleted'))
-    return backToRoutine({ request, response }, vivarium)
+    return redirectFromWindow({ request, response }, vivarium, { otherwise: 'todo' })
   }
 
   /**

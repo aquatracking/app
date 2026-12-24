@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import { ListChecks } from '@lucide/vue'
 import AppLayout from '~/layouts/app.vue'
@@ -8,12 +8,14 @@ import { Link } from '@adonisjs/inertia/vue'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
 import { useVivarium } from '~/composables/use_vivarium'
-import { logFormLiveProps, useLiveUpdates } from '~/composables/use_live_updates'
+import { removeQueryParam } from '~/composables/use_query_param'
+import { useLiveUpdates } from '~/composables/use_live_updates'
 import PageHeader from '~/components/page_header.vue'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
 import VivariumSharing from '~/components/vivariums/vivarium_sharing.vue'
 import MeasureTile from '~/components/charts/measure_tile.vue'
-import AddDialog from '~/components/log_entries/add_dialog.vue'
+import AddButton from '~/components/add_button.vue'
+import { useAddWindow } from '~/composables/use_add_window'
 import {
   Empty,
   EmptyContent,
@@ -36,22 +38,6 @@ defineOptions({ layout: AppLayout })
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forDashboard']
   tiles: Data.Tile[]
-  readingFields: Data.MeasureTypeDefinition[]
-  logCategories: Data.LogCategory[]
-  doseUnits: string[]
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
-  /**
-   * Options of the "Completes" field of the form of a log entry, read by
-   * it from the page (docs/features/15-routine.md).
-   */
-  recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
-  plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
-  /**
-   * Options of the "Inhabitant" field of the form of a log entry
-   * (docs/features/17-population.md).
-   */
-  inhabitantOptions: Data.Inhabitant.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()
@@ -65,43 +51,40 @@ const { profileLabel, ageLabel, volumeLabel } = useVivarium()
 useLiveUpdates({
   vivariumId: () => props.vivarium.id,
   enabled: () => !props.vivarium.isArchived,
-  props: (topics) => [
-    ...(topics.has('measures') ? ['tiles'] : []),
-    ...logFormLiveProps(topics, props),
-  ],
+  props: (topics) => (topics.has('measures') ? ['tiles'] : []),
 })
 
 /**
- * Whether the "Add" window is open. "?add=reading", from a line of the
+ * The "Add" window of the layout. "?add=reading", from a line of the
  * "To do" list of the home page (docs/features/14-measure-schedule.md),
- * opens it on arrival: read once mounted, so that SSR and hydration
- * match, and ignored on an archived vivarium, which has no window. It is
- * removed from the URL as soon as it is read, keeping the state of
- * Inertia: a reload, or going back after the reading is saved (the
- * redirection adds an entry to the history), does not open the window
- * again.
+ * opens it on arrival, on a reading: read once mounted, so that SSR and
+ * hydration match, and ignored on an archived vivarium. It is
+ * removed from the URL as soon as it is read: a reload, or going back
+ * after the reading is saved (the redirection adds an entry to the
+ * history), does not open the window again.
  */
-const adding = ref(false)
+const { openAdd } = useAddWindow()
 onMounted(() => {
-  const url = new URL(window.location.href)
-  if (!url.searchParams.has('add')) {
-    return
-  }
-  adding.value = url.searchParams.get('add') === 'reading' && !props.vivarium.isArchived
-  url.searchParams.delete('add')
-  window.history.replaceState(window.history.state, '', url)
+  const add = new URLSearchParams(window.location.search).get('add')
+  if (add === null) return
+  removeQueryParam('add', () => {
+    if (add === 'reading') openAdd({ choice: 'reading' })
+  })
 })
 </script>
 
 <template>
   <Head :title="props.vivarium.name" />
-  <!-- On mobile, room for the floating "Add" button at the end of the page -->
-  <div class="flex flex-col gap-8" :class="{ 'pb-16 md:pb-0': !props.vivarium.isArchived }">
+  <div class="flex flex-col gap-8">
     <div class="grid items-start gap-6 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
       <div class="overflow-hidden rounded-xl border">
         <VivariumPicture :vivarium="props.vivarium" />
       </div>
-      <PageHeader :title="props.vivarium.name" :description="profileLabel(props.vivarium)">
+      <PageHeader
+        :title="props.vivarium.name"
+        :description="profileLabel(props.vivarium)"
+        mobile-title-hidden
+      >
         <div class="flex flex-col gap-1 text-sm text-muted-foreground">
           <p>
             <template v-if="props.vivarium.volumeLiters !== null">
@@ -114,17 +97,7 @@ onMounted(() => {
         <p v-if="props.vivarium.description" class="mt-2 whitespace-pre-line">
           {{ props.vivarium.description }}
         </p>
-        <template v-if="!props.vivarium.isArchived" #actions>
-          <AddDialog
-            v-model:open="adding"
-            :vivarium="props.vivarium"
-            :reading-fields="props.readingFields"
-            :categories="props.logCategories"
-            :dose-units="props.doseUnits"
-            :product-suggestions="props.productSuggestions"
-            :task-suggestions="props.taskSuggestions"
-          />
-        </template>
+        <template v-if="!props.vivarium.isArchived" #actions><AddButton /></template>
       </PageHeader>
     </div>
 

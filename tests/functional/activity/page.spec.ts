@@ -152,7 +152,7 @@ test.group('Activity: page', (group) => {
     }
 
     const ofOwner = await sections(user)
-    assert.equal(ofOwner[4], 'Tracked parameters')
+    assert.equal(ofOwner[4], 'Settings')
 
     await vivarium.merge({ archivedAt: DateTime.now() }).save()
     const links = await sections(user)
@@ -268,7 +268,7 @@ test.group('Activity: page', (group) => {
     const props = await activityProps(client, user, dry.vivarium, { category: 'water_change' })
     assert.isEmpty(props.days)
     assert.notInclude(
-      props.logCategories.map(({ code }) => code),
+      props.categories!.map(({ code }) => code),
       'water_change'
     )
   })
@@ -375,11 +375,15 @@ test.group('Activity: page', (group) => {
     await createDevice(vivarium, 'Probe')
     const filteredText = 'Nothing with this filter'
 
+    /**
+     * Besides the one of the empty state, "Add" is in the header and in
+     * the bottom bar.
+     */
     for (const [tab, title, buttons] of [
-      ['all', 'No activity', ['Add', 'Add']],
-      ['readings', 'No readings', ['Add', 'Add']],
-      ['log', 'No entries', ['Add', 'Add']],
-      ['devices', 'No sensor measures', ['Add']],
+      ['all', 'No activity', ['Add', 'Add', 'Add']],
+      ['readings', 'No readings', ['Add', 'Add', 'Add']],
+      ['log', 'No entries', ['Add', 'Add', 'Add']],
+      ['devices', 'No sensor measures', ['Add', 'Add']],
     ] as const) {
       const empty = await activityPage(client, user, vivarium, { tab })
       assert.include(textOf(renderedPage(empty)), title)
@@ -404,7 +408,7 @@ test.group('Activity: page', (group) => {
       assert.deepEqual([...renderedEntries(page), ...renderedReadings(page)], [])
       assert.deepEqual(
         renderedButtons(page).filter((button) => button === 'Add'),
-        ['Add']
+        ['Add', 'Add']
       )
     }
   })

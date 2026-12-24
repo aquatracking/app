@@ -6,7 +6,7 @@ import VivariumMember from '#models/vivarium_member'
 import limiter from '@adonisjs/limiter/services/main'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
-import { fieldErrors, renderedPage } from '#tests/helpers/responses'
+import { fieldErrors, renderedPage, textOf } from '#tests/helpers/responses'
 import { countQueries } from '#tests/helpers/schedule'
 import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { postEntry, terrarium, vivariumWithLog } from '#tests/helpers/log'
@@ -299,11 +299,11 @@ test.group('Routine: global agenda', (group) => {
       response.assertStatus(200)
       const html = renderedPage(response)
       assert.deepEqual(globalLinks(html), [...expected], url)
-      assert.notInclude(html, 'Tous les bacs', url)
+      assert.notInclude(textOf(html), 'Tous les bacs', url)
     }
     const home = pageText(await client.get('/').loginAs(user))
     assert.include(home, 'Choisir un bac')
     const todo = pageText(await client.get(`/vivariums/${vivarium.id}/todo`).loginAs(user))
-    assert.include(todo, 'Tableau de bord À faire Activité Population')
+    assert.include(todo, 'Tableau de bord À faire Activité Population Réglages')
   })
 })

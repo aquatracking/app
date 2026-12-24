@@ -41,23 +41,6 @@ const props = defineProps<{
   speciesSuggestions?: Data.SpeciesSuggestion[]
   planned: Data.AgendaItem[]
   today: string
-  recurrenceOptions: {
-    frequencies: string[]
-    maxIntervals: Record<string, number>
-    monthWeeks: number[]
-    weekdays: number[]
-  }
-  logCategories: Data.LogCategory[]
-  doseUnits: string[]
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
-  /**
-   * Options of the "Completes" and "Inhabitant" fields of the form of a
-   * log entry, read by it from the page.
-   */
-  recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
-  plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
-  inhabitantOptions: Data.Inhabitant.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()
@@ -120,8 +103,7 @@ const creating = ref(false)
 
 <template>
   <Head :title="t('population.title')" />
-  <!-- On mobile, room for the floating "New inhabitant" button at the end of the page -->
-  <div class="flex flex-col gap-6" :class="{ 'pb-16 md:pb-0': !props.vivarium.isArchived }">
+  <div class="flex flex-col gap-6">
     <PageHeader
       :title="t('population.title')"
       :description="t('population.description', { count: props.inhabitants.length })"
@@ -138,12 +120,7 @@ const creating = ref(false)
     <PlannedSection
       :items="props.planned"
       :vivarium="props.vivarium"
-      :categories="props.logCategories"
-      :dose-units="props.doseUnits"
-      :recurrence-options="props.recurrenceOptions"
       :today="props.today"
-      :product-suggestions="props.productSuggestions"
-      :task-suggestions="props.taskSuggestions"
       :return-to="{ from: 'population' }"
     />
 

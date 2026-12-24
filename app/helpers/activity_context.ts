@@ -1,4 +1,3 @@
-import type Vivarium from '#models/vivarium'
 import type { HttpContext } from '@adonisjs/core/http'
 
 /**
@@ -103,62 +102,4 @@ export function requestedActivity(request: HttpContext['request']) {
   return typeof activity === 'string'
     ? activityContext(Object.fromEntries(new URLSearchParams(activity)))
     : null
-}
-
-/**
- * Redirects to the activity page, in the context the change was made
- * from: same tab, filters and date, or the whole activity without one.
- */
-export function redirectToActivity(
-  { request, response }: Pick<HttpContext, 'request' | 'response'>,
-  vivarium: Vivarium
-) {
-  const context = requestedActivity(request)
-  toActivity(response, vivarium, context ? activityQs(context) : {})
-}
-
-/**
- * What was created: the types of the reading, or the category of the
- * entry.
- */
-type Created = { types: string[] } | { category: string }
-
-/**
- * After a creation from the activity page, redirects to the start of the
- * list, with the tab and the filter when they show what was created,
- * otherwise to the whole activity. False when it was created from another
- * page: the caller goes back there.
- */
-export function redirectToCreated(
-  { request, response }: Pick<HttpContext, 'request' | 'response'>,
-  vivarium: Vivarium,
-  created: Created
-) {
-  const context = requestedActivity(request)
-  if (!context) {
-    return false
-  }
-  const { tab, type, category } = context
-  const shown =
-    'types' in created
-      ? (tab === 'all' || tab === 'readings') &&
-        category === null &&
-        (type === null || created.types.includes(type))
-      : (tab === 'all' || tab === 'log') &&
-        type === null &&
-        (category === null || category === created.category)
-  toActivity(response, vivarium, shown ? activityQs({ ...context, date: null }) : {})
-  return true
-}
-
-/**
- * "withQs(false)": the raw query string of the change, which
- * "forwardQueryString" (config/app.ts) would forward, stays out.
- */
-function toActivity(
-  response: HttpContext['response'],
-  vivarium: Vivarium,
-  qs: Record<string, string>
-) {
-  response.redirect().withQs(false).toRoute('activity.index', { id: vivarium.id }, { qs })
 }

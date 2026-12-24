@@ -7,6 +7,7 @@ import { Badge } from '~/components/ui/badge'
 import { useDates } from '~/composables/use_dates'
 import { useI18n } from '~/composables/use_i18n'
 import PageHeader from '~/components/page_header.vue'
+import AdminTabs from '~/components/admin/admin_tabs.vue'
 import InviteDialog from '~/components/admin/invite_dialog.vue'
 import GeneratedLinkDialog from '~/components/admin/generated_link_dialog.vue'
 import InvitationActions from '~/components/admin/invitation_actions.vue'
@@ -36,6 +37,7 @@ const { formatDateTime } = useDates()
     <PageHeader :title="t('admin.invitations.title')">
       <template #actions><InviteDialog /></template>
     </PageHeader>
+    <AdminTabs />
 
     <!-- Below "md", one card per invitation: the table would scroll horizontally -->
     <Empty v-if="props.invitations.length === 0" class="md:hidden">

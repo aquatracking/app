@@ -182,7 +182,7 @@ test.group('Population: pages', (group) => {
     ])
   })
 
-  test('POP-23 the sidebar has "Population" between Activity and the tracked parameters, for the owner, a member and on an archived vivarium, active on the page of an inhabitant', async ({
+  test('POP-23 the sidebar has "Population" between Activity and the settings, for the owner, a member and on an archived vivarium, active on the page of an inhabitant', async ({
     client,
     assert,
   }) => {
@@ -197,12 +197,12 @@ test.group('Population: pages', (group) => {
     assert.deepEqual(owner.slice(owner.indexOf('Activity'), owner.indexOf('Activity') + 3), [
       'Activity',
       'Population active',
-      'Tracked parameters',
+      'Settings',
     ])
     const ofMember = await sections(member, populationUrl(vivarium))
     assert.deepEqual(
-      ofMember.slice(ofMember.indexOf('Activity'), ofMember.indexOf('Activity') + 2),
-      ['Activity', 'Population active']
+      ofMember.slice(ofMember.indexOf('Activity'), ofMember.indexOf('Activity') + 3),
+      ['Activity', 'Population active', 'Settings']
     )
 
     vivarium.archivedAt = DateTime.now()

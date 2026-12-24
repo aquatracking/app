@@ -48,10 +48,11 @@ export async function sendDuringArchiving(
 
 /**
  * Links of the sections of the sidebar of a page rendered by the server
- * (SSR): "<label>", with " active" for the current one.
+ * (SSR): "<label>", with " active" for the current one. The number due, which
+ * follows a label for screen readers, is left out.
  */
 export function sidebarSections(html: string, vivarium: Vivarium) {
-  const sidebar = html.split('<main')[0]
+  const sidebar = html.split('<main')[0].replace(/<span class="sr-only">[\s\S]*?<\/span>/g, '')
   return [...sidebar.matchAll(/<a([^>]*)>([\s\S]*?)<\/a>/g)]
     .filter(([, attributes]) => attributes.includes(`href="/vivariums/${vivarium.id}`))
     .map(

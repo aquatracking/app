@@ -341,6 +341,19 @@ export class AgendaService {
   }
 
   /**
+   * The number of the "To do" and "Agenda" entries of the navigation
+   * (docs/features/19-interface-redesign.md, "Nombre dû"): what is due,
+   * without the tracked measures due later today. As many queries
+   * whatever the number of vivariums.
+   */
+  async dueCount(vivariums: Vivarium[], viewer: Viewer) {
+    const routines = await this.routines(vivariums, viewer, { until: this.today(viewer) })
+    return this.due(routines, viewer).filter(
+      (item) => item.kind !== 'measure' || item.measure.dueStatus !== null
+    ).length
+  }
+
+  /**
    * The days of the agenda from one local date to another, included, that
    * have a line: in each, the planned entries of that day, the recurring
    * tasks due that day, the projections of that day, each by title, then

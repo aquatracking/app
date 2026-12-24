@@ -6,16 +6,17 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
 import { fieldErrors } from '#tests/helpers/responses'
-import {
-  activityPage,
-  activityProps,
-  itemsOf,
-  renderedEntries,
-  type ActivityProps,
-} from '#tests/helpers/activity'
+import { activityPage, activityProps, itemsOf, renderedEntries } from '#tests/helpers/activity'
 import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { measuresOf, storeMeasures, vivariumTracking } from '#tests/helpers/measures'
-import { entriesOf, logEntries, postEntry, terrarium, vivariumWithLog } from '#tests/helpers/log'
+import {
+  entriesOf,
+  logEntries,
+  postEntry,
+  reloadedProp,
+  terrarium,
+  vivariumWithLog,
+} from '#tests/helpers/log'
 
 const WHEN = '2026-01-15T18:00'
 const REQUIRED = 'This field is required'
@@ -128,12 +129,25 @@ test.group('Log entries: creation and validation', (group) => {
       [paludarium, withWater],
     ] as const) {
       await tracked.add(vivarium, 'temperature')
-      for (const page of ['/activity', '', '/charts/temperature']) {
-        const response = await client
-          .get(`/vivariums/${vivarium.id}${page}`)
-          .withInertia()
-          .loginAs(user)
-        const { logCategories } = response.inertiaProps as unknown as ActivityProps
+      const { categories } = await activityProps(client, user, vivarium)
+      assert.deepEqual(
+        categories!.map(({ code }) => code),
+        expected,
+        vivarium.kind
+      )
+      for (const [page, component] of [
+        ['/activity', 'activity/index'],
+        ['', 'vivariums/show'],
+        ['/charts/temperature', 'charts/show'],
+      ]) {
+        const url = `/vivariums/${vivarium.id}${page}`
+        const logCategories = await reloadedProp<{ code: string }[]>(
+          client,
+          user,
+          url,
+          component,
+          'logCategories'
+        )
         assert.deepEqual(
           logCategories.map(({ code }) => code),
           expected,

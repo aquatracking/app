@@ -5,7 +5,16 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { VivariumFactory } from '#database/factories/vivarium_factory'
 
-type NavigationVivarium = { id: string; kind: string; name: string; imageUrl: string | null }
+type NavigationVivarium = {
+  id: string
+  kind: string
+  name: string
+  imageUrl: string | null
+  waterType: string | null
+  climate: string | null
+  volumeLiters: number | null
+  isOwner: boolean
+}
 
 test.group('Navigation', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
@@ -49,6 +58,10 @@ test.group('Navigation', (group) => {
         kind: nano.kind,
         name: 'Nano',
         imageUrl: null,
+        waterType: nano.waterType,
+        climate: nano.climate,
+        volumeLiters: null,
+        isOwner: true,
       })
     }
   })

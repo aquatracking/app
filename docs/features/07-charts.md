@@ -13,7 +13,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 ## Règles métier
 
 ### Tableau de bord (`/vivariums/:id`)
-- En-tête : créé par [04](04-vivariums.md) (image, nom, type et profil, volume, âge, bandeau archivé avec « Désarchiver »). Les autres pages du vivarium (Activité, paramètres suivis, partage, réglages) sont des sections de la barre latérale ([04](04-vivariums.md#navigation-adr-0009)), pas des liens de l'en-tête.
+- En-tête : créé par [04](04-vivariums.md) (image, nom, type et profil, volume, âge, bandeau archivé avec « Désarchiver »). Les autres pages du vivarium sont des sections de la navigation ([04](04-vivariums.md#navigation-adr-0009-adr-0017)), pas des liens de l'en-tête. Sur mobile, le sélecteur de bac tient lieu de titre visible.
 - Une **tuile par mesure suivie**, dans l'ordre des mesures suivies :
   - libellé, dernière valeur avec unité, ancienneté (« il y a 3 jours »), suivie d'une icône de capteur si la dernière valeur vient d'un capteur ([12](12-sensors.md#affichage-07-10)) ; la marque « à mesurer » ou « périmée », si la mesure suivie a un niveau, est sur la ligne de la pastille de l'état ([14](14-measure-schedule.md#tableau-de-bord-07)) ;
   - variation par rapport à la mesure précédente du même type (flèche et écart, ex. « ▲ 0,3 ») ; sur 24 h si la dernière valeur vient d'un capteur ([12](12-sensors.md#affichage-07-10)) ;
@@ -21,7 +21,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
   - « Aucune mesure » si le type n'a jamais été mesuré, avec la marque « à mesurer » s'il a un rythme ([14](14-measure-schedule.md)).
 - Si le vivarium ne suit aucun type, à la place des tuiles : un message qui invite à en ajouter, avec un lien vers les mesures suivies ([05](05-tracked-measures.md)), sauf si archivé.
 - Cliquer sur une tuile ouvre le graphe du type.
-- « Ajouter » en action principale de l'en-tête ([06](06-measures.md), [13](13-log.md#fenêtre--ajouter-)), sauf si archivé. `?add=reading` ouvre la fenêtre à l'arrivée sur la page, depuis la liste « À faire » de l'accueil ([14](14-measure-schedule.md#accueil-04)).
+- « Ajouter » en action principale (en-tête sur desktop, barre du bas sur mobile ; [06](06-measures.md), [13](13-log.md#fenêtre--ajouter-)), sauf si archivé. `?add=reading` ouvre la fenêtre à l'arrivée sur la page, depuis la liste « À faire » de l'accueil ([14](14-measure-schedule.md#accueil-04)).
 - Les couleurs d'état d'une tuile dépendent seulement de l'état de sa mesure suivie, ajouté par les plages cibles ([10](10-target-ranges.md)) ; sans plage, la tuile reste neutre. Une valeur périmée est atténuée, sans couleur d'état ([14](14-measure-schedule.md#tableau-de-bord-07)).
 - Les tuiles sont en grille d'une, deux puis trois colonnes selon la largeur de la grille ; en une colonne, la tuile est compacte, avec sa mini-courbe pleine largeur dessous ([14](14-measure-schedule.md#tableau-de-bord-07)).
 
@@ -45,7 +45,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 - Statistiques de la plage : dernière valeur (avec l'icône de capteur si elle vient d'un capteur, [12](12-sensors.md#affichage-07-10)), minimum, maximum, moyenne, nombre de mesures, plus grande variation entre deux mesures consécutives (avec les dates). Elles portent sur les mesures brutes, même quand la série est agrégée.
   - Plus grande variation : le plus grand écart en valeur absolue entre deux mesures consécutives de la plage, affiché avec son signe (« ▼ 0,6 ») ; à égalité, la plus récente. Aucune avec une seule mesure.
 - Les valeurs calculées (moyennes des intervalles, moyenne, variation) sont affichées arrondies à la précision maximale du type (`decimals`), sans zéros forcés.
-- Plage sans mesure : message qui renvoie au bouton « Ajouter » de la page ([06](06-measures.md), sauf si archivé ; après enregistrement, retour au tableau de bord).
+- Plage sans mesure : message qui renvoie au bouton « Ajouter » de la page ([06](06-measures.md), sauf si archivé ; après enregistrement, retour sur le graphe).
 - Navigation vers les autres types suivis sans revenir au tableau de bord : liste déroulante des types suivis, dans leur ordre, plus le type affiché s'il n'est plus suivi. Le type affiché y est choisi dès la page rendue par le serveur.
 - Fonctionne aussi pour un type qui n'est plus suivi mais qui a des mesures : un bandeau le signale. Accès depuis Activité filtrée sur ce type (« Voir le graphe ») et, pour une journée de capteur, par « Voir la courbe » ([20](20-activity.md#mesures-de-capteur)).
 - Bande de la plage cible et lignes des limites d'alerte : ajoutées par [10](10-target-ranges.md). Marque « à mesurer » ou « périmée » à côté du titre : ajoutée par [14](14-measure-schedule.md#graphe-dun-type-07).

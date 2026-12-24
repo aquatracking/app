@@ -18,6 +18,15 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
   --color-chart-1: var(--chart-1);
+  --color-kind-glass: var(--kind-glass);
+  --color-kind-frame: var(--kind-frame);
+  --color-kind-aquarium: var(--kind-aquarium);
+  --color-kind-terrarium: var(--kind-terrarium);
+  --color-kind-paludarium: var(--kind-paludarium);
+  --color-kind-plant: var(--kind-plant);
+  --color-kind-rock: var(--kind-rock);
+  --color-kind-soil: var(--kind-soil);
+  --color-kind-sand: var(--kind-sand);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-field: var(--field);
@@ -94,6 +103,16 @@
   --chart-1: var(--primary);
   /* Target range on a chart */
   --band: oklch(0.94 0.006 200);
+  /* Drawing of a tank by its kind */
+  --kind-glass: oklch(0.96 0.005 200);
+  --kind-frame: oklch(0.42 0.015 215);
+  --kind-aquarium: oklch(0.8 0.095 228);
+  --kind-terrarium: oklch(0.86 0.11 82);
+  --kind-paludarium: oklch(0.78 0.11 163);
+  --kind-plant: oklch(0.44 0.09 150);
+  --kind-rock: oklch(0.5 0.02 60);
+  --kind-soil: oklch(0.42 0.025 60);
+  --kind-sand: oklch(0.86 0.03 85);
   /* Behind a window */
   --overlay: oklch(0.2 0.015 210 / 42%);
   --shadow-soft: oklch(0 0 0 / 14%);
@@ -130,6 +149,15 @@
     --segment: oklch(0.4 0.012 215);
     --ring: oklch(0.75 0.08 200);
     --band: oklch(0.29 0.01 210);
+    --kind-glass: oklch(0.28 0.008 215);
+    --kind-frame: oklch(0.8 0.01 205);
+    --kind-aquarium: oklch(0.5 0.095 232);
+    --kind-terrarium: oklch(0.52 0.09 72);
+    --kind-paludarium: oklch(0.52 0.09 163);
+    --kind-plant: oklch(0.8 0.12 145);
+    --kind-rock: oklch(0.68 0.02 70);
+    --kind-soil: oklch(0.5 0.025 60);
+    --kind-sand: oklch(0.75 0.03 85);
     --overlay: oklch(0 0 0 / 62%);
     --shadow-strong: oklch(0 0 0 / 40%);
     --sidebar: oklch(0.19 0.005 215);
@@ -143,5 +171,7 @@
   body {
     @apply bg-background text-foreground;
     @apply font-sans;
+    /* Landscape: the content keeps clear of the notch */
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
 }

@@ -91,19 +91,18 @@ Liste fixe, définie dans le code (`app/catalog/log_categories.ts`) ; libellés 
 - La page reçoit du serveur les catégories valables pour le vivarium et les unités de dose : le formulaire et le filtre n'en proposent pas d'autres.
 
 ### Fenêtre « Ajouter »
-- Le tableau de bord, la page d'un graphe et Activité ([20](20-activity.md#ajouter)) ont pour action principale « **Ajouter** » (en : « Add »), qui remplace « Nouveau relevé » ([06](06-measures.md)) : bouton principal de l'en-tête sur desktop, bouton flottant sur mobile, masquée sur un vivarium archivé. Elle ouvre une fenêtre titrée « Ajouter » sur desktop, un panneau qui monte du bas de l'écran sur mobile (`ResponsiveDialog`).
-- En haut de la fenêtre, un choix : « **Relevé** », puis les catégories du journal valables pour ce type de vivarium, que les pages reçoivent du serveur avec les unités de dose. « Relevé » affiche le formulaire de relevé, inchangé, et crée des mesures ; une catégorie affiche ses champs, la date et l'heure et le commentaire, et crée une entrée du journal. La saisie est commune, pas les données : un relevé n'est pas une entrée ([ADR 0012](../adr/0012-journal-distinct-des-mesures.md)).
-- La fenêtre s'ouvre sur « **Relevé** », pour que saisir un relevé ne demande aucun geste de plus qu'avant. Sur un vivarium qui ne suit aucun type, « Relevé » affiche l'invitation à ajouter des mesures suivies ([06](06-measures.md)) ; les catégories restent accessibles.
-- Changer de choix garde la date et l'heure saisies ; les autres champs et les erreurs affichées repartent de zéro.
-- **Sur Activité**, la fenêtre s'ouvre sur « Relevé », ou sur la catégorie du filtre, ou sans choix dans l'onglet Journal sans filtre ([20](20-activity.md#ajouter)).
+- « **Ajouter** » (en : « Add ») est l'action principale du tableau de bord, de la page d'un graphe, de « À faire » et d'Activité ([20](20-activity.md#ajouter)) : bouton de l'en-tête sur desktop. Sur mobile, c'est le bouton du milieu de la barre du bas, présent sur toutes les pages du bac ([ui.md](../ui.md#mobile)). Elle est absente d'un vivarium archivé. Elle ouvre une fenêtre titrée « Ajouter » sur desktop, un panneau qui monte du bas de l'écran sur mobile (`ResponsiveDialog`).
+- En haut de la fenêtre, trois choix : « **Relevé** », « **Entrée du journal** » et « **Prévoir** » ([15](15-routine.md#fenêtre--prévoir-)). « Relevé » affiche le formulaire de relevé et crée des mesures ; « Entrée du journal » demande la **catégorie** dans une liste déroulante, parmi celles valables pour ce type de vivarium, puis affiche ses champs, la date et l'heure et le commentaire, et crée une entrée. La saisie est commune, pas les données : un relevé n'est pas une entrée ([ADR 0012](../adr/0012-journal-distinct-des-mesures.md)).
+- La fenêtre s'ouvre sur « Prévoir » depuis « À faire », sur « Relevé » ailleurs. **Sur Activité** filtrée sur le journal, elle s'ouvre sur « Entrée du journal », avec la catégorie du filtre s'il y en a une ([20](20-activity.md#ajouter)). Sur un vivarium qui ne suit aucun type, « Relevé » affiche l'invitation à ajouter des mesures suivies ([06](06-measures.md)) ; les autres choix restent accessibles.
+- Changer de choix garde ce que les choix ont en commun : la date et l'heure entre Relevé et Entrée du journal ; la catégorie, l'habitant et le commentaire entre Entrée du journal et Prévoir. Les autres champs et les erreurs affichées repartent de zéro.
+- Les données de la fenêtre (paramètres, catégories, unités de dose, tâches et prévisions, habitants) sont chargées à son ouverture, qui montre un chargement, puis « Pas de connexion » et « Réessayer » sans réseau ([19](19-interface-redesign.md#fenêtre--ajouter--13-15)).
 - La fenêtre ne sert qu'à créer. « Modifier le relevé » ouvre le formulaire de relevé sans ce choix, et « Modifier » une entrée ne propose que les catégories : un relevé ne se convertit pas en entrée, ni l'inverse.
 
 ### Créer une entrée
-- Par « Ajouter » sur le tableau de bord, les graphes et Activité, en choisissant une catégorie.
+- Par « Ajouter », en choisissant « Entrée du journal », puis une catégorie.
 - Après enregistrement, notification « Entrée ajoutée au journal » et :
-  - depuis le tableau de bord ou un graphe : retour au **tableau de bord**, comme un relevé ([06](06-measures.md)) ;
-  - depuis Activité : retour sur Activité, au début de la liste, avec l'onglet et le filtre s'ils laissent voir l'entrée créée ([20](20-activity.md#ajouter)) ;
-  - depuis la page « À faire » d'un vivarium (`from=todo`) ou l'agenda global (`from=agenda`) : retour sur cette page ([15](15-routine.md#ajouts-à-la-feature-13)).
+  - depuis une page du bac ou l'agenda global : retour sur **cette page**, comme un relevé ([06](06-measures.md), [19](19-interface-redesign.md#routes-et-pages)) ;
+  - depuis Activité : au début de la liste, avec l'onglet et le filtre s'ils laissent voir l'entrée créée ([20](20-activity.md#ajouter)).
 - Deux envois du même formulaire créent deux entrées (pas d'unicité) : le bouton est désactivé pendant l'envoi.
 
 ### Modifier une entrée
@@ -171,13 +170,13 @@ Mêmes validators, policy et services que l'interface. Instants renvoyés en ISO
 
 `:entryId` est contraint au format UUID ; une entrée qui n'appartient pas au vivarium de l'URL répond 404. `GET /vivariums/:id/log` redirige vers Activité ([20](20-activity.md#routes-et-pages)).
 
-Les trois pages (`activity/index`, `vivariums/show`, `charts/show`) reçoivent les catégories valables pour le vivarium et les unités de dose. Les suggestions de produits et celles de tâches sont deux props facultatives, absentes du premier rendu et chargées chacune par rechargement partiel. Sur `vivariums/show` et `charts/show`, les props coûteuses (tuiles, série) sont évaluées à la demande : présentes au premier rendu, elles ne sont pas recalculées par ce rechargement partiel.
+Les catégories valables pour le vivarium, les unités de dose et les autres données de la fenêtre sont absentes du premier rendu : la page les demande à son ouverture, par un rechargement partiel ([19](19-interface-redesign.md)). Les suggestions de produits et celles de tâches sont deux props facultatives, absentes du premier rendu et chargées chacune par rechargement partiel. Sur `vivariums/show` et `charts/show`, les props coûteuses (tuiles, série) sont évaluées à la demande : présentes au premier rendu, elles ne sont pas recalculées par ce rechargement partiel.
 
 ## Critères d'acceptation
 
 ### Création et validation
 - **LOG-1** Créer un changement d'eau de `20,5` L sur un aquarium de 60 L enregistre une entrée `water_change` de 20,5 L avec l'utilisateur comme auteur ; Activité, rendue par le serveur (SSR), l'affiche avec « 20,5 L · 34 % ». `20.5` et `20,500` donnent la même entrée. Sur un bac sans volume net, seul « 20,5 L » est affiché.
-- **LOG-2** Un changement d'eau sur un terrarium est refusé ; les catégories envoyées aux pages d'un terrarium ne contiennent ni `water_change` ni `top_off`, celles d'un aquarium et d'un paludarium les contiennent.
+- **LOG-2** Un changement d'eau sur un terrarium est refusé ; les catégories chargées par la fenêtre d'un terrarium ne contiennent ni `water_change` ni `top_off`, celles d'un aquarium et d'un paludarium les contiennent.
 - **LOG-3** Un changement d'eau sans volume, avec un volume de 0, de `1000000` ou de `20,555` est refusé avec un message sur le champ, et rien n'est créé ; `999999,99` et `0,25` sont acceptés.
 - **LOG-4** Un champ étranger à la catégorie envoyée (un nom de produit avec `water_change`, un volume avec `note`) est refusé, à la création comme à la modification.
 - **LOG-5** Un ajout de produit sans nom, avec un nom fait d'espaces ou de 101 caractères est refusé ; « ` Seachem Prime ` » est enregistré sans ses espaces et avec sa casse ; un produit sans dose ni unité est accepté.
@@ -215,8 +214,8 @@ Les trois pages (`activity/index`, `vivariums/show`, `charts/show`) reçoivent l
 - **LOG-29** Pour un produit dosé sur ce vivarium, la suggestion porte la dose et l'unité de sa plus récente entrée qui a une dose, même si une entrée plus récente n'en a pas ; pour un produit dosé seulement sur un autre vivarium, l'unité seule ; pour un produit jamais dosé, rien.
 
 ### Fenêtre « Ajouter »
-- **LOG-30** Le tableau de bord, la page d'un graphe et Activité rendus par le serveur ont « Ajouter » comme action principale ; aucune sur un vivarium archivé.
-- **LOG-31** Une entrée créée depuis le tableau de bord ou un graphe revient au tableau de bord avec la notification ; depuis Activité, voir [ACT-15](20-activity.md#critères-dacceptation).
+- **LOG-30** Le tableau de bord, la page d'un graphe et Activité rendus par le serveur ont « Ajouter » comme action principale, dans l'en-tête et dans la barre du bas ; aucune sur un vivarium archivé (les autres pages : [UIX-7](19-interface-redesign.md#navigation)).
+- **LOG-31** Une entrée créée depuis le tableau de bord ou un graphe revient sur cette page avec la notification ; depuis Activité, voir [ACT-15](20-activity.md#critères-dacceptation).
 
 ### Assistants
 - **LOG-32** `list_log_entries` renvoie les entrées (de la plus récente à la plus ancienne, 20 jours par page, filtre de catégorie), limitées aux jours locaux de `from` à `to`, avec l'instant en UTC et en heure locale, le pourcentage du changement d'eau et le nom de l'auteur (`null` pour un compte supprimé) ; une date mal formée est refusée ; une catégorie inconnue renvoie une liste vide.

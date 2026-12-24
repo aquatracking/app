@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { usePage } from '@inertiajs/vue3'
 import { Link } from '@adonisjs/inertia/vue'
 import { Input } from '~/components/ui/input'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
+import { useWindowData } from '~/composables/use_window_data'
 import { type InhabitantOption, MOVEMENTS, usePopulation } from '~/composables/use_population'
 import {
   NativeSelect,
@@ -23,7 +23,7 @@ import {
 /**
  * The fields of the category "inhabitants" (docs/features/17-population.md),
  * in the form of a log entry and in the template of the routine: the
- * inhabitant, among those of the vivarium the page received
+ * inhabitant, among those of the vivarium the window loaded
  * ("inhabitantOptions"), current ones, then a group of the planned ones
  * (docs/features/18-planned-inhabitants.md), then a group of the former
  * ones; the movement, a group of choices without default, without
@@ -57,11 +57,9 @@ const quantity = defineModel<string>('quantity', { required: true })
 
 const { t } = useI18n()
 const { countLabel, movementLabel } = usePopulation()
-const page = usePage<{ inhabitantOptions?: InhabitantOption[] }>()
+const { data } = useWindowData()
 
-const options = computed(() =>
-  (page.props.inhabitantOptions ?? []).filter((option) => option.vivariumId === props.vivariumId)
-)
+const options = computed(() => data.inhabitantOptions ?? [])
 const current = computed(() => options.value.filter((option) => !option.former && !option.planned))
 const planned = computed(() =>
   props.withoutPlanned ? [] : options.value.filter((option) => option.planned)

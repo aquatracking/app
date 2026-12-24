@@ -8,7 +8,7 @@ import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { useMeasures } from '~/composables/use_measures'
 import { Separator } from '~/components/ui/separator'
-import PageHeader from '~/components/page_header.vue'
+import SettingsHeader from '~/components/vivariums/settings_header.vue'
 import SettingsSection from '~/components/settings_section.vue'
 import DeviceActions from '~/components/devices/device_actions.vue'
 import NewDeviceDialog from '~/components/devices/new_device_dialog.vue'
@@ -52,79 +52,87 @@ function reason(rejection: Data.Device['lastRejections'][number]) {
 
 <template>
   <Head :title="`${t('devices.link')} · ${props.vivarium.name}`" />
-  <PageHeader :title="t('devices.link')" :description="t('devices.description')">
-    <template v-if="props.isOwner && !props.vivarium.isArchived" #actions>
-      <NewDeviceDialog :vivarium-id="props.vivarium.id" />
-    </template>
-  </PageHeader>
+  <SettingsHeader :vivarium="props.vivarium" />
 
-  <Empty v-if="props.devices.length === 0">
-    <EmptyHeader>
-      <EmptyMedia><Radio /></EmptyMedia>
-      <EmptyDescription>
-        {{ t('devices.empty') }}
-        <template v-if="props.isOwner && !props.vivarium.isArchived">
-          {{ t('devices.empty_owner') }}</template
-        >
-      </EmptyDescription>
-    </EmptyHeader>
-  </Empty>
+  <div>
+    <SettingsSection :title="t('devices.link')" :description="t('devices.description')">
+      <div class="flex flex-col gap-4">
+        <Empty v-if="props.devices.length === 0">
+          <EmptyHeader>
+            <EmptyMedia><Radio /></EmptyMedia>
+            <EmptyDescription>
+              {{ t('devices.empty') }}
+              <template v-if="props.isOwner && !props.vivarium.isArchived">
+                {{ t('devices.empty_owner') }}</template
+              >
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
 
-  <ul v-else class="divide-y rounded-xl border">
-    <li
-      v-for="device in props.devices"
-      :key="device.id"
-      class="flex items-start gap-3 px-4 py-3"
-      :data-device="device.id"
-    >
-      <span
-        class="flex size-9 shrink-0 items-center justify-center rounded-full"
-        :class="device.disabled ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary'"
-        aria-hidden="true"
-        ><Radio class="size-4"
-      /></span>
-      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="font-medium wrap-anywhere">{{ device.name }}</span>
-          <Badge :variant="device.disabled ? 'outline' : 'secondary'">{{
-            device.disabled ? t('devices.disabled_badge') : t('devices.active')
-          }}</Badge>
-        </div>
-        <p class="text-sm text-muted-foreground">
-          <template v-if="device.lastSentAt">
-            <time :datetime="device.lastSentAt" :title="formatDateTime(device.lastSentAt)">{{
-              t('devices.last_send.at', { date: formatRelative(device.lastSentAt) })
-            }}</time>
-            <template v-if="device.lastStatus">
-              ·
-              <span :data-status="device.lastStatus">{{
-                t(`devices.last_send.${device.lastStatus}`)
-              }}</span></template
-            >
-          </template>
-          <template v-else>{{ t('devices.last_send.never') }}</template>
-        </p>
-        <ul v-if="device.lastRejections.length > 0" class="text-sm text-destructive">
-          <li v-for="(rejection, index) in device.lastRejections" :key="index">
-            {{ reason(rejection) }}
+        <ul v-else class="divide-y rounded-xl border">
+          <li
+            v-for="device in props.devices"
+            :key="device.id"
+            class="flex items-start gap-3 px-4 py-3"
+            :data-device="device.id"
+          >
+            <span
+              class="flex size-9 shrink-0 items-center justify-center rounded-full"
+              :class="
+                device.disabled ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary'
+              "
+              aria-hidden="true"
+              ><Radio class="size-4"
+            /></span>
+            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-medium wrap-anywhere">{{ device.name }}</span>
+                <Badge :variant="device.disabled ? 'outline' : 'secondary'">{{
+                  device.disabled ? t('devices.disabled_badge') : t('devices.active')
+                }}</Badge>
+              </div>
+              <p class="text-sm text-muted-foreground">
+                <template v-if="device.lastSentAt">
+                  <time :datetime="device.lastSentAt" :title="formatDateTime(device.lastSentAt)">{{
+                    t('devices.last_send.at', { date: formatRelative(device.lastSentAt) })
+                  }}</time>
+                  <template v-if="device.lastStatus">
+                    ·
+                    <span :data-status="device.lastStatus">{{
+                      t(`devices.last_send.${device.lastStatus}`)
+                    }}</span></template
+                  >
+                </template>
+                <template v-else>{{ t('devices.last_send.never') }}</template>
+              </p>
+              <ul v-if="device.lastRejections.length > 0" class="text-sm text-destructive">
+                <li v-for="(rejection, index) in device.lastRejections" :key="index">
+                  {{ reason(rejection) }}
+                </li>
+              </ul>
+            </div>
+            <DeviceActions
+              :vivarium-id="props.vivarium.id"
+              :device="device"
+              :is-owner="props.isOwner"
+              :archived="props.vivarium.isArchived"
+              :types="props.deviceTypes"
+            />
           </li>
         </ul>
+        <NewDeviceDialog
+          v-if="props.isOwner && !props.vivarium.isArchived"
+          :vivarium-id="props.vivarium.id"
+        />
       </div>
-      <DeviceActions
-        :vivarium-id="props.vivarium.id"
-        :device="device"
-        :is-owner="props.isOwner"
-        :archived="props.vivarium.isArchived"
-        :types="props.deviceTypes"
-      />
-    </li>
-  </ul>
-
-  <template v-if="props.guide">
-    <Separator />
-    <SettingsSection :title="t('devices.guide.title')">
-      <HomeAssistantGuide :url="props.guide.url" :parameters="props.guide.parameters" />
     </SettingsSection>
-    <DeviceTokenDialog :guide="props.guide" />
-  </template>
+
+    <template v-if="props.guide">
+      <Separator />
+      <SettingsSection :title="t('devices.guide.title')">
+        <HomeAssistantGuide :url="props.guide.url" :parameters="props.guide.parameters" />
+      </SettingsSection>
+      <DeviceTokenDialog :guide="props.guide" />
+    </template>
+  </div>
 </template>

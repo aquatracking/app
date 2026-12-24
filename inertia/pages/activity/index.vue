@@ -11,10 +11,11 @@ import { Link, useRouter } from '@adonisjs/inertia/vue'
 import PageHeader from '~/components/page_header.vue'
 import { useMeasures } from '~/composables/use_measures'
 import EntryRow from '~/components/activity/entry_row.vue'
-import { READING_CHOICE, useLog } from '~/composables/use_log'
+import { useLog } from '~/composables/use_log'
 import ReadingRow from '~/components/activity/reading_row.vue'
 import { DropdownMenuItem } from '~/components/ui/dropdown-menu'
-import AddDialog from '~/components/log_entries/add_dialog.vue'
+import AddButton from '~/components/add_button.vue'
+import { useAddWindow } from '~/composables/use_add_window'
 import ReadingForm from '~/components/measures/reading_form.vue'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
 import DeviceDayRow from '~/components/activity/device_day_row.vue'
@@ -53,6 +54,7 @@ const props = defineProps<{
   date: string | null
   today: string
   types: Data.MeasureType[] | null
+  categories: Data.LogCategory[] | null
   devices: { id: string; name: string }[] | null
   days: Data.ActivityDay[]
   older: Record<string, string> | null
@@ -63,14 +65,6 @@ const props = defineProps<{
   periodCount?: { deviceId: string; count: number } | null
   editedReading: Data.Reading.Variants['forEdit'] | null
   editedFields: Data.MeasureTypeDefinition[]
-  readingFields: Data.MeasureTypeDefinition[]
-  logCategories: Data.LogCategory[]
-  doseUnits: string[]
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
-  recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
-  plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
-  inhabitantOptions: Data.Inhabitant.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()
@@ -78,6 +72,7 @@ const router = useRouter()
 const { typeLabel } = useMeasures()
 const { categoryLabel } = useLog()
 const { dayHeading } = useActivity()
+const { openAdd } = useAddWindow()
 
 /**
  * What goes with each change, for the server to come back here: never a
@@ -121,7 +116,7 @@ const FILTER_ALL = {
   devices: 'activity.filter.all_types',
 } as const
 const offeredTypes = computed(() => (props.tab === 'log' ? [] : (props.types ?? [])))
-const offeredCategories = computed(() => (props.tab === 'readings' ? [] : props.logCategories))
+const offeredCategories = computed(() => props.categories ?? [])
 const filterValue = computed(() => {
   const { type, category } = props.filters
   if (type) return offeredTypes.value.some(({ code }) => code === type) ? `type:${type}` : ''
@@ -177,15 +172,6 @@ function goTo(event: Event) {
   visit(given({ ...props.filters, date: field.value }))
 }
 
-const adding = ref(false)
-const initialChoice = computed(() => {
-  const category = known(
-    props.logCategories.map(({ code }) => code),
-    props.filters.category
-  )
-  return category || (props.tab === 'log' ? null : READING_CHOICE)
-})
-
 const editedId = ref<string | null>(null)
 const editedEntry = computed(
   () =>
@@ -210,22 +196,9 @@ function closeReading() {
 
 <template>
   <Head :title="t('activity.title')" />
-  <!-- On mobile, room for the floating "Add" button at the end of the page -->
-  <div class="flex flex-col gap-6" :class="{ 'pb-16 md:pb-0': !props.vivarium.isArchived }">
+  <div class="flex flex-col gap-6">
     <PageHeader :title="t('activity.title')">
-      <template v-if="!props.vivarium.isArchived" #actions>
-        <AddDialog
-          v-model:open="adding"
-          :vivarium="props.vivarium"
-          :reading-fields="props.readingFields"
-          :categories="props.logCategories"
-          :dose-units="props.doseUnits"
-          :initial-choice="initialChoice"
-          :qs="writeQs"
-          :product-suggestions="props.productSuggestions"
-          :task-suggestions="props.taskSuggestions"
-        />
-      </template>
+      <template v-if="!props.vivarium.isArchived" #actions><AddButton /></template>
       <template v-if="chartType" #menu>
         <DropdownMenuItem as-child>
           <Link route="charts.show" :params="{ id: props.vivarium.id, code: chartType.code }"
@@ -348,9 +321,7 @@ function closeReading() {
         </template>
       </EmptyHeader>
       <EmptyContent v-if="!filtered && props.tab !== 'devices' && !props.vivarium.isArchived">
-        <Button variant="secondary" data-empty-action @click="adding = true">{{
-          t('log.add')
-        }}</Button>
+        <Button variant="secondary" data-empty-action @click="openAdd()">{{ t('log.add') }}</Button>
       </EmptyContent>
     </Empty>
 
@@ -415,11 +386,7 @@ function closeReading() {
       <EditLogEntryDialog
         :vivarium="props.vivarium"
         :entry="editedEntry"
-        :categories="props.logCategories"
-        :dose-units="props.doseUnits"
         :qs="writeQs"
-        :product-suggestions="props.productSuggestions"
-        :task-suggestions="props.taskSuggestions"
         @close="editedId = null"
       />
       <ResponsiveDialog

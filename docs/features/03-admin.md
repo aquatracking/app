@@ -12,7 +12,7 @@ Permettre aux administrateurs d'inviter des personnes et de gérer les comptes d
 
 ### Accès
 - Section accessible aux seuls administrateurs (middleware `admin` + policies). Un non-admin reçoit 403.
-- Entrée « Administration » en bas de la barre latérale ([ui.md](../ui.md)), visible seulement des administrateurs. Dans l'administration, la barre latérale a deux sections : Utilisateurs et Invitations.
+- Entrée « Administration » en bas de la barre latérale ([ui.md](../ui.md)), visible seulement des administrateurs. Sur mobile, elle est dans le menu `⋯` de l'accueil et dans la feuille « Plus » d'un bac. Dans l'administration, la barre latérale a deux sections, Utilisateurs et Invitations, qui sont des onglets sous le titre sur mobile.
 - « Inviter » est l'action principale de l'en-tête des invitations et ouvre le champ email dans une fenêtre. Les actions d'une invitation ou d'un compte sont dans son menu `⋯`.
 - Un administrateur ne voit **aucune** donnée de vivarium des autres utilisateurs, seulement leur nombre de vivariums.
 

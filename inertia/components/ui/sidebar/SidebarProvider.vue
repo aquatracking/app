@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import type { HTMLAttributes, Ref } from 'vue'
 import { defaultDocument, useEventListener, useVModel } from '@vueuse/core'
-import { useIsMobile } from '~/composables/use_is_mobile'
 import { cn } from 'cn'
 import { TooltipProvider } from 'reka-ui'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import {
   provideSidebarContext,
   SIDEBAR_COOKIE_MAX_AGE,
@@ -30,9 +29,6 @@ const emits = defineEmits<{
   'update:open': [open: boolean]
 }>()
 
-const isMobile = useIsMobile()
-const openMobile = ref(false)
-
 const open = useVModel(props, 'open', emits, {
   defaultValue: props.defaultOpen ?? false,
   passive: (props.open === undefined) as false,
@@ -45,13 +41,9 @@ function setOpen(value: boolean) {
   document.cookie = `${SIDEBAR_COOKIE_NAME}=${open.value}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
 }
 
-function setOpenMobile(value: boolean) {
-  openMobile.value = value
-}
-
 // Helper to toggle the sidebar.
 function toggleSidebar() {
-  return isMobile.value ? setOpenMobile(!openMobile.value) : setOpen(!open.value)
+  return setOpen(!open.value)
 }
 
 useEventListener('keydown', (event: KeyboardEvent) => {
@@ -69,9 +61,6 @@ provideSidebarContext({
   state,
   open,
   setOpen,
-  isMobile,
-  openMobile,
-  setOpenMobile,
   toggleSidebar,
 })
 </script>

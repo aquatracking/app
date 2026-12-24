@@ -8,7 +8,8 @@ const props = defineProps<{
 </script>
 
 <template>
-  <main
+  <!-- Local change to the generated code: the layout holds the only <main> (docs/architecture.md) -->
+  <div
     data-slot="sidebar-inset"
     :class="
       cn(
@@ -18,5 +19,5 @@ const props = defineProps<{
     "
   >
     <slot />
-  </main>
+  </div>
 </template>

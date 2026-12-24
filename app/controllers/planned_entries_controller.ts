@@ -4,7 +4,7 @@ import { errors as lucidErrors } from '@adonisjs/lucid'
 import type { HttpContext } from '@adonisjs/core/http'
 import VivariumPolicy from '#policies/vivarium_policy'
 import { RoutineService } from '#services/routine_service'
-import { backToRoutine } from '#helpers/routine_return'
+import { redirectFromWindow } from '#helpers/window_return'
 import { plannedEntryValidator } from '#validators/planned_entry'
 
 /**
@@ -27,7 +27,7 @@ export default class PlannedEntriesController {
     await this.routineService.createPlannedEntry(vivarium, data)
 
     session.notify('success', i18n.t('routine.notifications.planned_created'))
-    return backToRoutine({ request, response }, vivarium)
+    return redirectFromWindow({ request, response }, vivarium, { otherwise: 'todo' })
   }
 
   /**
@@ -49,7 +49,7 @@ export default class PlannedEntriesController {
     await this.routineService.updatePlannedEntry(vivarium, entry, data)
 
     session.notify('success', i18n.t('routine.notifications.planned_updated'))
-    return backToRoutine({ request, response }, vivarium)
+    return redirectFromWindow({ request, response }, vivarium, { otherwise: 'todo' })
   }
 
   /**
@@ -63,16 +63,10 @@ export default class PlannedEntriesController {
     const { inhabitantDeleted } = await this.routineService.dropPlannedEntry(vivarium, entry)
 
     session.notify('success', i18n.t('routine.notifications.planned_dropped'))
-    if (
-      inhabitantDeleted &&
-      request.input('from') === 'inhabitant' &&
-      request.input('inhabitant') === entry.inhabitantId
-    ) {
-      // The page of the inhabitant no longer exists
-      // (docs/features/18-planned-inhabitants.md, "Renoncer").
-      return response.redirect().withQs(false).toRoute('inhabitants.index', { id: vivarium.id })
-    }
-    return backToRoutine({ request, response }, vivarium)
+    return redirectFromWindow({ request, response }, vivarium, {
+      otherwise: 'todo',
+      deletedInhabitantId: inhabitantDeleted ? entry.inhabitantId : null,
+    })
   }
 
   /**

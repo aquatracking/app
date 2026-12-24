@@ -14,6 +14,7 @@ import {
   vivariumTracking,
 } from '#tests/helpers/measures'
 import { fieldErrors } from '#tests/helpers/responses'
+import { reloadedProp } from '#tests/helpers/log'
 
 const FIVE_TYPES = ['temperature', 'ph', 'gh', 'kh', 'no3']
 
@@ -453,8 +454,11 @@ test.group('Readings', (group) => {
   }) => {
     const { user, vivarium } = await vivariumTracking([])
 
-    const dashboard = await client.get(`/vivariums/${vivarium.id}`).withInertia().loginAs(user)
-    assert.deepEqual((dashboard.inertiaProps as { readingFields: unknown[] }).readingFields, [])
+    const dashboard = `/vivariums/${vivarium.id}`
+    assert.deepEqual(
+      await reloadedProp(client, user, dashboard, 'vivariums/show', 'readingFields'),
+      []
+    )
 
     const response = await postReading(client, user, vivarium, {
       measuredAt: '2026-01-15T18:00',
@@ -471,11 +475,14 @@ test.group('Readings', (group) => {
   }) => {
     const { user, vivarium } = await vivariumTracking(['no3', 'temperature'])
 
-    const dashboard = await client.get(`/vivariums/${vivarium.id}`).withInertia().loginAs(user)
+    const dashboard = `/vivariums/${vivarium.id}`
 
-    assert.deepEqual((dashboard.inertiaProps as { readingFields: unknown[] }).readingFields, [
-      { code: 'no3', unit: 'mg/L', decimals: 1, min: 0, max: 500 },
-      { code: 'temperature', unit: '°C', decimals: 1, min: -10, max: 60 },
-    ])
+    assert.deepEqual(
+      await reloadedProp(client, user, dashboard, 'vivariums/show', 'readingFields'),
+      [
+        { code: 'no3', unit: 'mg/L', decimals: 1, min: 0, max: 500 },
+        { code: 'temperature', unit: '°C', decimals: 1, min: -10, max: 60 },
+      ]
+    )
   })
 })

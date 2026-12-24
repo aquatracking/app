@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Pencil, Repeat, Trash2 } from '@lucide/vue'
+import { Pencil, Plus, Repeat, Trash2 } from '@lucide/vue'
 import { Head } from '@inertiajs/vue3'
 import { Link } from '@adonisjs/inertia/vue'
 import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
 import { Button } from '~/components/ui/button'
+import { urlFor } from '~/client'
+import FloatingButton from '~/components/floating_button.vue'
+import { returnQs, type WindowReturn } from '~/composables/use_window_return'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { usePopulation } from '~/composables/use_population'
@@ -38,19 +41,6 @@ const props = defineProps<{
   canDelete: boolean
   planned: Data.AgendaItem[]
   today: string
-  recurrenceOptions: {
-    frequencies: string[]
-    maxIntervals: Record<string, number>
-    monthWeeks: number[]
-    weekdays: number[]
-  }
-  logCategories: Data.LogCategory[]
-  doseUnits: string[]
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
-  recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
-  plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
-  inhabitantOptions: Data.Inhabitant.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()
@@ -64,11 +54,12 @@ const { countLabel, movementDetails, formatCount, longDate } = usePopulation()
 const pageQs = computed((): Record<string, number> =>
   props.pagination.currentPage > 1 ? { page: props.pagination.currentPage } : {}
 )
-const qs = computed((): Record<string, string | number> => ({
+const returnTo = computed<WindowReturn>(() => ({
   from: 'inhabitant',
   inhabitant: props.inhabitant.id,
-  ...pageQs.value,
+  page: props.pagination.currentPage,
 }))
+const qs = computed(() => returnQs(returnTo.value))
 
 const adding = ref(false)
 const editingCard = ref(false)
@@ -101,9 +92,14 @@ const status = computed(() => {
 
 <template>
   <Head :title="props.inhabitant.displayName" />
-  <!-- On mobile, room for the floating "New entry" button at the end of the page -->
-  <div class="flex flex-col gap-6" :class="{ 'pb-16 md:pb-0': !props.vivarium.isArchived }">
-    <PageHeader :title="props.inhabitant.displayName">
+  <div class="flex flex-col gap-6">
+    <PageHeader
+      :title="props.inhabitant.displayName"
+      :parent="{
+        label: t('population.title'),
+        href: urlFor('inhabitants.index', { id: props.vivarium.id }),
+      }"
+    >
       <p class="text-muted-foreground" data-card>
         <template v-if="props.inhabitant.name">{{ props.inhabitant.species }} · </template>
         <template v-if="props.inhabitant.scientificName"
@@ -113,15 +109,9 @@ const status = computed(() => {
         <template v-if="!props.inhabitant.counted"> · {{ t('population.not_counted') }}</template>
       </p>
       <template v-if="!props.vivarium.isArchived && !planned" #actions>
-        <AddDialog
-          v-model:open="adding"
-          :vivarium="props.vivarium"
-          :categories="props.logCategories"
-          :dose-units="props.doseUnits"
-          initial-choice="inhabitants"
-          :inhabitant="props.inhabitant.id"
-          :qs="qs"
-        />
+        <FloatingButton data-new-entry @click="adding = true">
+          <Plus />{{ t('log.new') }}
+        </FloatingButton>
       </template>
       <template v-if="!props.vivarium.isArchived" #menu>
         <DropdownMenuItem @select="editingCard = true"
@@ -146,12 +136,7 @@ const status = computed(() => {
     <PlannedSection
       :items="props.planned"
       :vivarium="props.vivarium"
-      :categories="props.logCategories"
-      :dose-units="props.doseUnits"
-      :recurrence-options="props.recurrenceOptions"
       :today="props.today"
-      :product-suggestions="props.productSuggestions"
-      :task-suggestions="props.taskSuggestions"
       :return-to="{ from: 'inhabitant', inhabitant: props.inhabitant.id }"
     />
 
@@ -240,11 +225,18 @@ const status = computed(() => {
     </nav>
 
     <template v-if="!props.vivarium.isArchived">
+      <AddDialog
+        v-if="!planned"
+        v-model:open="adding"
+        :vivarium="props.vivarium"
+        initial-choice="entry"
+        initial-category="inhabitants"
+        :inhabitant="props.inhabitant.id"
+        :return-to="returnTo"
+      />
       <EditLogEntryDialog
         :vivarium="props.vivarium"
         :entry="edited"
-        :categories="props.logCategories"
-        :dose-units="props.doseUnits"
         :qs="qs"
         @close="editedId = null"
       />

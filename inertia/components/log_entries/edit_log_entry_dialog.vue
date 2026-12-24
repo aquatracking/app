@@ -3,8 +3,10 @@ import { computed, ref, watch } from 'vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
 import { type LogEntryDraft, useLog } from '~/composables/use_log'
+import { provideWindowData } from '~/composables/use_window_data'
+import WindowLoading from '~/components/window_loading.vue'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
-import EntryChoice from '~/components/log_entries/entry_choice.vue'
+import CategoryField from '~/components/log_entries/category_field.vue'
 import LogEntryForm from '~/components/log_entries/log_entry_form.vue'
 
 /**
@@ -21,21 +23,20 @@ const props = defineProps<{
    * The entry being edited, null when the window is closed.
    */
   entry: Data.LogEntry | null
-  categories: Data.LogCategory[]
-  doseUnits: string[]
   /**
    * Filter and page of the log, or page of the inhabitant, to go back to.
    */
   qs: Record<string, string | number>
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
 }>()
 const emit = defineEmits<{ close: [] }>()
 
 const { t } = useI18n()
 const { entryDraft } = useLog()
+const { data, ready, failure, load } = provideWindowData(() =>
+  props.entry ? props.vivarium.id : null
+)
 
-const choice = ref<string | null>(null)
+const choice = ref('')
 const occurredAt = ref<string>()
 const draft = ref<LogEntryDraft>()
 
@@ -47,7 +48,7 @@ const draft = ref<LogEntryDraft>()
 watch(
   () => props.entry?.id,
   () => {
-    choice.value = props.entry?.category ?? null
+    choice.value = props.entry?.category ?? ''
     occurredAt.value = props.entry?.localOccurredAt
     draft.value = props.entry ? entryDraft(props.entry) : undefined
   },
@@ -55,8 +56,10 @@ watch(
 )
 
 const inhabitants = computed(() => props.entry?.category === 'inhabitants')
-const choices = computed(() => props.categories.filter(({ code }) => code !== 'inhabitants'))
-const category = computed(() => props.categories.find(({ code }) => code === choice.value))
+const choices = computed(() =>
+  (data.logCategories ?? []).filter(({ code }) => code !== 'inhabitants')
+)
+const category = computed(() => data.logCategories?.find(({ code }) => code === choice.value))
 </script>
 
 <template>
@@ -65,25 +68,18 @@ const category = computed(() => props.categories.find(({ code }) => code === cho
     :title="t('log.entry.edit_title')"
     @update:open="(open) => open || emit('close')"
   >
-    <div v-if="props.entry" class="flex flex-col gap-4">
-      <EntryChoice
-        v-if="!inhabitants"
-        v-model="choice"
-        :categories="choices"
-        :label="t('log.filter.label')"
-      />
+    <WindowLoading v-if="props.entry && !ready" :failure="failure" @retry="load" />
+    <div v-else-if="props.entry" class="flex flex-col gap-4">
+      <CategoryField v-if="!inhabitants" v-model="choice" :categories="choices" />
       <LogEntryForm
         v-if="category"
         :key="`${props.entry.id}-${category.code}`"
         v-model:occurred-at="occurredAt"
         :vivarium="props.vivarium"
         :category="category"
-        :dose-units="props.doseUnits"
         :entry="props.entry"
         :draft="draft"
         :qs="props.qs"
-        :product-suggestions="props.productSuggestions"
-        :task-suggestions="props.taskSuggestions"
         @success="emit('close')"
         @cancel="emit('close')"
       />

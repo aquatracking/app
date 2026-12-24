@@ -4,7 +4,14 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import { createDevice, storeDeviceMeasures } from '#tests/helpers/devices'
 import { renderedButtons, renderedPage } from '#tests/helpers/responses'
 import { activityPage, activityProps, activityUrl, outline } from '#tests/helpers/activity'
-import { deleteEntry, entriesOf, postEntry, putEntry, storeEntry } from '#tests/helpers/log'
+import {
+  deleteEntry,
+  entriesOf,
+  postEntry,
+  putEntry,
+  reloadedProp,
+  storeEntry,
+} from '#tests/helpers/log'
 import {
   deleteReading,
   measuresOf,
@@ -184,7 +191,7 @@ test.group('Activity: changes', (group) => {
         user,
         vivarium,
         { measuredAt: `2026-01-15T18:0${index}`, values },
-        { activity }
+        { from: 'activity', activity }
       )
       response.assertHeader('location', expected)
     }
@@ -198,7 +205,7 @@ test.group('Activity: changes', (group) => {
       user,
       vivarium,
       { measuredAt: '2026-01-15T19:00', values: { ph: '7' } },
-      { activity }
+      { from: 'activity', activity }
     )
     fromDevices.assertHeader('location', url)
   })
@@ -217,7 +224,7 @@ test.group('Activity: changes', (group) => {
     }
     const create = async (qs: Record<string, string>, form: Record<string, string | null>) => {
       const { activity } = await activityProps(client, user, vivarium, qs)
-      return postEntry(client, user, vivarium, form, { activity })
+      return postEntry(client, user, vivarium, form, { from: 'activity', activity })
     }
 
     const other = await create({ category: 'water_change', date: DAY }, maintenance)
@@ -238,23 +245,29 @@ test.group('Activity: changes', (group) => {
     ])
   })
 
-  test('ACT-15 what is created from the dashboard or from a chart leads back to the dashboard', async ({
+  test('ACT-15 what is created from the dashboard or from a chart leads back to it', async ({
     client,
   }) => {
     const { user, vivarium } = await vivariumTracking(['ph'])
     const dashboard = `/vivariums/${vivarium.id}`
-    for (const referer of [dashboard, `${dashboard}/charts/ph`]) {
+    const pages: { from: Record<string, string>; url: string }[] = [
+      { from: { from: 'dashboard' }, url: dashboard },
+      { from: { from: 'chart', chart: 'ph' }, url: `${dashboard}/charts/ph` },
+    ]
+    for (const [index, { from, url }] of pages.entries()) {
       const entry = await postEntry(client, user, vivarium, {
         category: 'pruning',
         occurredAt: '2026-01-15T18:00',
-      }).header('referer', referer)
-      entry.assertHeader('location', dashboard)
+        ...from,
+      })
+      entry.assertHeader('location', url)
+      const reading = await postReading(client, user, vivarium, {
+        measuredAt: `2026-01-15T18:0${index}`,
+        values: { ph: '7' },
+        ...from,
+      })
+      reading.assertHeader('location', url)
     }
-    const reading = await postReading(client, user, vivarium, {
-      measuredAt: '2026-01-15T18:00',
-      values: { ph: '7' },
-    })
-    reading.assertHeader('location', dashboard)
   })
 
   test('ACT-16 on an archived vivarium, the page stays readable without "Add" nor any action to write, and every change from it is refused', async ({
@@ -267,6 +280,9 @@ test.group('Activity: changes', (group) => {
     await storeMeasures(vivarium, at, { ph: 7 })
     const entry = await storeEntry(vivarium, user, 'pruning', at)
     const [measure] = await storeDeviceMeasures(device, at, { temperature: 25 })
+    /**
+     * "Add" is in the header and in the bottom bar.
+     */
     const actions = async (tab: string) => {
       const page = await activityPage(client, user, vivarium, { tab })
       return {
@@ -274,8 +290,8 @@ test.group('Activity: changes', (group) => {
         menus: [...renderedPage(page).matchAll(/aria-label="Actions (?:for|of) the /g)].length,
       }
     }
-    assert.deepEqual(await actions('all'), { add: 1, menus: 2 })
-    assert.deepEqual(await actions('devices'), { add: 1, menus: 0 })
+    assert.deepEqual(await actions('all'), { add: 2, menus: 2 })
+    assert.deepEqual(await actions('devices'), { add: 2, menus: 0 })
     await vivarium.merge({ archivedAt: DateTime.now() }).save()
 
     for (const tab of ['all', 'readings', 'log', 'devices']) {
@@ -283,7 +299,9 @@ test.group('Activity: changes', (group) => {
     }
     const props = await activityProps(client, user, vivarium)
     assert.deepEqual(outline(props.days), ['2026-01-15: 18:00 ph=7, 18:00 pruning'])
-    assert.isEmpty(props.readingFields)
+    assert.isEmpty(
+      await reloadedProp(client, user, activityUrl(vivarium), 'activity/index', 'readingFields')
+    )
 
     const { activity } = await activityProps(client, user, vivarium, { type: 'ph', date: DAY })
     const reading = { measuredAt: '2026-01-15T18:00', values: { ph: '8' } }
@@ -299,10 +317,10 @@ test.group('Activity: changes', (group) => {
         .loginAs(user)
         .redirects(0)
     for (const response of [
-      await postReading(client, user, vivarium, reading, { activity }),
+      await postReading(client, user, vivarium, reading, { from: 'activity', activity }),
       await putReading(client, user, vivarium, at, reading, { activity }),
       await deleteReading(client, user, vivarium, at, { activity }),
-      await postEntry(client, user, vivarium, note, { activity }),
+      await postEntry(client, user, vivarium, note, { from: 'activity', activity }),
       await putEntry(client, user, vivarium, entry.id, note, { activity }),
       await deleteEntry(client, user, vivarium, entry.id, { activity }),
       await remove(`device-measures/${measure.id}`),

@@ -6,6 +6,7 @@ import router from '@adonisjs/core/services/router'
 import testUtils from '@adonisjs/core/services/test_utils'
 import type { ApiClient } from '@japa/api-client'
 import { UserFactory } from '#database/factories/user_factory'
+import { reloadedProp } from '#tests/helpers/log'
 import { measuresOf, readingUrl, storeMeasures, vivariumTracking } from '#tests/helpers/measures'
 
 const READING = '2026-01-15T18:00:00Z'
@@ -64,8 +65,11 @@ test.group('Readings access', (group) => {
      */
     const activity = await routes.index()
     activity.assertStatus(200)
-    const dashboard = await client.get(`/vivariums/${vivarium.id}`).withInertia().loginAs(user)
-    assert.deepEqual((dashboard.inertiaProps as { readingFields: unknown[] }).readingFields, [])
+    const dashboard = `/vivariums/${vivarium.id}`
+    assert.deepEqual(
+      await reloadedProp(client, user, dashboard, 'vivariums/show', 'readingFields'),
+      []
+    )
   })
 
   test('MEA-12 every route answers 404 for the vivarium of another user', async ({

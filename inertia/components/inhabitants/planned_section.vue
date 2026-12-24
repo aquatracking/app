@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { CalendarClock } from '@lucide/vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
-import type { RoutineReturn } from '~/composables/use_routine'
+import type { WindowReturn } from '~/composables/use_window_return'
 import RoutineRow from '~/components/routine/routine_row.vue'
 import PlanDialog, { type PlanEditing } from '~/components/routine/plan_dialog.vue'
 import CompleteDialog, { type Completing } from '~/components/routine/complete_dialog.vue'
@@ -19,31 +19,13 @@ import CompleteDialog, { type Completing } from '~/components/routine/complete_d
 const props = defineProps<{
   items: Data.AgendaItem[]
   vivarium: Pick<Data.Vivarium, 'id' | 'name' | 'volumeLiters' | 'isArchived'>
-  categories: Data.LogCategory[]
-  doseUnits: string[]
-  recurrenceOptions: {
-    frequencies: string[]
-    maxIntervals: Record<string, number>
-    monthWeeks: number[]
-    weekdays: number[]
-  }
   today: string
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
-  returnTo: RoutineReturn
+  returnTo: WindowReturn
 }>()
 
 const { t } = useI18n()
 
 const archived = computed(() => props.vivarium.isArchived)
-
-const planVivariums = computed(() => [
-  {
-    id: props.vivarium.id,
-    name: props.vivarium.name,
-    categoryCodes: props.categories.map(({ code }) => code),
-  },
-])
 
 const planning = ref(false)
 const editing = ref<PlanEditing | null>(null)
@@ -100,22 +82,13 @@ function complete(item: Data.AgendaItem) {
   <template v-if="!archived">
     <PlanDialog
       v-model:open="planning"
-      :vivariums="planVivariums"
-      :categories="props.categories"
-      :dose-units="props.doseUnits"
-      :recurrence-options="props.recurrenceOptions"
+      :vivariums="[props.vivarium]"
       :today="props.today"
       :editing="editing"
-      :product-suggestions="props.productSuggestions"
-      :task-suggestions="props.taskSuggestions"
       :return-to="props.returnTo"
     />
     <CompleteDialog
       :completing="completing"
-      :categories="props.categories"
-      :dose-units="props.doseUnits"
-      :product-suggestions="props.productSuggestions"
-      :task-suggestions="props.taskSuggestions"
       :return-to="props.returnTo"
       @close="completing = null"
     />

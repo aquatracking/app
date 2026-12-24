@@ -24,30 +24,6 @@ export interface RecurrenceDraft {
 }
 
 /**
- * Where a form of the routine goes back after saving
- * (docs/features/15-routine.md): the "To do" page of the vivarium, on its
- * tab, the global agenda, or the population and the page of an
- * inhabitant (docs/features/17-population.md).
- */
-export type RoutineReturn =
-  | { from: 'todo'; tab?: string }
-  | { from: 'agenda' }
-  | { from: 'population' }
-  | { from: 'inhabitant'; inhabitant: string }
-
-/**
- * The query string that carries it to the server.
- */
-export function returnQs(returnTo: RoutineReturn): Record<string, string> {
-  if (returnTo.from === 'inhabitant') {
-    return { from: 'inhabitant', inhabitant: returnTo.inhabitant }
-  }
-  return returnTo.from === 'todo' && returnTo.tab && returnTo.tab !== 'agenda'
-    ? { from: 'todo', tab: returnTo.tab }
-    : { from: returnTo.from }
-}
-
-/**
  * Labels of the routine and of the agenda, in the language of the user.
  * The dates are local dates ("YYYY-MM-DD") already computed by the
  * server in the time zone of the user: they are only written here.

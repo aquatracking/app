@@ -7,6 +7,7 @@ import { Badge } from '~/components/ui/badge'
 import { useDates } from '~/composables/use_dates'
 import { useI18n } from '~/composables/use_i18n'
 import PageHeader from '~/components/page_header.vue'
+import AdminTabs from '~/components/admin/admin_tabs.vue'
 import UserActions from '~/components/admin/user_actions.vue'
 import GeneratedLinkDialog from '~/components/admin/generated_link_dialog.vue'
 import {
@@ -30,6 +31,7 @@ const { formatDate, formatDateTime, formatRelative } = useDates()
   <Head :title="t('admin.users.title')" />
   <div class="flex flex-col gap-6">
     <PageHeader :title="t('admin.users.title')" />
+    <AdminTabs />
 
     <!-- Below "lg", one card per account: the table would scroll horizontally -->
     <ul class="flex flex-col gap-3 lg:hidden">

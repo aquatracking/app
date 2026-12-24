@@ -12,14 +12,17 @@ export default configApp(
   },
   {
     /**
-     * The preselection of the "Completes" field is computed by the page
-     * as the user types, and tested by the functional tests: it lives in
-     * a pure helper of the server, without dependency.
+     * The preselection of the "Completes" field and the route the selector
+     * opens are computed by the page, and tested by the functional tests:
+     * they live in pure helpers of the server, without dependency.
      */
     name: 'helpers shared with the pages',
     files: ['inertia/**/*.vue', 'inertia/**/*.ts'],
     rules: {
-      '@adonisjs/no-backend-import-in-frontend': ['error', { allowed: ['#helpers/completion'] }],
+      '@adonisjs/no-backend-import-in-frontend': [
+        'error',
+        { allowed: ['#helpers/completion', '#helpers/navigation'] },
+      ],
     },
   },
   {

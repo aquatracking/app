@@ -8,12 +8,13 @@ import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { Link, useRouter } from '@adonisjs/inertia/vue'
 import { useMeasures } from '~/composables/use_measures'
-import { logFormLiveProps, useLiveUpdates } from '~/composables/use_live_updates'
+import { useLiveUpdates } from '~/composables/use_live_updates'
 import { Alert, AlertDescription } from '~/components/ui/alert'
 import VariationLabel from '~/components/charts/variation_label.vue'
 import MeasureSourceIcon from '~/components/charts/measure_source_icon.vue'
 import MeasureState from '~/components/measure_state.vue'
-import AddDialog from '~/components/log_entries/add_dialog.vue'
+import AddButton from '~/components/add_button.vue'
+import { urlFor } from '~/client'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { ChartLine, SlidersHorizontal } from '@lucide/vue'
 import PageHeader from '~/components/page_header.vue'
@@ -57,22 +58,6 @@ const props = defineProps<{
   trackedTypes: Data.MeasureType[]
   ranges: string[]
   series: Data.MeasureSeries
-  readingFields: Data.MeasureTypeDefinition[]
-  logCategories: Data.LogCategory[]
-  doseUnits: string[]
-  productSuggestions?: Data.LogProductSuggestion[]
-  taskSuggestions?: string[]
-  /**
-   * Options of the "Completes" field of the form of a log entry, read by
-   * it from the page (docs/features/15-routine.md).
-   */
-  recurringTaskOptions: Data.RecurringTask.Variants['forOption'][]
-  plannedEntryOptions: Data.PlannedEntry.Variants['forOption'][]
-  /**
-   * Options of the "Inhabitant" field of the form of a log entry
-   * (docs/features/17-population.md).
-   */
-  inhabitantOptions: Data.Inhabitant.Variants['forOption'][]
 }>()
 
 const { t } = useI18n()
@@ -90,10 +75,7 @@ const { boundsLabel } = useTargetRanges()
 useLiveUpdates({
   vivariumId: () => props.vivarium.id,
   enabled: () => !props.vivarium.isArchived,
-  props: (topics) => [
-    ...(topics.has('measures') ? ['series'] : []),
-    ...logFormLiveProps(topics, props),
-  ],
+  props: (topics) => (topics.has('measures') ? ['series'] : []),
 })
 
 /**
@@ -337,9 +319,14 @@ function changeType(event: Event) {
 
 <template>
   <Head :title="typeLabel(props.measureType)" />
-  <!-- On mobile, room for the floating "Add" button at the end of the page -->
-  <div class="flex flex-col gap-6" :class="{ 'pb-16 md:pb-0': !props.vivarium.isArchived }">
-    <PageHeader :title="typeLabel(props.measureType)">
+  <div class="flex flex-col gap-6">
+    <PageHeader
+      :title="typeLabel(props.measureType)"
+      :parent="{
+        label: t('navigation.sections.dashboard'),
+        href: urlFor('vivariums.show', { id: props.vivarium.id }),
+      }"
+    >
       <!-- One group: for lack of room, both go below the title together -->
       <template v-if="lastStatus || props.series.dueStatus" #badge>
         <span class="inline-flex items-center gap-1">
@@ -347,16 +334,7 @@ function changeType(event: Event) {
           <MeasureState v-if="props.series.dueStatus" :state="props.series.dueStatus" />
         </span>
       </template>
-      <template v-if="!props.vivarium.isArchived" #actions>
-        <AddDialog
-          :vivarium="props.vivarium"
-          :reading-fields="props.readingFields"
-          :categories="props.logCategories"
-          :dose-units="props.doseUnits"
-          :product-suggestions="props.productSuggestions"
-          :task-suggestions="props.taskSuggestions"
-        />
-      </template>
+      <template v-if="!props.vivarium.isArchived" #actions><AddButton /></template>
       <template v-if="isTracked && props.vivarium.isOwner && !props.vivarium.isArchived" #menu>
         <DropdownMenuItem as-child>
           <Link
