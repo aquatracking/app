@@ -15,14 +15,10 @@
     "defaults": "Default schedule"
   },
   "todo": {
-    "title": "To do",
-    "stale": "stale: {types}",
-    "due": "due: {types}"
+    "title": "To do"
   },
   "counts": {
     "stale": "{count} stale",
-    "due": "{count} due",
-    "stale_parameters": "{count, plural, one {# stale parameter} other {# stale parameters}}",
-    "due_parameters": "{count, plural, one {# parameter due} other {# parameters due}}"
+    "due": "{count} due"
   }
 }

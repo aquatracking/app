@@ -60,25 +60,17 @@ const page = usePage()
 useLiveUpdates({ props: () => ['vivariums', 'todo'] })
 
 /**
- * The tasks and planned entries of a line by their title, then its types
- * by their short label, grouped by mark, one mark a line: "overdue: Water
- * change", "today: Rinse the filter", "stale: NO₃", "due: pH, KH". The
- * tasks come in the order of the server, the most overdue first.
+ * What is due on a line: "3 overdue · 41 d", with the most overdue one,
+ * then "1 today", "1 stale" and "2 due", without the zeros.
  */
-function markLines(vivarium: Data.Vivarium.Variants['forTodo']) {
-  const labels = (codes: string[]) =>
-    codes.map((code) => t(`measure_types.${code}.short`)).join(', ')
-  const titles = (status: string) =>
-    vivarium.dueTasks.filter(({ mark }) => mark.status === status).map(({ title }) => title)
-  const overdue = titles('overdue')
-  const today = titles('today')
+function marks(vivarium: Data.Vivarium.Variants['forTodo']) {
+  const { overdueCount, overdueDays, todayCount, staleCount, dueCount } = vivarium
   return [
-    overdue.length > 0 && t('routine.home.overdue', { titles: overdue.join(', ') }),
-    today.length > 0 && t('routine.home.today', { titles: today.join(', ') }),
-    vivarium.staleTypes.length > 0 &&
-      t('schedule.todo.stale', { types: labels(vivarium.staleTypes) }),
-    vivarium.dueTypes.length > 0 && t('schedule.todo.due', { types: labels(vivarium.dueTypes) }),
-  ].filter((line): line is string => typeof line === 'string')
+    overdueDays !== null && t('routine.home.overdue', { count: overdueCount, days: overdueDays }),
+    todayCount > 0 && t('routine.home.today', { count: todayCount }),
+    staleCount > 0 && t('schedule.counts.stale', { count: staleCount }),
+    dueCount > 0 && t('schedule.counts.due', { count: dueCount }),
+  ].filter((mark): mark is string => typeof mark === 'string')
 }
 </script>
 
@@ -128,7 +120,7 @@ function markLines(vivarium: Data.Vivarium.Variants['forTodo']) {
     <ul class="divide-y">
       <li v-for="vivarium in props.todo" :key="vivarium.id" data-todo>
         <Link
-          v-if="vivarium.dueTasks.length > 0"
+          v-if="vivarium.overdueCount + vivarium.todayCount > 0"
           route="todo.index"
           :params="{ id: vivarium.id }"
           class="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
@@ -139,11 +131,11 @@ function markLines(vivarium: Data.Vivarium.Variants['forTodo']) {
           <span class="flex min-w-0 flex-1 flex-col">
             <span class="font-medium">{{ vivarium.name }}</span>
             <span
-              v-for="line in markLines(vivarium)"
-              :key="line"
+              v-for="mark in marks(vivarium)"
+              :key="mark"
               class="text-sm text-muted-foreground"
-              data-mark-line
-              >{{ line }}</span
+              data-mark
+              >{{ mark }}</span
             >
           </span>
           <span :class="cn(buttonVariants({ variant: 'secondary' }), 'shrink-0')">
@@ -163,11 +155,11 @@ function markLines(vivarium: Data.Vivarium.Variants['forTodo']) {
           <span class="flex min-w-0 flex-1 flex-col">
             <span class="font-medium">{{ vivarium.name }}</span>
             <span
-              v-for="line in markLines(vivarium)"
-              :key="line"
+              v-for="mark in marks(vivarium)"
+              :key="mark"
               class="text-sm text-muted-foreground"
-              data-mark-line
-              >{{ line }}</span
+              data-mark
+              >{{ mark }}</span
             >
           </span>
           <span :class="cn(buttonVariants({ variant: 'secondary' }), 'shrink-0')">
@@ -191,9 +183,14 @@ function markLines(vivarium: Data.Vivarium.Variants['forTodo']) {
     </EmptyContent>
   </Empty>
 
-  <ul v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    <li v-for="vivarium in props.vivariums" :key="vivarium.id">
-      <VivariumCard :vivarium="vivarium" />
-    </li>
-  </ul>
+  <section v-else class="flex flex-col gap-2" aria-labelledby="in-service-title">
+    <h2 id="in-service-title" class="text-sm font-semibold">
+      {{ t('vivariums.in_service', { count: props.vivariums.length }) }}
+    </h2>
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <li v-for="vivarium in props.vivariums" :key="vivarium.id">
+        <VivariumCard :vivarium="vivarium" />
+      </li>
+    </ul>
+  </section>
 </template>

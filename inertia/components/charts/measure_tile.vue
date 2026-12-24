@@ -6,6 +6,7 @@ import { Card } from '~/components/ui/card'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { useMeasures } from '~/composables/use_measures'
+import { useTargetRanges } from '~/composables/use_target_ranges'
 import VariationLabel from '~/components/charts/variation_label.vue'
 import MeasureSourceIcon from '~/components/charts/measure_source_icon.vue'
 import MeasureState from '~/components/measure_state.vue'
@@ -15,7 +16,7 @@ import MeasureState from '~/components/measure_state.vue'
  * a tracked measure, its age, its variation and the curve of the last 30
  * days; a last value of a sensor has its icon beside its age, and its
  * variation is over 24 h (docs/features/12-sensors.md). With a target
- * range, a badge with an icon and a label gives the status of the last
+ * range, given under the value, a badge with an icon and a label gives the status of the last
  * value (docs/features/10-target-ranges.md); with a level, a mark follows
  * it on the same line, and a stale value is dimmed, as is its curve
  * (docs/features/14-measure-schedule.md). The colour is never the only
@@ -33,6 +34,7 @@ const props = defineProps<{ vivariumId: string; tile: Data.Tile }>()
 const { t } = useI18n()
 const { formatRelative, formatDateTime } = useDates()
 const { typeLabel, formatValue } = useMeasures()
+const { targetLabel } = useTargetRanges()
 
 const WIDTH = 100
 const HEIGHT = 32
@@ -125,6 +127,9 @@ const sparkline = computed(() => {
         </div>
         <p v-else class="shrink-0 text-muted-foreground">{{ t('charts.tiles.no_measure') }}</p>
       </div>
+      <p class="text-xs text-muted-foreground" data-target-range>
+        {{ targetLabel(props.tile.targetRange, props.tile.measureType.decimals) }}
+      </p>
       <svg
         v-if="sparkline"
         :viewBox="`-2 -2 ${WIDTH + 4} ${HEIGHT + 4}`"

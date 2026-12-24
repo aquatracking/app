@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { CalendarClock, CalendarX2 } from '@lucide/vue'
 import { Link } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Card } from '~/components/ui/card'
@@ -10,16 +9,17 @@ import { useDates } from '~/composables/use_dates'
 import { useVivarium } from '~/composables/use_vivarium'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
 import VivariumSharing from '~/components/vivariums/vivarium_sharing.vue'
-import { DUE_STATUSES } from '~/composables/use_schedule'
 
 /**
  * Card of a vivarium on the home page and on that of the archived ones
- * (docs/features/04-vivariums.md).
+ * (docs/features/04-vivariums.md): its state, then the last measure of
+ * its active sensors, its last reading and its sharing
+ * (docs/features/19-interface-redesign.md, "Accueil").
  */
 const props = defineProps<{ vivarium: Data.Vivarium.Variants['forCard'] }>()
 
 const { t } = useI18n()
-const { formatDate } = useDates()
+const { formatRelative } = useDates()
 const { profileLabel, ageLabel, volumeLabel } = useVivarium()
 
 /**
@@ -27,7 +27,7 @@ const { profileLabel, ageLabel, volumeLabel } = useVivarium()
  * (docs/features/10-target-ranges.md), none when all is well. In the top
  * right corner of the picture, in an opaque container that keeps them
  * readable on a photo; after the name in the page, as read by screen
- * readers (docs/features/14-measure-schedule.md).
+ * readers.
  */
 const statuses = computed(() => {
   const { statusCounts } = props.vivarium
@@ -37,42 +37,6 @@ const statuses = computed(() => {
         .map((status) => ({ status, count: statusCounts[status] }))
     : []
 })
-
-/**
- * Number of tasks and planned entries overdue and due today, then of
- * tracked measures of each level, the stale ones first: a mark without
- * any is not written (docs/features/14-measure-schedule.md,
- * docs/features/15-routine.md).
- */
-const dueLevels = computed(() => {
-  const { dueCounts, taskCounts } = props.vivarium
-  const tasks = taskCounts
-    ? [
-        { status: 'overdue' as const, icon: CalendarX2, count: taskCounts.overdue },
-        { status: 'today' as const, icon: CalendarClock, count: taskCounts.today },
-      ].map((level) => ({
-        ...level,
-        kind: 'task' as const,
-        label: t(`routine.home.counts.${level.status}`, { count: level.count }),
-      }))
-    : []
-  const measures = dueCounts
-    ? DUE_STATUSES.map((status) => ({
-        status,
-        count: dueCounts[status],
-        kind: 'measure' as const,
-        label: t(`schedule.counts.${status}`, { count: dueCounts[status] }),
-        srLabel: t(`schedule.counts.${status}_parameters`, { count: dueCounts[status] }),
-      }))
-    : []
-  return [...tasks, ...measures].filter(({ count }) => count > 0)
-})
-
-/**
- * Number of due dates of the next 7 days, today and projections
- * excluded: absent at zero.
- */
-const week = computed(() => props.vivarium.taskCounts?.week ?? 0)
 </script>
 
 <template>
@@ -96,6 +60,9 @@ const week = computed(() => props.vivarium.taskCounts?.week ?? 0)
             </MeasureState>
           </li>
         </ul>
+        <p v-if="props.vivarium.allOnTarget" class="text-sm" data-all-on-target>
+          {{ t('target_ranges.all_on_target') }}
+        </p>
         <p class="text-sm text-muted-foreground">{{ profileLabel(props.vivarium) }}</p>
         <p class="text-sm text-muted-foreground">
           <template v-if="props.vivarium.volumeLiters !== null">
@@ -106,35 +73,16 @@ const week = computed(() => props.vivarium.taskCounts?.week ?? 0)
         <!-- The last reading always last, whether the vivarium is shared or not -->
         <div class="mt-auto flex flex-col gap-1 pt-3 text-xs text-muted-foreground">
           <VivariumSharing :vivarium="props.vivarium" />
-          <ul v-if="dueLevels.length > 0" class="flex flex-wrap items-center gap-x-1.5">
-            <li
-              v-for="(level, index) in dueLevels"
-              :key="`${level.kind}-${level.status}`"
-              class="inline-flex items-center gap-1"
-              :data-task-status="level.kind === 'task' ? level.status : undefined"
-            >
-              <span v-if="index > 0" aria-hidden="true">·</span>
-              <template v-if="level.kind === 'task'">
-                <component :is="level.icon" class="size-3.5 shrink-0" aria-hidden="true" />
-                {{ level.label }}
-              </template>
-              <MeasureState
-                v-else
-                :state="level.status"
-                text
-                class="text-xs font-normal text-muted-foreground"
-              >
-                <span aria-hidden="true">{{ level.label }}</span>
-                <span class="sr-only">{{ level.srLabel }}</span>
-              </MeasureState>
-            </li>
-          </ul>
-          <span v-if="week > 0" data-week>{{
-            t('routine.home.counts.week', { count: week })
+          <span v-if="props.vivarium.lastDeviceMeasuredAt" data-last-device-measure>{{
+            t('vivariums.last_device_measure', {
+              when: formatRelative(props.vivarium.lastDeviceMeasuredAt, 'short'),
+            })
           }}</span>
           <span>{{
             props.vivarium.lastMeasuredAt
-              ? t('vivariums.last_reading', { date: formatDate(props.vivarium.lastMeasuredAt) })
+              ? t('vivariums.last_reading', {
+                  when: formatRelative(props.vivarium.lastMeasuredAt, 'short'),
+                })
               : t('vivariums.no_reading')
           }}</span>
         </div>

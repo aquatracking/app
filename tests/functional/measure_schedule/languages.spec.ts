@@ -66,8 +66,6 @@ test.group('Measure schedule: languages', (group) => {
       ['schedule.status.due', {}, ['À mesurer', 'Due']],
       ['schedule.status.stale', {}, ['Périmée', 'Stale']],
       ['schedule.todo.title', {}, ['À faire', 'To do']],
-      ['schedule.todo.stale', { types: 'NO₃' }, ['périmées\u00a0: NO₃', 'stale: NO₃']],
-      ['schedule.todo.due', { types: 'pH' }, ['à mesurer\u00a0: pH', 'due: pH']],
       ['log.reading', {}, ['Relevé', 'Reading']],
       ['target_ranges.edit', {}, ['Plages et rythme', 'Ranges and schedule']],
       ['schedule.dialog.title', {}, ['Rythme et péremption', 'Schedule']],
@@ -134,13 +132,9 @@ test.group('Measure schedule: languages', (group) => {
     }
 
     assert.include(seen.fr.home, 'À faire')
-    assert.include(seen.fr.home, 'périmées : Température, NO₃ à mesurer : pH Relevé')
-    assert.include(seen.fr.home, '2 périmées')
-    assert.include(seen.fr.home, '1 à mesurer')
+    assert.include(seen.fr.home, '2 périmées 1 à mesurer Relevé')
     assert.include(seen.en.home, 'To do')
-    assert.include(seen.en.home, 'stale: Temperature, NO₃ due: pH Reading')
-    assert.include(seen.en.home, '2 stale')
-    assert.include(seen.en.home, '1 due')
+    assert.include(seen.en.home, '2 stale 1 due Reading')
 
     assert.include(seen.fr.trackedMeasures, 'tous les jours · périmée après 1 jour')
     assert.include(seen.fr.trackedMeasures, 'tous les 7 jours · périmée après 14 jours')

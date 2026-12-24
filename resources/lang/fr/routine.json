@@ -27,7 +27,8 @@
   "marks": {
     "today": "Aujourd'hui",
     "upcoming": "{days, plural, one {Demain} other {Dans # jours}}",
-    "overdue": "{days, plural, one {En retard d'un jour} other {En retard de # jours}}"
+    "overdue": "{days, plural, one {En retard d'un jour} other {En retard de # jours}}",
+    "late": "retard {days} j"
   },
   "agenda": {
     "due": "À faire",
@@ -120,15 +121,14 @@
     "linked": "Réalise une tâche de la routine"
   },
   "home": {
-    "overdue": "en retard : {titles}",
-    "today": "aujourd'hui : {titles}",
+    "overdue": "{count} en retard · {days} j",
+    "today": "{count} aujourd'hui",
     "see": "Voir",
-    "agenda": "Agenda",
-    "counts": {
-      "overdue": "{count} en retard",
-      "today": "{count} aujourd'hui",
-      "week": "{count} cette semaine"
-    }
+    "agenda": "Agenda"
+  },
+  "dashboard": {
+    "nothing_due": "Rien à faire aujourd'hui",
+    "see_all": "Tout voir"
   },
   "notifications": {
     "task_created": "Tâche ajoutée à la routine.",

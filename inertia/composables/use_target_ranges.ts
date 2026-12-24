@@ -51,6 +51,24 @@ export function useTargetRanges() {
     return `${parts.join(' · ')}${measureType.unit ? ` ${measureType.unit}` : ''}`
   }
 
+  /**
+   * The target range of a tile, as "cible 24 à 26", "cible ≤ 25" or
+   * "cible ≥ 5", else "Sans plage cible": alert limits alone are not one
+   * (docs/features/19-interface-redesign.md, "Tableau de bord").
+   */
+  function targetLabel({ targetMin, targetMax }: TargetRange, decimals: number) {
+    const range =
+      targetMin !== null && targetMax !== null
+        ? t('target_ranges.range.from_to', {
+            min: formatValue(targetMin, decimals),
+            max: formatValue(targetMax, decimals),
+          })
+        : boundsLabel(targetMin, targetMax, decimals)
+    return range === null
+      ? t('target_ranges.no_target')
+      : t('target_ranges.summary.target', { range })
+  }
+
   function hasBounds(range: TargetRange) {
     return Object.values(range).some((bound) => bound !== null)
   }
@@ -59,5 +77,5 @@ export function useTargetRanges() {
     return t(`target_ranges.status.${status}`)
   }
 
-  return { boundsLabel, summary, hasBounds, statusLabel }
+  return { boundsLabel, summary, targetLabel, hasBounds, statusLabel }
 }

@@ -1,6 +1,6 @@
 # 16 — Mise à jour en direct
 
-> La [refonte de l'interface](19-interface-redesign.md) change le tableau de bord, l'agenda et le nombre d'éléments dus. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La [refonte de l'interface](19-interface-redesign.md) change l'agenda, et a changé le tableau de bord et le nombre d'éléments dus. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
 
 ## Objectif
 Une page ouverte se met à jour toute seule quand un bac change ailleurs : une mesure envoyée par un capteur, un relevé saisi par un membre ou par un assistant, une tâche faite depuis un autre appareil. Le tableau de bord, les graphes, l'accueil, la page « À faire » et l'agenda montrent ce qui est vrai maintenant, sans qu'on ait à recharger la page.
@@ -55,7 +55,7 @@ Une page ouverte se met à jour toute seule quand un bac change ailleurs : une m
 | Page | Signaux suivis | Sur `measures` | Sur `log` et `routine` |
 |---|---|---|---|
 | Accueil (`/`) | tous | cartes et liste « À faire » | cartes et liste « À faire » |
-| Tableau de bord (`/vivariums/:id`) | ceux de ce bac | tuiles | options des champs « Réalise » et habitant de la fenêtre « Ajouter » ([17](17-population.md#ajouts-à-la-feature-16)) |
+| Tableau de bord (`/vivariums/:id`) | ceux de ce bac | tuiles et bloc « À faire » ([19](19-interface-redesign.md#tableau-de-bord-07-10-14)) | bloc « À faire » ; options des champs « Réalise » et habitant de la fenêtre « Ajouter » ([17](17-population.md#ajouts-à-la-feature-16)) |
 | Graphe (`/vivariums/:id/charts/:code`) | ceux de ce bac | série | options des champs « Réalise » et habitant |
 | « À faire » (`/vivariums/:id/todo`) | ceux de ce bac | onglet affiché : ce qui est dû et les semaines affichées (Agenda), ou la liste (Routine, Prévu) | idem, et options des champs « Réalise » et habitant |
 | Agenda global (`/agenda`) | tous | ce qui est dû et les semaines affichées | idem, et options des champs « Réalise » et habitant |
@@ -126,8 +126,8 @@ Ces routes sont enregistrées par Transmit (`transmit.registerRoutes`), derrièr
 - **LIV-15** Un abonnement ou un désabonnement sans jeton CSRF répond 403 et n'est pas pris en compte.
 
 ### Rechargements partiels
-- **LIV-16** Un rechargement partiel limité aux tuiles du tableau de bord ne calcule pas la fenêtre « Ajouter » ; un rechargement limité à la série du graphe ne calcule pas les options de « Réalise ».
-- **LIV-17** Après un envoi de capteur, un rechargement partiel de l'accueil limité aux cartes et à « À faire », du tableau de bord limité aux tuiles, et de l'agenda global limité à ce qui est dû, renvoie les nouvelles valeurs.
+- **LIV-16** Un rechargement partiel limité aux tuiles du tableau de bord ne calcule ni la fenêtre « Ajouter » ni le bloc « À faire », et un rechargement limité à ce bloc ne calcule pas les tuiles ; un rechargement limité à la série du graphe ne calcule pas les options de « Réalise ».
+- **LIV-17** Après un envoi de capteur, un rechargement partiel de l'accueil limité aux cartes et à « À faire », du tableau de bord limité aux tuiles et au bloc « À faire », et de l'agenda global limité à ce qui est dû, renvoie les nouvelles valeurs.
 - **LIV-18** Sur l'agenda global et la page « À faire », `?slices=3` renvoie les jours des trois premières tranches en une réponse, marqués pour remplacer les jours affichés. Le nombre de requêtes est le même avec `slices=1` et `slices=3`. Un jour qu'une entrée du journal a vidé n'y figure plus.
 
 ### Navigateur (vérifiés à la main)

@@ -15,14 +15,10 @@
     "defaults": "Durées par défaut"
   },
   "todo": {
-    "title": "À faire",
-    "stale": "périmées\u00a0: {types}",
-    "due": "à mesurer\u00a0: {types}"
+    "title": "À faire"
   },
   "counts": {
     "stale": "{count, plural, one {# périmée} other {# périmées}}",
-    "due": "{count} à mesurer",
-    "stale_parameters": "{count, plural, one {# paramètre périmé} other {# paramètres périmés}}",
-    "due_parameters": "{count, plural, one {# paramètre à mesurer} other {# paramètres à mesurer}}"
+    "due": "{count} à mesurer"
   }
 }

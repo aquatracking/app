@@ -1,6 +1,6 @@
 # 10 — Plages cibles et limites d'alerte
 
-> La [refonte de l'interface](19-interface-redesign.md) change la couleur de l'état « dans la cible » et la bande de la mini-courbe. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La [refonte de l'interface](19-interface-redesign.md) a changé la couleur de l'état « dans la cible », l'accueil et la bande de la mini-courbe. Cette page décrit ce qui est en place.
 
 ## Objectif
 Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire quelle zone on vise et à partir de quand il y a un problème, puis voir sur les tuiles, les graphes et l'accueil où en est la dernière valeur.
@@ -56,7 +56,8 @@ Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire q
 ### Tableau de bord ([07](07-charts.md))
 - Une tuile dont la mesure suivie a un état affiche, sur sa propre ligne sous le nom du type, une **pastille de la couleur de l'état** (gris dans la cible, orange, rouge) avec une icône et le libellé de l'état (« à surveiller »). La carte elle-même reste neutre, sans bordure colorée. La couleur n'est jamais la seule information. Lisible en thème clair et sombre. Depuis la [14](14-measure-schedule.md#tableau-de-bord-07), la marque du niveau suit la pastille sur cette ligne.
 - Sans état, la tuile reste neutre, mais la ligne de la pastille garde sa hauteur : les valeurs des tuiles d'une même rangée restent alignées. Cela ne vaut pas pour la tuile compacte de la grille à une colonne ([14](14-measure-schedule.md#tableau-de-bord-07)), qui n'a pas de rangée.
-- La mini-courbe n'affiche pas de bande.
+- La tuile écrit la **plage cible** : « cible 24 à 26 », « cible ≤ 25 » ou « cible ≥ 5 » si une seule borne est renseignée, « Sans plage cible » sinon, y compris quand la mesure suivie n'a que des limites d'alerte.
+- La mini-courbe affiche la **bande grise** de la plage cible : elle aide à lire une courbe sans axe. Son échelle n'en dépend pas ; la bande est coupée au bord ([19](19-interface-redesign.md#tableau-de-bord-07-10-14)).
 - Le nombre de requêtes reste constant (CHT-3) : l'état se calcule depuis la dernière valeur déjà lue.
 
 ### Graphe d'un type ([07](07-charts.md))
@@ -69,10 +70,11 @@ Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire q
 - Agrégé ou non, le graphe garde la bande et les lignes ; les points de la courbe ne sont pas colorés selon leur état.
 
 ### Accueil ([04](04-vivariums.md))
-- La carte d'un vivarium en service affiche une **pastille par état problématique**, avec le nombre de mesures suivies dans cet état : rouge pour « hors limites », orange pour « à surveiller » (« 2 », « 1 »), avec une icône et un texte pour les lecteurs d'écran (« 2 hors limites », « 1 à surveiller »).
-- Rien n'est affiché pour les mesures dans la cible ou sans état : une carte sans pastille est un bac sans problème connu. Depuis la [14](14-measure-schedule.md#accueil-04), la carte dit aussi, en texte, combien de mesures suivies sont à mesurer ou périmées, et les pastilles sont dans le coin supérieur droit de l'image, non plus à côté du nom.
+- La carte d'un vivarium en service écrit le nombre de mesures suivies de chaque **état problématique** : « 2 hors limites » en rouge, « 1 à surveiller » en orange, chacun avec une icône.
+- Elle écrit « **Tout est dans la cible** » quand au moins une mesure suivie a un état, et que toutes celles qui en ont un sont dans la cible et non périmées ([14](14-measure-schedule.md#accueil-04)). Une mesure suivie sans état (aucune borne, ou aucune mesure) ne compte pas.
+- Dans les autres cas, rien : aucune plage, aucune mesure, ou une valeur dans la cible mais périmée.
 - Le nombre de requêtes de l'accueil est constant, quel que soit le nombre de vivariums et de mesures suivies : une seule requête lit la dernière valeur de chaque mesure suivie des vivariums affichés.
-- Les vivariums archivés n'ont pas de pastille.
+- Les vivariums archivés n'ont pas de bilan.
 
 ### Activité ([20](20-activity.md))
 - Une valeur **à surveiller** ou **hors limites** prend la couleur de son état, avec son icône et un texte pour les lecteurs d'écran (« à surveiller : 7,2 »). Une valeur dans la cible ou sans état reste neutre : Activité ne se colore que là où il faut regarder.

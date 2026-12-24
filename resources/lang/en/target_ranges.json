@@ -6,11 +6,14 @@
   },
   "status_prefix": "{status}:",
   "counts": {
-    "alert": "{count, plural, one {# parameter out of limits} other {# parameters out of limits}}",
-    "watch": "{count, plural, one {# parameter to watch} other {# parameters to watch}}"
+    "alert": "{count} out of limits",
+    "watch": "{count} to watch"
   },
+  "all_on_target": "Everything is on target",
+  "no_target": "No target range",
   "range": {
     "between": "{min}–{max}",
+    "from_to": "{min} to {max}",
     "at_most": "≤ {max}",
     "at_least": "≥ {min}"
   },

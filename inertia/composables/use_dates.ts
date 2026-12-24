@@ -47,11 +47,11 @@ export function useDates() {
   /**
    * "3 days ago", "in 2 hours": the largest unit that fits, from now
    * (useNow): the server rendering and the hydration agree, then it
-   * follows the clock of the browser.
+   * follows the clock of the browser. "3 min. ago" with the short style.
    */
-  function formatRelative(iso: string): string {
+  function formatRelative(iso: string, style: 'long' | 'short' = 'long'): string {
     const seconds = (Date.parse(iso) - now.value) / 1000
-    const format = new Intl.RelativeTimeFormat(page.props.locale, { numeric: 'auto' })
+    const format = new Intl.RelativeTimeFormat(page.props.locale, { numeric: 'auto', style })
     for (const [unit, length] of UNITS) {
       if (Math.abs(seconds) >= length) {
         return format.format(Math.round(seconds / length), unit)

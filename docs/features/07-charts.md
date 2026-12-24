@@ -1,6 +1,6 @@
 # 07 — Tableau de bord du vivarium et graphes
 
-> La [refonte de l'interface](19-interface-redesign.md) change la présentation du tableau de bord et du graphe. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La [refonte de l'interface](19-interface-redesign.md) a changé la présentation du tableau de bord et change celle du graphe. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
 
 ## Objectif
 Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramètre dans le temps.
@@ -18,6 +18,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
   - libellé, dernière valeur avec unité, ancienneté (« il y a 3 jours »), suivie d'une icône de capteur si la dernière valeur vient d'un capteur ([12](12-sensors.md#affichage-07-10)) ; la marque « à mesurer » ou « périmée », si la mesure suivie a un niveau, est sur la ligne de la pastille de l'état ([14](14-measure-schedule.md#tableau-de-bord-07)) ;
   - variation par rapport à la mesure précédente du même type (flèche et écart, ex. « ▲ 0,3 ») ; sur 24 h si la dernière valeur vient d'un capteur ([12](12-sensors.md#affichage-07-10)) ;
   - mini-courbe des 30 derniers jours (même bornes que la plage `30d`), sur un axe temporel réel et sans axes, si au moins 2 mesures sur la période ; son axe des valeurs suit la règle d'échelle minimale du graphe ; au-delà de 100 mesures, moyennes d'intervalles de 12 heures ([12](12-sensors.md#affichage-07-10)) ;
+  - plage cible (« cible 24 à 26 »), ou « Sans plage cible », et bande grise de cette plage derrière la mini-courbe ([10](10-target-ranges.md#tableau-de-bord-07)) ;
   - « Aucune mesure » si le type n'a jamais été mesuré, avec la marque « à mesurer » s'il a un rythme ([14](14-measure-schedule.md)).
 - Si le vivarium ne suit aucun type, à la place des tuiles : un message qui invite à en ajouter, avec un lien vers les mesures suivies ([05](05-tracked-measures.md)), sauf si archivé.
 - Cliquer sur une tuile ouvre le graphe du type.

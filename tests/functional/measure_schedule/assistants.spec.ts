@@ -130,10 +130,7 @@ test.group('Measure schedule: assistants', (group) => {
     const list = () => callTool(client, token, 'list_vivariums')
     const types = async () => {
       const { data } = await list()
-      return (data.vivariums as { name: string; staleTypes: string[]; dueTypes: string[] }[]).map(
-        ({ name, staleTypes, dueTypes }) =>
-          `${name} stale=${staleTypes.join(',')} due=${dueTypes.join(',')}`
-      )
+      return data.vivariums as { name: string; staleTypes: string[]; dueTypes: string[] }[]
     }
 
     /**
@@ -152,18 +149,26 @@ test.group('Measure schedule: assistants', (group) => {
     assert.equal(await countQueries(list), withOne)
     const listed = await types()
     assert.lengthOf(listed, 10)
-    assert.includeMembers(listed, [
+    const lines = listed.map(
+      ({ name, staleTypes, dueTypes }) =>
+        `${name} stale=${staleTypes.join(',')} due=${dueTypes.join(',')}`
+    )
+    assert.includeMembers(lines, [
       'Mixed stale=no3,gh due=ph,kh',
       'Fine stale= due=',
       'Archived stale= due=',
       'B stale=no3 due=ph',
     ])
     /**
-     * The same types, in the same order, as each line of the home page.
+     * As many types as on each line of the home page.
      */
+    const counted = listed.map(
+      ({ name, staleTypes, dueTypes }) =>
+        `${name} stale=${staleTypes.length} due=${dueTypes.length}`
+    )
     const todo = await todoOf(client, user)
     assert.lengthOf(todo, 8)
-    assert.includeMembers(listed, todo)
+    assert.includeMembers(counted, todo)
   })
 
   test('SCH-28 set_target_range changes only the durations sent, removes a null one, returns the schedule and refuses a call without any field', async ({

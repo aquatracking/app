@@ -92,7 +92,7 @@ Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, so
 - Un **relevé** n'existe que par ses mesures **manuelles** : modifier ou supprimer un relevé ne touche jamais une mesure de capteur à la même minute, et une minute qui n'a que des mesures de capteur n'est pas un relevé (modification et suppression répondent 404, [06](06-measures.md)).
 
 ### Affichage ([07](07-charts.md), [10](10-target-ranges.md))
-- Les mesures de capteur comptent comme les autres pour : la dernière valeur et l'ancienneté d'une tuile, son état, les pastilles de l'accueil, la mini-courbe, les graphes et leurs statistiques, ainsi que l'échéance, le niveau et la liste « À faire » ([14](14-measure-schedule.md)).
+- Les mesures de capteur comptent comme les autres pour : la dernière valeur et l'ancienneté d'une tuile, son état, les nombres de l'accueil, la mini-courbe, les graphes et leurs statistiques, ainsi que l'échéance, le niveau et la liste « À faire » ([14](14-measure-schedule.md)).
 - Les graphes gagnent une plage **24 heures** glissantes ([07](07-charts.md)), pour suivre une journée de mesures de capteur.
 - **Variation** d'une tuile dont la dernière valeur vient d'un capteur : écart avec la dernière mesure du même type (toutes sources) prise **entre 48 h et 24 h** avant la dernière valeur (bornes comprises), affiché « sur 24 h ». Sans mesure dans cette fenêtre (capteur récent, coupure), pas de variation : un écart avec une valeur plus ancienne ne serait pas « sur 24 h ». Une dernière valeur manuelle garde la variation par rapport à la mesure précédente.
 - **Mini-courbe** : si un type a plus de 100 mesures sur les 30 jours de la tuile, elle affiche la moyenne d'intervalles de 12 heures (la plus petite durée de la liste des graphes qui découpe 30 jours en 100 intervalles au plus), sans bande min–max ; sinon les valeurs brutes. Toujours une seule requête pour toutes les tuiles.
@@ -234,7 +234,7 @@ Chaque envoi est journalisé dans les logs JSON : capteur, vivarium, nombre de m
 ### Affichage
 - **SNS-18** Une tuile dont la dernière valeur vient d'un capteur montre la variation par rapport à la dernière mesure prise entre 48 h et 24 h plus tôt, marquée « sur 24 h » ; sans mesure dans cette fenêtre (seulement plus récentes, ou plus anciennes que 48 h), aucune variation. `get_vivarium` renvoie la même variation et la source de chaque dernière valeur.
 - **SNS-19** Avec plus de 100 mesures sur 30 jours, la mini-courbe d'une tuile reçoit des moyennes d'intervalles de 12 heures, au plus 100 points ; avec 100 mesures ou moins, les valeurs brutes. Le tableau de bord garde un nombre de requêtes constant.
-- **SNS-20** L'état d'une tuile et les pastilles de l'accueil tiennent compte d'une dernière valeur de capteur hors limites.
+- **SNS-20** L'état d'une tuile et les nombres de l'accueil tiennent compte d'une dernière valeur de capteur hors limites.
 - **SNS-28** Une tuile et les statistiques d'un graphe dont la dernière valeur vient d'un capteur reçoivent sa source et le nom du capteur, et la page rendue par le serveur montre une icône qui le nomme. Une dernière valeur manuelle n'a pas d'icône.
 
 ### Suppression

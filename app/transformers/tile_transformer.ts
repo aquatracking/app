@@ -8,6 +8,7 @@ import type { Tile } from '#services/measure_series_service'
  * without forced trailing zeros. The sparkline carries the bounds of the
  * 30d range, its time axis, and those of its value axis. The status of
  * the last value is shown as a badge (docs/features/10-target-ranges.md),
+ * with the target range, drawn as a band behind the sparkline,
  * the level of the tracked measure as a mark beside it
  * (docs/features/14-measure-schedule.md).
  */
@@ -15,6 +16,7 @@ export default class TileTransformer extends BaseTransformer<Tile> {
   toObject() {
     const {
       measureType,
+      targetRange,
       status,
       dueStatus,
       last,
@@ -25,6 +27,7 @@ export default class TileTransformer extends BaseTransformer<Tile> {
     } = this.resource
     return {
       measureType: MeasureTypeTransformer.transform(measureType).useVariant('withDecimals'),
+      targetRange,
       status,
       dueStatus,
       last: last && point(last),

@@ -155,6 +155,7 @@ export async function countQueries(send: () => PromiseLike<unknown>) {
 
 export interface TileProps {
   measureType: { code: string }
+  targetRange: TargetRange
   status: string | null
   dueStatus: DueStatus | null
   last: { value: number; measuredAt: string } | null
@@ -180,9 +181,19 @@ export interface HomeProps {
     id: string
     name: string
     statusCounts: { alert: number; watch: number }
-    dueCounts: { stale: number; due: number }
+    allOnTarget: boolean
+    lastMeasuredAt: string | null
+    lastDeviceMeasuredAt: string | null
   }[]
-  todo: { id: string; name: string; staleTypes: string[]; dueTypes: string[] }[]
+  todo: {
+    id: string
+    name: string
+    overdueCount: number
+    overdueDays: number | null
+    todayCount: number
+    staleCount: number
+    dueCount: number
+  }[]
 }
 
 /**
@@ -195,15 +206,12 @@ export async function homeProps(client: ApiClient, user: User) {
 }
 
 /**
- * The lines of the "To do" list of a user, as "<name> stale=<codes>
- * due=<codes>".
+ * The lines of the "To do" list of a user, as "<name> stale=<count>
+ * due=<count>".
  */
 export async function todoOf(client: ApiClient, user: User) {
   const { todo } = await homeProps(client, user)
-  return todo.map(
-    ({ name, staleTypes, dueTypes }) =>
-      `${name} stale=${staleTypes.join(',')} due=${dueTypes.join(',')}`
-  )
+  return todo.map(({ name, staleCount, dueCount }) => `${name} stale=${staleCount} due=${dueCount}`)
 }
 
 /**

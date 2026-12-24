@@ -96,13 +96,11 @@ export interface AgendaSlice {
 
 /**
  * What the home page and "list_vivariums" tell of the routine of a
- * vivarium in service: its tasks and planned entries due, in the order of
- * its "To do" line, and the number of due dates of the next 7 days
- * (docs/features/15-routine.md, "Accueil").
+ * vivarium in service: its tasks and planned entries due, the most overdue
+ * first (docs/features/15-routine.md, "Accueil").
  */
 export interface RoutineOverview {
   dueTasks: DueTask[]
-  weekCount: number
 }
 
 export interface DueTask {
@@ -117,11 +115,6 @@ export interface DueTask {
  * Days of a slice of the agenda: 4 weeks.
  */
 export const SLICE_DAYS = 28
-
-/**
- * Days after today counted by "N this week".
- */
-const WEEK_DAYS = 7
 
 /**
  * The agenda and what is due (docs/features/15-routine.md): computed for
@@ -482,21 +475,17 @@ export class AgendaService {
    * The overview of the routine of each vivarium in service, from the
    * overviews of its tracked measures: two more queries whatever the
    * number of vivariums. The planned entries read are those dated up to
-   * 8 days from now, the time zone of the viewer applied after.
+   * today.
    */
   async overviews(
     vivariums: Vivarium[],
     viewer: Viewer,
     measureOverviews: Map<string, MeasureOverview>
   ) {
-    const until = addDays(this.today(viewer), WEEK_DAYS + 1)
     const routines = await this.routines(vivariums, viewer, {
-      until,
+      until: this.today(viewer),
       overviews: measureOverviews,
     })
-    const today = this.today(viewer)
-    const weekEnd = addDays(today, WEEK_DAYS)
-    const inWeek = (date: string | null) => date !== null && date > today && date <= weekEnd
     return new Map<string, RoutineOverview>(
       routines.map((routine) => [
         routine.vivarium.id,
@@ -515,15 +504,6 @@ export class AgendaService {
                 ]
               : []
           ),
-          weekCount:
-            routine.tasks.filter(({ state }) => inWeek(state.dueOn)).length +
-            routine.planned.filter(({ entry }) => inWeek(entry.dueDate)).length +
-            routine.measures.filter(
-              ({ dueStatus, dueAt }) =>
-                dueStatus === null &&
-                dueAt !== null &&
-                inWeek(dueAt.setZone(viewer.timezone).toISODate())
-            ).length,
         },
       ])
     )

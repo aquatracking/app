@@ -8,6 +8,7 @@ import limiter from '@adonisjs/limiter/services/main'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { AgendaService } from '#services/agenda_service'
 import { ReadingService } from '#services/reading_service'
+import { MeasureSeriesService } from '#services/measure_series_service'
 import { postEntry, vivariumWithLog } from '#tests/helpers/log'
 import { storeMeasures, vivariumTracking } from '#tests/helpers/measures'
 import {
@@ -46,7 +47,7 @@ test.group('Live updates: partial reloads', (group) => {
   group.each.setup(() => limiter.clear())
   group.each.teardown(() => unfreezeNow())
 
-  test('LIV-16 a reload of the tiles does not compute the "Add" window, a reload of the series not the options of "Completes"', async ({
+  test('LIV-16 a reload of the tiles computes neither the "Add" window nor what is due, one of what is due no tile, a reload of the series not the options of "Completes"', async ({
     client,
     assert,
   }) => {
@@ -68,6 +69,7 @@ test.group('Live updates: partial reloads', (group) => {
         const response = await dashboard()
         response.assertStatus(200)
         tiles = response.inertiaProps.tiles as TileProps[]
+        assert.notProperty(response.inertiaProps, 'agendaDue')
         assert.notProperty(response.inertiaProps, 'readingFields')
         assert.notProperty(response.inertiaProps, 'recurringTaskOptions')
       })
@@ -78,6 +80,20 @@ test.group('Live updates: partial reloads', (group) => {
       tiles.map(({ last }) => last?.value),
       [7]
     )
+
+    const tileCalls = await countCalls(MeasureSeriesService, 'tiles', async () => {
+      const response = await partialReload(
+        client,
+        user,
+        `/vivariums/${vivarium.id}`,
+        'vivariums/show',
+        ['agendaDue']
+      )
+      response.assertStatus(200)
+      assert.isNotEmpty(dueOf(response.inertiaProps))
+      assert.notProperty(response.inertiaProps, 'tiles')
+    })
+    assert.equal(tileCalls, 0)
 
     const routines = await countCalls(AgendaService, 'routines', async () => {
       const response = await chart()
@@ -116,24 +132,29 @@ test.group('Live updates: partial reloads', (group) => {
 
     const home = () => partialReload(client, user, '/', 'vivariums/index', ['vivariums', 'todo'])
     const tiles = () =>
-      partialReload(client, user, `/vivariums/${vivarium.id}`, 'vivariums/show', ['tiles'])
+      partialReload(client, user, `/vivariums/${vivarium.id}`, 'vivariums/show', [
+        'tiles',
+        'agendaDue',
+      ])
     const due = () => partialReload(client, user, '/agenda', 'agenda/index', ['agendaDue'])
     const values = async () => {
       const [homeResponse, tilesResponse, dueResponse] = [await home(), await tiles(), await due()]
       const homeProps = homeResponse.inertiaProps as unknown as HomeProps
       const [tile] = tilesResponse.inertiaProps.tiles as TileProps[]
       return {
-        card: homeProps.vivariums.map(({ dueCounts }) => dueCounts),
-        todo: homeProps.todo.map(({ dueTypes }) => dueTypes),
+        card: homeProps.vivariums.map(({ lastDeviceMeasuredAt }) => lastDeviceMeasuredAt !== null),
+        todo: homeProps.todo.map(({ dueCount }) => dueCount),
         tile: [tile.last?.value, tile.dueStatus],
+        block: dueOf(tilesResponse.inertiaProps),
         due: dueOf(dueResponse.inertiaProps),
       }
     }
 
     assert.deepEqual(await values(), {
-      card: [{ stale: 0, due: 1 }],
-      todo: [['temperature']],
+      card: [false],
+      todo: [1],
       tile: [24, 'due'],
+      block: ['measure temperature due'],
       due: ['measure temperature due'],
     })
 
@@ -143,9 +164,10 @@ test.group('Live updates: partial reloads', (group) => {
     )
 
     assert.deepEqual(await values(), {
-      card: [{ stale: 0, due: 0 }],
+      card: [true],
       todo: [],
       tile: [25.5, null],
+      block: [],
       due: [],
     })
   })

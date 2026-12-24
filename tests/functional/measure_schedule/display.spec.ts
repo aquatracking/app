@@ -25,8 +25,8 @@ import {
 
 /**
  * Where the level of a tracked measure is shown: the tiles of the
- * dashboard, the chart of a type, the "To do" list and the cards of the
- * home page (docs/features/14-measure-schedule.md).
+ * dashboard, the chart of a type and the "To do" list of the home page
+ * (docs/features/14-measure-schedule.md).
  */
 
 const NOW = '2026-06-15T12:00:00Z'
@@ -78,12 +78,12 @@ test.group('Measure schedule: display', (group) => {
     assert.match(tiles.no3, /^Nitrate \(NO₃\) On target Stale 7 mg\/L/)
     assert.match(tiles.ph, /^pH Due 7 /)
     assert.match(tiles.gh, /^General hardness \(GH\) 7 °dGH/)
-    assert.equal(tiles.kh, 'Carbonate hardness (KH) Due No measure')
-    const marks = [...renderedPage(rendered).matchAll(/data-due-status="(\w+)"/g)].map(
-      ([, status]) => status
-    )
+    assert.equal(tiles.kh, 'Carbonate hardness (KH) Due No measure No target range')
+    const grid = renderedPage(rendered).replace(/<section[^>]*\sdata-due[^>]*>.*?<\/section>/s, '')
+    const marks = [...grid.matchAll(/data-due-status="(\w+)"/g)].map(([, status]) => status)
     /**
-     * On the card of each tile and on its mark; none for the GH.
+     * On the card of each tile and on its mark; none for the GH. The
+     * block "To do" has its own marks.
      */
     assert.deepEqual(marks, ['stale', 'stale', 'due', 'due', 'due', 'due'])
 
@@ -207,7 +207,7 @@ test.group('Measure schedule: display', (group) => {
     assert.include(await pages(), 'data-due-status="stale"')
   })
 
-  test('SCH-21 the home page has a "To do" line per vivarium in service with a level, its stale types then those to measure, by their short label', async ({
+  test('SCH-21 the home page has a "To do" line per vivarium in service with a level, with the number of its stale types then of those to measure', async ({
     client,
     assert,
   }) => {
@@ -223,8 +223,8 @@ test.group('Measure schedule: display', (group) => {
     await archived.merge({ archivedAt: DateTime.now() }).save()
 
     assert.deepEqual(await todoOf(client, user), [
-      'Mixed stale=no3,gh due=ph,kh',
-      'Never measured stale= due=kh',
+      'Mixed stale=2 due=2',
+      'Never measured stale=0 due=1',
     ])
 
     /**
@@ -233,11 +233,7 @@ test.group('Measure schedule: display', (group) => {
     const rendered = await client.get('/').loginAs(user)
     assert.deepEqual(
       renderedTodo(rendered).map(({ text }) => text),
-      ['Mixed stale: NO₃, GH due: pH, KH Reading', 'Never measured due: KH Reading']
-    )
-    assert.deepEqual(
-      [...renderedPage(rendered).matchAll(/data-mark-line[^>]*>([^<]*)</g)].map(([, line]) => line),
-      ['stale: NO₃, GH', 'due: pH, KH', 'due: KH']
+      ['Mixed 2 stale 2 due Reading', 'Never measured 1 due Reading']
     )
     assert.include(textOf(renderedPage(rendered)), 'To do')
   })
@@ -254,10 +250,10 @@ test.group('Measure schedule: display', (group) => {
     await vivariumWith(user, 'Echo', { no3: 1 })
 
     assert.deepEqual(await todoOf(client, user), [
-      'Bravo stale=no3 due=ph',
-      'Delta stale=no3 due=',
-      'Alpha stale= due=no3',
-      'Charlie stale= due=no3',
+      'Bravo stale=1 due=1',
+      'Delta stale=1 due=0',
+      'Alpha stale=0 due=1',
+      'Charlie stale=0 due=1',
     ])
 
     const other = await UserFactory.create()
@@ -268,7 +264,7 @@ test.group('Measure schedule: display', (group) => {
     assert.notInclude(textOf(renderedPage(rendered)), 'To do')
   })
 
-  test('SCH-23 a member has the line of a vivarium shared with them, with the same types as its owner, until removed; never that of another user', async ({
+  test('SCH-23 a member has the line of a vivarium shared with them, with the same numbers as its owner, until removed; never that of another user', async ({
     client,
     assert,
   }) => {
@@ -278,7 +274,7 @@ test.group('Measure schedule: display', (group) => {
     const shared = await vivariumWith(owner, 'Shared', { no3: 20, ph: 20 })
     await vivariumWith(stranger, 'Foreign', { no3: 20 })
     const membership = await VivariumMember.create({ vivariumId: shared.id, userId: member.id })
-    const line = 'Shared stale=no3 due=ph'
+    const line = 'Shared stale=1 due=1'
 
     assert.deepEqual(await todoOf(client, owner), [line])
     assert.deepEqual(await todoOf(client, member), [line])
@@ -319,7 +315,7 @@ test.group('Measure schedule: display', (group) => {
     const { vivariums, todo } = await homeProps(client, user)
     assert.lengthOf(vivariums, 10)
     assert.lengthOf(todo, 10)
-    assert.isAtLeast(todo[0].dueTypes.length + todo[0].staleTypes.length, 15)
+    assert.isAtLeast(todo[0].dueCount + todo[0].staleCount, 15)
   })
 
   test('SCH-25 each "To do" line links to the dashboard of its vivarium with add=reading', async ({
@@ -343,36 +339,5 @@ test.group('Measure schedule: display', (group) => {
     const [, list] = page.match(/<li[^>]*\sdata-todo[^>]*>([\s\S]*?)<\/li>/)!
     assert.lengthOf([...list.matchAll(/<a\s/g)], 1)
     assert.notInclude(list, '<button')
-  })
-
-  test('SCH-32 each card of the home page counts the stale tracked measures and those to measure, as many as the types of its line, zero without level', async ({
-    client,
-    assert,
-  }) => {
-    const user = await UserFactory.create()
-    await vivariumWith(user, 'Mixed', { ph: 20, no3: 20, kh: 20, gh: 70, temperature: 5 })
-    const fine = await vivariumWith(user, 'On target', { no3: 1, no2: 1 })
-    await storeMeasures(fine, before(NOW, { minutes: 5 }), { no3: 10, no2: 0 })
-
-    const { vivariums, todo } = await homeProps(client, user)
-
-    assert.deepEqual(
-      vivariums.map(({ name, dueCounts, statusCounts }) => [name, dueCounts, statusCounts]),
-      [
-        ['Mixed', { stale: 3, due: 2 }, { alert: 0, watch: 0 }],
-        ['On target', { stale: 0, due: 0 }, { alert: 0, watch: 0 }],
-      ]
-    )
-    assert.lengthOf(todo, 1)
-    assert.lengthOf(todo[0].staleTypes, vivariums[0].dueCounts.stale)
-    assert.lengthOf(todo[0].dueTypes, vivariums[0].dueCounts.due)
-
-    /**
-     * As rendered by the server (SSR): the text of the card, and what a
-     * screen reader reads.
-     */
-    const text = textOf(renderedPage(await client.get('/').loginAs(user)))
-    assert.include(text, '3 stale 3 stale parameters · 2 due 2 parameters due')
-    assert.lengthOf(text.match(/parameters? due/g)!, 1)
   })
 })

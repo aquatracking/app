@@ -8,12 +8,6 @@ export interface Schedule {
 export type DueStatus = 'due' | 'stale'
 
 /**
- * Levels of a tracked measure, the most serious first: the order of the
- * "To do" list and of the cards of the home page.
- */
-export const DUE_STATUSES = ['stale', 'due'] as const
-
-/**
  * Labels of the schedule and of the level of a tracked measure, in the
  * language of the user.
  */

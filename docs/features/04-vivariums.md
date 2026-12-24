@@ -1,6 +1,6 @@
 # 04 — Vivariums
 
-> La [refonte de l'interface](19-interface-redesign.md) change l'accueil, la navigation, le tableau de bord et les réglages. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La [refonte de l'interface](19-interface-redesign.md) change la navigation, les réglages, l'accueil et le tableau de bord. Cette page décrit ce qui est en place ; une étape qui n'est pas encore livrée n'y figure pas.
 
 ## Objectif
 Permettre à chaque utilisateur de décrire ses bacs (aquariums, terrariums, paludariums), d'y associer une photo et d'archiver ceux qui ne sont plus en service.
@@ -17,8 +17,8 @@ Permettre à chaque utilisateur de décrire ses bacs (aquariums, terrariums, pal
 - Un vivarium appartient à un seul utilisateur. Toute action passe par `VivariumPolicy` : seul le propriétaire peut voir, modifier, archiver ou voir l'image. Sinon : 404 (on ne révèle pas l'existence du vivarium). Le partage ([11](11-sharing.md)) ouvre la consultation, les relevés et le journal ([13](13-log.md)) aux membres du vivarium ; un membre est refusé avec une notification sur les actions réservées au propriétaire.
 
 ### Accueil
-- Liste des vivariums **en service**, triés par nom (avec ceux dont l'utilisateur est membre, ajoutés par [11](11-sharing.md)), sous forme de cartes : image (ou illustration par défaut selon le type), nom, type et profil (« Aquarium · eau de mer »), volume, âge (« depuis 2 ans »), date du dernier relevé (ajoutée par [06](06-measures.md), qui crée la table `measures`), pastilles des mesures suivies « hors limites » et « à surveiller » (ajoutées par [10](10-target-ranges.md)), nombre des mesures suivies périmées et à mesurer (ajouté par [14](14-measure-schedule.md#accueil-04)), des tâches et prévisions en retard et d'aujourd'hui, et des échéances de la semaine (ajoutés par [15](15-routine.md#accueil-04-14)).
-- Au-dessus des cartes, la liste « À faire » : une ligne par vivarium en service qui a des mesures suivies à mesurer ou périmées (ajoutée par [14](14-measure-schedule.md#accueil-04)), ou des tâches récurrentes et entrées prévues dues ([15](15-routine.md#accueil-04-14)).
+- Liste des vivariums **en service**, triés par nom (avec ceux dont l'utilisateur est membre, ajoutés par [11](11-sharing.md)), sous forme de cartes : image (ou illustration par défaut selon le type), nom, type et profil (« Aquarium · eau de mer »), volume, bilan des mesures suivies (« N hors limites », « N à surveiller » ou « Tout est dans la cible », [10](10-target-ranges.md#accueil-04)), puis dernier envoi d'un capteur actif, dernier relevé ([06](06-measures.md)) et partage ([19](19-interface-redesign.md#accueil-04-14-15)). Les nombres d'éléments dus n'y sont pas : ils sont dans la liste « À faire ».
+- À côté des cartes, ou au-dessus sur mobile, la liste « À faire » : une ligne par vivarium en service qui a des mesures suivies à mesurer ou périmées (ajoutée par [14](14-measure-schedule.md#accueil-04)), ou des tâches récurrentes et entrées prévues dues ([15](15-routine.md#accueil-04-14)).
 - Lien « Bacs archivés (N) » s'il y en a, dans le menu `⋯` de l'en-tête (et toujours « Archivés » dans le sélecteur de bac). Sur mobile, ce menu contient aussi Agenda, Administration (administrateurs) et le compte.
 - État vide : explication et bouton « Créer mon premier bac ».
 
