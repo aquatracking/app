@@ -41,20 +41,17 @@ const router = useRouter()
 
 /**
  * Code of the type whose ranges dialog is open. Read from the URL once
- * mounted, so that SSR and hydration match.
+ * mounted, so that SSR and hydration match, then removed from it, so that
+ * a reload, or going back, does not open the dialog again.
  */
 const editing = ref<string | null>(null)
 onMounted(() => {
-  editing.value = new URLSearchParams(window.location.search).get('edit')
+  const code = new URLSearchParams(window.location.search).get('edit')
+  if (code !== null) removeQueryParam('edit', () => (editing.value = code))
 })
 
-/**
- * Opens or closes the ranges dialog of a type. Closing it removes
- * "?edit=" from the URL, so that a reload does not open it again.
- */
 function setEditing(code: string, open: boolean) {
   editing.value = open ? code : null
-  if (!open) removeQueryParam('edit')
 }
 
 /**

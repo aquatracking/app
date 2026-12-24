@@ -31,15 +31,31 @@ const open = defineModel<boolean>('open', { default: false })
 const isMobile = useIsMobile()
 
 /**
- * What had focus when the panel opened, and gets it back when it closes: a
- * Drawer only knows its own trigger, while a Dialog does this by itself.
+ * What had focus when the window opened gets it back when it closes: a
+ * Drawer only knows its own trigger. From a menu, whose item is gone by
+ * then, it is the button of the menu, that labels it.
  */
 const opener = shallowRef<HTMLElement | null>(null)
 watch(open, (isOpen) => {
   if (!isOpen) return
   const active = document.activeElement
-  opener.value = active instanceof HTMLElement && active !== document.body ? active : null
+  const menu = active?.closest('[role="menu"]')
+  const element = menu
+    ? document.getElementById(menu.getAttribute('aria-labelledby') ?? '')
+    : active
+  opener.value = element instanceof HTMLElement && element !== document.body ? element : null
 })
+
+/**
+ * Unless something else took focus meanwhile.
+ */
+function returnFocus(event: Event) {
+  const active = document.activeElement
+  const moved = active !== document.body && !(event.target as HTMLElement).contains(active)
+  if (moved || !opener.value?.isConnected) return
+  event.preventDefault()
+  opener.value.focus()
+}
 
 /**
  * The scroll padding keeps a focused field, or its error, above the footer.
@@ -79,7 +95,7 @@ const describedBy = computed(() => (props.description ? {} : { 'aria-describedby
     <DrawerTrigger v-if="$slots.trigger" as-child>
       <slot name="trigger" />
     </DrawerTrigger>
-    <DrawerContent v-bind="describedBy" :final-focus="opener ?? true">
+    <DrawerContent v-bind="describedBy" @close-auto-focus="returnFocus">
       <DrawerHeader class="flex-row items-center gap-3">
         <slot name="picture" />
         <div class="flex min-w-0 flex-col gap-1.5">
@@ -96,7 +112,7 @@ const describedBy = computed(() => (props.description ? {} : { 'aria-describedby
     <DialogTrigger v-if="$slots.trigger" as-child>
       <slot name="trigger" />
     </DialogTrigger>
-    <DialogContent v-bind="describedBy">
+    <DialogContent v-bind="describedBy" @close-auto-focus="returnFocus">
       <DialogHeader class="flex-row items-center gap-3">
         <slot name="picture" />
         <div class="flex min-w-0 flex-col gap-1.5">

@@ -66,8 +66,10 @@ useLiveUpdates({
 const { openAdd } = useAddWindow()
 onMounted(() => {
   const add = new URLSearchParams(window.location.search).get('add')
-  if (add === 'reading') openAdd({ choice: 'reading' })
-  removeQueryParam('add')
+  if (add === null) return
+  removeQueryParam('add', () => {
+    if (add === 'reading') openAdd({ choice: 'reading' })
+  })
 })
 </script>
 
