@@ -1,14 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { Link } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
-import { Card } from '~/components/ui/card'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { useMeasures } from '~/composables/use_measures'
 import { useTargetRanges } from '~/composables/use_target_ranges'
 import VariationLabel from '~/components/charts/variation_label.vue'
 import MeasureSourceIcon from '~/components/charts/measure_source_icon.vue'
+import Sparkline from '~/components/charts/sparkline.vue'
 import MeasureState from '~/components/measure_state.vue'
 
 /**
@@ -16,18 +15,17 @@ import MeasureState from '~/components/measure_state.vue'
  * a tracked measure, its age, its variation and the curve of the last 30
  * days; a last value of a sensor has its icon beside its age, and its
  * variation is over 24 h (docs/features/12-sensors.md). With a target
- * range, given under the value, a badge with an icon and a label gives the status of the last
- * value (docs/features/10-target-ranges.md); with a level, a mark follows
- * it on the same line, and a stale value is dimmed, as is its curve
+ * range, an icon and a label give the status of the last value
+ * (docs/features/10-target-ranges.md); with a level, a mark follows it on
+ * the same line, and a stale value is dimmed, as is its curve
  * (docs/features/14-measure-schedule.md). The colour is never the only
  * information. Opens the chart of the type.
  *
- * Two layouts on the same markup, by the width of the grid (container
- * query, inertia/pages/vivariums/show.vue). From two columns, a column:
- * the line of the badges keeps its height when empty, so that the values
- * of a row line up. In one column, compact: the name and the badges on
- * the left, the value and its age on the right, without a reserved line,
- * followed by the full-width curve below.
+ * A place of the cabinet (docs/ui.md), on the same markup in its two
+ * layouts: a line below 1024 px, its curve between its name and its
+ * value; then a place with its curve below, as wide as it. Its right and
+ * bottom rules close it, whatever the number of tiles: the grid that
+ * holds it lets the last ones go under the edge of the cabinet.
  */
 const props = defineProps<{ vivariumId: string; tile: Data.Tile }>()
 
@@ -35,118 +33,87 @@ const { t } = useI18n()
 const { formatRelative, formatDateTime } = useDates()
 const { typeLabel, formatValue } = useMeasures()
 const { targetLabel } = useTargetRanges()
-
-const WIDTH = 100
-const HEIGHT = 32
-
-/**
- * The sparkline on a real time axis, the bounds of the 30d range, and on
- * the value axis computed by the server (minimum span of the type), as
- * SVG coordinates.
- */
-const sparkline = computed(() => {
-  const { start, end, points, valueAxis } = props.tile.sparkline
-  if (points.length < 2 || !valueAxis) {
-    return null
-  }
-  const [minX, maxX] = [new Date(start).getTime(), new Date(end).getTime()]
-  const [minY, maxY] = valueAxis
-  return points
-    .map(({ measuredAt, value }) => {
-      const left = ((new Date(measuredAt).getTime() - minX) / (maxX - minX || 1)) * WIDTH
-      const top = HEIGHT - ((value - minY) / (maxY - minY)) * HEIGHT
-      return `${left.toFixed(1)},${top.toFixed(1)}`
-    })
-    .join(' ')
-})
 </script>
 
 <template>
-  <Card
-    class="gap-0 py-0 transition-colors hover:border-input"
+  <div
+    class="border-b lg:border-r"
     :data-status="props.tile.status ?? undefined"
     :data-due-status="props.tile.dueStatus ?? undefined"
   >
     <Link
       route="charts.show"
       :params="{ id: props.vivariumId, code: props.tile.measureType.code }"
-      class="flex h-full flex-col gap-2 px-4 py-3 @[31rem]:py-4"
+      class="grid h-full min-h-17 grid-cols-[minmax(0,1fr)_auto_auto] content-center items-center gap-x-2.5 px-3.5 py-2.5 transition-colors outline-none hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_1fr_auto] lg:content-stretch lg:items-start lg:pt-4 min-[90rem]:px-4.5"
     >
-      <div class="flex items-center justify-between gap-3 @[31rem]:contents">
-        <div class="flex max-w-1/2 shrink-0 flex-col gap-1.5 @[31rem]:contents">
-          <h2 class="text-sm text-muted-foreground">{{ typeLabel(props.tile.measureType) }}</h2>
-          <div
-            class="flex-wrap items-center gap-1 @[31rem]:flex @[31rem]:min-h-5"
-            :class="props.tile.status || props.tile.dueStatus ? 'flex' : 'hidden'"
-          >
-            <MeasureState v-if="props.tile.status" :state="props.tile.status" />
-            <MeasureState v-if="props.tile.dueStatus" :state="props.tile.dueStatus" />
-          </div>
-        </div>
+      <div class="col-start-1 row-start-1">
+        <h2 class="font-semibold break-words">{{ typeLabel(props.tile.measureType) }}</h2>
         <div
-          v-if="props.tile.last"
-          class="flex min-w-0 flex-col items-end gap-0.5 text-right @[31rem]:contents"
+          v-if="props.tile.status || props.tile.dueStatus"
+          class="flex flex-wrap gap-x-2 lg:mt-0.5"
         >
+          <MeasureState v-if="props.tile.status" :state="props.tile.status" text />
+          <MeasureState
+            v-if="props.tile.dueStatus"
+            :state="props.tile.dueStatus"
+            text
+            class="text-foreground"
+          />
+        </div>
+      </div>
+      <div
+        class="col-start-3 row-span-2 row-start-1 text-right lg:col-start-2 lg:row-span-1"
+        :class="{ 'text-muted-foreground': props.tile.dueStatus === 'stale' }"
+      >
+        <template v-if="props.tile.last">
           <p
-            class="text-xl tabular-nums @[31rem]:text-left @[31rem]:text-2xl"
-            :class="
-              props.tile.dueStatus === 'stale'
-                ? 'font-normal text-muted-foreground'
-                : 'font-semibold'
-            "
+            class="flex flex-wrap items-baseline justify-end gap-x-1 text-2xl leading-tight font-semibold tracking-tight tabular-nums min-[90rem]:text-[1.75rem]"
           >
             {{ formatValue(props.tile.last.value, props.tile.measureType.decimals) }}
             <span
               v-if="props.tile.measureType.unit"
-              class="text-sm font-normal text-muted-foreground"
+              class="text-[0.8125rem] font-normal tracking-normal text-muted-foreground"
             >
               {{ props.tile.measureType.unit }}</span
             >
           </p>
           <p
-            class="flex flex-wrap justify-end gap-x-2 text-sm text-muted-foreground @[31rem]:justify-between @[31rem]:text-left"
+            v-if="props.tile.variation !== null"
+            class="text-[0.8125rem] whitespace-nowrap text-muted-foreground"
           >
-            <span class="inline-flex items-center gap-1">
-              <time
-                :datetime="props.tile.last.measuredAt"
-                :title="formatDateTime(props.tile.last.measuredAt)"
-                >{{ formatRelative(props.tile.last.measuredAt) }}</time
-              >
-              <MeasureSourceIcon :source="props.tile.lastSource" />
-            </span>
-            <span v-if="props.tile.variation !== null">
-              <VariationLabel
-                :value="props.tile.variation"
-                :decimals="props.tile.measureType.decimals"
-              />
-              <template v-if="props.tile.variationPeriod === 'day'">{{
-                ` ${t('charts.tiles.over_day')}`
-              }}</template>
-            </span>
+            <VariationLabel
+              :value="props.tile.variation"
+              :decimals="props.tile.measureType.decimals"
+            />
+            <template v-if="props.tile.variationPeriod === 'day'">{{
+              ` ${t('charts.tiles.over_day')}`
+            }}</template>
           </p>
-        </div>
-        <p v-else class="shrink-0 text-muted-foreground">{{ t('charts.tiles.no_measure') }}</p>
+        </template>
+        <p v-else class="text-sm text-muted-foreground">{{ t('charts.tiles.no_measure') }}</p>
       </div>
-      <p class="text-xs text-muted-foreground" data-target-range>
-        {{ targetLabel(props.tile.targetRange, props.tile.measureType.decimals) }}
-      </p>
-      <svg
-        v-if="sparkline"
-        :viewBox="`-2 -2 ${WIDTH + 4} ${HEIGHT + 4}`"
-        preserveAspectRatio="none"
-        class="mt-auto h-8 w-full"
-        :class="props.tile.dueStatus === 'stale' ? 'text-muted-foreground' : 'text-primary'"
-        aria-hidden="true"
+      <p
+        class="col-start-1 row-start-2 flex flex-wrap items-center gap-x-1 text-[0.8125rem] text-muted-foreground lg:col-span-2 lg:self-end lg:pt-2"
       >
-        <polyline
-          :points="sparkline"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linejoin="round"
-          vector-effect="non-scaling-stroke"
-        />
-      </svg>
+        <span v-if="props.tile.last" class="inline-flex items-center gap-1">
+          <time
+            :datetime="props.tile.last.measuredAt"
+            :title="formatDateTime(props.tile.last.measuredAt)"
+            >{{ formatRelative(props.tile.last.measuredAt, 'short') }}</time
+          >
+          <MeasureSourceIcon :source="props.tile.lastSource" />
+          <span aria-hidden="true">·</span>
+        </span>
+        <span data-target-range>{{
+          targetLabel(props.tile.targetRange, props.tile.measureType.decimals)
+        }}</span>
+      </p>
+      <Sparkline
+        :sparkline="props.tile.sparkline"
+        :target-range="props.tile.targetRange"
+        class="col-start-2 row-span-2 row-start-1 h-8.5 w-13 lg:col-span-2 lg:col-start-1 lg:row-span-1 lg:row-start-3 lg:mt-2.5 lg:h-10.5 lg:w-full"
+        :class="props.tile.dueStatus === 'stale' ? 'text-muted-foreground' : 'text-primary'"
+      />
     </Link>
-  </Card>
+  </div>
 </template>

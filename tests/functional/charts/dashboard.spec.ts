@@ -258,11 +258,11 @@ test.group('Dashboard tiles', (group) => {
      */
     const page = renderedPage(await client.get(`/vivariums/${vivarium.id}`).loginAs(user))
     assert.deepEqual(renderedTiles(page), {})
-    assert.include(textOf(page), 'This tank tracks no parameter. Choose the tracked parameters')
+    assert.include(textOf(page), 'No tracked parameter Choose what you measure in this tank')
     const trackedMeasures = `/vivariums/${vivarium.id}/tracked-measures`
     const links = [...page.matchAll(/<a[^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/g)].map(
       ([, href, text]) => `${href} ${textOf(text)}`
     )
-    assert.include(links, `${trackedMeasures} Choose the tracked parameters`)
+    assert.include(links, `${trackedMeasures} Choose the parameters`)
   })
 })

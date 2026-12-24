@@ -138,7 +138,7 @@ const canComplete = computed(
           data-vivarium
         >
           <span class="flex size-4 shrink-0 overflow-hidden rounded-sm">
-            <VivariumPicture :vivarium="props.vivarium" avatar />
+            <VivariumPicture :vivarium="props.vivarium" />
           </span>
           <span class="truncate">{{ props.vivarium.name }}</span>
         </p>

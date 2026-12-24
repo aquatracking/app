@@ -5,6 +5,11 @@ import { useI18n } from '~/composables/use_i18n'
  * Where a recurring task or a planned entry stands for the user, as the
  * server computes it (docs/features/15-routine.md, "Marque").
  */
+/**
+ * Days overdue after which a badge gets solid and dark.
+ */
+export const LONG_OVERDUE_DAYS = 7
+
 export interface DueMark {
   status: 'upcoming' | 'today' | 'overdue'
   days: number

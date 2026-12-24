@@ -18,6 +18,11 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
   --color-chart-1: var(--chart-1);
+  --color-band: var(--band);
+  --color-tray: var(--tray);
+  --color-tank-glass: var(--tank-glass);
+  --color-tank-lamp: var(--tank-lamp);
+  --color-tank-light: var(--tank-light);
   --color-kind-glass: var(--kind-glass);
   --color-kind-frame: var(--kind-frame);
   --color-kind-aquarium: var(--kind-aquarium);
@@ -103,6 +108,11 @@
   --chart-1: var(--primary);
   /* Target range on a chart */
   --band: oklch(0.94 0.006 200);
+  /* Tray between a tank and its cabinet, then the glass, the lamp and its light */
+  --tray: oklch(0.33 0.012 225);
+  --tank-glass: oklch(0.62 0.035 195);
+  --tank-lamp: oklch(0.33 0.012 225);
+  --tank-light: oklch(0.97 0.03 95);
   /* Drawing of a tank by its kind */
   --kind-glass: oklch(0.96 0.005 200);
   --kind-frame: oklch(0.42 0.015 215);
@@ -149,6 +159,9 @@
     --segment: oklch(0.4 0.012 215);
     --ring: oklch(0.75 0.08 200);
     --band: oklch(0.29 0.01 210);
+    --tray: oklch(0.4 0.01 220);
+    --tank-glass: oklch(0.66 0.035 195);
+    --tank-lamp: oklch(0.52 0.012 225);
     --kind-glass: oklch(0.28 0.008 215);
     --kind-frame: oklch(0.8 0.01 205);
     --kind-aquarium: oklch(0.5 0.095 232);
@@ -162,6 +175,14 @@
     --shadow-strong: oklch(0 0 0 / 40%);
     --sidebar: oklch(0.19 0.005 215);
   }
+}
+
+/* The cabinet under a tank: a drawer whose top is the tray */
+@utility cabinet {
+  border: 1px solid var(--border);
+  border-top: 6px solid var(--tray);
+  border-radius: var(--radius-drawer);
+  background-color: var(--card);
 }
 
 @layer base {

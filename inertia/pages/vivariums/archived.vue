@@ -24,9 +24,12 @@ const { t } = useI18n()
       <EmptyDescription>{{ t('vivariums.archived_empty') }}</EmptyDescription>
     </EmptyHeader>
   </Empty>
-  <ul v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <ul
+    v-else
+    class="divide-y lg:grid lg:grid-cols-2 lg:gap-x-6.5 lg:gap-y-7.5 lg:divide-y-0 xl:grid-cols-3"
+  >
     <li v-for="vivarium in props.vivariums" :key="vivarium.id">
-      <VivariumCard :vivarium="vivarium" />
+      <VivariumCard :vivarium="vivarium" heading="h2" />
     </li>
   </ul>
 </template>

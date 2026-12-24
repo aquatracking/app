@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed } from 'vue'
 import type { Data } from '@generated/data'
+import { usePhoto } from '~/composables/use_photo'
 
 /**
  * The miniature of a tank, seen from the front (docs/ui.md): its photo,
@@ -12,26 +13,7 @@ const props = defineProps<{
   vivarium: Pick<Data.Vivarium, 'kind' | 'waterType' | 'imageUrl'>
 }>()
 
-/**
- * The browser may fail to load the image before hydration attaches a
- * listener: it is asked for again once mounted, from its cache.
- */
-const failedUrl = ref<string | null>(null)
-function probe() {
-  const url = props.vivarium.imageUrl
-  if (!url) return
-  const image = new Image()
-  image.onerror = () => {
-    failedUrl.value = url
-  }
-  image.src = url
-}
-onMounted(probe)
-watch(() => props.vivarium.imageUrl, probe)
-
-const photo = computed(() =>
-  props.vivarium.imageUrl !== failedUrl.value ? props.vivarium.imageUrl : null
-)
+const photo = usePhoto(() => props.vivarium.imageUrl)
 
 const FRESHWATER = [
   ['fill-kind-aquarium', 'M3 11H33V30H3Z'],

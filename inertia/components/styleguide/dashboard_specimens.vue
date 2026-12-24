@@ -1,0 +1,190 @@
+<script setup lang="ts">
+import type { Data } from '@generated/data'
+import AgendaRow from '~/components/routine/agenda_row.vue'
+import MeasureTile from '~/components/charts/measure_tile.vue'
+import VivariumTank from '~/components/vivariums/vivarium_tank.vue'
+import SpecimenRow from '~/components/styleguide/specimen_row.vue'
+import SpecimenGroup from '~/components/styleguide/specimen_group.vue'
+
+const TANKS = [
+  { kind: 'aquarium', waterType: 'fresh', imageUrl: null },
+  { kind: 'aquarium', waterType: 'salt', imageUrl: null },
+  { kind: 'terrarium', waterType: null, imageUrl: null },
+  { kind: 'paludarium', waterType: 'fresh', imageUrl: null },
+] as const
+
+const DAY = 86_400_000
+/** Fixed, for the server rendering and the hydration to agree. */
+const END = Date.parse('2026-12-20T12:00:00Z')
+const at = (days: number) => new Date(END - days * DAY).toISOString()
+
+function tile(
+  measureType: Data.Tile['measureType'],
+  values: number[],
+  overrides: Partial<Data.Tile> = {}
+): Data.Tile {
+  const points = values.map((value, index) => ({
+    measuredAt: at((values.length - 1 - index) * 5 + 2),
+    value,
+  }))
+  const [min, max] = [Math.min(...values), Math.max(...values)]
+  return {
+    measureType,
+    targetRange: { alertMin: null, targetMin: null, targetMax: null, alertMax: null },
+    status: null,
+    dueStatus: null,
+    last: points.at(-1) ?? null,
+    lastSource: { source: 'manual' },
+    variation: values.length > 1 ? values.at(-1)! - values.at(-2)! : null,
+    variationPeriod: 'previous',
+    sparkline: { start: at(30), end: at(0), points, valueAxis: values.length ? [min, max] : null },
+    ...overrides,
+  }
+}
+const range = (targetMin: number | null, targetMax: number | null) => ({
+  targetRange: { alertMin: null, targetMin, targetMax, alertMax: null },
+})
+
+const tiles: Data.Tile[] = [
+  tile({ code: 'temperature', unit: '°C', decimals: 1 }, [24.2, 25.1, 24.6, 26.4, 24.9], {
+    ...range(24, 26),
+    status: 'on_target',
+    variationPeriod: 'day',
+    lastSource: { source: 'device', deviceName: 'Sonde' },
+  }),
+  tile({ code: 'no3', unit: 'mg/L', decimals: 1 }, [12, 18, 24, 30.4, 34.8], {
+    ...range(null, 25),
+    status: 'watch',
+  }),
+  tile({ code: 'no2', unit: 'mg/L', decimals: 2 }, [0, 0, 0.1, 0.4], {
+    ...range(0, 0),
+    status: 'alert',
+    dueStatus: 'due',
+  }),
+  tile({ code: 'gh', unit: '°dGH', decimals: 1 }, [9, 8.5, 8], {
+    ...range(4, 10),
+    status: 'on_target',
+    dueStatus: 'stale',
+  }),
+  tile({ code: 'kh', unit: '°dKH', decimals: 1 }, []),
+]
+
+const vivarium: Data.AgendaItem['vivarium'] = {
+  id: 'plante',
+  name: 'Aquarium planté',
+  climate: null,
+  volumeLiters: 120,
+  isOwner: true,
+  ...TANKS[0],
+}
+
+function task(
+  title: string,
+  summary: string,
+  overrides: Partial<NonNullable<Data.AgendaItem['task']>>
+): Data.AgendaItem {
+  return {
+    kind: 'recurring',
+    vivarium,
+    entry: null,
+    measure: null,
+    codes: null,
+    task: {
+      id: title,
+      vivariumId: vivarium.id,
+      title,
+      summary,
+      category: 'maintenance',
+      productName: null,
+      task: title,
+      inhabitantId: null,
+      inhabitantName: '',
+      movement: null,
+      volumeLiters: null,
+      dose: null,
+      doseUnit: null,
+      quantity: null,
+      comment: null,
+      instructions: null,
+      frequency: 'month',
+      interval: 1,
+      weekdays: [],
+      monthDay: 1,
+      monthWeek: null,
+      startsOn: '2026-10-01',
+      endsOn: null,
+      lastDoneOn: null,
+      endedOn: null,
+      dueOn: '2026-12-01',
+      ended: false,
+      mark: { status: 'today', days: 0 },
+      canComplete: true,
+      ...overrides,
+    },
+  }
+}
+const measure = (values: NonNullable<Data.AgendaItem['measure']>): Data.AgendaItem => ({
+  kind: 'measure',
+  vivarium,
+  task: null,
+  entry: null,
+  codes: null,
+  measure: values,
+})
+
+const items: Data.AgendaItem[] = [
+  task('Nettoyage de la pompe', 'Chaque mois, le premier samedi', {
+    mark: { status: 'overdue', days: 41 },
+    instructions: 'Démonter le rotor et le rincer à l’eau du bac.',
+  }),
+  task('Engrais liquide · 5 mL', 'Tous les 2 jours', { mark: { status: 'overdue', days: 2 } }),
+  task('Taille', 'Chaque mardi', {}),
+  task('Contrôle du filtre', 'Chaque mois, le 28', { canComplete: false }),
+  measure({
+    code: 'gh',
+    dueStatus: 'stale',
+    lastMeasuredAt: at(60),
+    dueAt: null,
+    staleInDays: null,
+  }),
+  measure({ code: 'ph', dueStatus: 'due', lastMeasuredAt: null, dueAt: null, staleInDays: null }),
+]
+</script>
+
+<template>
+  <SpecimenGroup id="bac" title="Bac vu de face">
+    <SpecimenRow title="Cuve, meuble et tuiles">
+      <div>
+        <VivariumTank :vivarium="TANKS[0]" size="large" />
+        <div class="cabinet overflow-hidden">
+          <div class="-mr-px -mb-px lg:grid lg:grid-cols-2 xl:grid-cols-3">
+            <MeasureTile
+              v-for="item in tiles"
+              :key="item.measureType.code"
+              :vivarium-id="vivarium.id"
+              :tile="item"
+            />
+          </div>
+        </div>
+      </div>
+    </SpecimenRow>
+    <SpecimenRow title="Petite cuve, une par dessin">
+      <ul class="grid grid-cols-2 gap-6 lg:grid-cols-3">
+        <li v-for="tank in TANKS" :key="`${tank.kind} ${tank.waterType}`">
+          <VivariumTank :vivarium="tank" size="small" />
+          <div class="cabinet h-8" />
+        </li>
+      </ul>
+    </SpecimenRow>
+    <SpecimenRow title="Rangées d’agenda">
+      <ul class="max-w-md divide-y">
+        <AgendaRow
+          v-for="item in items"
+          :key="item.task?.id ?? item.measure?.code"
+          :item="item"
+          :return-to="{ from: 'dashboard' }"
+        />
+      </ul>
+    </SpecimenRow>
+  </SpecimenGroup>
+</template>

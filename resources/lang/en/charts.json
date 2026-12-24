@@ -34,8 +34,9 @@
     "increase": "Up {value}",
     "decrease": "Down {value}",
     "unchanged": "Unchanged",
-    "no_tracked": "This tank tracks no parameter.",
-    "add_tracked": "Choose the tracked parameters",
+    "no_tracked": "No tracked parameter",
+    "no_tracked_description": "Choose what you measure in this tank: each parameter gets its place here.",
+    "add_tracked": "Choose the parameters",
     "over_day": "over 24 h"
   },
   "from_device": "Sent by the sensor {name}"

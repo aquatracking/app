@@ -79,7 +79,7 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
    * then of its stale parameters and of those to measure.
    */
   forTodo() {
-    const { id, kind, name, imageUrl } = this.toObject()
+    const { id, kind, waterType, name, imageUrl } = this.toObject()
     const { staleTypes, dueTypes } = this.overview!
     const { dueTasks } = this.routine!
     const overdueDays = dueTasks.flatMap(({ mark }) =>
@@ -88,6 +88,7 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
     return {
       id,
       kind,
+      waterType,
       name,
       imageUrl,
       overdueCount: overdueDays.length,

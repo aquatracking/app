@@ -62,7 +62,13 @@
     "due_at": "À mesurer à partir de {time}",
     "stale_in": "{days, plural, =0 {Périmée aujourd'hui} one {Périmée demain} other {Périmée dans # jours}}",
     "last_value": "Dernière valeur {relative}",
-    "no_value": "Aucune valeur"
+    "no_value": "Aucune valeur",
+    "done_title": "Fait : {title}",
+    "reading_parameter": "Relevé : {parameter}",
+    "planned_on": "Prévu le {date}",
+    "stale_measure": "Mesure périmée",
+    "last_measure": "dernière mesure {relative}",
+    "never_measured": "jamais mesuré"
   },
   "routine": {
     "ended": "Terminées",

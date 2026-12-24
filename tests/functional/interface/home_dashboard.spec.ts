@@ -52,6 +52,13 @@ function renderedDue(page: string) {
   return textOf(page.match(/<section[^>]*\sdata-due[^>]*>([\s\S]*?)<\/section>/)![1])
 }
 
+/**
+ * The number of main titles of a page as rendered by the server (SSR).
+ */
+function mainTitles(page: string) {
+  return [...page.matchAll(/<h1[\s>]/g)].length
+}
+
 test.group('Interface: home page', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
   group.each.setup(() => freezeNow(NOW))
@@ -114,7 +121,9 @@ test.group('Interface: home page', (group) => {
     /**
      * As rendered by the server (SSR).
      */
-    const text = textOf(renderedPage(await client.get('/').loginAs(user)))
+    const page = renderedPage(await client.get('/').loginAs(user))
+    assert.equal(mainTitles(page), 1)
+    const text = textOf(page)
     assert.include(text, '8 tanks in service')
     assert.include(text, '1 out of limits')
     assert.include(text, '1 to watch')
@@ -276,6 +285,46 @@ test.group('Interface: dashboard', (group) => {
     assert.include(tiles.no3, 'No target range')
   })
 
+  test('UIX-17 a tile gives its target range to its sparkline as a band, cut at the edge, up to it without a bound, and none without a range', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumTracking(['temperature', 'ph', 'kh', 'gh', 'no3'])
+    await setRange(vivarium, 'temperature', { targetMin: 15, targetMax: 25 })
+    await setRange(vivarium, 'ph', { targetMin: 7 })
+    await setRange(vivarium, 'kh', { targetMax: 10 })
+    await setRange(vivarium, 'gh', { targetMin: 90, targetMax: 95 })
+    await setRange(vivarium, 'no3', {})
+    const values = { temperature: [20, 30], ph: [6, 8], kh: [5, 15], gh: [5, 15], no3: [5, 15] }
+    for (const [index, days] of [10, 2].entries()) {
+      await storeMeasures(
+        vivarium,
+        before(NOW, { days }),
+        Object.fromEntries(Object.entries(values).map(([code, pair]) => [code, pair[index]]))
+      )
+    }
+    const url = `/vivariums/${vivarium.id}`
+
+    const page = renderedPage(await client.get(url).loginAs(user))
+
+    /**
+     * Edges from the top of the value axis, in percent.
+     */
+    const bands = Object.fromEntries(
+      [...page.matchAll(/href="[^"]*\/charts\/(\w+)"(.*?)<\/a>/gs)].map(([, code, tile]) => [
+        code,
+        tile.match(/data-band="([^"]*)"/)?.[1] ?? null,
+      ])
+    )
+    assert.deepEqual(bands, {
+      temperature: '50.0 100.0',
+      ph: '0.0 50.0',
+      kh: '50.0 100.0',
+      gh: null,
+      no3: null,
+    })
+  })
+
   test('UIX-18 the dashboard gives what is due on its vivarium in the order of its "To do" page, and nothing of another one', async ({
     client,
     assert,
@@ -309,9 +358,23 @@ test.group('Interface: dashboard', (group) => {
     /**
      * As rendered by the server (SSR).
      */
-    const block = renderedDue(renderedPage(await client.get(url).loginAs(user)))
+    const page = renderedPage(await client.get(url).loginAs(user))
+    const block = renderedDue(page)
     assert.match(block, /^To do See all .*Oldest.*Late.*Today.*NO₃.*pH/)
     assert.notInclude(block, 'Elsewhere')
+    /**
+     * Every line opens its window: "Done" or a reading.
+     */
+    const labels = [...page.matchAll(/aria-label="((?:Done|Reading): [^"]*)"/g)].map(([, l]) => l)
+    assert.deepEqual(labels, [
+      'Done: Oldest',
+      'Done: Late',
+      'Done: Today',
+      'Reading: Nitrate (NO₃)',
+      'Reading: pH',
+    ])
+    assert.include(block, '41 d overdue')
+    assert.equal(mainTitles(page), 1)
 
     const { vivarium: calm } = await vivariumTracking([], user)
     const nothing = renderedPage(await client.get(`/vivariums/${calm.id}`).loginAs(user))

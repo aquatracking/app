@@ -34,8 +34,9 @@
     "increase": "Hausse de {value}",
     "decrease": "Baisse de {value}",
     "unchanged": "Stable",
-    "no_tracked": "Ce bac ne suit aucun paramètre.",
-    "add_tracked": "Choisir les paramètres suivis",
+    "no_tracked": "Aucun paramètre suivi",
+    "no_tracked_description": "Choisissez ce que vous mesurez dans ce bac : chaque paramètre aura sa case ici.",
+    "add_tracked": "Choisir les paramètres",
     "over_day": "sur 24 h"
   },
   "from_device": "Envoyée par le capteur {name}"
