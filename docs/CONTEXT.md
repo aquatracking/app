@@ -60,7 +60,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Réglages** — Section d'un vivarium, en quatre onglets : **général** (`vivariums.edit` : ses informations, son image et, en zone sensible, l'archivage), paramètres, capteurs et partage. Les deux premiers sont réservés au propriétaire et masqués sur un vivarium archivé ([19](features/19-interface-redesign.md#réglages-04-05-11-12)). Libellés : « réglages », « général » (fr), « settings », « general » (en). Le code garde `edit` : ce n'est pas une entité.
 
-**Tuile** (`Tile`) — Carré du tableau de bord pour une mesure suivie : dernière valeur, ancienneté, variation, mini-courbe et, si la mesure suivie en a, pastille de l'état et marque du niveau (à mesurer, périmée), sur une même ligne. Quand la grille n'a qu'une colonne, la tuile est compacte : les informations sur une ligne (nom et marques à gauche, valeur à droite), puis la mini-courbe pleine largeur dessous (à partir de 2 mesures).
+**Tuile** (`Tile`) — Carré du tableau de bord pour une mesure suivie : dernière valeur, ancienneté, variation, plage cible, mini-courbe et, si la mesure suivie en a, état et marque du niveau (à mesurer, périmée), sur une même ligne. Quand la grille n'a qu'une colonne, la tuile est compacte : nom et marques à gauche, mini-courbe au milieu (à partir de 2 mesures), valeur à droite.
 
 **Mini-courbe** (`Tile.sparkline`) — Petite courbe sans axes d'une tuile : les mesures des 30 derniers jours, sur un axe temporel qui couvre toute la plage `30d`, affichée à partir de 2 mesures. Au-delà de 100 mesures (capteur), des moyennes de 12 heures.
 
@@ -104,7 +104,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Durées par défaut** (`schedule`, du catalogue) — Rythme et péremption proposés par le catalogue pour un type de mesure, calés sur un bac rodé. Copiées dans la mesure suivie quand elle est créée, puis propres à l'utilisateur, comme les valeurs recommandées. Libellés : « durées par défaut » (fr), « default schedule » (en). En anglais, « schedule » désigne le rythme et la péremption ensemble : le dialogue « Plages et rythme » est « Ranges and schedule ».
 
-**À faire** (`todo`) — Ce qui est dû : tâches récurrentes et entrées prévues dues, mesures suivies à mesurer ou périmées. Liste de l'accueil (une ligne par vivarium en service qui a au moins un élément dû ; la carte du vivarium en donne seulement le nombre, retiré avec la [refonte](features/19-interface-redesign.md#accueil-04-14-15)), et page d'un vivarium à trois onglets : **agenda**, routine et prévu ([15](features/15-routine.md)). Libellés : « à faire » (fr), « to do » (en).
+**À faire** (`todo`) — Ce qui est dû : tâches récurrentes et entrées prévues dues, mesures suivies à mesurer ou périmées. Liste de l'accueil (une ligne par vivarium en service qui a au moins un élément dû), et page d'un vivarium à trois onglets : **agenda**, routine et prévu ([15](features/15-routine.md)). Libellés : « à faire » (fr), « to do » (en).
 
 **Historique** — Ancienne page des relevés d'un vivarium, du plus récent au plus ancien. Remplacée par l'**activité** ([20](features/20-activity.md)) ; on dit « relevés » ou « activité », plus « historique » pour une page ou un onglet.
 

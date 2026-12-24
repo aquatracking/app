@@ -14,8 +14,8 @@ import VivariumSharing from '~/components/vivariums/vivarium_sharing.vue'
  * (docs/features/04-vivariums.md): its tank, its state, then the last
  * measure of its active sensors, its last reading and its sharing
  * (docs/features/19-interface-redesign.md, "Accueil"). From 1024 px, the
- * tank stands on its cabinet; below, a compact line, without the last
- * details. "heading" is the level of its name in the page.
+ * tank stands on its cabinet; below, a compact line, with its sharing
+ * only among the last details. "heading" is the level of its name in the page.
  */
 const props = withDefaults(
   defineProps<{ vivarium: Data.Vivarium.Variants['forCard']; heading?: 'h2' | 'h3' }>(),
@@ -73,7 +73,7 @@ const statuses = computed(() => {
       </ul>
       <!-- Each detail but the first follows a middle dot -->
       <p
-        class="mt-auto pt-2.5 text-sm text-muted-foreground *:not-first:before:content-['_·_'] max-lg:hidden"
+        class="mt-auto pt-2.5 text-sm text-muted-foreground max-lg:hidden *:not-first:before:content-['_·_']"
       >
         <span v-if="props.vivarium.lastDeviceMeasuredAt" data-last-device-measure>{{
           t('vivariums.last_device_measure', {
@@ -87,6 +87,9 @@ const statuses = computed(() => {
               })
             : t('vivariums.no_reading')
         }}</span>
+        <VivariumSharing :vivarium="props.vivarium" />
+      </p>
+      <p class="text-sm text-muted-foreground empty:hidden lg:hidden">
         <VivariumSharing :vivarium="props.vivarium" />
       </p>
     </div>

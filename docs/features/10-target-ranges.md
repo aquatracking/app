@@ -54,8 +54,8 @@ Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire q
 - **Retirer** une mesure suivie qui a au moins une borne demande une confirmation qui précise que ses plages seront perdues ; la réajouter lui redonne les valeurs recommandées, ou aucune. Sans borne, le retrait reste immédiat, sauf si ses durées diffèrent de celles du catalogue ([14](14-measure-schedule.md)). Ce choix est fait dans le menu `⋯` de la mesure suivie, rendu seulement dans le navigateur : il n'est pas vérifiable sur la page rendue par le serveur et n'a pas de test fonctionnel.
 
 ### Tableau de bord ([07](07-charts.md))
-- Une tuile dont la mesure suivie a un état affiche, sur sa propre ligne sous le nom du type, une **pastille de la couleur de l'état** (gris dans la cible, orange, rouge) avec une icône et le libellé de l'état (« à surveiller »). La carte elle-même reste neutre, sans bordure colorée. La couleur n'est jamais la seule information. Lisible en thème clair et sombre. Depuis la [14](14-measure-schedule.md#tableau-de-bord-07), la marque du niveau suit la pastille sur cette ligne.
-- Sans état, la tuile reste neutre, mais la ligne de la pastille garde sa hauteur : les valeurs des tuiles d'une même rangée restent alignées. Cela ne vaut pas pour la tuile compacte de la grille à une colonne ([14](14-measure-schedule.md#tableau-de-bord-07)), qui n'a pas de rangée.
+- Une tuile dont la mesure suivie a un état affiche, sur sa propre ligne sous le nom du type, l'état : une icône et son libellé (« À surveiller »), de la couleur de l'état (gris dans la cible, orange, rouge). La carte elle-même reste neutre, sans bordure colorée. La couleur n'est jamais la seule information. Lisible en thème clair et sombre. Depuis la [14](14-measure-schedule.md#tableau-de-bord-07), la marque du niveau suit l'état sur cette ligne.
+- Sans état, la tuile reste neutre et n'a pas cette ligne. La valeur est en haut à droite, au niveau du nom : les valeurs d'une même rangée restent alignées.
 - La tuile écrit la **plage cible** : « cible 24 à 26 », « cible ≤ 25 » ou « cible ≥ 5 » si une seule borne est renseignée, « Sans plage cible » sinon, y compris quand la mesure suivie n'a que des limites d'alerte.
 - La mini-courbe affiche la **bande grise** de la plage cible : elle aide à lire une courbe sans axe. Son échelle n'en dépend pas ; la bande est coupée au bord ([19](19-interface-redesign.md#tableau-de-bord-07-10-14)).
 - Le nombre de requêtes reste constant (CHT-3) : l'état se calcule depuis la dernière valeur déjà lue.
@@ -102,7 +102,7 @@ Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire q
 |---|---|---|---|
 | PUT | `/vivariums/:id/tracked-measures/:trackedMeasureId` | `tracked_measures.update` | — (retour à la page des mesures suivies) |
 
-Pages modifiées : `tracked_measures/index` (résumé, dialogue, confirmation du retrait), `vivariums/show` (tuiles), `charts/show` (bande, lignes, phrase, lien), `vivariums/index` (pastilles).
+Pages modifiées : `tracked_measures/index` (résumé, dialogue, confirmation du retrait), `vivariums/show` (tuiles), `charts/show` (bande, lignes, phrase, lien), `vivariums/index` (bilan des cartes).
 
 ## Critères d'acceptation
 

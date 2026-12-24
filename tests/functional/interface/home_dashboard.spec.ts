@@ -285,6 +285,21 @@ test.group('Interface: dashboard', (group) => {
     assert.include(tiles.no3, 'No target range')
   })
 
+  test('CHT-2 a tile shortens its age, but writes the months in full', async ({
+    client,
+    assert,
+  }) => {
+    const user = await UserFactory.merge({ locale: 'fr' }).create()
+    const { vivarium } = await vivariumTracking(['ph', 'kh'], user)
+    await storeMeasures(vivarium, before(NOW, { days: 3 }), { ph: 7 })
+    await storeMeasures(vivarium, before(NOW, { days: 61 }), { kh: 5 })
+
+    const tiles = renderedTiles(await client.get(`/vivariums/${vivarium.id}`).loginAs(user))
+
+    assert.include(tiles.ph, 'il y a 3 j ')
+    assert.include(tiles.kh, 'il y a 2 mois')
+  })
+
   test('UIX-17 a tile gives its target range to its sparkline as a band, cut at the edge, up to it without a bound, and none without a range', async ({
     client,
     assert,

@@ -106,16 +106,14 @@ function complete({ task, entry }: Data.AgendaItem) {
   <PageHeader :title="props.vivarium.name" :description="description" mobile-title-hidden>
     <template v-if="!props.vivarium.isArchived" #actions><AddButton /></template>
   </PageHeader>
-  <div
-    class="grid items-start gap-x-9 gap-y-6 min-[85rem]:-mt-2 min-[85rem]:grid-cols-[minmax(0,1fr)_18rem]"
-  >
+  <div class="grid items-start gap-x-9 gap-y-6 xl:-mt-2 xl:grid-cols-[minmax(0,1fr)_18rem]">
     <div class="max-md:-mt-2">
       <VivariumTank :vivarium="props.vivarium" size="large" />
       <div class="cabinet overflow-hidden">
         <!-- One pixel wider and higher than the cabinet, which hides the last rules -->
         <div
           v-if="props.tiles.length > 0"
-          class="-mr-px -mb-px lg:grid lg:grid-cols-2 xl:grid-cols-3"
+          class="-mr-px -mb-px lg:grid lg:grid-cols-2 min-[85rem]:grid-cols-3"
           data-tiles
         >
           <MeasureTile

@@ -68,7 +68,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 
 ### Accueil et en-tête
 - L'accueil liste les vivariums en service dont l'utilisateur est propriétaire **ou membre**, mêlés et triés par nom ([04](04-vivariums.md)). « Archivés » fait de même pour les vivariums archivés.
-- Une carte d'un vivarium partagé avec l'utilisateur porte « Partagé par » et le nom du propriétaire. Une carte d'un vivarium que l'utilisateur partage porte « Partagé avec N personnes ». Les deux se calculent dans la requête de la liste, sans requête par vivarium.
+- Une carte d'un vivarium partagé avec l'utilisateur porte « Partagé par » et le nom du propriétaire. Une carte d'un vivarium que l'utilisateur partage porte « Partagé avec N personnes », y compris en ligne compacte ([19](19-interface-redesign.md#accueil-04-14-15)). Les deux se calculent dans la requête de la liste, sans requête par vivarium.
 - L'en-tête du tableau de bord porte les mêmes mentions. Pour un membre, les onglets « Général » et « Paramètres » des Réglages et « Désarchiver » sont masqués. Sur la page graphe, « Plages » (« Plages et rythme » depuis la [14](14-measure-schedule.md)) est masqué de même ([10](10-target-ranges.md)).
 
 ### Dates et fuseaux

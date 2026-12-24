@@ -25,7 +25,8 @@ import MeasureState from '~/components/measure_state.vue'
  * layouts: a line below 1024 px, its curve between its name and its
  * value; then a place with its curve below, as wide as it. Its right and
  * bottom rules close it, whatever the number of tiles: the grid that
- * holds it lets the last ones go under the edge of the cabinet.
+ * holds it lets the last ones go under the edge of the cabinet. Short of
+ * room, the unit goes under the value: the name is never cut in a word.
  */
 const props = defineProps<{ vivariumId: string; tile: Data.Tile }>()
 
@@ -44,13 +45,13 @@ const { targetLabel } = useTargetRanges()
     <Link
       route="charts.show"
       :params="{ id: props.vivariumId, code: props.tile.measureType.code }"
-      class="grid h-full min-h-17 grid-cols-[minmax(0,1fr)_auto_auto] content-center items-center gap-x-2.5 px-3.5 py-2.5 transition-colors outline-none hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_1fr_auto] lg:content-stretch lg:items-start lg:pt-4 min-[90rem]:px-4.5"
+      class="grid h-full min-h-17 grid-cols-[minmax(min-content,1fr)_auto_auto] content-center items-center gap-x-2.5 px-3.5 py-2.5 transition-colors outline-none hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset lg:grid-cols-[minmax(min-content,1fr)_auto] lg:grid-rows-[auto_1fr_auto] lg:content-stretch lg:items-start lg:pt-4 min-[90rem]:px-4.5"
     >
       <div class="col-start-1 row-start-1">
-        <h2 class="font-semibold break-words">{{ typeLabel(props.tile.measureType) }}</h2>
+        <h2 class="font-semibold">{{ typeLabel(props.tile.measureType) }}</h2>
         <div
           v-if="props.tile.status || props.tile.dueStatus"
-          class="flex flex-wrap gap-x-2 lg:mt-0.5"
+          class="flex flex-wrap gap-x-2 whitespace-nowrap lg:mt-0.5"
         >
           <MeasureState v-if="props.tile.status" :state="props.tile.status" text />
           <MeasureState
