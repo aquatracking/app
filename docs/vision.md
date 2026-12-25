@@ -42,8 +42,8 @@ AquaTracking permet de **noter ses relevés en quelques secondes et de visualise
 | 16 | Mise à jour en direct | [16-live-updates](features/16-live-updates.md) | 2.6.0 |
 | 17 | Population | [17-population](features/17-population.md) | 2.6.0 |
 | 18 | Habitants prévus | [18-planned-inhabitants](features/18-planned-inhabitants.md) | 2.7.0 |
-| 19 | Refonte de l'interface | [19-interface-redesign](features/19-interface-redesign.md) | |
-| 20 | Activité et note de relevé (première étape de la refonte) | [20-activity](features/20-activity.md) | |
+| 19 | Refonte de l'interface | [19-interface-redesign](features/19-interface-redesign.md) | 2.8.0 |
+| 20 | Activité et note de relevé (première étape de la refonte) | [20-activity](features/20-activity.md) | 2.8.0 |
 
 Les features 1 à 7 forment le périmètre 2.0, implémenté dans cet ordre : chaque feature est livrable et testable seule.
 
@@ -64,6 +64,8 @@ Une page ouverte se met à jour toute seule quand un bac change ailleurs : la tu
 Chaque bac a sa population : ses habitants, faune et flore, un groupe d'une espèce ou un individu nommé, dont le nombre suit les arrivées, naissances, morts et retraits notés au journal, recalé par les comptages. Un habitant qui a quitté le bac reste consultable parmi les anciens habitants, une tâche de la routine peut porter sur lui, et un assistant tient la population comme le journal.
 
 Un habitant attendu se prévoit avant son arrivée, ou sa naissance : sa fiche existe dès la prévision, il rejoint la population quand son arrivée est notée, et une arrivée moins nombreuse que prévu laisse le reste prévu.
+
+La page « Activité » d'un bac réunit, jour par jour, ce qui a été mesuré et ce qui a été fait, et résume les mesures de capteur par jour ; un relevé peut porter une note. L'interface montre chaque bac par sa cuve, réserve la couleur aux problèmes et met les gestes courants dans une barre en bas de l'écran du téléphone.
 
 ## Feuille de route
 

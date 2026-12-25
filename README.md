@@ -2,7 +2,7 @@
 
 Suivi des paramètres de vos aquariums, terrariums et paludariums : relevés rapides, historique et graphes. Application auto-hébergée.
 
-La version **2.7** est livrée. La v2 est une réécriture complète (AdonisJS 7, Vue, PostgreSQL), qui succède à la 1.x.
+La version **2.8** est livrée. La v2 est une réécriture complète (AdonisJS 7, Vue, PostgreSQL), qui succède à la 1.x.
 
 ## Fonctionnalités
 
@@ -15,7 +15,8 @@ La version **2.7** est livrée. La v2 est une réécriture complète (AdonisJS 7
 - **Plages cibles et limites d'alerte** par paramètre : tuiles, graphes et accueil montrent ce qui est à surveiller ou hors limites.
 - **Partage d'un bac** avec d'autres utilisateurs de l'instance, qui y saisissent leurs relevés.
 - **Capteurs** : un appareil (thermomètre, sonde pH…), par exemple depuis Home Assistant, envoie ses valeurs à un bac sans saisie à la main.
-- **Journal** de chaque bac : changements d'eau, compensations d'évaporation, ajouts de produit, entretiens, tailles et notes, saisis depuis la même fenêtre que les relevés et relus par jour.
+- **Journal** de chaque bac : changements d'eau, compensations d'évaporation, ajouts de produit, entretiens, tailles et notes, saisis depuis la même fenêtre que les relevés.
+- **Activité** de chaque bac : relevés, avec leur note, et entrées du journal réunis jour par jour, et mesures de capteur résumées par jour.
 - **Rythme et péremption** de chaque paramètre : l'accueil, les tuiles et les graphes montrent ce qui est à mesurer et les valeurs trop anciennes pour s'y fier.
 - **Routine et entrées prévues** : tâches récurrentes (« changer 15 L chaque dimanche ») et actions ponctuelles, réunies avec les paramètres à mesurer sur la page « À faire » de chaque bac et dans l'agenda de tous les bacs.
 - **Mise à jour en direct** : une page ouverte suit sans rechargement les relevés d'un capteur, d'un membre ou d'un assistant et les tâches cochées depuis un autre appareil.
