@@ -190,5 +190,5 @@ Sur chaque PR d'interface : téléphone réel, clavier, thèmes clair et sombre,
 | 1 | [Liste de la spec 20](20-activity.md#critères-remplacés) |
 | 4 | LOG-2, 30, 31 ; RTN-22, 48, 50, 56 ; POP-23, 29 ; PLI-17 |
 | 5 | SCH-21, 32 ; RTN-29, 31, 38 |
-| 6 | RTN-24, 25, 38, 40, 43, 44, 46 à 48 ; LIV-18, 23. Retirés : RTN-41 (→ UIX-21, 24), RTN-42 (→ UIX-29, LIV-18), RTN-49 (→ UIX-29) |
+| 6 | RTN-24, 25, 38, 40, 43, 44, 48 ; LIV-18, 23. Retirés : RTN-41 (→ UIX-21, 24), RTN-42 (→ UIX-29, LIV-18), RTN-49 (→ UIX-29) |
 | 7 | POP-20, 22 ; PLI-15, 16 |

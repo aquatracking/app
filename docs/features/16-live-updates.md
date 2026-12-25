@@ -137,5 +137,5 @@ La suite de tests n'a que des tests fonctionnels ([architecture](../architecture
 - **LIV-20** *(à la main)* Trois envois de capteur en moins de 2 secondes donnent un seul rechargement (onglet Réseau des outils de développement).
 - **LIV-21** *(à la main)* Un onglet caché n'a pas de flux ouvert. Quand il redevient visible, il rouvre le flux puis recharge une fois.
 - **LIV-22** *(à la main)* Après un redémarrage du serveur derrière le proxy, la page rouvre son flux d'elle-même et recharge une fois, sans notification.
-- **LIV-23** *(à la main)* Une tâche faite depuis le second navigateur disparaît de « À faire » et de l'agenda du premier, qui a défilé, sans jour en double et sans perte de position.
+- **LIV-23** *(à la main)* Une tâche faite depuis le second navigateur disparaît de « À faire » et de l'agenda du premier, qui a défilé, sans jour en double et sans perte de position. Une page « À faire » ou un agenda laissé ouvert après minuit affiche le nouveau jour au premier changement ou au retour au premier plan.
 - **LIV-24** *(à la main)* La fenêtre « Ajouter » ouverte en cours de saisie garde ses valeurs et sa sélection de « Réalise » pendant qu'un signal recharge la page.
