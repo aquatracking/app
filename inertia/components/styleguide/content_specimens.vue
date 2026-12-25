@@ -31,13 +31,6 @@ import SpecimenRow from '~/components/styleguide/specimen_row.vue'
 
 const STATES = ['on_target', 'watch', 'alert', 'due', 'stale'] as const
 
-const MARKS = [
-  { status: 'upcoming', days: 3 },
-  { status: 'today', days: 0 },
-  { status: 'overdue', days: 7 },
-  { status: 'overdue', days: 8 },
-] as const
-
 const TABS = ['Tout', 'Journal', 'Relevés', 'Capteurs']
 
 const POINTS = [24.1, 24.6, 24.3, 25.2, 24.8, 25.4, 24.9].map((value, day) => ({ day, value }))
@@ -57,9 +50,9 @@ onMounted(() => (mounted.value = true))
         <MeasureState v-for="state in STATES" :key="state" :state="state" text />
       </div>
     </SpecimenRow>
-    <SpecimenRow title="Échéance : plus tard, aujourd'hui, en retard, en retard de plus de 7 jours">
+    <SpecimenRow title="Retard, puis retard de plus de 7 jours">
       <div class="flex flex-wrap items-center gap-3">
-        <DueMarkBadge v-for="mark in MARKS" :key="`${mark.status}-${mark.days}`" :mark="mark" />
+        <DueMarkBadge v-for="days in [7, 8]" :key="days" :days="days" />
       </div>
     </SpecimenRow>
     <SpecimenRow title="Étiquettes">

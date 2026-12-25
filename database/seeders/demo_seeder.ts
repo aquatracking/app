@@ -204,7 +204,8 @@ export default class extends BaseSeeder {
 
   /**
    * The population of the planted aquarium (docs/features/17-population.md):
-   * fauna and flora, counted or not, a named individual, neons counted
+   * fauna and flora, counted or not, corydoras already present when they
+   * were recorded, a named individual, neons counted
    * every month by a recurring task, an arrival of neons planned in a
    * week, cardinal tetras planned, not arrived yet
    * (docs/features/18-planned-inhabitants.md), and two former inhabitants.
@@ -219,7 +220,8 @@ export default class extends BaseSeeder {
       species: 'Corydoras panda',
       scientificName: 'Corydoras panda',
     })
-    movement(corydoras, 110, 15, { movement: 'arrival', quantity: 6 })
+    movement(corydoras, 110, 15, { movement: 'census', quantity: 7 })
+    movement(corydoras, 40, 9, { movement: 'death', quantity: 1 })
     const shrimps = await inhabitant({
       species: 'Crevettes Red Cherry',
       scientificName: 'Neocaridina davidi',

@@ -24,6 +24,8 @@ import type ConnectedAppTransformer from '#transformers/connected_app_transforme
 import type DeviceDayTransformer from '#transformers/device_day_transformer'
 import type DeviceMeasureTransformer from '#transformers/device_measure_transformer'
 import type DeviceTransformer from '#transformers/device_transformer'
+import type EvolutionPointTransformer from '#transformers/evolution_point_transformer'
+import type InhabitantSummaryTransformer from '#transformers/inhabitant_summary_transformer'
 import type InhabitantTransformer from '#transformers/inhabitant_transformer'
 import type InvitationTransformer from '#transformers/invitation_transformer'
 import type LogCategoryTransformer from '#transformers/log_category_transformer'
@@ -117,6 +119,14 @@ export namespace Data {
   export type Device = InferData<DeviceTransformer>
   export namespace Device {
     export type Variants = InferVariants<DeviceTransformer>
+  }
+  export type EvolutionPoint = InferData<EvolutionPointTransformer>
+  export namespace EvolutionPoint {
+    export type Variants = InferVariants<EvolutionPointTransformer>
+  }
+  export type InhabitantSummary = InferData<InhabitantSummaryTransformer>
+  export namespace InhabitantSummary {
+    export type Variants = InferVariants<InhabitantSummaryTransformer>
   }
   export type Inhabitant = InferData<InhabitantTransformer>
   export namespace Inhabitant {

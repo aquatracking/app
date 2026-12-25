@@ -10,6 +10,7 @@ import type { ApiClient } from '@japa/api-client'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { renderedPage, textOf } from '#tests/helpers/responses'
+import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { deleteEntry, postEntry, putEntry, reloadedProp, vivariumWithLog } from '#tests/helpers/log'
 import { sidebarSections } from '#tests/helpers/vivariums'
 import { plannedUrl, sendForm, storePlanned, storeTask, tasksUrl } from '#tests/helpers/routine'
@@ -43,11 +44,13 @@ async function countQueries(client: ApiClient, user: User, url: string) {
 
 test.group('Population: pages', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
+  group.each.teardown(() => unfreezeNow())
 
-  test('POP-20 the population lists the fauna then the flora by displayed name, with their number, then the former inhabitants from the most recent departure', async ({
+  test('POP-20 the population lists the fauna then the flora by displayed name, each with its number of current inhabitants, then the former inhabitants from the most recent departure', async ({
     client,
     assert,
   }) => {
+    freezeNow('2026-02-01T12:00:00Z')
     const { user, vivarium } = await vivariumWithLog()
     const zebra = await storeInhabitant(vivarium, { species: 'Zebra danio' })
     await storeMovement(zebra, '2026-01-10T18:00:00Z', 'arrival', 3)
@@ -67,13 +70,15 @@ test.group('Population: pages', (group) => {
 
     const text = textOf(renderedPage(page))
     assert.include(text, 'Population 3 inhabitants')
+    assert.include(text, 'Fauna 2 Bottom')
+    assert.include(text, 'Flora 1 Anubias')
     assert.isBelow(text.indexOf('Fauna'), text.indexOf('Flora'))
     assert.deepEqual(renderedItems(page, 'data-inhabitant'), [
-      'Bottom Corydoras 6 Since January 11, 2026',
-      'Zebra danio 3 Since January 10, 2026',
-      'Anubias 5 Since January 10, 2026',
-      'Rasbora Left on January 14, 2026',
-      'Guppy Left on January 12, 2026',
+      'Bottom Corydoras Since Jan 11 6',
+      'Zebra danio Since Jan 10 3',
+      'Anubias Since Jan 10 5',
+      'Rasbora Left on Jan 14',
+      'Guppy Left on Jan 12',
       'Apistogramma No entries',
     ])
     assert.include(text, 'Former inhabitants (3)')
@@ -106,6 +111,7 @@ test.group('Population: pages', (group) => {
     client,
     assert,
   }) => {
+    freezeNow('2026-02-01T12:00:00Z')
     const { user, vivarium } = await vivariumWithLog()
     const inhabitant = await storeInhabitant(vivarium, { species: 'Neon tetra' })
     const start = DateTime.fromISO('2026-01-01T08:00:00Z', { zone: 'utc' })
@@ -118,9 +124,10 @@ test.group('Population: pages', (group) => {
     const text = textOf(renderedPage(page))
     assert.include(text, 'Neon tetra')
     assert.include(text, '50 individuals')
+    assert.include(text, 'Entries 51')
     const entries = renderedItems(page, 'data-entry')
     assert.lengthOf(entries, 50)
-    assert.match(entries[0], /^Jan 3, 2026 10:00 AM Death · 1 .*50$/)
+    assert.match(entries[0], /^Jan 3 10:00 AM Death · 1 .*50$/)
     assert.match(entries[49], /Death · 1 .*99$/)
 
     const second = await inhabitantProps(client, user, vivarium, inhabitant, { page: 2 })
@@ -358,9 +365,10 @@ test.group('Population: planned', (group) => {
     assert.include(renderedPage(population), 'data-section="planned"')
     const lines = renderedItems(population, 'data-line')
     assert.lengthOf(lines, 3)
-    assert.match(lines[0], /^Count .*Every month.* Done/)
+    assert.match(lines[0], /^Count .*Every month/)
     assert.match(lines[1], /^Arrival · Neon tetra · 5 .*Ordered from the shop/)
-    assert.include(lines[1], 'Done')
+    assert.lengthOf(renderedPage(population).match(/<button[^>]*\sdata-done/g) ?? [], 3)
+    assert.include(renderedPage(population), 'aria-label="Done: Arrival · Neon tetra · 5"')
     assert.match(lines[2], /^Removal · Neon tetra .*No date/)
     assert.notInclude(textOf(renderedPage(population)), 'Water change')
 
@@ -375,6 +383,46 @@ test.group('Population: planned', (group) => {
     ofCorydoras.assertStatus(200)
     assert.notInclude(renderedPage(ofCorydoras), 'data-section="planned"')
     assert.notInclude(textOf(renderedPage(ofCorydoras)), 'Planned')
+  })
+
+  test('POP-40 the lines of "Planned" show their date, with its lateness only when overdue, "Today" for today and "No date" without date', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const neons = await storeInhabitant(vivarium, { species: 'Neon tetra' })
+    await storeMovement(neons, '2026-01-10T18:00:00Z', 'arrival', 12)
+    for (const [movement, dueOn] of [
+      ['removal', inDays(-3)],
+      ['death', inDays(0)],
+      ['arrival', inDays(5)],
+      ['birth', undefined],
+    ] as const) {
+      await storePlanned(
+        vivarium,
+        { category: 'inhabitants', inhabitantId: neons.id, movement },
+        dueOn
+      )
+    }
+
+    const lines = renderedItems(
+      await client.get(populationUrl(vivarium)).loginAs(user),
+      'data-line'
+    )
+
+    const day = (days: number) =>
+      new Intl.DateTimeFormat('en', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'UTC',
+      }).format(new Date(`${inDays(days)}T00:00:00Z`))
+    assert.deepEqual(lines, [
+      `Removal · Neon tetra ${day(-3)} 3 d overdue 3 days overdue`,
+      'Death · Neon tetra Today',
+      `Arrival · Neon tetra ${day(5)}`,
+      'Birth · Neon tetra No date',
+    ])
   })
 
   test('POP-41 "Done" on the planned arrival goes back to the page it was opened from with the updated number; an archived vivarium has neither "Done" nor menu; the queries do not depend on the number of lines', async ({
@@ -447,9 +495,19 @@ test.group('Population: planned', (group) => {
       inhabitantId: neons.id,
       movement: 'removal',
     })
+    await storePlanned(
+      vivarium,
+      { category: 'inhabitants', inhabitantId: neons.id, movement: 'removal', quantity: 1 },
+      inDays(-2)
+    )
+    const urls = [populationUrl(vivarium), populationUrl(vivarium, neons)]
+    for (const url of urls) {
+      const active = await client.get(url).loginAs(user)
+      assert.include(renderedPage(active), 'data-mark', url)
+    }
     vivarium.archivedAt = DateTime.now()
     await vivarium.save()
-    for (const url of [populationUrl(vivarium), populationUrl(vivarium, neons)]) {
+    for (const url of urls) {
       const archived = await client.get(url).loginAs(user)
       const html = renderedPage(archived)
       assert.include(html, 'data-section="planned"')

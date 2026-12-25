@@ -124,8 +124,8 @@ test.group('Population: number', (group) => {
     const page = await client
       .get(`/vivariums/${vivarium.id}/population/${inhabitant.id}`)
       .loginAs(user)
-    assert.include(page.text(), 'Count · 10 · difference −2')
-    assert.include(page.text(), 'Count · 15 · difference +2')
+    assert.include(page.text(), `Count · 10 · difference\u00a0−2`)
+    assert.include(page.text(), `Count · 15 · difference\u00a0+2`)
   })
 
   test('POP-8 on 5 neons, a death of 7, a death before their arrival and the deletion of the arrival a death follows are refused', async ({

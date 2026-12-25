@@ -8,15 +8,6 @@ import { useI18n } from '~/composables/use_i18n'
 export const LONG_OVERDUE_DAYS = 7
 
 /**
- * Where a recurring task or a planned entry stands for the user, as the
- * server computes it (docs/features/15-routine.md, "Marque").
- */
-export interface DueMark {
-  status: 'upcoming' | 'today' | 'overdue'
-  days: number
-}
-
-/**
  * What tells a line of the agenda from the others of its list.
  */
 export function agendaItemKey({ task, entry, measure, vivarium }: Data.AgendaItem) {
@@ -28,6 +19,14 @@ export function agendaItemKey({ task, entry, measure, vivarium }: Data.AgendaIte
  */
 export function daysBetween(from: string, to: string) {
   return (Date.parse(to) - Date.parse(from)) / 86_400_000
+}
+
+/**
+ * Whether a local date is a year away or more from today: its day then
+ * shows its year, which would otherwise read as one of this year.
+ */
+export function isYearAway(date: string, today: string) {
+  return Math.abs(daysBetween(today, date)) >= 365
 }
 
 /**
@@ -70,10 +69,15 @@ export function useRoutine() {
   }
 
   /**
-   * "samedi 12 décembre", within a sentence.
+   * "samedi 12 décembre", or "samedi 11 décembre 2027", within a sentence.
    */
-  function dateLabel(date: string) {
-    return format(date, { weekday: 'long', day: 'numeric', month: 'long' })
+  function dateLabel(date: string, withYear = false) {
+    return format(date, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: withYear ? 'numeric' : undefined,
+    })
   }
 
   /**
@@ -124,13 +128,6 @@ export function useRoutine() {
    */
   function weekdayName(weekday: number) {
     return dayName(`2024-01-0${weekday}`)
-  }
-
-  /**
-   * "Aujourd'hui", "Demain", "Dans 3 jours", "En retard de 2 jours".
-   */
-  function markLabel(mark: DueMark) {
-    return t(`routine.marks.${mark.status}`, { days: mark.days })
   }
 
   /**
@@ -185,7 +182,6 @@ export function useRoutine() {
     shortMonth,
     dayName,
     weekdayName,
-    markLabel,
     recurrenceSummary,
   }
 }

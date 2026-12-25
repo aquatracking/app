@@ -24,10 +24,10 @@ Une PR par étape, dans cet ordre. Une étape ne laisse jamais l'application ent
 | 4. Navigation (livrée) | Barre du bas, barre latérale, sélecteur, fenêtre « Ajouter », onglets des Réglages | UIX-4 à 13 |
 | 5. Accueil et tableau de bord (livrée) | Cartes de l'accueil avec leur bilan, lignes « À faire » en nombres, cuve et meuble du tableau de bord, plage cible sur les tuiles, bloc « À faire » du tableau de bord | UIX-14 à 19 |
 | 6. À faire et agenda (livrée) | Agenda sur les 7 prochains jours, « Plus tard » et « Sans date », lignes groupées par date, « Fait » en rond à cocher, onglets Routine et Prévu, agenda global avec le bac de chaque ligne et sans « Prévoir » | UIX-20 à 29 |
-| 7. Population | | UIX-30 à 35 |
+| 7. Population (livrée) | Registre avec dernier changement et mini-courbe en escalier, page d'un habitant avec synthèse et évolution, « Prévu » en colonne avec la rangée d'agenda | UIX-30 à 35 |
 | 8. Graphes et réglages | | UIX-36, 37 |
 
-**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place ; les étapes 1 à 6 sont livrées.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
+**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place ; les étapes 1 à 7 sont livrées.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
 
 ## Règles métier
 
@@ -95,16 +95,16 @@ Les trois onglets et leurs URL ne changent pas. L'agenda montre la semaine en en
 - **Pas d'action principale** : « Prévoir » et son champ « Bac » disparaissent, on prévoit depuis la page « À faire » d'un bac. « Fait », « Relevé » et le menu `⋯` de chaque ligne restent. Sans rien de dû ni à venir, l'état vide renvoie vers la page « À faire » d'un bac, comme avant.
 
 ### Population ([17](17-population.md#page--population--vivariumsidpopulation), [18](18-planned-inhabitants.md#page--population--vivariumsidpopulation))
-- La page est un registre : Faune puis Flore, chacune avec son nombre d'habitants actuels. Une ligne garde ses informations et ajoute :
-  - le **dernier changement** du nombre après la première entrée : « +1 il y a 30 j », « −2 il y a 5 j », ou « compté il y a 12 j » pour un comptage ;
-  - sur desktop, une **mini-courbe en escalier** du nombre après chaque entrée, à partir de deux entrées, en pointillés pour un habitant non compté.
+- La page est un registre : Faune puis Flore, chacune avec son nombre d'habitants actuels, sans les habitants prévus. Une ligne garde ses informations et ajoute :
+  - le **dernier changement** du nombre après la première entrée : « +1 il y a 30 j », « −2 il y a 5 j », ou « compté il y a 12 j » pour un comptage. C'est la dernière entrée, après la première, qui change le nombre, ou un comptage, même sans écart. Une naissance ou une mort sans nombre ne change pas le nombre : elle est ignorée. Un retrait de « tout » vaut moins ce qu'il a retiré. Les jours sont ceux du calendrier dans le fuseau de l'utilisateur, « aujourd'hui » le jour même ;
+  - sur desktop, une **mini-courbe en escalier** du nombre après chaque entrée, à partir de deux entrées, en pointillés pour un habitant non compté. Elle a un point par entrée, dans l'ordre (instant, puis identifiant).
 - « **Prévu** » passe dans une colonne à droite sur desktop, en premier sur mobile, avec les lignes de la page « À faire ». Les anciens habitants, les états vides et les habitants prévus suivent les règles des 17 et 18.
 
 ### Page d'un habitant ([17](17-population.md#page-dun-habitant-vivariumsidpopulationinhabitantid), [18](18-planned-inhabitants.md#page-dun-habitant-prévu-vivariumsidpopulationinhabitantid))
-- Sous l'en-tête, le nombre actuel en grand (« individus · depuis le 3 octobre »), puis la **synthèse** de ses entrées : « **Arrivés** », « **Nés ici** », « **Morts** », « **Retirés** » (sommes des nombres de chaque mouvement), « **Écarts de comptage** » (somme signée) et « **Dernier comptage** » (date). Quand sa première entrée est un comptage (« Déjà présent »), la synthèse commence par « **Présents au départ** », le nombre de ce comptage : sans lui, 12 néons déjà là dont 2 sont morts donneraient « Morts 2 » et un nombre de 10 inexpliqué. Un chiffre nul ou sans objet n'est pas affiché. Un retrait de « tout » compte pour le nombre qu'il a retiré.
-- « **Évolution** » : la courbe en escalier du nombre, sur un axe temporel réel, de la première entrée à aujourd'hui (ou au départ), à partir de deux entrées. En pointillés et avec la mention « estimation » pour un habitant non compté. Elle a une description textuelle pour les lecteurs d'écran.
+- Sous l'en-tête, le nombre actuel en grand (« individus · depuis le 3 oct. »), puis la **synthèse** de ses entrées : « **Arrivés** », « **Nés ici** », « **Morts** », « **Retirés** » (sommes des nombres de chaque mouvement), « **Écarts de comptage** » (somme signée) et « **Dernier comptage** » (date). Quand sa première entrée est un comptage (« Déjà présent »), la synthèse commence par « **Présents au départ** », le nombre de ce comptage : sans lui, 12 néons déjà là dont 2 sont morts donneraient « Morts 2 » et un nombre de 10 inexpliqué. Un chiffre nul ou sans objet n'est pas affiché. Un retrait de « tout » compte pour le nombre qu'il a retiré. Le premier comptage ne compte ni dans les écarts ni comme dernier comptage. Un habitant non compté n'a pas d'« Écarts de comptage », comme dans ses entrées ([17](17-population.md#nombre-adr-0015)). Une synthèse vide n'est pas affichée.
+- « **Évolution** » : la courbe en escalier du nombre, sur un axe temporel réel, de la première entrée à aujourd'hui (ou au départ), à partir de deux entrées. En pointillés et avec la mention « estimation » pour un habitant non compté. Elle a une description textuelle pour les lecteurs d'écran. Chaque point a son mouvement et sa différence avec le nombre d'avant. Les entrées après le départ (nombre resté à 0) ne prolongent pas la courbe. Un habitant dont le nombre n'a jamais dépassé 0 n'a pas de courbe.
 - La synthèse et la courbe portent sur **toutes** les entrées, pas sur la page affichée de la liste, et sont calculées par le serveur en un nombre constant de requêtes. Rien n'est stocké ([ADR 0015](../adr/0015-population-calculee-depuis-le-journal.md)).
-- Puis les entrées, 50 par page, et « Prévu » dans la colonne de droite (avant les entrées sur mobile). Un habitant prévu n'a ni synthèse ni courbe.
+- Puis les entrées (« Entrées N », le nombre total), 50 par page, et « Prévu » dans la colonne de droite (avant les entrées sur mobile). Un habitant prévu n'a ni synthèse ni courbe.
 - « Nouvel habitant » et « Nouvelle entrée » restent des **boutons flottants** sur mobile, au-dessus de la barre du bas : ils font autre chose que son « Ajouter ».
 
 ### Graphe ([07](07-charts.md#graphe-dun-type-vivariumsidchartscode), [10](10-target-ranges.md#graphe-dun-type-07))
@@ -191,4 +191,4 @@ Sur chaque PR d'interface : téléphone réel, clavier, thèmes clair et sombre,
 | 4 | LOG-2, 30, 31 ; RTN-22, 48, 50, 56 ; POP-23, 29 ; PLI-17 |
 | 5 | SCH-21, 32 ; RTN-29, 31, 38 |
 | 6 | RTN-24, 25, 38, 40, 43, 44, 48 ; LIV-18, 23. Retirés : RTN-41 (→ UIX-21, 24), RTN-42 (→ UIX-29, LIV-18), RTN-49 (→ UIX-29) |
-| 7 | POP-20, 22 ; PLI-15, 16 |
+| 7 | POP-20, 22 ; PLI-15, 16 ; RTN-7, 14, 38, 54 |

@@ -64,7 +64,7 @@ test.group('Population: inhabitants', (group) => {
     const page = await client.get(populationUrl(vivarium)).loginAs(user)
     const [fauna] = renderedItems(page, 'data-group="fauna"', 'section')
     assert.include(fauna, 'Faune')
-    assert.include(fauna, 'Néon bleu Paracheirodon innesi 12 Depuis le 15 janvier 2026')
+    assert.match(fauna, /Néon bleu Paracheirodon innesi Depuis le 15 janv\.( 2026)? 12$/)
     assert.lengthOf(renderedItems(page, 'data-group="flora"', 'section'), 0)
   })
 

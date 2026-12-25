@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Check, Plus, Repeat, TestTubeDiagonal } from '@lucide/vue'
+import { usePage } from '@inertiajs/vue3'
+import { Link } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { LOG_ICONS } from '~/composables/use_log'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
-import { agendaItemKey, useRoutine } from '~/composables/use_routine'
+import { useNow } from '~/composables/use_now'
+import { dateIn } from '~/composables/use_vivarium'
+import { agendaItemKey, isYearAway, useRoutine } from '~/composables/use_routine'
 import { useMeasures } from '~/composables/use_measures'
 import type { WindowReturn } from '~/composables/use_window_return'
 import AgendaRowTexts from '~/components/routine/agenda_row_texts.vue'
@@ -35,6 +39,16 @@ const props = defineProps<{
    */
   compact?: boolean
   /**
+   * In "Planned", on the population and on the page of an inhabitant: its
+   * date stands on the line, under its title.
+   */
+  dated?: boolean
+  /**
+   * On the population: the displayed name of its inhabitant, in its
+   * title, is a link to its page (docs/features/18-planned-inhabitants.md).
+   */
+  linkInhabitant?: boolean
+  /**
    * On the global agenda, with its vivarium.
    */
   withVivarium?: boolean
@@ -53,7 +67,9 @@ const emit = defineEmits<{ done: []; reading: []; edit: [] }>()
 
 const { t } = useI18n()
 const { typeLabel } = useMeasures()
-const { shortDate, dateLabel } = useRoutine()
+const { shortDate, dateLabel, dayLabel, yearDateLabel } = useRoutine()
+const page = usePage()
+const now = useNow()
 const { formatRelative, formatTime } = useDates()
 
 const template = computed(() => props.item.task ?? props.item.entry ?? null)
@@ -91,6 +107,34 @@ const icon = computed(() => {
 const title = computed(() => {
   if (props.item.measure) return typeLabel(props.item.measure)
   return template.value?.title ?? t('routine.row.measures')
+})
+
+/**
+ * The title cut around the displayed name of its inhabitant, when it is
+ * a link: null otherwise.
+ */
+const titleParts = computed(() => {
+  const name = template.value?.inhabitantName
+  if (!props.linkInhabitant || !template.value?.inhabitantId || !name) return null
+  // The title is « movement or category · name[ · quantity] »: the name
+  // follows the first separator, and may itself contain one.
+  const at = title.value.indexOf(' · ') + ' · '.length
+  const rest = title.value.slice(at)
+  if (at < ' · '.length || !(rest === name || rest.startsWith(`${name} · `))) return null
+  return { before: title.value.slice(0, at), name, after: rest.slice(name.length) }
+})
+
+/**
+ * "Aujourd'hui", "Lundi 21 décembre", with its year when it is a year
+ * away or more. Null without a date.
+ */
+const date = computed(() => {
+  const dueOn = template.value?.dueOn
+  if (!dueOn) return null
+  if (template.value?.mark?.status === 'today') return t('routine.marks.today')
+  return isYearAway(dueOn, dateIn(now.value, page.props.timezone))
+    ? yearDateLabel(dueOn)
+    : dayLabel(dueOn)
 })
 
 const mark = computed(() => {
@@ -184,11 +228,31 @@ const doneTask = computed(() => (props.tab === 'routine' ? props.item.task : nul
 
     <div class="min-w-0 flex-1 lg:flex lg:items-center lg:gap-2.5">
       <div class="min-w-0 lg:flex-1">
-        <p class="break-words text-pretty" :class="{ 'font-medium': !calm }" data-title>
+        <p v-if="titleParts" class="font-medium break-words text-pretty" data-title>
+          {{ titleParts.before
+          }}<Link
+            route="inhabitants.show"
+            :params="{ id: template!.vivariumId, inhabitantId: template!.inhabitantId! }"
+            class="relative rounded-sm underline underline-offset-4 outline-none after:absolute after:-inset-y-2.5 after:inset-x-0 focus-visible:ring-3 focus-visible:ring-ring/50"
+            >{{ titleParts.name }}</Link
+          >{{ titleParts.after }}
+        </p>
+        <p v-else class="break-words text-pretty" :class="{ 'font-medium': !calm }" data-title>
           {{ title }}
         </p>
-        <p v-if="props.compact" class="flex items-center gap-2 text-sm text-muted-foreground">
-          <DueMarkBadge v-if="mark" :mark="mark" short />
+        <template v-if="props.dated">
+          <p v-if="date || props.item.entry" class="flex flex-wrap items-center gap-x-2 text-sm">
+            <span :class="date ? 'font-semibold' : 'text-muted-foreground'" data-date>{{
+              date ?? t('routine.row.no_date')
+            }}</span>
+            <DueMarkBadge v-if="mark" :days="mark.days" />
+          </p>
+          <p v-if="props.item.task" class="text-sm break-words text-muted-foreground" data-details>
+            {{ props.item.task.summary }}
+          </p>
+        </template>
+        <p v-else-if="props.compact" class="flex items-center gap-2 text-sm text-muted-foreground">
+          <DueMarkBadge v-if="mark" :days="mark.days" />
           <span :class="props.item.measure ? 'break-words' : 'truncate'" data-details>{{
             details
           }}</span>
@@ -225,8 +289,8 @@ const doneTask = computed(() => (props.tab === 'routine' ? props.item.task : nul
         <VivariumMini :vivarium="props.item.vivarium" class="size-5.5 max-lg:hidden" />
         <span class="truncate">{{ props.item.vivarium.name }}</span>
       </p>
-      <p v-if="mark && !props.compact" class="flex shrink-0 max-lg:mt-0.75">
-        <DueMarkBadge :mark="mark" short />
+      <p v-if="mark && !props.compact && !props.dated" class="flex shrink-0 max-lg:mt-0.75">
+        <DueMarkBadge :days="mark.days" />
       </p>
     </div>
 

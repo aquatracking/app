@@ -47,6 +47,46 @@ export interface SpeciesSuggestion {
 }
 
 /**
+ * A point of the curve of the number of an inhabitant: the number after
+ * an entry, with its movement and its signed difference with the number
+ * before it. The difference is null on the first entry, when it is 0, and
+ * for a count of an inhabitant that is not counted.
+ */
+export interface EvolutionPoint {
+  occurredAt: DateTime
+  count: number
+  movement: Movement
+  difference: number | null
+}
+
+/**
+ * The totals of the entries of an inhabitant
+ * (docs/features/19-interface-redesign.md, "Page d'un habitant"), null
+ * when they are 0 or meaningless.
+ */
+export interface InhabitantSummary {
+  presentAtStart: number | null
+  arrived: number | null
+  born: number | null
+  died: number | null
+  removed: number | null
+  censusDifference: number | null
+  lastCensusAt: DateTime | null
+}
+
+/**
+ * What all the entries of an inhabitant say of its number: its last
+ * change after the first entry ("difference" null for a count), the
+ * points of its curve (empty without curve) and its totals (null without
+ * any).
+ */
+export interface InhabitantHistory {
+  lastChange: { occurredAt: DateTime; difference: number | null } | null
+  evolution: EvolutionPoint[]
+  summary: InhabitantSummary | null
+}
+
+/**
  * The number after each entry of the inhabitants matched by a condition
  * on "log_entries" (ADR 0015, docs/data-model.md, "Nombre après chaque
  * entrée"): a running sum in the order of the entries (instant, then id),
@@ -218,6 +258,26 @@ export class InhabitantService {
         entry.$extras.count_after = row.count_after
         entry.$extras.count_before = row.count_before
       }
+    }
+  }
+
+  /**
+   * Adds to the inhabitants their history ("Inhabitant.history"), computed
+   * on all their entries, in one query whatever their number and that of
+   * their entries.
+   */
+  async addHistories(inhabitants: Inhabitant[]) {
+    if (inhabitants.length === 0) {
+      return
+    }
+    const ids = inhabitants.map(({ id }) => id)
+    const { rows } = await db.rawQuery<{ rows: CountRow[] }>(
+      `${countsSql(`inhabitant_id in (${placeholders(ids)})`)} order by occurred_at, id`,
+      ids
+    )
+    const entries = Map.groupBy(rows, (row) => row.inhabitant_id)
+    for (const inhabitant of inhabitants) {
+      inhabitant.$extras.history = this.historyOf(inhabitant, entries.get(inhabitant.id) ?? [])
     }
   }
 
@@ -552,6 +612,63 @@ export class InhabitantService {
         'population.departed_at',
         'expected.births_only as planned_births_only'
       )
+  }
+
+  /**
+   * The history of an inhabitant from its entries, the oldest first.
+   */
+  private historyOf(inhabitant: Inhabitant, rows: CountRow[]): InhabitantHistory {
+    const entries = rows.map((row) => {
+      const count = Number(row.count_after)
+      const isFirst = row.count_before === null
+      return {
+        occurredAt: DateTime.fromJSDate(row.occurred_at),
+        count,
+        movement: row.movement,
+        isFirst,
+        isLaterCensus: row.movement === 'census' && !isFirst,
+        change: count - Number(row.count_before ?? 0),
+      }
+    })
+
+    const last = entries.findLast(
+      ({ isFirst, isLaterCensus, change }) => isLaterCensus || (!isFirst && change !== 0)
+    )
+    const lastChange = last
+      ? { occurredAt: last.occurredAt, difference: last.isLaterCensus ? null : last.change }
+      : null
+
+    /**
+     * The curve of a former inhabitant ends at its departure, the first of
+     * the entries that end the list with a number of 0.
+     */
+    const end = entries.findLastIndex(({ count }) => count > 0) + 2
+    const hasCurve = entries.length > 1 && end > 1
+    const evolution = (hasCurve ? entries.slice(0, end) : []).map((entry) => {
+      const { occurredAt, count, movement, isFirst, isLaterCensus, change } = entry
+      const hidden = isFirst || (isLaterCensus && !inhabitant.counted)
+      return { occurredAt, count, movement, difference: hidden ? null : change || null }
+    })
+
+    const total = (movement: Movement) =>
+      entries
+        .filter((entry) => entry.movement === movement && (movement !== 'census' || !entry.isFirst))
+        .reduce((sum, { change }) => sum + change, 0)
+    const [first] = entries
+    const summary: InhabitantSummary = {
+      presentAtStart: (first?.movement === 'census' && first.count) || null,
+      arrived: total('arrival') || null,
+      born: total('birth') || null,
+      died: -total('death') || null,
+      removed: -total('removal') || null,
+      censusDifference: (inhabitant.counted && total('census')) || null,
+      lastCensusAt: entries.findLast(({ isLaterCensus }) => isLaterCensus)?.occurredAt ?? null,
+    }
+    return {
+      lastChange,
+      evolution,
+      summary: Object.values(summary).some((value) => value !== null) ? summary : null,
+    }
   }
 
   private async lock(

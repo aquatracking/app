@@ -22,7 +22,7 @@
   "not_counted": "Not counted",
   "estimate": "≈ {count}",
   "all": "all",
-  "difference": "difference {difference}",
+  "difference": "difference\u00a0{difference}",
   "currently": "Currently: {count}",
   "since": "Since {date}",
   "left_on": "Left on {date}",
@@ -40,6 +40,24 @@
   "planned_count": "{count} planned",
   "planned_on": "{movement} {date}",
   "planned_undated": "{movement}, no date",
+  "last_change": {
+    "counted": "counted",
+    "when": "{change} {days, plural, =0 {today} other {#\u00a0d\u00a0ago}}"
+  },
+  "summary": {
+    "present_at_start": "Present at start",
+    "arrived": "Arrived",
+    "born": "Born here",
+    "died": "Died",
+    "removed": "Removed",
+    "census_difference": "Count differences",
+    "last_census": "Last count"
+  },
+  "evolution": {
+    "title": "Over time",
+    "estimate": "estimate",
+    "description": "Curve of {entries, plural, one {# entry} other {# entries}}, from {from} to {to}. Count at the start: {first}, at the end: {last}, minimum: {min}, maximum: {max}."
+  },
   "entries": {
     "title": "Entries",
     "count_after": "Count after the entry"

@@ -1,26 +1,31 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { CalendarClock } from '@lucide/vue'
+import { computed, type HTMLAttributes, ref } from 'vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
 import type { WindowReturn } from '~/composables/use_window_return'
-import RoutineRow from '~/components/routine/routine_row.vue'
+import { agendaItemKey } from '~/composables/use_routine'
+import { Card } from '~/components/ui/card'
+import AgendaRow from '~/components/routine/agenda_row.vue'
 import PlanDialog, { type PlanEditing } from '~/components/routine/plan_dialog.vue'
 import CompleteDialog, { type Completing } from '~/components/routine/complete_dialog.vue'
 
 /**
  * The "Planned" section of the population and of the page of an
  * inhabitant (docs/features/17-population.md, "Prévu d'un habitant"):
- * the lines of the "To do" page, their instructions cut to two lines,
- * with "Done" and the "⋯" menu, which open the windows of that page and
- * come back to this one. Hidden without line; read-only on an archived
- * vivarium.
+ * the lines of the "To do" page, with their date, their round to check and
+ * their "⋯" menu, which open the windows of that page and come back to
+ * this one. Hidden without line; read-only on an archived vivarium. The
+ * windows stay when the last line goes: they give the focus back.
  */
 const props = defineProps<{
   items: Data.AgendaItem[]
   vivarium: Pick<Data.Vivarium, 'id' | 'name' | 'volumeLiters' | 'isArchived'>
   today: string
   returnTo: WindowReturn
+  /**
+   * Its place on the page.
+   */
+  class?: HTMLAttributes['class']
 }>()
 
 const { t } = useI18n()
@@ -51,32 +56,27 @@ function complete(item: Data.AgendaItem) {
 <template>
   <section
     v-if="props.items.length > 0"
-    class="flex flex-col gap-2"
+    class="flex min-w-0 flex-col gap-2"
+    :class="props.class"
     aria-labelledby="planned-title"
     data-section="planned"
   >
-    <h2
-      id="planned-title"
-      class="flex items-center gap-2 text-sm font-medium text-muted-foreground"
-    >
-      <CalendarClock class="size-4" aria-hidden="true" />
-      {{ t('population.planned') }}
-    </h2>
-    <ul class="divide-y rounded-lg border">
-      <template v-for="item in props.items" :key="(item.task ?? item.entry)?.id">
-        <RoutineRow
-          v-if="item.kind === 'recurring' || item.kind === 'planned'"
-          :kind="item.kind"
-          :task="item.task"
-          :entry="item.entry"
+    <h2 id="planned-title" class="text-lg font-semibold">{{ t('population.planned') }}</h2>
+    <Card class="gap-0 py-0 text-base">
+      <ul class="divide-y px-4">
+        <AgendaRow
+          v-for="item in props.items"
+          :key="agendaItemKey(item)"
+          :item="item"
+          dated
           :read-only="archived"
           :link-inhabitant="props.returnTo.from === 'population'"
           :return-to="props.returnTo"
           @done="complete(item)"
           @edit="edit(item)"
         />
-      </template>
-    </ul>
+      </ul>
+    </Card>
   </section>
 
   <template v-if="!archived">
