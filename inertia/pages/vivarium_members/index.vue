@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { Crown, UserRound, Users } from '@lucide/vue'
+import { Crown, UserRound } from '@lucide/vue'
 import { Head } from '@inertiajs/vue3'
 import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
-import { Badge } from '~/components/ui/badge'
+import { Card, CardContent } from '~/components/ui/card'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { Separator } from '~/components/ui/separator'
 import SettingsHeader from '~/components/vivariums/settings_header.vue'
 import SettingsSection from '~/components/settings_section.vue'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '~/components/ui/empty'
 import ShareVivariumDialog from '~/components/vivarium_members/share_vivarium_dialog.vue'
 import RemoveMemberDialog from '~/components/vivarium_members/remove_member_dialog.vue'
 import LeaveVivariumDialog from '~/components/vivarium_members/leave_vivarium_dialog.vue'
@@ -42,47 +41,42 @@ const { formatDate } = useDates()
       :description="t('vivarium_members.description')"
     >
       <div class="flex flex-col gap-4">
-        <ul class="divide-y rounded-xl border">
-          <li class="flex items-center gap-3 px-4 py-3">
-            <span
-              class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
-              aria-hidden="true"
-              ><Crown class="size-4"
-            /></span>
-            <span class="min-w-0 flex-1 font-medium">{{ props.ownerName }}</span>
-            <Badge variant="secondary">{{ t('vivarium_members.owner') }}</Badge>
-          </li>
-          <li
-            v-for="member in props.members"
-            :key="member.id"
-            class="flex items-center gap-3 px-4 py-3"
-          >
-            <span
-              class="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
-              aria-hidden="true"
-              ><UserRound class="size-4"
-            /></span>
-            <span class="flex min-w-0 flex-1 flex-col">
-              <span class="font-medium">{{ member.displayName }}</span>
-              <span class="truncate text-sm text-muted-foreground">
-                <template v-if="'email' in member">{{ member.email }} · </template>
-                {{ t('vivarium_members.member_since', { date: formatDate(member.memberSince) }) }}
+        <Card class="gap-0 py-0 text-base">
+          <ul class="divide-y">
+            <li class="flex items-center gap-3 px-4 py-3">
+              <Crown class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span class="flex min-w-0 flex-1 flex-col wrap-anywhere">
+                <span class="font-medium">{{ props.ownerName }}</span>
+                <span class="text-sm text-muted-foreground">{{ t('vivarium_members.owner') }}</span>
               </span>
-            </span>
-            <RemoveMemberDialog
-              v-if="props.vivarium.isOwner"
-              :vivarium="props.vivarium"
-              :member="member"
-            />
-          </li>
-        </ul>
-
-        <Empty v-if="props.vivarium.isOwner && props.members.length === 0">
-          <EmptyHeader>
-            <EmptyMedia><Users /></EmptyMedia>
-            <EmptyDescription>{{ t('vivarium_members.empty') }}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+            </li>
+            <li
+              v-for="member in props.members"
+              :key="member.id"
+              class="flex items-center gap-3 px-4 py-3"
+            >
+              <UserRound class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span class="flex min-w-0 flex-1 flex-col wrap-anywhere">
+                <span class="font-medium">{{ member.displayName }}</span>
+                <span class="text-sm text-muted-foreground">
+                  <template v-if="'email' in member">{{ member.email }} · </template>
+                  {{ t('vivarium_members.member_since', { date: formatDate(member.memberSince) }) }}
+                </span>
+              </span>
+              <RemoveMemberDialog
+                v-if="props.vivarium.isOwner"
+                :vivarium="props.vivarium"
+                :member="member"
+              />
+            </li>
+          </ul>
+          <p
+            v-if="props.vivarium.isOwner && props.members.length === 0"
+            class="border-t px-4 py-3 text-sm text-muted-foreground"
+          >
+            {{ t('vivarium_members.empty') }}
+          </p>
+        </Card>
         <ShareVivariumDialog
           v-if="props.vivarium.isOwner && !props.vivarium.isArchived"
           :vivarium="props.vivarium"
@@ -92,18 +86,15 @@ const { formatDate } = useDates()
 
     <template v-if="!props.vivarium.isOwner">
       <Separator />
-      <SettingsSection :title="t('vivariums.settings.danger.title')" danger>
-        <div
-          class="flex flex-col gap-4 rounded-lg border border-destructive/30 p-4 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <div class="flex flex-col gap-1">
-            <p class="font-medium">{{ t('vivarium_members.leave') }}</p>
-            <p class="text-sm text-muted-foreground">
-              {{ t('vivarium_members.leave_description') }}
-            </p>
-          </div>
-          <LeaveVivariumDialog :vivarium="props.vivarium" />
-        </div>
+      <SettingsSection
+        :title="t('vivarium_members.leave')"
+        :description="t('vivarium_members.leave_description')"
+      >
+        <Card class="text-base">
+          <CardContent>
+            <LeaveVivariumDialog :vivarium="props.vivarium" />
+          </CardContent>
+        </Card>
       </SettingsSection>
     </template>
   </div>

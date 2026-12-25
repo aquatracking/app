@@ -5,6 +5,7 @@ import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
 import SettingsHeader from '~/components/vivariums/settings_header.vue'
 import SettingsSection from '~/components/settings_section.vue'
+import { Card, CardContent } from '~/components/ui/card'
 import { Separator } from '~/components/ui/separator'
 import VivariumForm from '~/components/vivariums/vivarium_form.vue'
 import VivariumImageForm from '~/components/vivariums/vivarium_image_form.vue'
@@ -14,7 +15,7 @@ defineOptions({ layout: AppLayout })
 
 /**
  * Settings of a vivarium, for its owner (docs/features/04-vivariums.md):
- * its information, its photo, then archiving in the danger zone.
+ * its information, its photo, then archiving.
  */
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forViewer']
@@ -35,34 +36,39 @@ const { t } = useI18n()
       :title="t('vivariums.settings.information.title')"
       :description="t('vivariums.settings.information.description')"
     >
-      <VivariumForm
-        :vivarium="props.vivarium"
-        :today="props.today"
-        :kinds="props.kinds"
-        :water-types="props.waterTypes"
-        :climates="props.climates"
-      />
+      <Card class="text-base">
+        <CardContent>
+          <VivariumForm
+            :vivarium="props.vivarium"
+            :today="props.today"
+            :kinds="props.kinds"
+            :water-types="props.waterTypes"
+            :climates="props.climates"
+          />
+        </CardContent>
+      </Card>
     </SettingsSection>
     <Separator />
     <SettingsSection
       :title="t('vivariums.image.title')"
       :description="t('vivariums.settings.image.description')"
     >
-      <VivariumImageForm :vivarium="props.vivarium" />
+      <Card class="text-base">
+        <CardContent>
+          <VivariumImageForm :vivarium="props.vivarium" />
+        </CardContent>
+      </Card>
     </SettingsSection>
     <Separator />
-    <SettingsSection :title="t('vivariums.settings.danger.title')" danger>
-      <div
-        class="flex flex-col gap-4 rounded-lg border border-destructive/30 p-4 sm:flex-row sm:items-center sm:justify-between"
-      >
-        <div class="flex flex-col gap-1">
-          <p class="font-medium">{{ t('vivariums.settings.danger.archive_title') }}</p>
-          <p class="text-sm text-muted-foreground">
-            {{ t('vivariums.settings.danger.archive_description') }}
-          </p>
-        </div>
-        <ArchiveVivariumDialog :vivarium="props.vivarium" />
-      </div>
+    <SettingsSection
+      :title="t('vivariums.settings.archive.title')"
+      :description="t('vivariums.settings.archive.description')"
+    >
+      <Card class="text-base">
+        <CardContent>
+          <ArchiveVivariumDialog :vivarium="props.vivarium" />
+        </CardContent>
+      </Card>
     </SettingsSection>
   </div>
 </template>

@@ -65,6 +65,8 @@
   },
   "guide": {
     "title": "Guide Home Assistant",
+    "show": "Afficher le guide",
+    "hide": "Masquer le guide",
     "intro": "Rien à installer dans Home Assistant : trois blocs à copier, dans l'ordre. Le jeton reste dans secrets.yaml, jamais dans une automatisation.",
     "example_name": "Thermomètre",
     "steps": {
@@ -86,7 +88,7 @@
     "parameters": "Paramètres suivis de ce bac, avec leur code et leur unité. L'entité Home Assistant doit être dans la même unité.",
     "no_parameters": "Ce bac ne suit aucun paramètre : ajoutez des paramètres suivis, sinon les envois seront refusés.",
     "result": "Le résultat de chaque envoi s'affiche ici, comme dernier envoi du capteur.",
-    "copy": "Copier le YAML",
+    "copy": "Copier le YAML : {name}",
     "token_placeholder": "VOTRE_JETON"
   },
   "created": "Capteur {name} créé.",

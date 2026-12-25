@@ -7,7 +7,7 @@ import ResponsiveDialog from '~/components/responsive_dialog.vue'
 import DeviceNameForm from '~/components/devices/device_name_form.vue'
 
 /**
- * "New sensor", main action of the sensors page for the owner
+ * "New sensor", below the list of the sensors page, for the owner
  * (docs/features/12-sensors.md).
  */
 const props = defineProps<{ vivariumId: string }>()
@@ -19,7 +19,7 @@ const open = ref(false)
 <template>
   <ResponsiveDialog v-model:open="open" :title="t('devices.new')">
     <template #trigger>
-      <Button><Plus />{{ t('devices.new') }}</Button>
+      <Button variant="secondary" class="self-start"><Plus />{{ t('devices.new') }}</Button>
     </template>
     <DeviceNameForm
       :vivarium-id="props.vivariumId"

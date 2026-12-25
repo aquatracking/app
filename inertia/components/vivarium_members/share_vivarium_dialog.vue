@@ -23,7 +23,9 @@ const open = ref(false)
 <template>
   <ResponsiveDialog v-model:open="open" :title="t('vivarium_members.add.submit')">
     <template #trigger>
-      <Button><UserPlus />{{ t('vivarium_members.add.submit') }}</Button>
+      <Button variant="secondary" class="self-start"
+        ><UserPlus />{{ t('vivarium_members.add.submit') }}</Button
+      >
     </template>
     <Form
       v-slot="{ errors, processing }"

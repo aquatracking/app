@@ -6,7 +6,8 @@
     "label": "Add a parameter",
     "choose": "Choose…",
     "submit": "Add",
-    "none": "All the parameters of the catalog are already tracked."
+    "none": "All the parameters of the catalog are already tracked.",
+    "hint": "Choose a parameter from the catalog: it is added last, with its recommended ranges and its default schedule."
   },
   "drag": "Drag to move {name}",
   "added": "{name} is now tracked.",
@@ -18,6 +19,5 @@
     "move_down": "Move down",
     "remove": "Stop tracking"
   },
-  "list_title": "Order, ranges and schedule",
-  "add_description": "Choose a parameter from the catalog: it is added last, with its recommended ranges and its default schedule."
+  "list_title": "Order, ranges and schedule"
 }

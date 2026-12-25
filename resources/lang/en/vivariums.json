@@ -87,10 +87,9 @@
     "image": {
       "description": "Shown on the tank's card, in the tanks menu and at the top of the dashboard."
     },
-    "danger": {
-      "title": "Danger zone",
-      "archive_title": "Archive the tank",
-      "archive_description": "It becomes read-only and leaves “My tanks”. Its data is kept and you can unarchive it."
+    "archive": {
+      "title": "Archive the tank",
+      "description": "It becomes read-only and leaves “My tanks”. Its data is kept and you can unarchive it."
     },
     "create_description": "Describe your tank. You can add a photo and choose the tracked parameters afterwards."
   }

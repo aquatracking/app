@@ -72,13 +72,13 @@ async function copyUrl() {
     <p v-if="props.connectedApps.length === 0" class="text-sm text-muted-foreground">
       {{ t('profile.connected_apps.empty') }}
     </p>
-    <ul v-else class="divide-y rounded-xl border">
+    <ul v-else class="divide-y border-t">
       <li
         v-for="app in props.connectedApps"
         :key="app.id"
-        class="flex flex-wrap items-start justify-between gap-2 px-4 py-3"
+        class="flex flex-wrap items-start justify-between gap-2 py-3"
       >
-        <div class="flex flex-col gap-1">
+        <div class="flex min-w-0 flex-col gap-1 wrap-anywhere">
           <span class="font-medium">{{ app.clientName }}</span>
           <span class="text-sm text-muted-foreground">{{ app.clientHost }}</span>
           <Badge variant="secondary" class="w-fit">

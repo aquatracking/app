@@ -65,6 +65,8 @@
   },
   "guide": {
     "title": "Home Assistant guide",
+    "show": "Show the guide",
+    "hide": "Hide the guide",
     "intro": "Nothing to install in Home Assistant: three blocks to copy, in order. The token stays in secrets.yaml, never in an automation.",
     "example_name": "Thermometer",
     "steps": {
@@ -86,7 +88,7 @@
     "parameters": "Tracked parameters of this tank, with their code and their unit. The Home Assistant entity must be in the same unit.",
     "no_parameters": "This tank tracks no parameter: add tracked parameters, otherwise the sends will be refused.",
     "result": "The result of each send shows here, as the last send of the sensor.",
-    "copy": "Copy the YAML",
+    "copy": "Copy the YAML: {name}",
     "token_placeholder": "YOUR_TOKEN"
   },
   "created": "Sensor {name} created.",
