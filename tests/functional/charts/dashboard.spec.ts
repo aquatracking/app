@@ -1,4 +1,5 @@
 import { test } from '@japa/runner'
+import { NO_TARGET_RANGE, type TargetRange } from '#models/tracked_measure'
 import { DateTime } from 'luxon'
 import db from '@adonisjs/lucid/services/db'
 import app from '@adonisjs/core/services/app'
@@ -11,6 +12,7 @@ import { renderedPage, textOf } from '#tests/helpers/responses'
 
 type Tile = {
   measureType: { code: string; unit: string; decimals: number }
+  targetRange: TargetRange
   status: 'on_target' | 'watch' | 'alert' | null
   last: { measuredAt: string; value: number } | null
   variation: number | null
@@ -102,6 +104,7 @@ test.group('Dashboard tiles', (group) => {
       { ...ph, sparkline },
       {
         measureType: { code: 'ph', unit: '', decimals: 2 },
+        targetRange: NO_TARGET_RANGE,
         status: null,
         /**
          * Never measured, with the default schedule of its type: to
@@ -124,7 +127,7 @@ test.group('Dashboard tiles', (group) => {
     const page = renderedPage(await client.get(`/vivariums/${vivarium.id}`).loginAs(user))
     const tiles = renderedTiles(page)
     assert.deepEqual(Object.keys(tiles), ['temperature', 'ph'])
-    assert.equal(tiles.ph, 'pH Due No measure')
+    assert.equal(tiles.ph, 'pH Due No measure No target range')
     assert.notInclude(tiles.temperature, 'No measure')
   })
 
@@ -255,11 +258,11 @@ test.group('Dashboard tiles', (group) => {
      */
     const page = renderedPage(await client.get(`/vivariums/${vivarium.id}`).loginAs(user))
     assert.deepEqual(renderedTiles(page), {})
-    assert.include(textOf(page), 'This tank tracks no parameter. Choose the tracked parameters')
+    assert.include(textOf(page), 'No tracked parameter Choose what you measure in this tank')
     const trackedMeasures = `/vivariums/${vivarium.id}/tracked-measures`
     const links = [...page.matchAll(/<a[^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/g)].map(
       ([, href, text]) => `${href} ${textOf(text)}`
     )
-    assert.include(links, `${trackedMeasures} Choose the tracked parameters`)
+    assert.include(links, `${trackedMeasures} Choose the parameters`)
   })
 })

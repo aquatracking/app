@@ -26,6 +26,10 @@ const COLORS = [
   'segment',
   'ring',
   'band',
+  'tray',
+  'tank-glass',
+  'tank-lamp',
+  'tank-light',
   'overlay',
   'sidebar',
 ]

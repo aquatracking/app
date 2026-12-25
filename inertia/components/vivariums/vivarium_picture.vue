@@ -1,36 +1,24 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed } from 'vue'
 import { Fish, Leaf, Sprout } from '@lucide/vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
+import { usePhoto } from '~/composables/use_photo'
 
 /**
  * The photo of a vivarium, or an illustration of its kind when it has
- * none or its file cannot be loaded (e.g. missing from the disk). As an
- * avatar ("avatar"), it fills its container, square, with a smaller icon.
+ * none or its file cannot be loaded (e.g. missing from the disk). It
+ * fills its container, square.
  * The illustration is a span: rendered by the server inside a paragraph,
  * a div would close it.
  */
 const props = defineProps<{
   vivarium: Pick<Data.Vivarium, 'kind' | 'name' | 'imageUrl'>
-  avatar?: boolean
 }>()
 
 const { t } = useI18n()
 
-const failed = ref(false)
-const image = useTemplateRef('image')
-// With SSR the browser may fail to load the image before hydration attaches
-// the error listener.
-onMounted(() => {
-  if (image.value?.complete && image.value.naturalWidth === 0) failed.value = true
-})
-watch(
-  () => props.vivarium.imageUrl,
-  () => {
-    failed.value = false
-  }
-)
+const photo = usePhoto(() => props.vivarium.imageUrl)
 
 const illustration = computed(
   () =>
@@ -50,20 +38,17 @@ const illustration = computed(
 
 <template>
   <img
-    v-if="props.vivarium.imageUrl && !failed"
-    ref="image"
-    :src="props.vivarium.imageUrl"
+    v-if="photo"
+    :src="photo"
     :alt="t('vivariums.image.alt', { name: props.vivarium.name })"
-    class="w-full object-cover"
-    :class="props.avatar ? 'size-full' : 'aspect-video'"
-    @error="failed = true"
+    class="size-full object-cover"
   />
   <span
     v-else
-    class="flex w-full items-center justify-center"
-    :class="[illustration.class, props.avatar ? 'size-full' : 'aspect-video']"
+    class="flex size-full items-center justify-center"
+    :class="illustration.class"
     aria-hidden="true"
   >
-    <component :is="illustration.icon" :class="props.avatar ? 'size-4' : 'size-12'" />
+    <component :is="illustration.icon" class="size-4" />
   </span>
 </template>

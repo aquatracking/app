@@ -20,11 +20,18 @@ import InvalidTrackedMeasureOrderException from '#exceptions/invalid_tracked_mea
  * What the home page and "list_vivariums" tell of the tracked measures
  * of a vivarium (docs/features/10-target-ranges.md,
  * docs/features/14-measure-schedule.md): how many have a last value out
- * of limits or to watch, and the codes of the stale types and of those to
- * measure, each in the order of the tracked measures.
+ * of limits or to watch, whether all is on target, and the codes of the
+ * stale types and of those to measure, each in the order of the tracked
+ * measures.
  */
 export interface MeasureOverview {
   statusCounts: { alert: number; watch: number }
+  /**
+   * At least one tracked measure has a status, and all those that have one
+   * are on target and none of them is stale
+   * (docs/features/19-interface-redesign.md, "Accueil").
+   */
+  allOnTarget: boolean
   staleTypes: string[]
   dueTypes: string[]
   /**
@@ -211,7 +218,13 @@ export class TrackedMeasureService {
     const overviews = new Map<string, MeasureOverview>(
       vivariums.map(({ id }) => [
         id,
-        { statusCounts: { alert: 0, watch: 0 }, staleTypes: [], dueTypes: [], scheduled: [] },
+        {
+          statusCounts: { alert: 0, watch: 0 },
+          allOnTarget: false,
+          staleTypes: [],
+          dueTypes: [],
+          scheduled: [],
+        },
       ])
     )
     const inService = vivariums.filter((vivarium) => !vivarium.isArchived)
@@ -262,6 +275,7 @@ export class TrackedMeasureService {
       )
       .orderBy('t.position', 'asc')
     const toNumber = (value: string | null) => (value === null ? null : Number(value))
+    const reassuring = new Map<string, boolean>()
     for (const row of rows) {
       const overview = overviews.get(row.vivarium_id)!
       const status = targetStatus(
@@ -278,6 +292,10 @@ export class TrackedMeasureService {
       }
       const lastMeasuredAt = row.measured_at ? DateTime.fromJSDate(row.measured_at).toUTC() : null
       const { dueStatus, dueAt } = dueOf(row, lastMeasuredAt, now)
+      if (status !== null) {
+        const onTarget = status === 'on_target' && dueStatus !== 'stale'
+        reassuring.set(row.vivarium_id, onTarget && (reassuring.get(row.vivarium_id) ?? true))
+      }
       if (row.measureEveryDays !== null || row.staleAfterDays !== null) {
         overview.scheduled.push({
           code: row.code,
@@ -295,6 +313,9 @@ export class TrackedMeasureService {
       } else if (dueStatus === 'due') {
         overview.dueTypes.push(row.code)
       }
+    }
+    for (const [vivariumId, allOnTarget] of reassuring) {
+      overviews.get(vivariumId)!.allOnTarget = allOnTarget
     }
     return overviews
   }

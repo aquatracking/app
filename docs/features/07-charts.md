@@ -1,6 +1,6 @@
 # 07 — Tableau de bord du vivarium et graphes
 
-> La [refonte de l'interface](19-interface-redesign.md) change la présentation du tableau de bord et du graphe. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La [refonte de l'interface](19-interface-redesign.md) a changé la présentation du tableau de bord et change celle du graphe. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
 
 ## Objectif
 Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramètre dans le temps.
@@ -15,15 +15,16 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 ### Tableau de bord (`/vivariums/:id`)
 - En-tête : créé par [04](04-vivariums.md) (image, nom, type et profil, volume, âge, bandeau archivé avec « Désarchiver »). Les autres pages du vivarium sont des sections de la navigation ([04](04-vivariums.md#navigation-adr-0009-adr-0017)), pas des liens de l'en-tête. Sur mobile, le sélecteur de bac tient lieu de titre visible.
 - Une **tuile par mesure suivie**, dans l'ordre des mesures suivies :
-  - libellé, dernière valeur avec unité, ancienneté (« il y a 3 jours »), suivie d'une icône de capteur si la dernière valeur vient d'un capteur ([12](12-sensors.md#affichage-07-10)) ; la marque « à mesurer » ou « périmée », si la mesure suivie a un niveau, est sur la ligne de la pastille de l'état ([14](14-measure-schedule.md#tableau-de-bord-07)) ;
+  - libellé, dernière valeur avec unité, ancienneté abrégée (« il y a 3 j »), sauf les mois et les années, en toutes lettres (« il y a 2 m. » se lirait comme des minutes), suivie d'une icône de capteur si la dernière valeur vient d'un capteur ([12](12-sensors.md#affichage-07-10)) ; la marque « à mesurer » ou « périmée », si la mesure suivie a un niveau, est sur la ligne de la pastille de l'état ([14](14-measure-schedule.md#tableau-de-bord-07)) ;
   - variation par rapport à la mesure précédente du même type (flèche et écart, ex. « ▲ 0,3 ») ; sur 24 h si la dernière valeur vient d'un capteur ([12](12-sensors.md#affichage-07-10)) ;
   - mini-courbe des 30 derniers jours (même bornes que la plage `30d`), sur un axe temporel réel et sans axes, si au moins 2 mesures sur la période ; son axe des valeurs suit la règle d'échelle minimale du graphe ; au-delà de 100 mesures, moyennes d'intervalles de 12 heures ([12](12-sensors.md#affichage-07-10)) ;
+  - plage cible (« cible 24 à 26 »), ou « Sans plage cible », et bande grise de cette plage derrière la mini-courbe ([10](10-target-ranges.md#tableau-de-bord-07)) ;
   - « Aucune mesure » si le type n'a jamais été mesuré, avec la marque « à mesurer » s'il a un rythme ([14](14-measure-schedule.md)).
 - Si le vivarium ne suit aucun type, à la place des tuiles : un message qui invite à en ajouter, avec un lien vers les mesures suivies ([05](05-tracked-measures.md)), sauf si archivé.
 - Cliquer sur une tuile ouvre le graphe du type.
 - « Ajouter » en action principale (en-tête sur desktop, barre du bas sur mobile ; [06](06-measures.md), [13](13-log.md#fenêtre--ajouter-)), sauf si archivé. `?add=reading` ouvre la fenêtre à l'arrivée sur la page, depuis la liste « À faire » de l'accueil ([14](14-measure-schedule.md#accueil-04)).
 - Les couleurs d'état d'une tuile dépendent seulement de l'état de sa mesure suivie, ajouté par les plages cibles ([10](10-target-ranges.md)) ; sans plage, la tuile reste neutre. Une valeur périmée est atténuée, sans couleur d'état ([14](14-measure-schedule.md#tableau-de-bord-07)).
-- Les tuiles sont en grille d'une, deux puis trois colonnes selon la largeur de la grille ; en une colonne, la tuile est compacte, avec sa mini-courbe pleine largeur dessous ([14](14-measure-schedule.md#tableau-de-bord-07)).
+- Les tuiles sont en grille d'une, deux puis trois colonnes selon la largeur de la fenêtre ; en une colonne, la tuile est compacte, sur une ligne ([14](14-measure-schedule.md#tableau-de-bord-07)).
 
 ### Graphe d'un type (`/vivariums/:id/charts/:code`)
 - Plages : 24 heures, 7 jours, 30 jours (défaut), 3 mois, 6 mois, 1 an, tout. La plage choisie est dans l'URL : `?range=` parmi `24h`, `7d`, `30d`, `3m`, `6m`, `1y`, `all`. La plage 24 heures sert surtout aux capteurs ([12](12-sensors.md)), qui envoient jusqu'à une mesure par minute.

@@ -106,7 +106,7 @@ test.group('Measure schedule: levels', (group) => {
       kh: null,
       gh: null,
     })
-    assert.deepEqual(await todoOf(client, user), [`${vivarium.name} stale= due=temperature,ph`])
+    assert.deepEqual(await todoOf(client, user), [`${vivarium.name} stale=0 due=2`])
   })
 
   test('SCH-14 a day lasts 24 hours whatever the time zone: across the change to summer time, due at 19:00 local time, for the owner and a member alike', async ({
@@ -138,8 +138,8 @@ test.group('Measure schedule: levels', (group) => {
     freezeNow('2027-03-28T17:00:00Z')
     assert.deepEqual(await dueStatusesOf(client, owner, vivarium), { temperature: 'due' })
     assert.deepEqual(await dueStatusesOf(client, member, vivarium), { temperature: 'due' })
-    assert.deepEqual(await todoOf(client, owner), [`${vivarium.name} stale= due=temperature`])
-    assert.deepEqual(await todoOf(client, member), [`${vivarium.name} stale= due=temperature`])
+    assert.deepEqual(await todoOf(client, owner), [`${vivarium.name} stale=0 due=1`])
+    assert.deepEqual(await todoOf(client, member), [`${vivarium.name} stale=0 due=1`])
   })
 
   test('SCH-15 a measure sent by a sensor postpones the due date as a reading does', async ({
@@ -152,7 +152,7 @@ test.group('Measure schedule: levels', (group) => {
     const { token } = await createDevice(vivarium)
 
     assert.deepEqual(await dueStatusesOf(client, user, vivarium), { temperature: 'due' })
-    assert.deepEqual(await todoOf(client, user), [`${vivarium.name} stale= due=temperature`])
+    assert.deepEqual(await todoOf(client, user), [`${vivarium.name} stale=0 due=1`])
 
     const sent = await sendMeasures(client, token, {
       measures: [{ type: 'temperature', value: 25.5 }],
@@ -198,7 +198,7 @@ test.group('Measure schedule: levels', (group) => {
       message: 'Reading deleted (1 measure).',
     })
     assert.deepInclude(await dueStatusesOf(client, user, vivarium), { no3: 'due', ph: null })
-    assert.equal(await line(), `${vivarium.name} stale= due=no3`)
+    assert.equal(await line(), `${vivarium.name} stale=0 due=1`)
 
     /**
      * Moved 8 days back, the day after the previous measure.
@@ -212,7 +212,7 @@ test.group('Measure schedule: levels', (group) => {
       ph: 'due',
       temperature: null,
     })
-    assert.equal(await line(), `${vivarium.name} stale= due=no3,ph`)
+    assert.equal(await line(), `${vivarium.name} stale=0 due=2`)
 
     const period = await asUser(
       client.delete(`/vivariums/${vivarium.id}/devices/${device.id}/measures`).json({
@@ -232,7 +232,7 @@ test.group('Measure schedule: levels', (group) => {
       ph: 'due',
       temperature: 'due',
     })
-    assert.equal(await line(), `${vivarium.name} stale= due=no3,ph,temperature`)
+    assert.equal(await line(), `${vivarium.name} stale=0 due=3`)
   })
 
   test('SCH-17 a stale value out of limits keeps its status; a tracked measure with bounds and no measure counts in no status', async ({
@@ -252,8 +252,6 @@ test.group('Measure schedule: levels', (group) => {
 
     const { vivariums, todo } = await homeProps(client, user)
     assert.deepEqual(vivariums[0].statusCounts, { alert: 1, watch: 0 })
-    assert.deepEqual(vivariums[0].dueCounts, { stale: 1, due: 1 })
-    assert.deepEqual(todo[0].staleTypes, ['no3'])
-    assert.deepEqual(todo[0].dueTypes, ['no2'])
+    assert.deepInclude(todo[0], { staleCount: 1, dueCount: 1 })
   })
 })

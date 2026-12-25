@@ -182,7 +182,7 @@ onBeforeUnmount(() => observer?.disconnect())
                   data-vivarium
                 >
                   <span class="flex size-4 shrink-0 overflow-hidden rounded-sm">
-                    <VivariumPicture :vivarium="item.vivarium" avatar />
+                    <VivariumPicture :vivarium="item.vivarium" />
                   </span>
                   <span class="truncate">{{ item.vivarium.name }}</span>
                 </p>

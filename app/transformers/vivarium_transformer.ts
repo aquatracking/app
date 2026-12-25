@@ -47,55 +47,55 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
 
   /**
    * A vivarium on the cards of the home page and of the archived ones,
-   * with its sharing and the instant of its last reading, null without
-   * any. The query computes it ("withAggregate", as "lastMeasuredAt"). On
-   * the home page, the number of its tracked measures out of limits and
-   * to watch ("statusCounts", docs/features/10-target-ranges.md), and of
-   * those stale and to measure ("dueCounts",
-   * docs/features/14-measure-schedule.md), from its overview
-   * (TrackedMeasureService.overviews), and of its tasks and planned
-   * entries overdue, due today and due in the next 7 days ("taskCounts",
-   * docs/features/15-routine.md); null on the archived ones.
+   * with its sharing, the instant of the most recent measure of its active
+   * sensors ("lastDeviceMeasuredAt") and that of its last reading
+   * ("lastMeasuredAt"), null without any: the query computes them (scopes
+   * "withLastDeviceMeasure" and "withLastReading"). On the home page, the
+   * number of its tracked measures out of limits and to watch
+   * ("statusCounts", docs/features/10-target-ranges.md), and whether all
+   * is on target ("allOnTarget", docs/features/19-interface-redesign.md),
+   * from its overview (TrackedMeasureService.overviews); null and false on
+   * the archived ones.
    */
   forCard() {
-    const lastMeasuredAt: Date | null = this.resource.$extras.lastMeasuredAt ?? null
-    const overview = this.overview
-    const routine = this.routine
+    const { lastMeasuredAt, lastDeviceMeasuredAt } = this.resource.$extras as {
+      lastMeasuredAt: Date | null
+      lastDeviceMeasuredAt: Date | null
+    }
     return {
       ...this.forDashboard(),
       lastMeasuredAt: lastMeasuredAt ? lastMeasuredAt.toISOString() : null,
-      statusCounts: overview ? overview.statusCounts : null,
-      dueCounts: overview
-        ? { stale: overview.staleTypes.length, due: overview.dueTypes.length }
-        : null,
-      taskCounts: routine
-        ? {
-            overdue: routine.dueTasks.filter(({ mark }) => mark.status === 'overdue').length,
-            today: routine.dueTasks.filter(({ mark }) => mark.status === 'today').length,
-            week: routine.weekCount,
-          }
-        : null,
+      lastDeviceMeasuredAt: lastDeviceMeasuredAt ? lastDeviceMeasuredAt.toISOString() : null,
+      statusCounts: this.overview?.statusCounts ?? null,
+      allOnTarget: this.overview?.allOnTarget ?? false,
     }
   }
 
   /**
    * A vivarium on its line of the "To do" list of the home page
-   * (docs/features/14-measure-schedule.md): what its picture needs, the
-   * codes of its stale types and of its types to measure, from its
-   * overview, and its tasks and planned entries due, by their title, the
-   * most overdue first (docs/features/15-routine.md).
+   * (docs/features/19-interface-redesign.md, "Accueil"): what its picture
+   * needs, and the number of its tasks and planned entries overdue, with
+   * the days of the most overdue one (null without any), and due today,
+   * then of its stale parameters and of those to measure.
    */
   forTodo() {
-    const { id, kind, name, imageUrl } = this.toObject()
+    const { id, kind, waterType, name, imageUrl } = this.toObject()
     const { staleTypes, dueTypes } = this.overview!
+    const { dueTasks } = this.routine!
+    const overdueDays = dueTasks.flatMap(({ mark }) =>
+      mark.status === 'overdue' ? [mark.days] : []
+    )
     return {
       id,
       kind,
+      waterType,
       name,
       imageUrl,
-      staleTypes,
-      dueTypes,
-      dueTasks: (this.routine?.dueTasks ?? []).map(({ title, mark }) => ({ title, mark })),
+      overdueCount: overdueDays.length,
+      overdueDays: overdueDays.length > 0 ? Math.max(...overdueDays) : null,
+      todayCount: dueTasks.length - overdueDays.length,
+      staleCount: staleTypes.length,
+      dueCount: dueTypes.length,
     }
   }
 

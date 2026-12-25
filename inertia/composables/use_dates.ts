@@ -47,17 +47,17 @@ export function useDates() {
   /**
    * "3 days ago", "in 2 hours": the largest unit that fits, from now
    * (useNow): the server rendering and the hydration agree, then it
-   * follows the clock of the browser.
+   * follows the clock of the browser. The short style shortens the units
+   * below the month ("il y a 3 j"): in French, it writes "m." for months,
+   * which reads as minutes.
    */
-  function formatRelative(iso: string): string {
+  function formatRelative(iso: string, style: 'long' | 'short' = 'long'): string {
     const seconds = (Date.parse(iso) - now.value) / 1000
-    const format = new Intl.RelativeTimeFormat(page.props.locale, { numeric: 'auto' })
-    for (const [unit, length] of UNITS) {
-      if (Math.abs(seconds) >= length) {
-        return format.format(Math.round(seconds / length), unit)
-      }
-    }
-    return format.format(0, 'minute')
+    const [unit, length] = UNITS.find(([, size]) => Math.abs(seconds) >= size) ?? ['minute', 0]
+    return new Intl.RelativeTimeFormat(page.props.locale, {
+      numeric: 'auto',
+      style: unit === 'year' || unit === 'month' ? 'long' : style,
+    }).format(length === 0 ? 0 : Math.round(seconds / length), unit)
   }
 
   return { formatDate, formatDateTime, formatTime, formatRelative }

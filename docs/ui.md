@@ -48,7 +48,7 @@ Le HTML du serveur contient les deux ossatures, mobile et desktop, et le CSS cho
 - **Contrôles de 44 px** de haut, contour compris. Le `⋯` n'a pas de fond : sa cible fait 44 px, ses points s'alignent sur la marge intérieure.
 - Dans une liste, les **colonnes de droite** (bac, date, retard, nombre, actions) ont une largeur fixe et gardent leur place quand elles sont vides. Un nom trop long est coupé par « … », jamais la valeur.
 - Les blocs d'une même rangée ont la même hauteur, leur dernière ligne calée en bas.
-- Le meuble a 3 colonnes à partir de 1280 px, 2 à partir de 1024 px ; sur mobile, les tuiles sont des lignes.
+- Le meuble a 3 colonnes à partir de 1360 px, 2 à partir de 1024 px ; sur mobile, les tuiles sont des lignes.
 
 ## Actions
 
@@ -65,7 +65,8 @@ Le HTML du serveur contient les deux ossatures, mobile et desktop, et le CSS cho
 
 ## Identité visuelle
 
-- **Cuve** : la photo du bac ou, sans photo, le dessin de son type (`VivariumPicture`), posée sur un **plateau** sombre. Le plateau n'existe que sous une cuve : grand sur le tableau de bord, petit sur l'accueil. Un vivarium n'est jamais représenté par des initiales.
+- **Cuve** : la photo du bac ou, sans photo, le dessin de son type, sous sa lampe et posée sur un **plateau** sombre. Le plateau n'existe que sous une cuve : grand sur le tableau de bord, petit sur l'accueil. Un vivarium n'est jamais représenté par des initiales.
+- **Scènes** : les quatre dessins (aquarium, eau de mer, terrarium, paludarium) sont des SVG statiques dans `inertia/assets/scenes/`, publiés par Vite sous `/assets/` et mis en cache par le navigateur, jamais écrits dans le HTML. Chacun contient ses deux thèmes (`prefers-color-scheme`) : ses couleurs sont les seules hors des jetons. L'essentiel du dessin est en bas et au centre, car le recadrage garde le bas.
 - **Mini-cuve** : le vivarium en petit, dans le sélecteur et partout où une liste mêle plusieurs bacs, où elle prend la place de l'icône de catégorie.
 - **Tiroir** : le bloc de contenu, blanc, droit en haut et arrondi en bas, ses lignes séparées par des filets. Pas de carte dans une carte.
 - **Accent unique** (`--primary`, bleu-vert) dans les deux thèmes, pour les actions, la sélection et les courbes.
@@ -103,11 +104,14 @@ Composants propres à l'application, un seul de chaque :
 
 | Besoin | Rôle |
 |---|---|
-| Cuve, mini-cuve | Représenter un vivarium, à partir de `VivariumPicture` |
-| Meuble et tuile | Paramètres suivis du tableau de bord |
+| Cuve (`VivariumTank`) | Le bac vu de face, grand (`large`, tableau de bord) ou petit (`small`, accueil et archivés). Suivie d'un bloc `cabinet`, dont le bord du haut est le plateau |
+| Mini-cuve (`VivariumMini`) | Le bac en petit, dans une liste ou un sélecteur |
+| Carte de bac (`VivariumCard`) | Petite cuve et meuble à partir de 1024 px, ligne compacte en dessous |
+| Meuble (utilitaire `cabinet`) et tuile (`MeasureTile`) | Paramètres suivis du tableau de bord. Chaque tuile porte son filet de droite et du bas : la dernière rangée reste propre quel que soit leur nombre |
+| Mini-courbe (`Sparkline`) | Courbe d'une tuile, avec la bande de sa plage cible |
 | État de mesure (`MeasureState`) | Icône, libellé et couleur d'un état ou d'un niveau : **seul** composant qui connaît les couleurs d'état, avec les limites d'alerte tracées sur un graphe |
-| Rangée d'agenda | Une ligne de tâche, de prévision, de projection ou de mesure due, partagée par À faire, l'agenda global, le tableau de bord et Population |
-| Barre du bas, sélecteur de bac | Navigation |
+| Rangée d'agenda (`AgendaRow`) | Une ligne de tâche, de prévision, de projection ou de mesure due, partagée par À faire, l'agenda global, le tableau de bord et Population |
+| Barre du bas (`BottomBar`), sélecteur de bac (`VivariumSwitcher`) | Navigation |
 | Courbe en escalier | Nombre d'un habitant |
 
-État de mesure, mini-cuve (`VivariumMini`), barre du bas (`BottomBar`) et sélecteur de bac (`VivariumSwitcher`) sont en place ; les autres arrivent avec les [étapes 5 à 7](features/19-interface-redesign.md#étapes) de la refonte.
+La rangée d'agenda sert pour l'instant au tableau de bord ; elle remplace celles d'À faire, de l'agenda global et de Population, et la courbe en escalier arrive, avec les [étapes 6 et 7](features/19-interface-redesign.md#étapes) de la refonte.

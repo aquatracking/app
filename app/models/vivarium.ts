@@ -127,6 +127,31 @@ export default class Vivarium extends compose(VivariumSchema, withUuidV7) {
     )
   })
 
+  /**
+   * Adds the instant of the most recent measure of the active sensors of
+   * each vivarium, as "$extras.lastDeviceMeasuredAt" (null without an
+   * active sensor or a measure), in the same query
+   * (docs/features/19-interface-redesign.md, "Accueil"). The last measure
+   * of each sensor is read from the index ("device_id", "measured_at"),
+   * whatever the number of its measures.
+   */
+  static withLastDeviceMeasure = scope((query: ModelQueryBuilderContract<typeof Vivarium>) => {
+    query.withAggregate('devices', (devices) =>
+      devices
+        .joinRaw(
+          `cross join lateral (
+            select m.measured_at from measures m
+            where m.device_id = devices.id
+            order by m.measured_at desc
+            limit 1
+          ) as last`
+        )
+        .whereNull('devices.disabled_at')
+        .max('last.measured_at')
+        .as('lastDeviceMeasuredAt')
+    )
+  })
+
   get profile(): VivariumProfile {
     return { kind: this.kind, waterType: this.waterType, climate: this.climate }
   }

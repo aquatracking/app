@@ -697,8 +697,8 @@ test.group('Target ranges', (group) => {
      * As rendered by the server (SSR).
      */
     const text = textOf(renderedPage(await client.get('/').loginAs(user)))
-    assert.include(text, '2 parameters out of limits')
-    assert.include(text, '1 parameter to watch')
+    assert.include(text, '2 out of limits')
+    assert.include(text, '1 to watch')
 
     await home()
     const withTwo = await countQueries(home)

@@ -27,7 +27,8 @@
   "marks": {
     "today": "Today",
     "upcoming": "{days, plural, one {Tomorrow} other {In # days}}",
-    "overdue": "{days, plural, one {One day overdue} other {# days overdue}}"
+    "overdue": "{days, plural, one {One day overdue} other {# days overdue}}",
+    "late": "{days} d overdue"
   },
   "agenda": {
     "due": "To do",
@@ -61,7 +62,13 @@
     "due_at": "To measure from {time}",
     "stale_in": "{days, plural, =0 {Stale today} one {Stale tomorrow} other {Stale in # days}}",
     "last_value": "Last value {relative}",
-    "no_value": "No value yet"
+    "no_value": "No value yet",
+    "done_title": "Done: {title}",
+    "reading_parameter": "Reading: {parameter}",
+    "planned_on": "Planned for {date}",
+    "stale_measure": "Stale measure",
+    "last_measure": "last measured {relative}",
+    "never_measured": "never measured"
   },
   "routine": {
     "ended": "Ended",
@@ -120,15 +127,14 @@
     "linked": "Completes a task of the routine"
   },
   "home": {
-    "overdue": "overdue: {titles}",
-    "today": "today: {titles}",
+    "overdue": "{count} overdue · {days} d",
+    "today": "{count} today",
     "see": "See",
-    "agenda": "Agenda",
-    "counts": {
-      "overdue": "{count} overdue",
-      "today": "{count} today",
-      "week": "{count} this week"
-    }
+    "agenda": "Agenda"
+  },
+  "dashboard": {
+    "nothing_due": "Nothing to do today",
+    "see_all": "See all"
   },
   "notifications": {
     "task_created": "Task added to the routine.",

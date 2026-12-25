@@ -1,5 +1,6 @@
 {
   "title": "Mes bacs",
+  "in_service": "{count, plural, one {# bac en service} other {# bacs en service}}",
   "archived_title": "Bacs archivés",
   "archived_link": "Bacs archivés ({count})",
   "archived_empty": "Aucun bac archivé.",
@@ -74,8 +75,9 @@
     "removed": "La photo a été retirée.",
     "alt": "Photo de {name}"
   },
-  "last_reading": "Dernier relevé le {date}",
+  "last_reading": "Relevé {when}",
   "no_reading": "Aucun relevé",
+  "last_device_measure": "Capteur {when}",
   "shared_by": "Partagé par {name}",
   "shared_with": "{count, plural, one {Partagé avec # personne} other {Partagé avec # personnes}}",
   "settings": {

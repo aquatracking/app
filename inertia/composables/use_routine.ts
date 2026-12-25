@@ -2,6 +2,11 @@ import { usePage } from '@inertiajs/vue3'
 import { useI18n } from '~/composables/use_i18n'
 
 /**
+ * Days overdue after which a badge gets solid and dark.
+ */
+export const LONG_OVERDUE_DAYS = 7
+
+/**
  * Where a recurring task or a planned entry stands for the user, as the
  * server computes it (docs/features/15-routine.md, "Marque").
  */

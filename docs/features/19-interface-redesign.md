@@ -20,14 +20,14 @@ Une PR par étape, dans cet ordre. Une étape ne laisse jamais l'application ent
 |---|---|---|
 | 1. Activité (livrée) | Historique et Journal deviennent une seule page, avec les mesures de capteur agrégées par jour. Elle a sa propre spec, la [20](20-activity.md), qui ajoute aussi la note de relevé | ACT-1 à 28 |
 | 2. Jetons (livrée) | Couleurs, police, rayon des fenêtres. Le plateau et le tiroir arrivent avec leurs composants | UIX-1, 2 |
-| 3. Composants (livrée) | Composants de shadcn-vue et « État de mesure » de [ui.md](../ui.md#composants), page de développement `/dev/styleguide` qui les montre. Les autres composants propres à l'application arrivent avec la première étape qui s'en sert, et s'ajoutent alors à cette page : barre du bas, sélecteur et mini-cuve (4), cuve, meuble et tuile (5), rangée d'agenda (6), courbe en escalier (7) | UIX-3 |
+| 3. Composants (livrée) | Composants de shadcn-vue et « État de mesure » de [ui.md](../ui.md#composants), page de développement `/dev/styleguide` qui les montre. Les autres composants propres à l'application arrivent avec la première étape qui s'en sert, et s'ajoutent alors à cette page : barre du bas, sélecteur et mini-cuve (4), cuve, meuble, tuile et rangée d'agenda (5, la rangée étendue à l'étape 6), courbe en escalier (7) | UIX-3 |
 | 4. Navigation (livrée) | Barre du bas, barre latérale, sélecteur, fenêtre « Ajouter », onglets des Réglages | UIX-4 à 13 |
-| 5. Accueil et tableau de bord | | UIX-14 à 19 |
+| 5. Accueil et tableau de bord (livrée) | Cartes de l'accueil avec leur bilan, lignes « À faire » en nombres, cuve et meuble du tableau de bord, plage cible sur les tuiles, bloc « À faire » du tableau de bord | UIX-14 à 19 |
 | 6. À faire et agenda | | UIX-20 à 29 |
 | 7. Population | | UIX-30 à 35 |
 | 8. Graphes et réglages | | UIX-36, 37 |
 
-**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place ; les étapes 1 à 4 sont livrées.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
+**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place ; les étapes 1 à 5 sont livrées.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
 
 ## Règles métier
 
@@ -50,15 +50,15 @@ Une PR par étape, dans cet ordre. Une étape ne laisse jamais l'application ent
 
 ### Accueil ([04](04-vivariums.md#accueil), [14](14-measure-schedule.md#accueil-04), [15](15-routine.md#accueil-04-14))
 - Titre « **Mes bacs** », menu `⋯`, action principale « Nouveau bac ».
-- **Desktop** : « N bacs en service » en cartes sur deux colonnes, et une colonne « **À faire** » à droite, qui reste visible au défilement. **Mobile** : « À faire » d'abord, puis les bacs en lignes compactes.
-- Une **carte** montre la cuve du bac, son nom, son type, son profil et son volume, puis son bilan : « N hors limites », « N à surveiller », ou « **Tout est dans la cible** » quand au moins un paramètre a un état, et que tous ceux qui en ont un sont dans la cible et **non périmés** : une valeur vieille de trois mois ne dit pas que le bac va bien. Sinon, rien. Puis une ligne discrète : le dernier envoi d'un capteur (« Capteur il y a 12 min » : la plus récente mesure de ses capteurs actifs), le dernier relevé, le partage. Les nombres d'éléments dus et « N cette semaine » n'y sont plus : ils sont dans la colonne « À faire » et l'agenda.
+- **Desktop** : « N bacs en service » en cartes sur deux colonnes, et une colonne « **À faire** » à droite, qui reste visible au défilement ; à partir de 1024 px, avec une seule colonne de cartes jusqu'à 1200 px, faute de place. Sans élément dû, la colonne « À faire » n'existe pas et les cartes prennent la largeur, sur trois colonnes dès 1280 px. **En dessous de 1024 px**, tablette comprise : « À faire » d'abord, puis les bacs en lignes compactes.
+- Une **carte** montre la cuve du bac, son nom, son type, son profil et son volume, puis son bilan : « N hors limites », « N à surveiller », ou « **Tout est dans la cible** » quand au moins un paramètre a un état, et que tous ceux qui en ont un sont dans la cible et **non périmés** : une valeur vieille de trois mois ne dit pas que le bac va bien. Sinon, rien. Puis une ligne discrète : le dernier envoi d'un capteur (« Capteur il y a 12 min » : la plus récente mesure de ses capteurs actifs), le dernier relevé, le partage. Une ligne compacte n'en garde que le partage. Les nombres d'éléments dus et « N cette semaine » n'y sont plus : ils sont dans la colonne « À faire » et l'agenda.
 - Une **ligne « À faire »** par bac qui a au moins un élément dû, tout entière lien : mini-cuve, nom, « **3 en retard · 41 j** » (le plus long retard), puis « 1 aujourd'hui · 1 périmée · 2 à mesurer », sans les zéros. Elle ne donne plus les titres ni les paramètres. Ordre, destination, « Voir » et « Relevé » ne changent pas.
 
 ### Tableau de bord ([07](07-charts.md#tableau-de-bord-vivariumsid), [10](10-target-ranges.md#tableau-de-bord-07), [14](14-measure-schedule.md#tableau-de-bord-07))
 - Le bac est vu de face : sa **cuve** (photo, ou dessin de son type) posée sur un plateau, et dessous le **meuble**, dont chaque tuile est une case.
 - Desktop : titre au nom du bac, description « Aquarium · eau douce · 120 L · depuis 3 mois ». Mobile : le nom n'apparaît qu'une fois, dans le sélecteur de la barre du haut, qui est alors le titre de la page.
 - Une **tuile** garde ses informations et ajoute la plage cible, ou « Sans plage cible ». L'état « dans la cible » est **gris**, avec sa coche ; orange et rouge restent à « à surveiller » et « hors limites ». La mini-courbe affiche la **bande grise** de la plage cible, ce que la [10](10-target-ranges.md#tableau-de-bord-07) excluait : elle aide à lire une courbe sans axe. L'échelle de la mini-courbe ne change pas ; la bande est coupée au bord.
-- Sur desktop, un bloc « **À faire** » à droite reprend les éléments dus du bac, avec les mêmes gestes que la page « À faire », et un lien « Tout voir ». Sans élément dû : « Rien à faire aujourd'hui ». Pas de bloc sur mobile, où la barre du bas donne le nombre. Sur un vivarium archivé : « Bac archivé : pas d'échéance ».
+- Sur desktop, un bloc « **À faire** », à droite à partir de 1280 px et sous le meuble en dessous, reprend les éléments dus du bac, avec les mêmes gestes que la page « À faire », et un lien « Tout voir ». Sans élément dû : « Rien à faire aujourd'hui ». Pas de bloc sur mobile, où la barre du bas donne le nombre. Sur un vivarium archivé : « Bac archivé : pas d'échéance ».
 - « Fait » depuis ce bloc revient au tableau de bord. Une mise à jour en direct recharge aussi ce bloc ([16](16-live-updates.md#pages-qui-se-mettent-à-jour)).
 - La description du bac et les mentions de partage sont sous le meuble.
 

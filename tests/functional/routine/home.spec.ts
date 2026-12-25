@@ -7,7 +7,7 @@ import { UserFactory } from '#database/factories/user_factory'
 import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { vivariumWithLog } from '#tests/helpers/log'
 import { storeMeasures, vivariumTracking } from '#tests/helpers/measures'
-import { countQueries, renderedTodo } from '#tests/helpers/schedule'
+import { countQueries, renderedTodo, type HomeProps } from '#tests/helpers/schedule'
 import { renderedPage, textOf } from '#tests/helpers/responses'
 import { storeLinked, storePlanned, storeTask } from '#tests/helpers/routine'
 
@@ -31,12 +31,6 @@ async function named(user: User, name: string) {
   const { vivarium } = await vivariumWithLog({}, user)
   await vivarium.merge({ name }).save()
   return vivarium
-}
-
-interface CardProps {
-  name: string
-  dueCounts: { stale: number; due: number } | null
-  taskCounts: { overdue: number; today: number; week: number } | null
 }
 
 test.group('Routine: home page', (group) => {
@@ -64,11 +58,11 @@ test.group('Routine: home page', (group) => {
     assert.deepEqual(renderedTodo(response), [
       {
         href: `/vivariums/${tasks.id}/todo`,
-        text: 'A tasks overdue: Water change · 15 L See',
+        text: 'A tasks 1 overdue · 3 d See',
       },
       {
         href: `/vivariums/${measures.id}?add=reading`,
-        text: 'B measures due: pH Reading',
+        text: 'B measures 1 due Reading',
       },
     ])
     assert.include(textOf(renderedPage(response)), 'To do Agenda')
@@ -96,11 +90,11 @@ test.group('Routine: home page', (group) => {
 
     assert.deepEqual(
       renderedTodo(response).map(({ text }) => text),
-      ['B overdue overdue: Pruning See', 'C stale stale: pH Reading', 'A today today: Pruning See']
+      ['B overdue 1 overdue · 1 d See', 'C stale 1 stale Reading', 'A today 1 today See']
     )
   })
 
-  test('RTN-31 a card counts what is overdue, today, stale and to measure, and the due dates of the next 7 days without projections', async ({
+  test('RTN-31 a "To do" line counts what is overdue, with the longest delay, today, stale and to measure, without what is to come; the cards count nothing due', async ({
     client,
     assert,
   }) => {
@@ -125,14 +119,23 @@ test.group('Routine: home page', (group) => {
     )
 
     const response = await client.get('/').withInertia().loginAs(user)
-    const [card] = response.inertiaProps.vivariums as CardProps[]
+    const { vivariums, todo } = response.inertiaProps as unknown as HomeProps
 
-    assert.deepEqual(card.taskCounts, { overdue: 1, today: 2, week: 3 })
-    assert.deepEqual(card.dueCounts, { stale: 1, due: 1 })
-    const text = textOf(renderedPage(await client.get('/').loginAs(user)))
-    assert.include(text, '1 overdue · 2 today · 1 stale')
-    assert.match(text, /1 stale .*· 1 due/)
-    assert.include(text, '3 this week')
+    assert.deepInclude(todo[0], {
+      overdueCount: 1,
+      overdueDays: 2,
+      todayCount: 2,
+      staleCount: 1,
+      dueCount: 1,
+    })
+    assert.notProperty(vivariums[0], 'dueCounts')
+    assert.notProperty(vivariums[0], 'taskCounts')
+    const rendered = await client.get('/').loginAs(user)
+    assert.equal(
+      renderedTodo(rendered)[0].text,
+      `${vivarium.name} 1 overdue · 2 d 2 today 1 stale 1 due See`
+    )
+    assert.lengthOf(textOf(renderedPage(rendered)).match(/\d+ (stale|due|overdue|today)/g)!, 4)
   })
 
   test('RTN-32 the home page makes the same number of queries with 1 and 10 vivariums, and 1 and 10 tasks and planned entries each', async ({

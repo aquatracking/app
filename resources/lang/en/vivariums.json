@@ -1,5 +1,6 @@
 {
   "title": "My tanks",
+  "in_service": "{count, plural, one {# tank in service} other {# tanks in service}}",
   "archived_title": "Archived tanks",
   "archived_link": "Archived tanks ({count})",
   "archived_empty": "No archived tank.",
@@ -74,8 +75,9 @@
     "removed": "The photo has been removed.",
     "alt": "Photo of {name}"
   },
-  "last_reading": "Last reading on {date}",
+  "last_reading": "Reading {when}",
   "no_reading": "No reading yet",
+  "last_device_measure": "Sensor {when}",
   "shared_by": "Shared by {name}",
   "shared_with": "{count, plural, one {Shared with # person} other {Shared with # people}}",
   "settings": {

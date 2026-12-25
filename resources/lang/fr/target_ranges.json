@@ -4,13 +4,15 @@
     "watch": "À surveiller",
     "alert": "Hors limites"
   },
-  "status_prefix": "{status} :",
   "counts": {
-    "alert": "{count, plural, one {# paramètre hors limites} other {# paramètres hors limites}}",
-    "watch": "{count, plural, one {# paramètre à surveiller} other {# paramètres à surveiller}}"
+    "alert": "{count} hors limites",
+    "watch": "{count} à surveiller"
   },
+  "all_on_target": "Tout est dans la cible",
+  "no_target": "Sans plage cible",
   "range": {
     "between": "{min}–{max}",
+    "from_to": "{min} à {max}",
     "at_most": "≤ {max}",
     "at_least": "≥ {min}"
   },

@@ -5,9 +5,10 @@ import type { HttpContext } from '@adonisjs/core/http'
 import VivariumPolicy from '#policies/vivarium_policy'
 import { VivariumService } from '#services/vivarium_service'
 import { TrackedMeasureService } from '#services/tracked_measure_service'
-import { AgendaService } from '#services/agenda_service'
+import { AgendaService, type Viewer } from '#services/agenda_service'
 import { WindowProps } from '#helpers/window_props'
 import TileTransformer from '#transformers/tile_transformer'
+import AgendaItemTransformer from '#transformers/agenda_item_transformer'
 import { MeasureSeriesService } from '#services/measure_series_service'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import VivariumKindTransformer from '#transformers/vivarium_kind_transformer'
@@ -32,13 +33,10 @@ export default class VivariumsController {
   /**
    * Home page: the vivariums in service the user owns or is a member of,
    * by name, each with the number of its tracked measures out of limits
-   * and to watch (docs/features/10-target-ranges.md,
-   * docs/features/11-sharing.md), stale and to measure, and its tasks
-   * and planned entries due, and above them the "To do" list of those
-   * that have some (docs/features/14-measure-schedule.md,
-   * docs/features/15-routine.md). The levels and the due dates of the
-   * list and of the cards are computed at the same instant, in a
-   * constant number of queries.
+   * and to watch, or whether all is on target, and the "To do" list of
+   * those with something due (docs/features/19-interface-redesign.md,
+   * "Accueil"). All is computed at the same instant, in a constant number
+   * of queries.
    */
   async index({ auth, inertia, i18n }: HttpContext) {
     const user = auth.getUserOrFail()
@@ -97,9 +95,10 @@ export default class VivariumsController {
   }
 
   /**
-   * Dashboard of the vivarium: its header, one tile per tracked measure
-   * and the "Add" window. The tiles are evaluated on demand: a partial
-   * reload of the data of the window does not compute them again.
+   * Dashboard of the vivarium: its header, one tile per tracked measure,
+   * what is due, as on its "To do" page, and the "Add" window. The tiles
+   * and what is due are evaluated on demand: the partial reload of one
+   * does not compute the other. Nothing is due on an archived vivarium.
    */
   @inject()
   async show(
@@ -112,15 +111,33 @@ export default class VivariumsController {
       .firstOrFail()
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
     const user = auth.getUserOrFail()
-    const now = DateTime.now()
+    const viewer: Viewer = { timezone: user.timezone, now: DateTime.now(), i18n }
+
+    /**
+     * Read once for what is due and the "Completes" field, and only when
+     * a prop needs it.
+     */
+    let loaded: ReturnType<AgendaService['routines']> | undefined
+    const routine = async () => {
+      loaded ??= this.agendaService.routines([vivarium], viewer)
+      const [own] = await loaded
+      return own
+    }
 
     return inertia.render('vivariums/show', {
       vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forDashboard'),
+      today: this.agendaService.today(viewer),
       tiles: async () =>
-        TileTransformer.transform(
-          await measureSeriesService.tiles(vivarium, { timezone: user.timezone, now })
-        ),
-      ...this.windowProps.props({ auth, inertia, i18n }, vivarium),
+        TileTransformer.transform(await measureSeriesService.tiles(vivarium, viewer)),
+      agendaDue: async () =>
+        vivarium.isArchived
+          ? []
+          : AgendaItemTransformer.transform(
+              this.agendaService.due([await routine()], viewer),
+              user,
+              i18n
+            ),
+      ...this.windowProps.props({ auth, inertia, i18n }, vivarium, routine),
     })
   }
 
@@ -187,14 +204,16 @@ export default class VivariumsController {
 
   /**
    * The vivariums the user owns or is a member of, by name, with their
-   * sharing and the instant of their last reading ("lastMeasuredAt"), in
-   * the same query.
+   * sharing, the instant of their last reading ("lastMeasuredAt") and
+   * that of the last measure of their active sensors
+   * ("lastDeviceMeasuredAt"), in the same query.
    */
   private forCards(user: User) {
     return Vivarium.query()
       .withScopes((scopes) => scopes.accessibleBy(user))
       .withScopes((scopes) => scopes.withSharing())
       .withScopes((scopes) => scopes.withLastReading())
+      .withScopes((scopes) => scopes.withLastDeviceMeasure())
       .orderBy('name', 'asc')
   }
 }

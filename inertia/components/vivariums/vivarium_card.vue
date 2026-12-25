@@ -1,33 +1,34 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { CalendarClock, CalendarX2 } from '@lucide/vue'
 import { Link } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
-import { Card } from '~/components/ui/card'
 import MeasureState from '~/components/measure_state.vue'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { useVivarium } from '~/composables/use_vivarium'
-import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
+import VivariumTank from '~/components/vivariums/vivarium_tank.vue'
 import VivariumSharing from '~/components/vivariums/vivarium_sharing.vue'
-import { DUE_STATUSES } from '~/composables/use_schedule'
 
 /**
  * Card of a vivarium on the home page and on that of the archived ones
- * (docs/features/04-vivariums.md).
+ * (docs/features/04-vivariums.md): its tank, its state, then the last
+ * measure of its active sensors, its last reading and its sharing
+ * (docs/features/19-interface-redesign.md, "Accueil"). From 1024 px, the
+ * tank stands on its cabinet; below, a compact line, with its sharing
+ * only among the last details. "heading" is the level of its name in the page.
  */
-const props = defineProps<{ vivarium: Data.Vivarium.Variants['forCard'] }>()
+const props = withDefaults(
+  defineProps<{ vivarium: Data.Vivarium.Variants['forCard']; heading?: 'h2' | 'h3' }>(),
+  { heading: 'h3' }
+)
 
 const { t } = useI18n()
-const { formatDate } = useDates()
-const { profileLabel, ageLabel, volumeLabel } = useVivarium()
+const { formatRelative } = useDates()
+const { profileLabel, volumeLabel } = useVivarium()
 
 /**
- * Badges of the tracked measures out of limits and to watch
- * (docs/features/10-target-ranges.md), none when all is well. In the top
- * right corner of the picture, in an opaque container that keeps them
- * readable on a photo; after the name in the page, as read by screen
- * readers (docs/features/14-measure-schedule.md).
+ * Tracked measures out of limits and to watch
+ * (docs/features/10-target-ranges.md), without the zeros.
  */
 const statuses = computed(() => {
   const { statusCounts } = props.vivarium
@@ -37,108 +38,60 @@ const statuses = computed(() => {
         .map((status) => ({ status, count: statusCounts[status] }))
     : []
 })
-
-/**
- * Number of tasks and planned entries overdue and due today, then of
- * tracked measures of each level, the stale ones first: a mark without
- * any is not written (docs/features/14-measure-schedule.md,
- * docs/features/15-routine.md).
- */
-const dueLevels = computed(() => {
-  const { dueCounts, taskCounts } = props.vivarium
-  const tasks = taskCounts
-    ? [
-        { status: 'overdue' as const, icon: CalendarX2, count: taskCounts.overdue },
-        { status: 'today' as const, icon: CalendarClock, count: taskCounts.today },
-      ].map((level) => ({
-        ...level,
-        kind: 'task' as const,
-        label: t(`routine.home.counts.${level.status}`, { count: level.count }),
-      }))
-    : []
-  const measures = dueCounts
-    ? DUE_STATUSES.map((status) => ({
-        status,
-        count: dueCounts[status],
-        kind: 'measure' as const,
-        label: t(`schedule.counts.${status}`, { count: dueCounts[status] }),
-        srLabel: t(`schedule.counts.${status}_parameters`, { count: dueCounts[status] }),
-      }))
-    : []
-  return [...tasks, ...measures].filter(({ count }) => count > 0)
-})
-
-/**
- * Number of due dates of the next 7 days, today and projections
- * excluded: absent at zero.
- */
-const week = computed(() => props.vivarium.taskCounts?.week ?? 0)
 </script>
 
 <template>
-  <Card class="h-full gap-0 overflow-hidden py-0 transition-colors hover:border-input">
-    <Link
-      route="vivariums.show"
-      :params="{ id: props.vivarium.id }"
-      class="relative flex h-full flex-col"
+  <Link
+    route="vivariums.show"
+    :params="{ id: props.vivarium.id }"
+    class="group/card grid h-full grid-cols-[7rem_minmax(0,1fr)] items-center gap-3.5 rounded-lg py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:flex lg:flex-col lg:items-stretch lg:gap-0 lg:rounded-drawer lg:py-0"
+  >
+    <div class="border-b-4 border-tray lg:border-b-0">
+      <VivariumTank :vivarium="props.vivarium" size="small" />
+    </div>
+    <div
+      class="flex min-w-0 flex-col transition-colors lg:cabinet lg:flex-1 lg:px-4.5 lg:pt-3.5 lg:pb-4 lg:group-hover/card:bg-accent/50"
     >
-      <VivariumPicture :vivarium="props.vivarium" />
-      <div class="flex flex-1 flex-col gap-1 p-4">
-        <h2 class="truncate font-semibold">{{ props.vivarium.name }}</h2>
-        <ul
-          v-if="statuses.length > 0"
-          class="absolute top-2 right-2 flex gap-1 rounded-lg border bg-background p-1"
-        >
-          <li v-for="{ status, count } in statuses" :key="status" class="flex">
-            <MeasureState :state="status">
-              <span aria-hidden="true">{{ count }}</span>
-              <span class="sr-only">{{ t(`target_ranges.counts.${status}`, { count }) }}</span>
-            </MeasureState>
-          </li>
-        </ul>
-        <p class="text-sm text-muted-foreground">{{ profileLabel(props.vivarium) }}</p>
-        <p class="text-sm text-muted-foreground">
-          <template v-if="props.vivarium.volumeLiters !== null">
-            {{ volumeLabel(props.vivarium.volumeLiters) }} ·
-          </template>
-          {{ ageLabel(props.vivarium.startedOn) }}
-        </p>
-        <!-- The last reading always last, whether the vivarium is shared or not -->
-        <div class="mt-auto flex flex-col gap-1 pt-3 text-xs text-muted-foreground">
-          <VivariumSharing :vivarium="props.vivarium" />
-          <ul v-if="dueLevels.length > 0" class="flex flex-wrap items-center gap-x-1.5">
-            <li
-              v-for="(level, index) in dueLevels"
-              :key="`${level.kind}-${level.status}`"
-              class="inline-flex items-center gap-1"
-              :data-task-status="level.kind === 'task' ? level.status : undefined"
-            >
-              <span v-if="index > 0" aria-hidden="true">·</span>
-              <template v-if="level.kind === 'task'">
-                <component :is="level.icon" class="size-3.5 shrink-0" aria-hidden="true" />
-                {{ level.label }}
-              </template>
-              <MeasureState
-                v-else
-                :state="level.status"
-                text
-                class="text-xs font-normal text-muted-foreground"
-              >
-                <span aria-hidden="true">{{ level.label }}</span>
-                <span class="sr-only">{{ level.srLabel }}</span>
-              </MeasureState>
-            </li>
-          </ul>
-          <span v-if="week > 0" data-week>{{
-            t('routine.home.counts.week', { count: week })
-          }}</span>
-          <span>{{
-            props.vivarium.lastMeasuredAt
-              ? t('vivariums.last_reading', { date: formatDate(props.vivarium.lastMeasuredAt) })
-              : t('vivariums.no_reading')
-          }}</span>
-        </div>
-      </div>
-    </Link>
-  </Card>
+      <component :is="props.heading" class="truncate text-lg leading-snug font-semibold">{{
+        props.vivarium.name
+      }}</component>
+      <p class="text-sm text-muted-foreground">
+        {{ profileLabel(props.vivarium) }}
+        <template v-if="props.vivarium.volumeLiters !== null">
+          · {{ volumeLabel(props.vivarium.volumeLiters) }}
+        </template>
+      </p>
+      <p v-if="props.vivarium.allOnTarget" class="mt-1.5 lg:mt-2.5" data-all-on-target>
+        <MeasureState state="on_target" text>{{ t('target_ranges.all_on_target') }}</MeasureState>
+      </p>
+      <ul v-if="statuses.length > 0" class="mt-1.5 flex flex-wrap gap-x-3 lg:mt-2.5">
+        <li v-for="{ status, count } in statuses" :key="status" class="flex">
+          <MeasureState :state="status" text>{{
+            t(`target_ranges.counts.${status}`, { count })
+          }}</MeasureState>
+        </li>
+      </ul>
+      <!-- Each detail but the first follows a middle dot -->
+      <p
+        class="mt-auto pt-2.5 text-sm text-muted-foreground max-lg:hidden *:not-first:before:content-['_·_']"
+      >
+        <span v-if="props.vivarium.lastDeviceMeasuredAt" data-last-device-measure>{{
+          t('vivariums.last_device_measure', {
+            when: formatRelative(props.vivarium.lastDeviceMeasuredAt, 'short'),
+          })
+        }}</span>
+        <span>{{
+          props.vivarium.lastMeasuredAt
+            ? t('vivariums.last_reading', {
+                when: formatRelative(props.vivarium.lastMeasuredAt, 'short'),
+              })
+            : t('vivariums.no_reading')
+        }}</span>
+        <VivariumSharing :vivarium="props.vivarium" />
+      </p>
+      <p class="text-sm text-muted-foreground empty:hidden lg:hidden">
+        <VivariumSharing :vivarium="props.vivarium" />
+      </p>
+    </div>
+  </Link>
 </template>

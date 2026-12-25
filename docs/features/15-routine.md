@@ -1,6 +1,6 @@
 # 15 — Routine et entrées prévues
 
-> La [refonte de l'interface](19-interface-redesign.md) change la page « À faire », l'agenda global et l'accueil. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La [refonte de l'interface](19-interface-redesign.md) change la page « À faire » et l'agenda global, et a changé l'accueil et le tableau de bord. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
 
 ## Objectif
 Savoir ce qu'il y a à faire sur un bac, en plus des paramètres à mesurer ([14](14-measure-schedule.md)) : les **tâches récurrentes** de sa routine (« changer 15 L chaque dimanche », « entretenir la pompe le premier samedi du mois ») et les **entrées prévues**, à faire une fois, à une date ou un jour (« entretien supplémentaire de la pompe samedi prochain », « ajouter 6 néons »). Les deux se font en saisissant une entrée du journal ([13](13-log.md)), préremplie.
@@ -79,7 +79,7 @@ Une tâche récurrente a l'une de ces formes :
   - E après T : **à venir**, « Demain » ou « Dans N jours » ;
   - E égale à T : **aujourd'hui**, « Aujourd'hui » ;
   - E avant T : **en retard**, « En retard d'un jour », « En retard de N jours ».
-- Une tâche ou une prévision **due** est aujourd'hui ou en retard. Seules les dues rejoignent la liste « À faire » de l'accueil et les compteurs de marques des cartes ; celles à venir sont dans l'agenda, et dans « N cette semaine » pour les 7 prochains jours.
+- Une tâche ou une prévision **due** est aujourd'hui ou en retard. Seules les dues rejoignent la liste « À faire » de l'accueil et le bloc « À faire » du tableau de bord ; celles à venir sont dans l'agenda.
 - Comme les marques des niveaux ([14](14-measure-schedule.md#tableau-de-bord-07)), elles n'emploient pas les couleurs d'état, réservées aux plages cibles ([ui.md](../ui.md#identité-visuelle)) : « En retard » est une étiquette grise jusqu'à 7 jours, pleine et sombre au-delà, « Aujourd'hui » une étiquette en contour, « Dans N jours » un texte secondaire sans étiquette.
 - Les marques des paramètres (« à mesurer », « périmée ») ne changent pas.
 - Un vivarium **archivé** n'a ni échéance ni marque : ses tâches et prévisions sont affichées sans effet, et retrouvent leurs échéances au désarchivage.
@@ -166,12 +166,12 @@ Une tâche récurrente a l'une de ces formes :
 
 ### Accueil ([04](04-vivariums.md), [14](14-measure-schedule.md#accueil-04))
 - La liste « À faire » a une ligne par vivarium en service qui a au moins **une tâche ou une prévision due, ou une mesure suivie avec un niveau**.
-- Une ligne regroupe par marque, une marque par ligne de texte sous le nom du vivarium, dans cet ordre : « en retard : … », « aujourd'hui : … », « périmées : … », « à mesurer : … ». Les tâches et prévisions y sont écrites par leur titre, les plus en retard d'abord, puis par titre ; les paramètres par leur libellé court, comme avant (« en retard : Changement d'eau », puis « aujourd'hui : Rinçage du préfiltre », puis « à mesurer : pH, KH »).
+- Une ligne donne le **nombre d'éléments de chaque marque**, dans cet ordre et sans les zéros : « 3 en retard · 41 j » (avec le plus long retard, en jours), puis « 1 aujourd'hui · 1 périmée · 2 à mesurer ». Elle ne donne ni les titres ni les paramètres ([19](19-interface-redesign.md#accueil-04-14-15)).
 - Les vivariums qui ont au moins un élément en retard ou une mesure suivie périmée viennent en premier ; à égalité, par nom.
 - La ligne reste un seul lien :
   - si elle contient au moins une tâche ou une prévision, elle mène à la page « À faire » du vivarium et se termine par « **Voir** » ;
   - si elle ne contient que des paramètres, elle garde « Relevé » et mène au tableau de bord avec la fenêtre « Ajouter » ouverte (`?add=reading`), comme avant.
-- La carte d'un vivarium en service indique le nombre d'éléments de chaque marque, dans l'ordre « 1 en retard · 1 aujourd'hui · 1 périmée · 3 à mesurer », chaque nombre avec l'icône de sa marque ; une marque sans élément n'est pas écrite. En dessous, « **N cette semaine** » compte les tâches, les prévisions et les paramètres dont l'échéance tombe dans les 7 prochains jours, sans aujourd'hui ni les projections ; absent à zéro.
+- La carte d'un vivarium en service ne donne aucun nombre d'éléments dus.
 - Le titre de la liste « À faire » est suivi d'un lien « **Agenda** » vers l'agenda global.
 - Le nombre de requêtes de l'accueil reste constant ([data-model](../data-model.md#requêtes-clés)).
 
@@ -184,7 +184,7 @@ Une tâche récurrente a l'une de ces formes :
 - Sans aucun vivarium en service : l'état vide de l'accueil (« Nouveau bac »). Sans rien à faire ni à venir : un état vide qui renvoie vers la page « À faire » d'un bac pour décrire sa routine.
 
 ### Tableau de bord
-- Rien ne change : les tâches sont sur la page « À faire ».
+- Sur desktop, un bloc « **À faire** » reprend les éléments dus du vivarium, dans l'ordre et avec les gestes de la page « À faire », et un lien « Tout voir » vers elle. « Fait », « Renoncer » et « Prévoir » depuis ce bloc reviennent au tableau de bord (champ `from=dashboard`). Sans élément dû : « Rien à faire aujourd'hui » ; sur un vivarium archivé : « Bac archivé : pas d'échéance » ([19](19-interface-redesign.md#tableau-de-bord-07-10-14)).
 
 ### Assistants ([08](08-mcp.md))
 Mêmes validators, policy et services que l'interface. Les dates d'échéance sont des dates locales `YYYY-MM-DD` dans le fuseau de l'utilisateur. Un assistant ne supprime rien : ni tâche récurrente, ni entrée prévue (pas de renoncement). Réaliser une entrée prévue la supprime, mais la remplace par l'entrée du journal : ce n'est pas une perte.
@@ -225,7 +225,7 @@ Mêmes validators, policy et services que l'interface. Les dates d'échéance so
 - Une entrée liée affiche l'icône de répétition.
 
 ### Ajouts à la feature 14
-- La liste « À faire » de l'accueil, ses lignes, leur tri et le compteur des cartes suivent la section Accueil ci-dessus. `list_vivariums` ajoute `dueTasks`.
+- La liste « À faire » de l'accueil, ses lignes et leur tri suivent la section Accueil ci-dessus. `list_vivariums` ajoute `dueTasks`.
 
 ### Ajouts à la feature 09
 - La fenêtre « Prévoir » garde sa saisie après une erreur réseau, comme le relevé et l'entrée du journal.
@@ -303,9 +303,9 @@ Mêmes validators, policy et services que l'interface. Les dates d'échéance so
 - **RTN-28** Une tâche ou une prévision d'un autre vivarium que celui de l'URL répond 404 en modification et en suppression.
 
 ### Accueil
-- **RTN-29** L'accueil, rendu par le serveur (SSR), donne une ligne « À faire » à un vivarium qui n'a qu'une tâche en retard, groupée sous « en retard » avec son titre ; elle porte le lien de la page « À faire » du vivarium. Une ligne qui n'a que des paramètres garde le lien du tableau de bord avec `add=reading`.
+- **RTN-29** L'accueil, rendu par le serveur (SSR), donne une ligne « À faire » à un vivarium qui n'a qu'une tâche en retard, avec le nombre en retard et le retard en jours, sans son titre ; elle porte le lien de la page « À faire » du vivarium. Une ligne qui n'a que des paramètres garde le lien du tableau de bord avec `add=reading`.
 - **RTN-30** Les vivariums qui ont un élément en retard ou un paramètre périmé viennent en premier ; un vivarium dont la seule tâche est à venir n'a pas de ligne ; un vivarium archivé non plus.
-- **RTN-31** La carte d'un vivarium donne le nombre d'éléments en retard, d'aujourd'hui, périmés et à mesurer, et le nombre d'échéances des 7 prochains jours, projections exclues.
+- **RTN-31** La ligne « À faire » d'un vivarium donne le nombre d'éléments en retard, d'aujourd'hui, périmés et à mesurer ; ce qui est à venir n'y compte pas.
 - **RTN-32** Le nombre de requêtes de l'accueil est le même avec 1 et 10 vivariums, et avec 1 et 10 tâches et prévisions par vivarium.
 
 ### Agenda global et navigation
@@ -327,4 +327,4 @@ Mêmes validators, policy et services que l'interface. Les dates d'échéance so
 - **RTN-45** `list_agenda` sans `vivariumId` renvoie l'agenda de tous les vivariums en service de l'utilisateur, chaque élément avec son vivarium, et aucun d'un vivarium archivé ; sans période, il renvoie ce qui est dû puis les jours de demain à aujourd'hui + 13, projections marquées `projected` ; une période de 93 jours, une période inversée ou qui commence hier est refusée dans la langue de l'utilisateur ; 92 jours sont acceptés, et une période qui finit le 31 décembre 9999 aussi. Un paramètre dû plus tard aujourd'hui est dans ce qui est dû, avec `status: null` et son `dueAt`.
 
 ### Langues
-- **RTN-38** Les libellés « À faire », « Prévoir », « Prévu », « Routine », « Une fois », « Régulièrement », « Fait », « Renoncer », « Sans date », « Aujourd'hui », « Demain », « Dans N jours », « En retard de N jours », « Voir », « Réalise », « Agenda », « Accueil », « Choisir un bac », « Bac », « Projection », « Cette semaine », « Semaine prochaine », « Plus tard », « N cette semaine », « Périmée dans N jours », « Dernière fois », « Jamais », « À partir du », « Jusqu'au », « Terminées », « Terminée le {date} », « Consignes » et les aides du commentaire et des consignes, les rangs, les récapitulatifs, les confirmations et les notifications existent en `fr` et en `en`, accordés au nombre.
+- **RTN-38** Les libellés « À faire », « Prévoir », « Prévu », « Routine », « Une fois », « Régulièrement », « Fait », « Renoncer », « Sans date », « Aujourd'hui », « Demain », « Dans N jours », « En retard de N jours », « Voir », « Réalise », « Agenda », « Accueil », « Choisir un bac », « Bac », « Projection », « Cette semaine », « Semaine prochaine », « Plus tard », « Périmée dans N jours », « Dernière fois », « Jamais », « À partir du », « Jusqu'au », « Terminées », « Terminée le {date} », « Consignes » et les aides du commentaire et des consignes, les rangs, les récapitulatifs, les confirmations et les notifications existent en `fr` et en `en`, accordés au nombre.

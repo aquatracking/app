@@ -4,6 +4,8 @@ import FieldSpecimens from '~/components/styleguide/field_specimens.vue'
 import TokenSpecimens from '~/components/styleguide/token_specimens.vue'
 import ActionSpecimens from '~/components/styleguide/action_specimens.vue'
 import ContentSpecimens from '~/components/styleguide/content_specimens.vue'
+import DashboardSpecimens from '~/components/styleguide/dashboard_specimens.vue'
+import { TooltipProvider } from '~/components/ui/tooltip'
 import OverlaySpecimens from '~/components/styleguide/overlay_specimens.vue'
 import NavigationSpecimens from '~/components/styleguide/navigation_specimens.vue'
 
@@ -17,6 +19,7 @@ const GROUPS = [
   { id: 'actions', title: 'Actions' },
   { id: 'champs', title: 'Champs' },
   { id: 'mesures', title: 'États et étiquettes' },
+  { id: 'bac', title: 'Bac vu de face' },
   { id: 'contenus', title: 'Contenus' },
   { id: 'fenetres', title: 'Fenêtres et notifications' },
   { id: 'navigation', title: 'Navigation' },
@@ -41,6 +44,9 @@ const GROUPS = [
     <TokenSpecimens />
     <ActionSpecimens />
     <FieldSpecimens />
+    <TooltipProvider>
+      <DashboardSpecimens />
+    </TooltipProvider>
     <ContentSpecimens />
     <OverlaySpecimens />
     <NavigationSpecimens />

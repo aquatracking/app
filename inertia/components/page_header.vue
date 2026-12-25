@@ -102,7 +102,8 @@ const homeLink = computed(() => !vivarium.value && page.component !== 'vivariums
       <p v-if="props.description" class="text-muted-foreground">{{ props.description }}</p>
       <slot />
     </div>
-    <div v-if="$slots.actions || $slots.menu" class="flex shrink-0 items-center gap-2">
+    <!-- Raised so that the 44 px buttons are centred on the first line of the title (32 px) -->
+    <div v-if="$slots.actions || $slots.menu" class="-mt-1.5 flex shrink-0 items-center gap-2">
       <DropdownMenu v-if="$slots.menu">
         <DropdownMenuTrigger as-child>
           <MoreButton
