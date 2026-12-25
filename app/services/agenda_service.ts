@@ -77,12 +77,10 @@ export type AgendaItem =
   | { kind: 'measures'; vivarium: Vivarium; codes: string[] }
 
 /**
- * A day of the agenda, with its number of days after today: 1 for
- * tomorrow.
+ * A day of the agenda, a local date after today.
  */
 export interface AgendaDay {
   date: string
-  offset: number
   items: AgendaItem[]
 }
 
@@ -533,7 +531,6 @@ export class AgendaService {
     viewer: Viewer,
     linesOf: (routine: VivariumRoutine, add: AddLine) => void
   ): AgendaDay[] {
-    const today = this.today(viewer)
     const days = new Map<string, AgendaItem[]>()
     for (const routine of this.byName(routines)) {
       const lines = new Map<string, { rank: number; title: string; item: AgendaItem }[]>()
@@ -550,7 +547,7 @@ export class AgendaService {
     }
     return [...days.entries()]
       .sort(([one], [other]) => one.localeCompare(other))
-      .map(([date, items]) => ({ date, offset: daysBetween(today, date), items }))
+      .map(([date, items]) => ({ date, items }))
   }
 
   /**

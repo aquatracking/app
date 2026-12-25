@@ -55,8 +55,8 @@ const { t } = useI18n()
 const archived = computed(() => props.vivarium.isArchived)
 
 /**
- * The tab shown follows every change of the vivarium: the agenda, read
- * again at once, or the list of the tab; the "Completes" field follows its log and routine
+ * The tab shown follows every change of the vivarium, with the date of
+ * today that places its lines: the agenda, read again at once, or the list of the tab; the "Completes" field follows its log and routine
  * (docs/features/16-live-updates.md). Not on an archived vivarium.
  */
 useLiveUpdates({
@@ -65,6 +65,7 @@ useLiveUpdates({
   props: () =>
     props.tab === 'agenda'
       ? [
+          'today',
           'agendaDue',
           'agendaWeek',
           'agendaLater',
@@ -73,7 +74,7 @@ useLiveUpdates({
           'recurringTasks',
           'plannedEntries',
         ]
-      : [props.tab === 'routine' ? 'recurringTasks' : 'plannedEntries'],
+      : ['today', props.tab === 'routine' ? 'recurringTasks' : 'plannedEntries'],
 })
 const returnTo = computed<WindowReturn>(() => ({ from: 'todo', tab: props.tab }))
 

@@ -170,10 +170,6 @@ test.group('Interface: agenda of a vivarium', (group) => {
       '2026-12-16: projection Top-off',
     ])
     assert.deepEqual(laterOf(props), ['2026-12-17: projection Top-off'])
-    assert.deepEqual(
-      (props.agendaWeek as DayProps[]).map(({ offset }) => offset),
-      [1, 2, 3, 4, 5, 6, 7]
-    )
   })
 
   test('UIX-22 an overdue weekly task is due, with a projection in the week and one in "Later"', async ({

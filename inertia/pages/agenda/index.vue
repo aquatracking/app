@@ -50,11 +50,11 @@ const returnTo = { from: 'agenda' } as const
 const firstVivarium = computed(() => page.props.navigationVivariums?.[0])
 
 /**
- * The agenda, read again at once, follows every change of the vivariums
+ * The agenda, read again at once with the date of today, follows every change of the vivariums
  * (docs/features/16-live-updates.md).
  */
 useLiveUpdates({
-  props: () => ['agendaDue', 'agendaWeek', 'agendaLater', 'agendaUndated', 'agendaEmpty'],
+  props: () => ['today', 'agendaDue', 'agendaWeek', 'agendaLater', 'agendaUndated', 'agendaEmpty'],
 })
 
 const planning = ref(false)

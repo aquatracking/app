@@ -183,7 +183,9 @@ const doneTask = computed(() => (props.tab === 'routine' ? props.item.task : nul
 
     <div class="min-w-0 flex-1 lg:flex lg:items-center lg:gap-2.5">
       <div class="min-w-0 lg:flex-1">
-        <p class="break-words" :class="{ 'font-medium': !calm }" data-title>{{ title }}</p>
+        <p class="break-words text-pretty" :class="{ 'font-medium': !calm }" data-title>
+          {{ title }}
+        </p>
         <p v-if="props.compact" class="flex items-center gap-2 text-sm text-muted-foreground">
           <DueMarkBadge v-if="mark" :mark="mark" short />
           <span :class="props.item.measure ? 'break-words' : 'truncate'" data-details>{{

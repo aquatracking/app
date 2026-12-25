@@ -72,8 +72,7 @@
     "hint": "JPEG, PNG ou WebP, 15 Mo maximum.",
     "submit": "Envoyer",
     "saved": "La photo a été enregistrée.",
-    "removed": "La photo a été retirée.",
-    "alt": "Photo de {name}"
+    "removed": "La photo a été retirée."
   },
   "last_reading": "Relevé {when}",
   "no_reading": "Aucun relevé",

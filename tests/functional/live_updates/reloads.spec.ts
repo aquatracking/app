@@ -229,4 +229,47 @@ test.group('Live updates: partial reloads', (group) => {
       undated: [],
     })
   })
+
+  test('LIV-18 after midnight, the partial reload of the agenda gives the new date of today with its lines', async ({
+    client,
+    assert,
+  }) => {
+    freezeNow(NOW)
+    const { user, vivarium } = await vivariumWithLog()
+    await storePlanned(vivarium, { category: 'maintenance', task: 'First' }, '2026-12-10')
+
+    const reload = async () => {
+      const reloads = []
+      for (const page of [
+        { url: '/agenda', component: 'agenda/index' as const },
+        { url: todoUrl(vivarium), component: 'todo/index' as const },
+      ]) {
+        const response = await partialReload(client, user, page.url, page.component, [
+          'today',
+          'agendaDue',
+          'agendaWeek',
+        ])
+        const { today } = response.inertiaProps
+        reloads.push({
+          today,
+          due: dueOf(response.inertiaProps),
+          week: daysOf(response.inertiaProps, ['agendaWeek']),
+        })
+      }
+      assert.deepEqual(reloads[0], reloads[1])
+      return reloads[0]
+    }
+
+    assert.deepEqual(await reload(), {
+      today: '2026-12-09',
+      due: [],
+      week: ['2026-12-10: planned First upcoming:1'],
+    })
+    freezeNow('2026-12-10T12:00:00Z')
+    assert.deepEqual(await reload(), {
+      today: '2026-12-10',
+      due: ['planned First today:0'],
+      week: [],
+    })
+  })
 })

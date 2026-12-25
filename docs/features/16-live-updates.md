@@ -61,6 +61,7 @@ Une page ouverte se met à jour toute seule quand un bac change ailleurs : une m
 | Agenda global (`/agenda`) | tous | les quatre sections de l'agenda | idem, et options des champs « Réalise » et habitant |
 
 - Sur ces pages, le nombre dû de la navigation est rechargé à chaque signal.
+- « À faire » et l'agenda global rechargent aussi la date d'aujourd'hui, dans tous les onglets : elle place les lignes (« Aujourd'hui », « demain »). Une page restée ouverte après minuit passe donc au nouveau jour à son premier rechargement.
 - Les pages d'un bac **archivé** n'ouvrent pas de flux : le bac est en lecture seule et ses données ne changent plus.
 - Les autres pages n'ouvrent pas de flux : Activité (avec ses corrections en place), population et page d'un habitant, réglages, mesures suivies, partage, capteurs. Recharger ces pages pendant qu'on corrige une ligne gênerait plus qu'il n'aiderait.
 - Seules les props listées sont rechargées. Un graphe ne recalcule pas sa série quand on coche une tâche, et le tableau de bord ne recalcule pas ses tuiles pour une entrée du journal. Les options des fenêtres et les suggestions du journal ne sont rechargées que si une fenêtre les a déjà chargées.
@@ -128,7 +129,7 @@ Ces routes sont enregistrées par Transmit (`transmit.registerRoutes`), derrièr
 ### Rechargements partiels
 - **LIV-16** Un rechargement partiel limité aux tuiles du tableau de bord ne calcule ni la fenêtre « Ajouter » ni le bloc « À faire », et un rechargement limité à ce bloc ne calcule pas les tuiles ; un rechargement limité à la série du graphe ne calcule pas les options de « Réalise ».
 - **LIV-17** Après un envoi de capteur, un rechargement partiel de l'accueil limité aux cartes et à « À faire », du tableau de bord limité aux tuiles et au bloc « À faire », et de l'agenda global limité à ce qui est dû, renvoie les nouvelles valeurs.
-- **LIV-18** Sur l'agenda global et la page « À faire », un rechargement partiel des 7 prochains jours, de « Plus tard » et de « Sans date » renvoie les lignes à jour, qui remplacent celles affichées. Un jour qu'une entrée du journal a vidé n'y figure plus.
+- **LIV-18** Sur l'agenda global et la page « À faire », un rechargement partiel des 7 prochains jours, de « Plus tard » et de « Sans date » renvoie les lignes à jour, qui remplacent celles affichées. Un jour qu'une entrée du journal a vidé n'y figure plus. Après minuit, la date d'aujourd'hui est rechargée avec les lignes du nouveau jour.
 
 ### Navigateur (vérifiés à la main)
 La suite de tests n'a que des tests fonctionnels ([architecture](../architecture.md#tests)). Ces critères sont vérifiés à la main sur la PR, avec deux navigateurs connectés au même bac.

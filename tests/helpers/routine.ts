@@ -146,7 +146,6 @@ export function markLabel(mark: { status: string; days: number } | null) {
 
 export interface DayProps {
   date: string
-  offset: number
   items: ItemProps[]
 }
 
