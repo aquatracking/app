@@ -96,7 +96,7 @@ const yaml = `rest_command:
       </SpecimenRow>
       <SpecimenRow title="Valeur à copier, case à cocher">
         <CopyField label="Adresse du serveur" value="https://aquatracking.test/api/measures" />
-        <CopyField class="w-full" label="Bloc YAML" :value="yaml" :rows="4" multiline />
+        <CopyField class="w-full" label="Bloc YAML" :value="yaml" multiline />
         <div class="flex min-h-11 items-center gap-3">
           <Checkbox id="sg-checked" :default-value="true" />
           <Label for="sg-checked">Cochée</Label>

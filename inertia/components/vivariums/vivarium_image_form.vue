@@ -44,7 +44,7 @@ const chosen = ref(false)
               name="image"
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              class="flex-1"
+              class="flex-1 py-2"
               :aria-invalid="!!errors.image"
               @change="chosen = true"
             />

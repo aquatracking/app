@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { Check, Copy } from '@lucide/vue'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
@@ -10,11 +10,17 @@ import { useI18n } from '~/composables/use_i18n'
  * text is selected, ready to copy by hand. A block keeps its lines, which
  * scroll, with its button in the corner.
  */
-const props = defineProps<{ value: string; label: string; multiline?: boolean; rows?: number }>()
+const props = defineProps<{ value: string; label: string; multiline?: boolean }>()
 
 const { t } = useI18n()
 const field = ref<HTMLInputElement | HTMLTextAreaElement | null>(null)
 const copied = ref(false)
+
+/**
+ * Every line, and one more for the horizontal scrollbar, which some
+ * browsers draw over the last one.
+ */
+const rows = computed(() => props.value.trimEnd().split('\n').length + 1)
 
 async function copy() {
   field.value?.select()
@@ -39,7 +45,7 @@ async function copy() {
       readonly
       spellcheck="false"
       wrap="off"
-      :rows="props.rows ?? 12"
+      :rows="rows"
       class="min-w-0 flex-1 resize-none overflow-x-auto bg-transparent p-3 font-mono text-sm outline-none"
       @focus="($event.target as HTMLTextAreaElement).select()"
     />
