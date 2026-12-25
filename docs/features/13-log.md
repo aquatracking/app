@@ -1,6 +1,6 @@
 # 13 — Journal
 
-> La page Journal est réunie à l'historique dans « [Activité](20-activity.md) ». La [refonte de l'interface](19-interface-redesign.md) change encore la fenêtre « Ajouter » : cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La page Journal est réunie à l'historique dans « [Activité](20-activity.md) ». La [refonte de l'interface](19-interface-redesign.md) a aussi changé la fenêtre « Ajouter » : cette page décrit ce qui est en place.
 
 ## Objectif
 Noter ce qui a été fait à un bac en dehors des mesures (changement d'eau, compensation d'évaporation, ajout de produit, entretien, taille, note), pour retrouver quand et comment, et préparer ce qui s'appuiera dessus : repères sur les graphes, population, matériel, routine ([vision](../vision.md#vie-du-bac)).

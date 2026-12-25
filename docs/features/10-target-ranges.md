@@ -64,9 +64,9 @@ Savoir d'un coup d'œil si un bac va bien : pour chaque paramètre suivi, dire q
 - La **plage cible** est une bande grise derrière la courbe. Une plage ouverte d'un côté (NO₂ ≤ 0) s'étend jusqu'au bord du graphe de ce côté.
 - Les **limites d'alerte** sont des lignes pointillées, affichées seulement si elles tombent dans l'axe des valeurs. Une valeur hors limites dépassant forcément sa ligne, celle-ci apparaît alors d'elle-même.
 - L'axe des valeurs couvre toujours, en plus des valeurs, les bornes renseignées de la plage cible, puis la règle d'échelle minimale du type s'applique ([07](07-charts.md)) : une variation de 0,1 °C dans une cible de 24–26 °C reste petite à l'écran. Les limites d'alerte n'élargissent pas l'axe.
-- Sous le graphe, une phrase rappelle les plages (« Plage cible : 25–26 °C · limites d'alerte : 24 et 28 °C »).
+- Sous la courbe, une légende rappelle les plages, chacune avec son échantillon : « Plage cible : 25–26 °C » (bande grise), « Limites d'alerte : 24 et 28 °C » (pointillés). Une limite hors de l'axe y reste nommée.
 - Pour un type qui n'est plus suivi, il n'y a pas de plage : ni bande, ni ligne, ni lien « Plages » (« Plages et rythme » depuis la [14](14-measure-schedule.md)).
-- À côté du titre, une **pastille donne l'état de la dernière valeur**, quelle que soit la période affichée, comme sur la tuile (couleur, icône et libellé). Sans état (aucune borne, type qui n'est plus suivi), pas de pastille.
+- Avec la dernière valeur, en tête des statistiques, une **pastille donne l'état de la dernière valeur**, quelle que soit la période affichée, comme sur la tuile (couleur, icône et libellé). Elle reste affichée sur une période sans mesure. Sans état (aucune borne, type qui n'est plus suivi), pas de pastille.
 - Agrégé ou non, le graphe garde la bande et les lignes ; les points de la courbe ne sont pas colorés selon leur état.
 
 ### Accueil ([04](04-vivariums.md))
@@ -131,7 +131,7 @@ Pages modifiées : `tracked_measures/index` (résumé, dialogue, confirmation du
 - **TGT-14** Le graphe d'un type suivi reçoit les quatre bornes de la mesure suivie ; celui d'un type qui n'est plus suivi n'en reçoit aucune.
 - **TGT-15** L'accueil, rendu par le serveur (SSR), donne à chaque vivarium le nombre de mesures suivies « hors limites » et « à surveiller » ; un vivarium dont tout est dans la cible ou sans état a zéro pour les deux. Le nombre de requêtes de l'accueil est le même avec 1 et 10 vivariums.
 - **TGT-19** *Remplacé par [ACT-13](20-activity.md#critères-dacceptation).* L'historique, rendu par le serveur (SSR), donne à chaque valeur son état selon la plage actuelle (`alert`, `watch`, `on_target`), et aucun à une valeur d'un type sans borne ou qui n'est plus suivi ; après modification de la plage, l'état des anciennes valeurs suit la nouvelle plage.
-- **TGT-20** La page du graphe d'un type suivi, rendue par le serveur (SSR), affiche l'état de la dernière valeur à côté du titre, y compris sur une période qui ne la contient pas ; elle n'en affiche aucun pour un type sans borne ou qui n'est plus suivi.
+- **TGT-20** La page du graphe d'un type suivi, rendue par le serveur (SSR), affiche l'état de la dernière valeur, y compris sur une période qui ne la contient pas ; elle n'en affiche aucun pour un type sans borne ou qui n'est plus suivi.
 
 ### Assistants
 - **TGT-16** `get_vivarium` renvoie les bornes et l'état de chaque mesure suivie ; `get_series` les bornes de la mesure suivie.

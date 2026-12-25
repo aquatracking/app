@@ -1,6 +1,6 @@
 # 12 — Capteurs
 
-> Les mesures de capteur se lisent dans « [Activité](20-activity.md#mesures-de-capteur) ». La [refonte de l'interface](19-interface-redesign.md) change encore la place de la page « Capteurs », onglet des Réglages : cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> Les mesures de capteur se lisent dans « [Activité](20-activity.md#mesures-de-capteur) ». La [refonte de l'interface](19-interface-redesign.md) a fait de la page « Capteurs » un onglet des Réglages. Cette page décrit ce qui est en place.
 
 ## Objectif
 Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, sonde pH…), par exemple depuis Home Assistant, sans saisie à la main : elles s'ajoutent aux tuiles et aux graphes, et une sonde défectueuse se repère et se corrige.
@@ -126,6 +126,7 @@ Recevoir les valeurs d'un appareil qui mesure lui-même un bac (thermomètre, so
 
 ### Guide Home Assistant
 - Section de la page des capteurs, pour le propriétaire seulement. Il n'y a rien à installer dans Home Assistant : une ligne de `secrets.yaml`, un `rest_command` et une automatisation suffisent.
+- Sur la page, le guide est replié par défaut (« Afficher le guide ») ; dans la fenêtre du jeton, il est déplié.
 - Le guide donne trois blocs à copier, dans l'ordre, remplis avec l'URL de l'instance (`APP_URL`) et, dans la fenêtre du jeton, avec le jeton et le nom du capteur ; il liste aussi les paramètres suivis du bac avec leur code et leur **unité** (l'entité Home Assistant doit être dans la même unité, par exemple °C).
   1. **Le jeton dans `secrets.yaml`**. `!secret` ne peut remplacer qu'une valeur entière : le secret contient donc `Bearer ` suivi du jeton. Le jeton n'apparaît jamais dans `configuration.yaml` ni dans une automatisation.
      ```yaml

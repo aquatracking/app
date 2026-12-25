@@ -1,6 +1,6 @@
 # 15 — Routine et entrées prévues
 
-> La présentation de la page « À faire », de l'agenda global, de l'accueil et du tableau de bord est celle de la [refonte de l'interface](19-interface-redesign.md). La section « Prévu » de Population garde ses lignes d'avant tant que son étape n'est pas livrée.
+> La présentation de la page « À faire », de l'agenda global, de l'accueil et du tableau de bord est celle de la [refonte de l'interface](19-interface-redesign.md).
 
 ## Objectif
 Savoir ce qu'il y a à faire sur un bac, en plus des paramètres à mesurer ([14](14-measure-schedule.md)) : les **tâches récurrentes** de sa routine (« changer 15 L chaque dimanche », « entretenir la pompe le premier samedi du mois ») et les **entrées prévues**, à faire une fois, à une date ou un jour (« entretien supplémentaire de la pompe samedi prochain », « ajouter 6 néons »). Les deux se font en saisissant une entrée du journal ([13](13-log.md)), préremplie.

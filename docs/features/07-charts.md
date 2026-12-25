@@ -1,6 +1,6 @@
 # 07 — Tableau de bord du vivarium et graphes
 
-> La [refonte de l'interface](19-interface-redesign.md) a changé la présentation du tableau de bord et change celle du graphe. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La [refonte de l'interface](19-interface-redesign.md) a changé la présentation du tableau de bord et celle du graphe. Cette page décrit ce qui est en place.
 
 ## Objectif
 Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramètre dans le temps.
@@ -27,7 +27,7 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
 - Les tuiles sont en grille d'une, deux puis trois colonnes selon la largeur de la fenêtre ; en une colonne, la tuile est compacte, sur une ligne ([14](14-measure-schedule.md#tableau-de-bord-07)).
 
 ### Graphe d'un type (`/vivariums/:id/charts/:code`)
-- Plages : 24 heures, 7 jours, 30 jours (défaut), 3 mois, 6 mois, 1 an, tout. La plage choisie est dans l'URL : `?range=` parmi `24h`, `7d`, `30d`, `3m`, `6m`, `1y`, `all`. La plage 24 heures sert surtout aux capteurs ([12](12-sensors.md)), qui envoient jusqu'à une mesure par minute.
+- Plages : 24 heures, 7 jours, 30 jours (défaut), 3 mois, 6 mois, 1 an, tout. Elles sont en segments, aux libellés courts ([19](19-interface-redesign.md#graphe-07-10)). La plage choisie est dans l'URL : `?range=` parmi `24h`, `7d`, `30d`, `3m`, `6m`, `1y`, `all`. La plage 24 heures sert surtout aux capteurs ([12](12-sensors.md)), qui envoient jusqu'à une mesure par minute.
 - Bornes d'une plage : elle se termine maintenant et commence à minuit local, de sorte qu'elle compte sa durée **aujourd'hui compris** : `7d` est aujourd'hui et les 6 jours précédents, `3m` commence le lendemain de la même date 3 mois plus tôt (de même pour `30d`, `6m`, `1y`). `all` commence à minuit local du jour de la première mesure du type. `24h` fait exception : ce sont les 24 dernières heures glissantes, de maintenant moins 24 heures (à la minute) à maintenant.
 - Courbe des valeurs dans le temps, axe des abscisses temporel réel (des mesures irrégulières ne sont pas espacées régulièrement), points visibles quand il y a moins de 100 points.
 - Infobulle : date et heure, valeur.
@@ -43,13 +43,13 @@ Voir d'un coup d'œil l'état actuel d'un bac et l'évolution de chaque paramèt
   - Les intervalles de moins d'un jour sont en temps absolu ; ceux d'un jour ou plus en jours locaux.
   - Infobulle d'un intervalle : sa période, la moyenne, le min–max et le nombre de mesures. Sous le graphe, une phrase indique la durée des intervalles.
 - La courbe relie les points par des segments droits : elle n'invente pas de valeur entre deux mesures.
-- Statistiques de la plage : dernière valeur (avec l'icône de capteur si elle vient d'un capteur, [12](12-sensors.md#affichage-07-10)), minimum, maximum, moyenne, nombre de mesures, plus grande variation entre deux mesures consécutives (avec les dates). Elles portent sur les mesures brutes, même quand la série est agrégée.
+- Statistiques de la plage, à droite de la courbe à partir de 1024 px, dessous sinon : dernière valeur, en tête et en grand, avec sa date, son état, sa marque de rythme et l'icône de capteur si elle vient d'un capteur ([12](12-sensors.md#affichage-07-10)), minimum, maximum, moyenne, nombre de mesures, plus grande variation entre deux mesures consécutives (avec les dates). Elles portent sur les mesures brutes, même quand la série est agrégée.
   - Plus grande variation : le plus grand écart en valeur absolue entre deux mesures consécutives de la plage, affiché avec son signe (« ▼ 0,6 ») ; à égalité, la plus récente. Aucune avec une seule mesure.
 - Les valeurs calculées (moyennes des intervalles, moyenne, variation) sont affichées arrondies à la précision maximale du type (`decimals`), sans zéros forcés.
-- Plage sans mesure : message qui renvoie au bouton « Ajouter » de la page ([06](06-measures.md), sauf si archivé ; après enregistrement, retour sur le graphe).
-- Navigation vers les autres types suivis sans revenir au tableau de bord : liste déroulante des types suivis, dans leur ordre, plus le type affiché s'il n'est plus suivi. Le type affiché y est choisi dès la page rendue par le serveur.
+- Plage sans mesure : à la place des statistiques et de la courbe, l'état et la marque de la dernière valeur, s'il y en a, et un message qui renvoie au bouton « Ajouter » de la page ([06](06-measures.md), sauf si archivé ; après enregistrement, retour sur le graphe).
+- Navigation vers les autres types suivis sans revenir au tableau de bord : liste déroulante des types suivis, dans leur ordre, plus le type affiché s'il n'est plus suivi. Le type affiché y est choisi dès la page rendue par le serveur. La liste tient lieu de titre visible ; sans autre type à choisir, le titre la remplace.
 - Fonctionne aussi pour un type qui n'est plus suivi mais qui a des mesures : un bandeau le signale. Accès depuis Activité filtrée sur ce type (« Voir le graphe ») et, pour une journée de capteur, par « Voir la courbe » ([20](20-activity.md#mesures-de-capteur)).
-- Bande de la plage cible et lignes des limites d'alerte : ajoutées par [10](10-target-ranges.md). Marque « à mesurer » ou « périmée » à côté du titre : ajoutée par [14](14-measure-schedule.md#graphe-dun-type-07).
+- Bande de la plage cible et lignes des limites d'alerte : ajoutées par [10](10-target-ranges.md). Marque « à mesurer » ou « périmée » avec la dernière valeur : ajoutée par [14](14-measure-schedule.md#graphe-dun-type-07).
 - Lecture seule : consultable aussi sur un vivarium archivé.
 
 ### Performance

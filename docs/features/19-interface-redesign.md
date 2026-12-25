@@ -25,9 +25,9 @@ Une PR par étape, dans cet ordre. Une étape ne laisse jamais l'application ent
 | 5. Accueil et tableau de bord (livrée) | Cartes de l'accueil avec leur bilan, lignes « À faire » en nombres, cuve et meuble du tableau de bord, plage cible sur les tuiles, bloc « À faire » du tableau de bord | UIX-14 à 19 |
 | 6. À faire et agenda (livrée) | Agenda sur les 7 prochains jours, « Plus tard » et « Sans date », lignes groupées par date, « Fait » en rond à cocher, onglets Routine et Prévu, agenda global avec le bac de chaque ligne et sans « Prévoir » | UIX-20 à 29 |
 | 7. Population (livrée) | Registre avec dernier changement et mini-courbe en escalier, page d'un habitant avec synthèse et évolution, « Prévu » en colonne avec la rangée d'agenda | UIX-30 à 35 |
-| 8. Graphes et réglages | | UIX-36, 37 |
+| 8. Graphes et réglages (livrée) | Liste des paramètres en titre du graphe, plages en segments, courbe et statistiques en tiroirs, légende ; sections des réglages, du profil et de la création d'un bac en tiroirs, guide Home Assistant replié | UIX-36, 37 |
 
-**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place ; les étapes 1 à 7 sont livrées.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
+**Toutes les étapes sont livrées : les specs 04 à 18 décrivent ce qui est en place.** Chaque étape a mis à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
 
 ## Règles métier
 
@@ -108,14 +108,21 @@ Les trois onglets et leurs URL ne changent pas. L'agenda montre la semaine en en
 - « Nouvel habitant » et « Nouvelle entrée » restent des **boutons flottants** sur mobile, au-dessus de la barre du bas : ils font autre chose que son « Ajouter ».
 
 ### Graphe ([07](07-charts.md#graphe-dun-type-vivariumsidchartscode), [10](10-target-ranges.md#graphe-dun-type-07))
-- La liste déroulante des paramètres tient lieu de titre visible ; la bande de la plage cible est grise, les limites d'alerte restent en pointillés. Les statistiques sont à droite sur desktop, sous la courbe sur mobile.
+- La **liste déroulante des paramètres** tient lieu de titre visible, à gauche de l'en-tête ; le `h1` au nom du paramètre reste dans le HTML pour les lecteurs d'écran. Sans autre paramètre à choisir, il n'y a pas de liste et le `h1` est visible. Le focus reste sur la liste après un changement.
+- Les **plages** sont des segments, qui restent des liens `?range=`. Leurs libellés sont courts (« 24 h », « 7 j », « 30 j », « 3 mois », « 6 mois », « 1 an », « Tout »), le libellé complet étant lu par les lecteurs d'écran. Elles tiennent sur une ligne à 390 px ; plus étroit, la rangée défile, jamais la page.
+- La courbe est dans un tiroir, les **statistiques** dans un second : à droite et de même hauteur à partir de 1024 px, dessous sinon. En tête, la dernière valeur en grand, son état et sa marque de rythme, sa date et l'icône de sa source ; puis une ligne par statistique. Sur une plage sans mesure, l'état et la marque, qui ne dépendent pas de la plage, restent visibles avec le message.
+- Sous la courbe, une **légende** avec un échantillon : plage cible (bande grise), limites d'alerte (pointillés) et, pour une série agrégée, moyenne et bande min–max.
 - On y vient par une tuile du tableau de bord ou une ligne de capteur d'Activité. Le comportement (plages, agrégation, statistiques) ne change pas.
 
 ### Réglages ([04](04-vivariums.md#réglages), [05](05-tracked-measures.md), [11](11-sharing.md#page--partage--vivariumsidmembers), [12](12-sensors.md#page--capteurs--vivariumsiddevices))
 - Une section, quatre onglets : « **Général** », « **Paramètres** », « **Capteurs** », « **Partage** ». Chaque onglet est un lien vers la page qui existe déjà : les URL, les policies et les redirections ne changent pas. L'entrée « Réglages » mène au premier onglet accessible.
 - Général et Paramètres sont réservés au propriétaire et leurs onglets absents sur un vivarium archivé (la page Paramètres y reste lisible par son URL, comme avant) ; Capteurs et Partage sont visibles de tous.
 - Général : Informations, Photo, Archiver le bac. Champs, limite de 15 Mo et confirmations de la [04](04-vivariums.md) inchangés.
-- Les actions des onglets (« Nouveau capteur », « Partager », « Quitter ce bac ») sont dans leur section, pas dans l'en-tête commun.
+- Le contenu de chaque section est dans un **tiroir** ; une liste (paramètres, capteurs, personnes) est elle-même le tiroir. Le profil et la création d'un bac suivent la même présentation.
+- Les actions des onglets sont dans leur section, pas dans l'en-tête commun : « Nouveau capteur », « Partager » et « Ajouter » un paramètre sous le tiroir, en variante neutre et de largeur naturelle. « Enregistrer » reste une action principale.
+- « Archiver le bac » et « Quitter ce bac » sont une dernière section au titre ordinaire, sans cadre rouge ni « zone sensible ».
+- Photo : la photo actuelle est montrée à côté du champ. Partage : sous le nom, « Propriétaire », ou l'email et la date d'adhésion, qui passent à la ligne au lieu d'être coupés.
+- Capteurs : le guide Home Assistant est **replié** par défaut (« Afficher le guide »), déplié dans la fenêtre du jeton. Ses blocs défilent horizontalement, avec un bouton « Copier » dans le coin.
 
 ### Hors périmètre
 - Silhouette d'un habitant sur sa page : une feature à part, plus tard.
@@ -192,3 +199,4 @@ Sur chaque PR d'interface : téléphone réel, clavier, thèmes clair et sombre,
 | 5 | SCH-21, 32 ; RTN-29, 31, 38 |
 | 6 | RTN-24, 25, 38, 40, 43, 44, 48 ; LIV-18, 23. Retirés : RTN-41 (→ UIX-21, 24), RTN-42 (→ UIX-29, LIV-18), RTN-49 (→ UIX-29) |
 | 7 | POP-20, 22 ; PLI-15, 16 ; RTN-7, 14, 38, 54 |
+| 8 | SCH-19 ; TGT-20 |

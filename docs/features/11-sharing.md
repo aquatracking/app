@@ -1,6 +1,6 @@
 # 11 — Partage d'un vivarium
 
-> La [refonte de l'interface](19-interface-redesign.md) change la place de la page « Partage », onglet des Réglages. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La [refonte de l'interface](19-interface-redesign.md) a fait de la page « Partage » un onglet des Réglages. Cette page décrit ce qui est en place.
 
 ## Objectif
 Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par exemple deux personnes d'un foyer : le propriétaire partage son bac avec d'autres utilisateurs, qui en deviennent **membres** et y saisissent leurs relevés.
@@ -63,7 +63,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 - Accessible au propriétaire et aux membres, par l'onglet « Partage » des Réglages ([04](04-vivariums.md#navigation-adr-0009-adr-0017)).
 - Liste le propriétaire, marqué comme tel, puis les membres du plus ancien au plus récent, chacun avec son nom affiché (prénom et nom) et la date à laquelle il est devenu membre (« membre depuis le … », dans le fuseau de l'utilisateur qui regarde).
 - L'email de chaque membre n'est envoyé à la page **que pour le propriétaire**. Un membre voit les noms, pas les emails.
-- Pour le propriétaire : « Partager », dans la section des membres, qui ouvre le champ email dans une fenêtre (masqué sur un vivarium archivé), et un bouton « Retirer » sur chaque membre. Pour un membre : « Quitter ce bac » dans la zone sensible en bas de page. Retirer et quitter sont confirmés.
+- Pour le propriétaire : « Partager », dans la section des membres, qui ouvre le champ email dans une fenêtre (masqué sur un vivarium archivé), et un bouton « Retirer » sur chaque membre. Pour un membre : « Quitter ce bac », dernière section de la page. Retirer et quitter sont confirmés.
 - Sans membre, le propriétaire voit une explication : les membres saisissent et corrigent les relevés et tiennent le journal, et seul lui modifie le bac.
 
 ### Accueil et en-tête

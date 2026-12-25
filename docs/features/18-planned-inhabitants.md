@@ -1,6 +1,6 @@
 # 18 — Habitants prévus
 
-> La [refonte de l'interface](19-interface-redesign.md) change la présentation des habitants prévus. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La [refonte de l'interface](19-interface-redesign.md) a changé la présentation des habitants prévus. Cette page décrit ce qui est en place.
 
 ## Objectif
 Prévoir l'arrivée, ou la naissance, d'un habitant qui n'est pas encore dans le bac : son espèce, un nombre, une date si on la connaît. Sa fiche et sa page existent dès la prévision ([ADR 0016](../adr/0016-habitant-prevu-fiche-des-la-prevision.md)). Son arrivée se note comme une entrée prévue qu'on réalise ([15](15-routine.md)). Une arrivée moins nombreuse que prévu laisse le reste prévu : cette règle de l'**arrivée partielle** vaut aussi pour un habitant déjà présent. C'est une étape vers la conception d'un bac ([vision](../vision.md#vie-du-bac)).

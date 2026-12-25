@@ -58,7 +58,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Tableau de bord** (`vivariums.show`) — Page d'un vivarium : en-tête, une tuile par mesure suivie, accès au relevé et aux graphes. Première section d'un vivarium, « Bac » dans la barre du bas sur mobile ([ui.md](ui.md)).
 
-**Réglages** — Section d'un vivarium, en quatre onglets : **général** (`vivariums.edit` : ses informations, son image et, en zone sensible, l'archivage), paramètres, capteurs et partage. Les deux premiers sont réservés au propriétaire et masqués sur un vivarium archivé ([19](features/19-interface-redesign.md#réglages-04-05-11-12)). Libellés : « réglages », « général » (fr), « settings », « general » (en). Le code garde `edit` : ce n'est pas une entité.
+**Réglages** — Section d'un vivarium, en quatre onglets : **général** (`vivariums.edit` : ses informations, son image et l'archivage), paramètres, capteurs et partage. Les deux premiers sont réservés au propriétaire et masqués sur un vivarium archivé ([19](features/19-interface-redesign.md#réglages-04-05-11-12)). Libellés : « réglages », « général » (fr), « settings », « general » (en). Le code garde `edit` : ce n'est pas une entité.
 
 **Tuile** (`Tile`) — Carré du tableau de bord pour une mesure suivie : dernière valeur, ancienneté, variation, plage cible, mini-courbe et, si la mesure suivie en a, état et marque du niveau (à mesurer, périmée), sur une même ligne. Quand la grille n'a qu'une colonne, la tuile est compacte : nom et marques à gauche, mini-courbe au milieu (à partir de 2 mesures), valeur à droite.
 
