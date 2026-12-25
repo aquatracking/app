@@ -55,7 +55,8 @@
   },
   "evolution": {
     "title": "Évolution",
-    "estimate": "estimation"
+    "estimate": "estimation",
+    "description": "Courbe de {entries, plural, one {# entrée} other {# entrées}}, du {from} au {to}. Nombre au début : {first}, à la fin : {last}, minimum : {min}, maximum : {max}."
   },
   "entries": {
     "title": "Entrées",

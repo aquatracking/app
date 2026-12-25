@@ -2,6 +2,8 @@
 import type { Data } from '@generated/data'
 import AgendaRow from '~/components/routine/agenda_row.vue'
 import AgendaSheet, { type AgendaGroup } from '~/components/routine/agenda_sheet.vue'
+import StepCurve from '~/components/charts/step_curve.vue'
+import StepSparkline from '~/components/charts/step_sparkline.vue'
 import MeasureTile from '~/components/charts/measure_tile.vue'
 import VivariumTank from '~/components/vivariums/vivarium_tank.vue'
 import SpecimenRow from '~/components/styleguide/specimen_row.vue'
@@ -178,6 +180,34 @@ const routineGroups: AgendaGroup[] = [
   { label: 'overdue', items: items.slice(0, 1) },
   { date: '2026-12-22', items: items.slice(2, 4) },
 ]
+
+const point = (
+  days: number,
+  count: number,
+  movement: Data.EvolutionPoint['movement'],
+  difference: number | null = null
+): Data.EvolutionPoint => ({ occurredAt: at(days), count, movement, difference })
+const curves = [
+  {
+    counted: true,
+    points: [
+      point(85, 10, 'arrival'),
+      point(64, 9, 'death', -1),
+      point(50, 15, 'arrival', 6),
+      point(22, 12, 'census', -3),
+      point(7, 14, 'arrival', 2),
+    ],
+  },
+  {
+    counted: false,
+    points: [
+      point(400, 30, 'arrival'),
+      point(210, 200, 'census'),
+      point(90, 1200, 'census'),
+      point(30, 1100, 'removal', -100),
+    ],
+  },
+]
 </script>
 
 <template>
@@ -233,6 +263,39 @@ const routineGroups: AgendaGroup[] = [
         tab="routine"
         :return-to="{ from: 'todo', tab: 'routine' }"
       />
+    </SpecimenRow>
+    <SpecimenRow title="Prévu, daté dans la ligne">
+      <ul class="max-w-72 divide-y">
+        <AgendaRow
+          v-for="item in items.slice(0, 3)"
+          :key="item.task?.id"
+          :item="item"
+          dated
+          :return-to="{ from: 'population' }"
+        />
+      </ul>
+    </SpecimenRow>
+    <SpecimenRow title="Courbe en escalier, d’un habitant compté puis non compté">
+      <StepCurve
+        v-for="curve in curves"
+        :key="String(curve.counted)"
+        :points="curve.points"
+        :end="END"
+        :departed="false"
+        :counted="curve.counted"
+      />
+    </SpecimenRow>
+    <SpecimenRow title="Mini-courbe en escalier, d’un habitant compté puis non compté">
+      <div class="flex gap-6">
+        <StepSparkline
+          v-for="curve in curves"
+          :key="String(curve.counted)"
+          class="h-7 w-28"
+          :points="curve.points"
+          :end="END"
+          :counted="curve.counted"
+        />
+      </div>
     </SpecimenRow>
     <SpecimenRow title="Bac archivé, en lecture seule">
       <AgendaSheet

@@ -181,8 +181,8 @@ test.group('Planned inhabitants: pages', (group) => {
     const text = textOf(html)
     assert.isBelow(html.indexOf('data-section="planned"'), html.indexOf('data-group="fauna"'))
     assert.deepEqual(renderedItems(page, 'data-inhabitant'), [
-      'Blue neon 15 planned Arrival Wednesday, March 4',
-      'Guppy Planned Birth, no date',
+      'Blue neon Arrival Wednesday, March 4 15 planned',
+      'Guppy Birth, no date Planned',
     ])
     assert.include(text, 'Population No inhabitants')
     assert.notInclude(text, 'No inhabitants for now')

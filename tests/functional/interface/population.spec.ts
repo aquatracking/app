@@ -4,6 +4,9 @@ import type User from '#models/user'
 import type Vivarium from '#models/vivarium'
 import type { ApiClient } from '@japa/api-client'
 import { vivariumWithLog } from '#tests/helpers/log'
+import { renderedPage, textOf } from '#tests/helpers/responses'
+import { UserFactory } from '#database/factories/user_factory'
+import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { storePlanned } from '#tests/helpers/routine'
 import { countQueries } from '#tests/helpers/schedule'
 import i18nManager from '@adonisjs/i18n/services/main'
@@ -12,6 +15,7 @@ import {
   inhabitantProps,
   populationProps,
   populationUrl,
+  renderedItems,
   storeInhabitant,
   storeMovement,
 } from '#tests/helpers/population'
@@ -19,7 +23,8 @@ import {
 /**
  * The population page and the page of an inhabitant after the redesign
  * (docs/features/19-interface-redesign.md, "Population" and "Page d'un
- * habitant"): what the server computes from the entries.
+ * habitant"): what the server computes from the entries, then the pages
+ * it renders (SSR).
  */
 
 /**
@@ -327,5 +332,178 @@ test.group('Interface: population', (group) => {
 
     assert.equal(await queriesOf(population), populationWithOne)
     assert.equal(await queriesOf(page), pageWithOne)
+  })
+})
+
+test.group('Interface: population, rendered pages', (group) => {
+  group.each.setup(() => testUtils.db().withGlobalTransaction())
+  group.each.teardown(() => unfreezeNow())
+
+  /**
+   * The terms and the values of the summary, "Arrived 10".
+   */
+  function summaryOf(html: string) {
+    const list = html.match(/<dl[^>]*data-summary[^>]*>([\s\S]*?)<\/dl>/)
+    return [...(list?.[1] ?? '').matchAll(/<dt[\s\S]*?<\/dd>/g)].map(([total]) => textOf(total))
+  }
+
+  test('UIX-30 the line of an inhabitant shows its number, "Since" and its last change; without a change with a single entry', async ({
+    client,
+    assert,
+  }) => {
+    freezeNow('2026-01-20T12:00:00Z')
+    const { user, vivarium } = await vivariumWithLog()
+    const danios = await storeInhabitant(vivarium, { species: 'Danio' })
+    await storeMovement(danios, '2025-12-10T18:00:00Z', 'arrival', 12)
+    await storeMovement(danios, '2026-01-15T18:00:00Z', 'death', 2)
+    const guppies = await storeInhabitant(vivarium, { species: 'Guppy' })
+    await storeMovement(guppies, '2026-01-10T18:00:00Z', 'arrival', 6)
+    await storeMovement(guppies, '2026-01-20T08:00:00Z', 'census', 6)
+    const neons = await storeInhabitant(vivarium, { species: 'Neon tetra' })
+    await storeMovement(neons, '2026-01-10T18:00:00Z', 'arrival', 8)
+
+    const page = await client.get(populationUrl(vivarium)).loginAs(user)
+    assert.deepEqual(renderedItems(page, 'data-inhabitant'), [
+      'Danio Since Dec 10, 2025 · −2 5 d ago 10',
+      'Guppy Since Jan 10 · counted today 6',
+      'Neon tetra Since Jan 10 8',
+    ])
+  })
+
+  test('UIX-30 the days of the last change are those of the calendar of the user', async ({
+    client,
+    assert,
+  }) => {
+    /**
+     * 01:00 on January 21 in Auckland; the death is at 23:00 on the 19th.
+     */
+    freezeNow('2026-01-20T12:00:00Z')
+    const user = await UserFactory.merge({ timezone: 'Pacific/Auckland', locale: 'fr' }).create()
+    const { vivarium } = await vivariumWithLog({}, user)
+    const neons = await storeInhabitant(vivarium, { species: 'Neon tetra' })
+    await storeMovement(neons, '2026-01-10T18:00:00Z', 'arrival', 8)
+    await storeMovement(neons, '2026-01-19T10:00:00Z', 'death', 1)
+
+    const page = await client.get(populationUrl(vivarium)).loginAs(user)
+    assert.deepEqual(renderedItems(page, 'data-inhabitant'), [
+      'Neon tetra Depuis le 11 janv. · −1 il y a 2 j 7',
+    ])
+  })
+
+  test('UIX-31 a line has its sparkline, dashed when it is not counted, and none with a single entry', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const neons = await storeInhabitant(vivarium, { species: 'Neon tetra' })
+    await storeMovement(neons, '2026-01-10T18:00:00Z', 'arrival', 8)
+    const lineOf = async () => {
+      const html = renderedPage(await client.get(populationUrl(vivarium)).loginAs(user))
+      return html.split('data-inhabitant=')[1].split('</li>')[0]
+    }
+    assert.notInclude(await lineOf(), 'data-step-sparkline')
+
+    await storeMovement(neons, '2026-01-15T18:00:00Z', 'death', 1)
+    const counted = await lineOf()
+    assert.match(counted, /<span[^>]*aria-hidden="true"[^>]*data-step-sparkline/)
+    assert.notInclude(counted, 'stroke-dasharray')
+
+    neons.counted = false
+    await neons.save()
+    assert.include(await lineOf(), 'stroke-dasharray')
+  })
+
+  test('UIX-32 the page of an inhabitant shows its summary, without what is 0', async ({
+    client,
+    assert,
+  }) => {
+    freezeNow('2026-01-20T12:00:00Z')
+    const { user, vivarium } = await vivariumWithLog()
+    const guppies = await storeInhabitant(vivarium, { species: 'Guppy' })
+    await storeMovement(guppies, '2026-01-10T18:00:00Z', 'arrival', 10)
+    await storeMovement(guppies, '2026-01-11T18:00:00Z', 'birth', 5)
+    await storeMovement(guppies, '2026-01-12T18:00:00Z', 'death', 2)
+    await storeMovement(guppies, '2026-01-13T18:00:00Z', 'census', 12)
+
+    const page = await client.get(populationUrl(vivarium, guppies)).loginAs(user)
+    assert.deepEqual(summaryOf(renderedPage(page)), [
+      'Arrived 10',
+      'Born here 5',
+      'Died 2',
+      'Count differences −1',
+      'Last count Jan 13',
+    ])
+  })
+
+  test('UIX-32 the curve writes the change of each step and is told to screen readers, in the language of the user', async ({
+    client,
+    assert,
+  }) => {
+    freezeNow('2026-01-20T12:00:00Z')
+    const user = await UserFactory.merge({ locale: 'fr', timezone: 'UTC' }).create()
+    const { vivarium } = await vivariumWithLog({}, user)
+    const guppies = await storeInhabitant(vivarium, { species: 'Guppy' })
+    await storeMovement(guppies, '2026-01-01T12:00:00Z', 'arrival', 10)
+    await storeMovement(guppies, '2026-01-10T12:00:00Z', 'census', 7)
+
+    const html = renderedPage(await client.get(populationUrl(vivarium, guppies)).loginAs(user))
+    const changes = [...html.matchAll(/<span[^>]*data-change[^>]*>([^<]*)</g)].map(
+      ([, text]) => text
+    )
+    assert.sameMembers([...new Set(changes)], ['+10', 'écart −3'])
+    assert.include(textOf(html), 'Courbe de 2 entrées, du 1 janvier 2026 au 20 janvier 2026.')
+  })
+
+  test('UIX-33 with 60 entries, the curve omits the changes that would touch each other', async ({
+    client,
+    assert,
+  }) => {
+    freezeNow('2026-01-20T12:00:00Z')
+    const { user, vivarium } = await vivariumWithLog()
+    const neons = await storeInhabitant(vivarium, { species: 'Neon tetra' })
+    await storeMovement(neons, '2026-01-10T18:00:00Z', 'arrival', 100)
+    const start = DateTime.fromISO('2026-01-11T00:00:00Z', { zone: 'utc' })
+    for (let minute = 1; minute < 60; minute++) {
+      await storeMovement(neons, start.plus({ minutes: minute }).toISO()!, 'death', 1)
+    }
+
+    const html = renderedPage(await client.get(populationUrl(vivarium, neons)).loginAs(user))
+    const changes = html.match(/data-change/g) ?? []
+    assert.isAtLeast(changes.length, 2)
+    assert.isAtMost(changes.length, 6)
+    assert.include(textOf(html), 'Curve of 60 entries')
+  })
+
+  test('UIX-34 the curve of an inhabitant that is not counted is an "estimate"; a planned one has neither summary nor curve', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const neons = await storeInhabitant(vivarium, { species: 'Neon tetra' })
+    const shrimps = await storeInhabitant(vivarium, { species: 'Shrimp', counted: false })
+    for (const inhabitant of [neons, shrimps]) {
+      await storeMovement(inhabitant, '2026-01-10T18:00:00Z', 'arrival', 20)
+      await storeMovement(inhabitant, '2026-01-12T18:00:00Z', 'census', 40)
+    }
+    const cardinals = await storeInhabitant(vivarium, { species: 'Cardinal tetra' })
+    await storePlanned(vivarium, {
+      category: 'inhabitants',
+      inhabitantId: cardinals.id,
+      movement: 'arrival',
+      quantity: 10,
+    })
+    const htmlOf = async (inhabitant: typeof neons) =>
+      renderedPage(await client.get(populationUrl(vivarium, inhabitant)).loginAs(user))
+
+    const estimated = await htmlOf(shrimps)
+    assert.include(textOf(estimated), 'Over time estimate')
+    assert.include(estimated, 'stroke-dasharray')
+    const counted = await htmlOf(neons)
+    assert.include(counted, 'data-step-curve')
+    assert.notInclude(counted, 'data-estimate')
+    assert.notInclude(counted, 'stroke-dasharray')
+    const planned = await htmlOf(cardinals)
+    assert.notInclude(planned, 'data-step-curve')
+    assert.notInclude(planned, 'data-summary')
   })
 })

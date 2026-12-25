@@ -106,10 +106,10 @@ test.group('Planned inhabitants: creation', (group) => {
       month: 'long',
       timeZone: 'UTC',
     }).format(new Date(`${dueOn}T00:00:00Z`))
-    assert.deepEqual(renderedItems(page, 'data-inhabitant'), [
-      `Blue neon 10 planned Arrival ${day}`,
-      'Guppy 3 Since January 10, 2026',
-    ])
+    const inhabitantLines = renderedItems(page, 'data-inhabitant')
+    assert.lengthOf(inhabitantLines, 2)
+    assert.equal(inhabitantLines[0], `Blue neon Arrival ${day} 10 planned`)
+    assert.match(inhabitantLines[1], /^Guppy Since Jan 10(, 2026)? 3$/)
     assert.notInclude(text, 'Former inhabitants')
     const { inhabitants, plannedInhabitants, formerInhabitants } = await populationProps(
       client,

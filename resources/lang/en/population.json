@@ -54,8 +54,9 @@
     "last_census": "Last count"
   },
   "evolution": {
-    "title": "Evolution",
-    "estimate": "estimate"
+    "title": "Over time",
+    "estimate": "estimate",
+    "description": "Curve of {entries, plural, one {# entry} other {# entries}}, from {from} to {to}. Count at the start: {first}, at the end: {last}, minimum: {min}, maximum: {max}."
   },
   "entries": {
     "title": "Entries",

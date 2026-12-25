@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/vue3'
 import { useNow } from '~/composables/use_now'
+import { dateIn } from '~/composables/use_vivarium'
 
 /**
  * Units of a relative time ("3 days ago"), from the largest, with their
@@ -37,6 +38,19 @@ export function useDates() {
     }).format(new Date(iso))
   }
 
+  /**
+   * "3 oct.", or "3 oct. 2025" when it is not this year.
+   */
+  function formatShortDate(iso: string): string {
+    const yearOf = (instant: number) => dateIn(instant, page.props.timezone).slice(0, 4)
+    return new Intl.DateTimeFormat(page.props.locale, {
+      day: 'numeric',
+      month: 'short',
+      year: yearOf(Date.parse(iso)) === yearOf(now.value) ? undefined : 'numeric',
+      timeZone: page.props.timezone,
+    }).format(new Date(iso))
+  }
+
   function formatTime(iso: string): string {
     return new Intl.DateTimeFormat(page.props.locale, {
       timeStyle: 'short',
@@ -60,5 +74,5 @@ export function useDates() {
     }).format(length === 0 ? 0 : Math.round(seconds / length), unit)
   }
 
-  return { formatDate, formatDateTime, formatTime, formatRelative }
+  return { formatDate, formatDateTime, formatShortDate, formatTime, formatRelative }
 }

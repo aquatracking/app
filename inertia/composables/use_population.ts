@@ -1,6 +1,9 @@
 import { usePage } from '@inertiajs/vue3'
 import type { Data } from '@generated/data'
+import { useNow } from '~/composables/use_now'
 import { useI18n } from '~/composables/use_i18n'
+import { daysBetween } from '~/composables/use_routine'
+import { dateIn } from '~/composables/use_vivarium'
 
 /**
  * An inhabitant as the form of a log entry lists it.
@@ -20,6 +23,7 @@ export const MOVEMENTS = ['arrival', 'birth', 'death', 'removal', 'census'] as c
 export function usePopulation() {
   const page = usePage()
   const { t } = useI18n()
+  const now = useNow()
 
   function formatCount(count: number) {
     return new Intl.NumberFormat(page.props.locale).format(count)
@@ -39,6 +43,30 @@ export function usePopulation() {
   }
 
   /**
+   * A change of a number, signed: "+2", "−3".
+   */
+  function formatDifference(difference: number) {
+    return `${difference < 0 ? '−' : '+'}${formatCount(Math.abs(difference))}`
+  }
+
+  /**
+   * The last change of the number of an inhabitant, in days of the
+   * calendar of the user: "+1 il y a 30 j", "compté aujourd'hui".
+   */
+  function lastChangeLabel({
+    occurredAt,
+    difference,
+  }: NonNullable<Data.Inhabitant.Variants['forRegister']['lastChange']>) {
+    const { timezone } = page.props
+    const days = daysBetween(dateIn(Date.parse(occurredAt), timezone), dateIn(now.value, timezone))
+    return t('population.last_change.when', {
+      change:
+        difference === null ? t('population.last_change.counted') : formatDifference(difference),
+      days: Math.max(0, days),
+    })
+  }
+
+  /**
    * What an entry says of the number: "12", "tout" for a removal without
    * number, "10 · écart −2" for a count with a difference. Null for a
    * birth or a death without number.
@@ -50,12 +78,7 @@ export function usePopulation() {
     if (entry.quantity !== null) parts.push(formatCount(entry.quantity))
     else if (entry.movement === 'removal') parts.push(t('population.all'))
     if (entry.difference !== null) {
-      const sign = entry.difference < 0 ? '−' : '+'
-      parts.push(
-        t('population.difference', {
-          difference: `${sign}${formatCount(Math.abs(entry.difference))}`,
-        })
-      )
+      parts.push(t('population.difference', { difference: formatDifference(entry.difference) }))
     }
     return parts.length > 0 ? parts.join(' · ') : null
   }
@@ -80,5 +103,14 @@ export function usePopulation() {
     }).format(new Date(iso))
   }
 
-  return { formatCount, countLabel, movementLabel, quantityDetails, movementDetails, longDate }
+  return {
+    formatCount,
+    formatDifference,
+    lastChangeLabel,
+    countLabel,
+    movementLabel,
+    quantityDetails,
+    movementDetails,
+    longDate,
+  }
 }

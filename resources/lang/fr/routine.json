@@ -26,7 +26,6 @@
   },
   "marks": {
     "today": "Aujourd'hui",
-    "upcoming": "{days, plural, one {Demain} other {Dans # jours}}",
     "overdue": "{days, plural, one {En retard d'un jour} other {En retard de # jours}}",
     "late": "retard {days} j"
   },
@@ -51,7 +50,6 @@
   },
   "row": {
     "no_date": "Sans date",
-    "done": "Fait",
     "actions": "Actions de « {title} »",
     "edit": "Modifier",
     "delete": "Supprimer",

@@ -8,15 +8,6 @@ import { useI18n } from '~/composables/use_i18n'
 export const LONG_OVERDUE_DAYS = 7
 
 /**
- * Where a recurring task or a planned entry stands for the user, as the
- * server computes it (docs/features/15-routine.md, "Marque").
- */
-export interface DueMark {
-  status: 'upcoming' | 'today' | 'overdue'
-  days: number
-}
-
-/**
  * What tells a line of the agenda from the others of its list.
  */
 export function agendaItemKey({ task, entry, measure, vivarium }: Data.AgendaItem) {
@@ -127,13 +118,6 @@ export function useRoutine() {
   }
 
   /**
-   * "Aujourd'hui", "Demain", "Dans 3 jours", "En retard de 2 jours".
-   */
-  function markLabel(mark: DueMark) {
-    return t(`routine.marks.${mark.status}`, { days: mark.days })
-  }
-
-  /**
    * The summary of a recurrence being entered, written as the server
    * writes it (app/helpers/routine_labels.ts): "Chaque mardi et
    * vendredi", "Tous les jours, du 10 au 14 décembre". Neither the next
@@ -185,7 +169,6 @@ export function useRoutine() {
     shortMonth,
     dayName,
     weekdayName,
-    markLabel,
     recurrenceSummary,
   }
 }
