@@ -106,7 +106,7 @@ test.group('Measure schedule: display', (group) => {
     assert.equal(await countQueries(dashboard), withTwo)
   })
 
-  test('SCH-19 the chart page shows the level of the tracked measure beside the title, whatever the range, and none without duration or for an untracked type', async ({
+  test('SCH-19 the chart page shows the level of the tracked measure with the last value, whatever the range, and none without duration or for an untracked type', async ({
     client,
     assert,
   }) => {
@@ -136,10 +136,10 @@ test.group('Measure schedule: display', (group) => {
       const page = renderedPage(
         await client.get(`/vivariums/${vivarium.id}/charts/${code}`).qs({ range }).loginAs(user)
       )
-      const [, title] = page.match(/<h1[^>]*>.*?<\/h1>(.*?)<\/span>(?:<!--.*?-->)*<\/div>/s) ?? []
+      const [, states] = page.match(/<(?:dd|div)[^>]*\sdata-states[^>]*>(.*?)<\/(?:dd|div)>/s) ?? []
       return {
         statuses: [...page.matchAll(/data-due-status="(\w+)"/g)].map(([, status]) => status),
-        besideTitle: textOf(title ?? ''),
+        states: textOf(states ?? ''),
       }
     }
 
@@ -149,24 +149,24 @@ test.group('Measure schedule: display', (group) => {
      */
     assert.equal(await level('no3', '30d'), 'due')
     assert.equal(await level('no3', '7d'), 'due')
-    assert.deepEqual(await marks('no3', '7d'), { statuses: ['due'], besideTitle: 'On target Due' })
+    assert.deepEqual(await marks('no3', '7d'), { statuses: ['due'], states: 'On target Due' })
     /**
      * Without bound, a staleness alone and a last value before the range.
      */
     assert.equal(await level('ph', '30d'), 'stale')
-    assert.deepEqual(await marks('ph', '30d'), { statuses: ['stale'], besideTitle: 'Stale' })
+    assert.deepEqual(await marks('ph', '30d'), { statuses: ['stale'], states: 'Stale' })
     /**
      * Tracked, never measured, with a schedule.
      */
     assert.equal(await level('kh', '30d'), 'due')
-    assert.deepEqual(await marks('kh', '30d'), { statuses: ['due'], besideTitle: 'Due' })
+    assert.deepEqual(await marks('kh', '30d'), { statuses: ['due'], states: 'Due' })
     /**
      * Without any duration, and no longer tracked.
      */
     assert.isNull(await level('gh', '30d'))
-    assert.deepEqual(await marks('gh', '30d'), { statuses: [], besideTitle: '' })
+    assert.deepEqual(await marks('gh', '30d'), { statuses: [], states: '' })
     assert.isNull(await level('temperature', '30d'))
-    assert.deepEqual(await marks('temperature', '30d'), { statuses: [], besideTitle: '' })
+    assert.deepEqual(await marks('temperature', '30d'), { statuses: [], states: '' })
   })
 
   test('SCH-20 an archived vivarium has no level, on its dashboard nor on a chart, and has them again once unarchived', async ({

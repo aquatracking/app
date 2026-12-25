@@ -634,7 +634,7 @@ test.group('Target ranges', (group) => {
     assert.isNull(ph.targetRange)
   })
 
-  test('TGT-20 the chart page shows the status of the last value beside the title, none without ranges', async ({
+  test('TGT-20 the chart page shows the status of the last value with it, whatever the range, none without ranges', async ({
     client,
     assert,
   }) => {
@@ -650,8 +650,9 @@ test.group('Target ranges', (group) => {
       renderedPage(await client.get(`/vivariums/${vivarium.id}/charts/${code}${qs}`).loginAs(user))
 
     const temperature = await page('temperature')
-    assert.include(temperature, 'data-status="alert"')
-    assert.include(textOf(temperature), 'Out of limits')
+    const [, states] = temperature.match(/<dd[^>]*\sdata-states[^>]*>(.*?)<\/dd>/s)!
+    assert.include(states, 'data-status="alert"')
+    assert.include(textOf(states), 'Out of limits')
     /**
      * The last value, 10 days ago, is out of a 7-day range.
      */

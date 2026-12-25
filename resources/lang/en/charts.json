@@ -11,9 +11,22 @@
     "1y": "1 year",
     "all": "All"
   },
+  "ranges_short": {
+    "24h": "24 h",
+    "7d": "7 d",
+    "30d": "30 d",
+    "3m": "3 mo",
+    "6m": "6 mo",
+    "1y": "1 y",
+    "all": "All"
+  },
   "empty": "No measure in this period.",
   "empty_hint": "Enter a reading with “Add”.",
   "aggregated": "{count, plural, one {# measure} other {# measures}}: average per {unit, select, day {{size, plural, one {day} other {# days}}} hour {{size, plural, one {hour} other {# hours}}} other {{size, plural, one {minute} other {# minutes}}}}, with the minimum and maximum.",
+  "legend": {
+    "average": "Average",
+    "band": "Minimum and maximum"
+  },
   "tooltip": {
     "average": "Average: {value}",
     "range": "Min – max: {min} – {max}",
