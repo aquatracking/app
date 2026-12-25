@@ -2,6 +2,7 @@ import { DateTime } from 'luxon'
 import { compose } from '@adonisjs/core/helpers'
 import { InhabitantSchema } from '#database/schema'
 import { withUuidV7 } from '#models/mixins/with_uuid_v7'
+import type { InhabitantHistory } from '#services/inhabitant_service'
 
 /**
  * Fauna or flora (docs/CONTEXT.md, "Habitant"), mirrored by the
@@ -78,6 +79,14 @@ export default class Inhabitant extends compose(InhabitantSchema, withUuidV7) {
 
   get departedAt(): DateTime | null {
     return this.isFormer ? this.instant(this.$extras.departed_at) : null
+  }
+
+  /**
+   * What all its entries say of its number, read by
+   * "InhabitantService.addHistories".
+   */
+  get history(): InhabitantHistory {
+    return this.$extras.history
   }
 
   private instant(value: Date | null | undefined) {

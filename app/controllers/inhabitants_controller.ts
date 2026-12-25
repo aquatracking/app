@@ -15,6 +15,8 @@ import { InhabitantService } from '#services/inhabitant_service'
 import LogEntryTransformer from '#transformers/log_entry_transformer'
 import VivariumTransformer from '#transformers/vivarium_transformer'
 import InhabitantTransformer from '#transformers/inhabitant_transformer'
+import EvolutionPointTransformer from '#transformers/evolution_point_transformer'
+import InhabitantSummaryTransformer from '#transformers/inhabitant_summary_transformer'
 import SpeciesSuggestionTransformer from '#transformers/species_suggestion_transformer'
 import vine from '@vinejs/vine'
 import {
@@ -39,8 +41,9 @@ export default class InhabitantsController {
   ) {}
 
   /**
-   * The current and planned inhabitants, then the former ones, under what
-   * is planned for the population. The suggestions of species are absent from the
+   * The current inhabitants, each with the last change and the curve of
+   * its number, the planned ones, then the former ones, under what is
+   * planned for the population. The suggestions of species are absent from the
    * first render, loaded by a partial reload when the "New inhabitant"
    * window opens.
    */
@@ -52,10 +55,11 @@ export default class InhabitantsController {
       await this.inhabitantService.list([vivarium.id]),
       i18n.locale
     )
+    await this.inhabitantService.addHistories(current)
 
     return inertia.render('inhabitants/index', {
       vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forViewer'),
-      inhabitants: InhabitantTransformer.transform(current),
+      inhabitants: InhabitantTransformer.transform(current).useVariant('forRegister'),
       plannedInhabitants: InhabitantTransformer.transform(planned),
       formerInhabitants: InhabitantTransformer.transform(former),
       speciesSuggestions: inertia.optional(async () =>
@@ -96,10 +100,11 @@ export default class InhabitantsController {
   }
 
   /**
-   * The page of an inhabitant: its card, its number, what is planned for
-   * it and its entries, 50
-   * per page, from the most recent. A page beyond the last one goes to
-   * the last one. The window of a log entry opens on it.
+   * The page of an inhabitant: its card, its number, the totals and the
+   * curve of all its entries (docs/features/19-interface-redesign.md),
+   * what is planned for it and its entries, 50 per page, from the most
+   * recent. A page beyond the last one goes to the last one. The window
+   * of a log entry opens on it.
    */
   async show({ params, auth, bouncer, request, response, session, inertia, i18n }: HttpContext) {
     const vivarium = await this.findVivarium(params.id)
@@ -124,6 +129,8 @@ export default class InhabitantsController {
     for (const entry of entries) {
       entry.$setRelated('inhabitant', inhabitant)
     }
+    await this.inhabitantService.addHistories([inhabitant])
+    const { summary, evolution } = inhabitant.history
 
     const canDelete =
       (await bouncer.with(VivariumPolicy).allows('deleteInhabitant', vivarium)) &&
@@ -131,8 +138,10 @@ export default class InhabitantsController {
     return inertia.render('inhabitants/show', {
       vivarium: VivariumTransformer.transform(vivarium, user).useVariant('forViewer'),
       inhabitant: InhabitantTransformer.transform(inhabitant),
+      summary: summary && InhabitantSummaryTransformer.transform(summary),
+      evolution: EvolutionPointTransformer.transform(evolution),
       entries: LogEntryTransformer.transform(entries.all(), user, vivarium),
-      pagination: { currentPage: page, lastPage },
+      pagination: { currentPage: page, lastPage, total: entries.total },
       canDelete,
       ...this.plannedProps(
         { auth, inertia, i18n },

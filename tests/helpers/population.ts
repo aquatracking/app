@@ -182,6 +182,14 @@ export interface InhabitantProps {
   departedAt: string | null
 }
 
+/**
+ * A current inhabitant on the population page.
+ */
+export interface RegisterProps extends InhabitantProps {
+  lastChange: { occurredAt: string; difference: number | null } | null
+  points: { occurredAt: string; count: number }[]
+}
+
 export interface PopulationEntryProps {
   id: string
   movement: string
@@ -198,7 +206,7 @@ export async function populationProps(client: ApiClient, user: User, vivarium: V
   const response = await client.get(populationUrl(vivarium)).withInertia().loginAs(user)
   response.assertStatus(200)
   return response.inertiaProps as unknown as {
-    inhabitants: InhabitantProps[]
+    inhabitants: RegisterProps[]
     plannedInhabitants: InhabitantProps[]
     formerInhabitants: InhabitantProps[]
     speciesSuggestions?: unknown
@@ -224,7 +232,14 @@ export async function inhabitantProps(
   return response.inertiaProps as unknown as {
     inhabitant: InhabitantProps
     entries: PopulationEntryProps[]
-    pagination: { currentPage: number; lastPage: number }
+    summary: Record<string, number | string | null> | null
+    evolution: {
+      occurredAt: string
+      count: number
+      movement: string
+      difference: number | null
+    }[]
+    pagination: { currentPage: number; lastPage: number; total: number }
     canDelete: boolean
   }
 }

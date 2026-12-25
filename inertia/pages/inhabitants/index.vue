@@ -35,7 +35,7 @@ defineOptions({ layout: AppLayout })
  */
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forViewer']
-  inhabitants: Data.Inhabitant[]
+  inhabitants: Data.Inhabitant.Variants['forRegister'][]
   plannedInhabitants: Data.Inhabitant[]
   formerInhabitants: Data.Inhabitant[]
   speciesSuggestions?: Data.SpeciesSuggestion[]

@@ -40,6 +40,23 @@
   "planned_count": "{count} planned",
   "planned_on": "{movement} {date}",
   "planned_undated": "{movement}, no date",
+  "last_change": {
+    "counted": "counted",
+    "when": "{change} {days, plural, =0 {today} other {# d ago}}"
+  },
+  "summary": {
+    "present_at_start": "Present at the start",
+    "arrived": "Arrived",
+    "born": "Born here",
+    "died": "Died",
+    "removed": "Removed",
+    "census_difference": "Count differences",
+    "last_census": "Last count"
+  },
+  "evolution": {
+    "title": "Evolution",
+    "estimate": "estimate"
+  },
   "entries": {
     "title": "Entries",
     "count_after": "Count after the entry"

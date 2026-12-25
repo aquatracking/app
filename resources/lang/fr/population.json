@@ -40,6 +40,23 @@
   "planned_count": "{count, plural, one {# prévu} other {# prévus}}",
   "planned_on": "{movement} {date}",
   "planned_undated": "{movement} sans date",
+  "last_change": {
+    "counted": "compté",
+    "when": "{change} {days, plural, =0 {aujourd'hui} other {il y a # j}}"
+  },
+  "summary": {
+    "present_at_start": "Présents au départ",
+    "arrived": "Arrivés",
+    "born": "Nés ici",
+    "died": "Morts",
+    "removed": "Retirés",
+    "census_difference": "Écarts de comptage",
+    "last_census": "Dernier comptage"
+  },
+  "evolution": {
+    "title": "Évolution",
+    "estimate": "estimation"
+  },
   "entries": {
     "title": "Entrées",
     "count_after": "Nombre après l'entrée"

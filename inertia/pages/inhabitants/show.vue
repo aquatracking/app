@@ -36,8 +36,10 @@ defineOptions({ layout: AppLayout })
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forViewer']
   inhabitant: Data.Inhabitant
+  summary: Data.InhabitantSummary | null
+  evolution: Data.EvolutionPoint[]
   entries: Data.LogEntry[]
-  pagination: { currentPage: number; lastPage: number }
+  pagination: { currentPage: number; lastPage: number; total: number }
   canDelete: boolean
   planned: Data.AgendaItem[]
   today: string

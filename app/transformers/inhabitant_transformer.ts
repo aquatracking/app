@@ -25,6 +25,21 @@ export default class InhabitantTransformer extends BaseTransformer<Inhabitant> {
   }
 
   /**
+   * A current inhabitant on the population page
+   * (docs/features/19-interface-redesign.md, "Population"): with the last
+   * change of its number ("difference" null for a count) and the points of
+   * its sparkline, read by "InhabitantService.addHistories".
+   */
+  forRegister() {
+    const { lastChange, evolution } = this.resource.history
+    return {
+      ...this.toObject(),
+      lastChange: lastChange && { ...lastChange, occurredAt: iso(lastChange.occurredAt) },
+      points: evolution.map(({ occurredAt, count }) => ({ occurredAt: iso(occurredAt), count })),
+    }
+  }
+
+  /**
    * An inhabitant as an option of the "Inhabitant" field of a log entry:
    * what the form shows and checks of it.
    */
