@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { Head, usePage } from '@inertiajs/vue3'
 import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
-import { Button } from '~/components/ui/button'
+import { Card } from '~/components/ui/card'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { Link, useRouter } from '@adonisjs/inertia/vue'
@@ -17,9 +17,17 @@ import AddButton from '~/components/add_button.vue'
 import { urlFor } from '~/client'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { ChartLine, SlidersHorizontal } from '@lucide/vue'
+import LinkTabs from '~/components/link_tabs.vue'
 import PageHeader from '~/components/page_header.vue'
 import { DropdownMenuItem } from '~/components/ui/dropdown-menu'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '~/components/ui/empty'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '~/components/ui/empty'
 import { CurveType, PlotlineLineStylePresets } from '@unovis/ts'
 import { useTargetRanges } from '~/composables/use_target_ranges'
 import {
@@ -47,10 +55,13 @@ defineOptions({ layout: AppLayout })
  * and the statistics of the range. The value axis, computed by the server,
  * spans at least the minimum span of the type and covers the target
  * range, drawn as a band, with the alert limits as dashed lines when they
- * fall within the axis (docs/features/10-target-ranges.md). Beside the
- * title, the status of the last value then the mark of the level of the
- * tracked measure (docs/features/14-measure-schedule.md). Also for a
- * type no longer tracked, without any range nor level.
+ * fall within the axis (docs/features/10-target-ranges.md). With the last
+ * value, its status then the mark of the level of the tracked measure
+ * (docs/features/14-measure-schedule.md), which stay on a range without
+ * any measure. Also for a type no longer tracked, without any range nor
+ * level.
+ *
+ * The list of the parameters stands as the title (docs/ui.md).
  */
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forViewer']
@@ -79,10 +90,12 @@ useLiveUpdates({
 })
 
 /**
- * Status of the last value of the type, whatever the range, beside the
- * title (docs/features/10-target-ranges.md).
+ * Status of the last value of the type then level of the tracked measure,
+ * whatever the range (docs/features/10-target-ranges.md).
  */
-const lastStatus = computed(() => props.series.status)
+const states = computed(() =>
+  [props.series.status, props.series.dueStatus].filter((state) => state !== null)
+)
 
 /**
  * Points shown with a marker below this number.
@@ -94,6 +107,19 @@ const isTracked = computed(() =>
 )
 const navigation = computed(() =>
   isTracked.value ? props.trackedTypes : [...props.trackedTypes, props.measureType]
+)
+
+const rangeTabs = computed(() =>
+  props.ranges.map((range) => ({
+    label: t(`charts.ranges.${range}`),
+    shortLabel: t(`charts.ranges_short.${range}`),
+    href: urlFor(
+      'charts.show',
+      { id: props.vivarium.id, code: props.measureType.code },
+      { qs: { range } }
+    ),
+    current: range === props.series.range,
+  }))
 )
 
 interface Row {
@@ -172,23 +198,22 @@ const alertLines = computed(() => {
 })
 
 /**
- * "Plage cible : 25–26 °C · limites d'alerte : 24 et 28 °C", null without
- * any bound.
+ * "Plage cible : 25–26 °C" and "Limites d'alerte : 24 et 28 °C", each null
+ * without any bound. The limits out of the value axis are named too.
  */
-const rangeCaption = computed(() => {
+const rangeCaptions = computed(() => {
   const range = props.series.targetRange
   if (!range) {
-    return null
+    return { target: null, alert: null }
   }
   const { decimals, unit } = props.measureType
   const withUnit = (label: string) => (unit ? `${label} ${unit}` : label)
   const target = boundsLabel(range.targetMin, range.targetMax, decimals)
   const alert = boundsLabel(range.alertMin, range.alertMax, decimals)
-  const parts = [
-    target && t('target_ranges.caption.target', { range: withUnit(target) }),
-    alert && t('target_ranges.caption.alert', { range: withUnit(alert) }),
-  ].filter(Boolean)
-  return parts.length > 0 ? parts.join(' · ') : null
+  return {
+    target: target && t('target_ranges.caption.target', { range: withUnit(target) }),
+    alert: alert && t('target_ranges.caption.alert', { range: withUnit(alert) }),
+  }
 })
 
 const x = (row: Row) => row.x
@@ -198,6 +223,18 @@ function value(number: number) {
   const unit = props.measureType.unit ? ` ${props.measureType.unit}` : ''
   return `${formatValue(number, props.measureType.decimals)}${unit}`
 }
+
+const statistics = computed(() => {
+  const stats = props.series.stats
+  return stats
+    ? [
+        { name: 'min', value: value(stats.min) },
+        { name: 'max', value: value(stats.max) },
+        { name: 'average', value: value(stats.average) },
+        { name: 'count', value: stats.count },
+      ]
+    : []
+})
 
 const DAY_MS = 24 * 3600 * 1000
 
@@ -308,11 +345,15 @@ function tooltip(row: Row) {
   return `<div class="grid min-w-32 gap-1 rounded-lg border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-popover">${lines.join('')}</div>`
 }
 
+/**
+ * The page keeps its state, so that the focus stays on the list.
+ */
 function changeType(event: Event) {
   const code = (event.target as HTMLSelectElement).value
   router.get(
     { route: 'charts.show', routeParams: { id: props.vivarium.id, code } },
-    { range: props.series.range }
+    { range: props.series.range },
+    { preserveState: true, preserveScroll: true }
   )
 }
 </script>
@@ -327,12 +368,22 @@ function changeType(event: Event) {
         href: urlFor('vivariums.show', { id: props.vivarium.id }),
       }"
     >
-      <!-- One group: for lack of room, both go below the title together -->
-      <template v-if="lastStatus || props.series.dueStatus" #badge>
-        <span class="inline-flex items-center gap-1">
-          <MeasureState v-if="lastStatus" :state="lastStatus" />
-          <MeasureState v-if="props.series.dueStatus" :state="props.series.dueStatus" />
-        </span>
+      <template v-if="navigation.length > 1" #title>
+        <NativeSelect
+          id="measure-type"
+          class="w-full md:w-90 [&_select]:truncate [&_select]:text-xl [&_select]:font-semibold"
+          :model-value="props.measureType.code"
+          :aria-label="t('charts.parameter')"
+          @change="changeType"
+        >
+          <NativeSelectOption
+            v-for="navigationType in navigation"
+            :key="navigationType.code"
+            :value="navigationType.code"
+          >
+            {{ typeLabel(navigationType) }}
+          </NativeSelectOption>
+        </NativeSelect>
       </template>
       <template v-if="!props.vivarium.isArchived" #actions><AddButton /></template>
       <template v-if="isTracked && props.vivarium.isOwner && !props.vivarium.isArchived" #menu>
@@ -352,36 +403,7 @@ function changeType(event: Event) {
       <AlertDescription>{{ t('charts.no_longer_tracked') }}</AlertDescription>
     </Alert>
 
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <nav :aria-label="t('charts.ranges.label')" class="flex flex-wrap gap-1">
-        <Button
-          v-for="range in props.ranges"
-          :key="range"
-          :variant="range === props.series.range ? 'default' : 'secondary'"
-          as-child
-        >
-          <Link
-            route="charts.show"
-            :params="{ id: props.vivarium.id, code: props.measureType.code }"
-            :qs="{ range }"
-            preserve-scroll
-            >{{ t(`charts.ranges.${range}`) }}</Link
-          >
-        </Button>
-      </nav>
-      <label v-if="navigation.length > 1" class="flex items-center gap-2 text-sm">
-        <span class="text-muted-foreground">{{ t('charts.parameter') }}</span>
-        <NativeSelect id="measure-type" :model-value="props.measureType.code" @change="changeType">
-          <NativeSelectOption
-            v-for="navigationType in navigation"
-            :key="navigationType.code"
-            :value="navigationType.code"
-          >
-            {{ typeLabel(navigationType) }}
-          </NativeSelectOption>
-        </NativeSelect>
-      </label>
-    </div>
+    <LinkTabs :label="t('charts.ranges.label')" :tabs="rangeTabs" same-page />
 
     <Empty v-if="props.series.stats === null">
       <EmptyHeader>
@@ -391,13 +413,20 @@ function changeType(event: Event) {
           t('charts.empty_hint')
         }}</EmptyDescription>
       </EmptyHeader>
+      <EmptyContent v-if="states.length > 0">
+        <p v-if="props.series.status" class="text-muted-foreground">{{ t('charts.stats.last') }}</p>
+        <div class="flex flex-wrap justify-center gap-1" data-states>
+          <MeasureState v-for="state in states" :key="state" :state="state" />
+        </div>
+      </EmptyContent>
     </Empty>
 
-    <template v-else>
-      <section class="flex flex-col gap-2">
-        <ChartContainer :config="chartConfig" class="aspect-auto h-72 w-full" cursor>
+    <div v-else class="grid gap-x-7 gap-y-6 lg:grid-cols-[minmax(0,1fr)_18.75rem]">
+      <Card class="min-w-0 gap-4 px-4 text-base">
+        <ChartContainer :config="chartConfig" class="aspect-auto h-67.5 w-full lg:h-95" cursor>
           <VisXYContainer
             v-if="mounted"
+            :key="`${props.measureType.code}-${props.series.range}`"
             :data="rows"
             :x-domain="xDomain"
             :y-domain="props.series.valueAxis ?? undefined"
@@ -450,7 +479,33 @@ function changeType(event: Event) {
             <ChartCrosshair :template="tooltip" color="var(--color-value)" />
           </VisXYContainer>
         </ChartContainer>
-        <p v-if="rangeCaption" class="text-sm text-muted-foreground">{{ rangeCaption }}</p>
+        <ul
+          v-if="aggregated || rangeCaptions.target || rangeCaptions.alert"
+          class="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted-foreground"
+          data-legend
+        >
+          <template v-if="aggregated">
+            <li class="flex items-center gap-2">
+              <span class="h-0.5 w-5 shrink-0 bg-primary" aria-hidden="true" />
+              {{ t('charts.legend.average') }}
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="h-3 w-5 shrink-0 bg-primary/30" aria-hidden="true" />
+              {{ t('charts.legend.band') }}
+            </li>
+          </template>
+          <li v-if="rangeCaptions.target" class="flex items-center gap-2">
+            <span class="h-3 w-5 shrink-0 border bg-band" aria-hidden="true" />
+            {{ rangeCaptions.target }}
+          </li>
+          <li v-if="rangeCaptions.alert" class="flex items-center gap-2">
+            <span
+              class="w-5 shrink-0 border-t border-dashed border-status-alert"
+              aria-hidden="true"
+            />
+            {{ rangeCaptions.alert }}
+          </li>
+        </ul>
         <p v-if="aggregated && props.series.interval" class="text-sm text-muted-foreground">
           {{
             t('charts.aggregated', {
@@ -460,56 +515,59 @@ function changeType(event: Event) {
             })
           }}
         </p>
-      </section>
+      </Card>
 
-      <section class="flex flex-col gap-3">
-        <h2 class="font-semibold">{{ t('charts.stats.title') }}</h2>
-        <dl class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
-          <div class="flex flex-col">
+      <Card class="gap-0 py-0 text-base">
+        <h2 class="sr-only">{{ t('charts.stats.title') }}</h2>
+        <dl class="divide-y">
+          <div class="flex flex-col gap-2 p-4">
             <dt class="text-sm text-muted-foreground">{{ t('charts.stats.last') }}</dt>
-            <dd class="tabular-nums">
-              {{ value(props.series.stats.last.value) }}
-              <MeasureSourceIcon :source="props.series.stats.lastSource" focusable />
-              <span class="block text-sm text-muted-foreground">{{
-                formatDateTime(props.series.stats.last.measuredAt)
+            <dd class="flex flex-wrap items-baseline gap-x-2">
+              <span class="text-4xl font-semibold tracking-tight tabular-nums">{{
+                formatValue(props.series.stats.last.value, props.measureType.decimals)
+              }}</span>
+              <span v-if="props.measureType.unit" class="text-lg text-muted-foreground">{{
+                props.measureType.unit
               }}</span>
             </dd>
+            <dd v-if="states.length > 0" class="flex flex-wrap gap-1" data-states>
+              <MeasureState v-for="state in states" :key="state" :state="state" />
+            </dd>
+            <dd class="text-sm text-muted-foreground">
+              {{ formatDateTime(props.series.stats.last.measuredAt) }}
+              <MeasureSourceIcon :source="props.series.stats.lastSource" focusable />
+            </dd>
           </div>
-          <div class="flex flex-col">
-            <dt class="text-sm text-muted-foreground">{{ t('charts.stats.min') }}</dt>
-            <dd class="tabular-nums">{{ value(props.series.stats.min) }}</dd>
+          <div
+            v-for="statistic in statistics"
+            :key="statistic.name"
+            class="flex items-baseline justify-between gap-4 px-4 py-2.5"
+          >
+            <dt class="text-muted-foreground">{{ t(`charts.stats.${statistic.name}`) }}</dt>
+            <dd class="shrink-0 font-semibold tabular-nums">{{ statistic.value }}</dd>
           </div>
-          <div class="flex flex-col">
-            <dt class="text-sm text-muted-foreground">{{ t('charts.stats.max') }}</dt>
-            <dd class="tabular-nums">{{ value(props.series.stats.max) }}</dd>
-          </div>
-          <div class="flex flex-col">
-            <dt class="text-sm text-muted-foreground">{{ t('charts.stats.average') }}</dt>
-            <dd class="tabular-nums">{{ value(props.series.stats.average) }}</dd>
-          </div>
-          <div class="flex flex-col">
-            <dt class="text-sm text-muted-foreground">{{ t('charts.stats.count') }}</dt>
-            <dd class="tabular-nums">{{ props.series.stats.count }}</dd>
-          </div>
-          <div v-if="props.series.stats.largestVariation" class="flex flex-col">
-            <dt class="text-sm text-muted-foreground">
-              {{ t('charts.stats.largest_variation') }}
-            </dt>
-            <dd>
+          <div
+            v-if="props.series.stats.largestVariation"
+            class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-4 py-2.5"
+          >
+            <dt class="text-muted-foreground">{{ t('charts.stats.largest_variation') }}</dt>
+            <dd class="font-semibold">
               <VariationLabel
                 :value="props.series.stats.largestVariation.delta"
                 :decimals="props.measureType.decimals"
               />
-              <span class="block text-sm text-muted-foreground">{{
+            </dd>
+            <dd class="w-full text-right text-sm text-muted-foreground">
+              {{
                 t('charts.stats.variation_dates', {
                   from: formatDateTime(props.series.stats.largestVariation.from.measuredAt),
                   to: formatDateTime(props.series.stats.largestVariation.to.measuredAt),
                 })
-              }}</span>
+              }}
             </dd>
           </div>
         </dl>
-      </section>
-    </template>
+      </Card>
+    </div>
   </div>
 </template>

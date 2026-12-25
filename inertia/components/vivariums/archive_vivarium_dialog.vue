@@ -17,7 +17,7 @@ import {
 } from '~/components/ui/alert-dialog'
 
 /**
- * "Archive" of the danger zone of the settings of a vivarium, confirmed.
+ * "Archive" of the settings of a vivarium, confirmed.
  */
 const props = defineProps<{ vivarium: Pick<Data.Vivarium, 'id' | 'name'> }>()
 
@@ -28,7 +28,7 @@ const open = ref(false)
 <template>
   <AlertDialog v-model:open="open">
     <AlertDialogTrigger as-child>
-      <Button variant="secondary" class="shrink-0">
+      <Button variant="secondary">
         <Archive />
         {{ t('vivariums.archive') }}
       </Button>

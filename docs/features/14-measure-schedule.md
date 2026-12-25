@@ -1,6 +1,6 @@
 # 14 — Rythme et péremption des mesures
 
-> La [refonte de l'interface](19-interface-redesign.md) change l'accueil et le tableau de bord. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La [refonte de l'interface](19-interface-redesign.md) a changé l'accueil, le tableau de bord et le graphe. Cette page décrit ce qui est en place.
 
 ## Objectif
 Savoir quand refaire un test : pour chaque paramètre suivi, dire à quel rythme on le mesure et au bout de combien de temps sa dernière valeur ne dit plus rien du bac, puis voir sur l'accueil, les tuiles et les graphes ce qui est à mesurer. C'est le troisième point du problème de la [vision](../vision.md#le-problème) : « savoir quand le dernier test a été fait ».
@@ -79,7 +79,7 @@ Savoir quand refaire un test : pour chaque paramètre suivi, dire à quel rythme
 - Le nombre de requêtes reste constant (CHT-3) : le niveau se calcule depuis la dernière valeur déjà lue.
 
 ### Graphe d'un type ([07](07-charts.md))
-- À côté du titre, après la pastille de l'état ([10](10-target-ranges.md)), la **marque du niveau** de la mesure suivie, la même que sur sa tuile, quelle que soit la période affichée. La pastille et la marque forment un groupe : faute de place, elles passent ensemble sous le titre. Elle n'est pas dans les statistiques : celles-ci portent sur la plage et disparaissent quand la plage n'a aucune mesure, ce qui est justement le cas d'une valeur périmée depuis plus longtemps que la plage.
+- Avec la dernière valeur, en tête des statistiques, après la pastille de l'état ([10](10-target-ranges.md)), la **marque du niveau** de la mesure suivie, la même que sur sa tuile, quelle que soit la période affichée. La pastille et la marque forment un groupe : il reste affiché, avec le message, quand la plage n'a aucune mesure, ce qui est justement le cas d'une valeur périmée depuis plus longtemps que la plage.
 - Un type suivi qui n'a aucune mesure et a un rythme porte la marque « à mesurer ».
 - Pas de marque pour un type qui n'est plus suivi, ni sur un vivarium archivé.
 - La page lit la dernière mesure du type, avec son instant, hors de la plage affichée, dès que la mesure suivie a une borne ou une durée.
@@ -124,7 +124,7 @@ Savoir quand refaire un test : pour chaque paramètre suivi, dire à quel rythme
 ## Routes et pages
 Aucune route nouvelle. `tracked_measures.update` (`PUT /vivariums/:id/tracked-measures/:trackedMeasureId`, [10](10-target-ranges.md)) reçoit les deux durées en plus des quatre bornes. `vivariums.show` accepte `?add=reading`, lu par la page seulement.
 
-Pages modifiées : `tracked_measures/index` (résumé, dialogue, confirmation du retrait), `vivariums/show` (marque des tuiles, valeur périmée atténuée, grille et tuile compacte, ouverture de la fenêtre « Ajouter » par `?add=reading`), `charts/show` (marque à côté du titre, libellé du lien « Plages et rythme »), `vivariums/index` (liste « À faire »).
+Pages modifiées : `tracked_measures/index` (résumé, dialogue, confirmation du retrait), `vivariums/show` (marque des tuiles, valeur périmée atténuée, grille et tuile compacte, ouverture de la fenêtre « Ajouter » par `?add=reading`), `charts/show` (marque avec la dernière valeur, libellé du lien « Plages et rythme »), `vivariums/index` (liste « À faire »).
 
 ## Critères d'acceptation
 
@@ -153,7 +153,7 @@ Pages modifiées : `tracked_measures/index` (résumé, dialogue, confirmation du
 
 ### Affichage
 - **SCH-18** Le tableau de bord, rendu par le serveur (SSR), donne à chaque tuile le niveau de sa mesure suivie, et aucun à une tuile sans durée ; une tuile sans mesure avec un rythme reçoit « à mesurer ». Le nombre de requêtes reste le même avec 2 et 15 mesures suivies.
-- **SCH-19** La page du graphe d'un type suivi, rendue par le serveur (SSR), affiche le niveau de la mesure suivie à côté du titre, y compris sur une période qui ne contient aucune mesure, et « à mesurer » pour un type suivi jamais mesuré qui a un rythme ; un type sans borne, avec une péremption et une dernière valeur antérieure à la période affichée, est « périmée » ; elle n'en affiche aucun pour un type sans durée ou qui n'est plus suivi.
+- **SCH-19** La page du graphe d'un type suivi, rendue par le serveur (SSR), affiche le niveau de la mesure suivie, y compris sur une période qui ne contient aucune mesure, et « à mesurer » pour un type suivi jamais mesuré qui a un rythme ; un type sans borne, avec une péremption et une dernière valeur antérieure à la période affichée, est « périmée » ; elle n'en affiche aucun pour un type sans durée ou qui n'est plus suivi.
 - **SCH-20** Sur un vivarium archivé, ni le tableau de bord ni le graphe ne reçoivent de niveau, même pour une dernière valeur vieille d'un an ; après désarchivage, le niveau est de nouveau donné.
 - **SCH-21** Sans tâche récurrente ni entrée prévue due ([15](15-routine.md)), l'accueil, rendu par le serveur (SSR), donne une ligne « À faire » par vivarium en service qui a une mesure suivie avec un niveau, avec le nombre de ses types périmés puis de ses types à mesurer, sans les zéros ni les paramètres ; un vivarium sans niveau n'a pas de ligne, un vivarium archivé non plus. Un vivarium dont une mesure suivie a un rythme et aucune mesure a une ligne, où ce type compte parmi ceux à mesurer.
 - **SCH-22** Sans tâche récurrente ni entrée prévue due, les lignes « À faire » placent d'abord les vivariums qui ont un type périmé, puis les autres, chaque groupe trié par nom. Sans aucun niveau sur aucun vivarium, la liste est vide.

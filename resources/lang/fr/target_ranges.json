@@ -23,7 +23,7 @@
   },
   "caption": {
     "target": "Plage cible : {range}",
-    "alert": "limites d'alerte : {range}"
+    "alert": "Limites d'alerte : {range}"
   },
   "edit": "Plages et rythme",
   "dialog": {

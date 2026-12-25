@@ -4,6 +4,7 @@ import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
 import VivariumForm from '~/components/vivariums/vivarium_form.vue'
+import { Card, CardContent } from '~/components/ui/card'
 import PageHeader from '~/components/page_header.vue'
 import SettingsSection from '~/components/settings_section.vue'
 
@@ -29,11 +30,15 @@ const { t } = useI18n()
     :title="t('vivariums.settings.information.title')"
     :description="t('vivariums.form.kind_hint')"
   >
-    <VivariumForm
-      :today="props.today"
-      :kinds="props.kinds"
-      :water-types="props.waterTypes"
-      :climates="props.climates"
-    />
+    <Card class="text-base">
+      <CardContent>
+        <VivariumForm
+          :today="props.today"
+          :kinds="props.kinds"
+          :water-types="props.waterTypes"
+          :climates="props.climates"
+        />
+      </CardContent>
+    </Card>
   </SettingsSection>
 </template>

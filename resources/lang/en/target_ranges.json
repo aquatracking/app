@@ -23,7 +23,7 @@
   },
   "caption": {
     "target": "Target range: {range}",
-    "alert": "alert limits: {range}"
+    "alert": "Alert limits: {range}"
   },
   "edit": "Ranges and schedule",
   "dialog": {

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { X } from '@lucide/vue'
 import type { Data } from '@generated/data'
 import { Form } from '@adonisjs/inertia/vue'
 import { Button } from '~/components/ui/button'
@@ -33,10 +32,9 @@ const open = ref(false)
   <AlertDialog v-model:open="open">
     <AlertDialogTrigger as-child>
       <Button
-        variant="ghost"
+        variant="secondary"
         :aria-label="t('vivarium_members.remove_label', { name: props.member.displayName })"
       >
-        <X />
         {{ t('vivarium_members.remove') }}
       </Button>
     </AlertDialogTrigger>

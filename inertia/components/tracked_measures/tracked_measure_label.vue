@@ -40,6 +40,6 @@ const summary = computed(() =>
     <span class="text-sm text-muted-foreground">{{
       t(`measure_types.${props.trackedMeasure.measureType.code}.description`)
     }}</span>
-    <span class="text-sm">{{ summary }}</span>
+    <span class="text-sm text-muted-foreground">{{ summary }}</span>
   </span>
 </template>

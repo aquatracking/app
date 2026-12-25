@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Radio } from '@lucide/vue'
+import { ChevronRight, Radio } from '@lucide/vue'
 import { Head } from '@inertiajs/vue3'
 import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
+import { Card } from '~/components/ui/card'
 import { Badge } from '~/components/ui/badge'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
@@ -22,9 +23,8 @@ defineOptions({ layout: AppLayout })
  * Sensors of a vivarium (docs/features/12-sensors.md): active then
  * disabled, by name, each with its last send and the reasons of its
  * refusals, in the language of the viewer. The owner creates and manages
- * them, gets the Home Assistant guide and, once, the token of a sensor
- * (flash);
- * the owner and the members delete measures of a sensor over a period.
+ * them, gets the Home Assistant guide, folded, and, once, the token of a sensor
+ * (flash); the owner and the members delete measures of a sensor over a period.
  */
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forViewer']
@@ -69,57 +69,56 @@ function reason(rejection: Data.Device['lastRejections'][number]) {
           </EmptyHeader>
         </Empty>
 
-        <ul v-else class="divide-y rounded-xl border">
-          <li
-            v-for="device in props.devices"
-            :key="device.id"
-            class="flex items-start gap-3 px-4 py-3"
-            :data-device="device.id"
-          >
-            <span
-              class="flex size-9 shrink-0 items-center justify-center rounded-full"
-              :class="
-                device.disabled ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary'
-              "
-              aria-hidden="true"
-              ><Radio class="size-4"
-            /></span>
-            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-medium wrap-anywhere">{{ device.name }}</span>
-                <Badge :variant="device.disabled ? 'outline' : 'secondary'">{{
-                  device.disabled ? t('devices.disabled_badge') : t('devices.active')
-                }}</Badge>
+        <Card v-else class="gap-0 py-0 text-base">
+          <ul class="divide-y">
+            <li
+              v-for="device in props.devices"
+              :key="device.id"
+              class="flex items-start gap-3 px-4 py-3"
+              :data-device="device.id"
+            >
+              <Radio class="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-medium wrap-anywhere">{{ device.name }}</span>
+                  <Badge :variant="device.disabled ? 'outline' : 'secondary'">{{
+                    device.disabled ? t('devices.disabled_badge') : t('devices.active')
+                  }}</Badge>
+                </div>
+                <p class="text-sm text-muted-foreground">
+                  <template v-if="device.lastSentAt">
+                    <time
+                      :datetime="device.lastSentAt"
+                      :title="formatDateTime(device.lastSentAt)"
+                      >{{
+                        t('devices.last_send.at', { date: formatRelative(device.lastSentAt) })
+                      }}</time
+                    >
+                    <template v-if="device.lastStatus">
+                      ·
+                      <span :data-status="device.lastStatus">{{
+                        t(`devices.last_send.${device.lastStatus}`)
+                      }}</span></template
+                    >
+                  </template>
+                  <template v-else>{{ t('devices.last_send.never') }}</template>
+                </p>
+                <ul v-if="device.lastRejections.length > 0" class="text-sm text-destructive">
+                  <li v-for="(rejection, index) in device.lastRejections" :key="index">
+                    {{ reason(rejection) }}
+                  </li>
+                </ul>
               </div>
-              <p class="text-sm text-muted-foreground">
-                <template v-if="device.lastSentAt">
-                  <time :datetime="device.lastSentAt" :title="formatDateTime(device.lastSentAt)">{{
-                    t('devices.last_send.at', { date: formatRelative(device.lastSentAt) })
-                  }}</time>
-                  <template v-if="device.lastStatus">
-                    ·
-                    <span :data-status="device.lastStatus">{{
-                      t(`devices.last_send.${device.lastStatus}`)
-                    }}</span></template
-                  >
-                </template>
-                <template v-else>{{ t('devices.last_send.never') }}</template>
-              </p>
-              <ul v-if="device.lastRejections.length > 0" class="text-sm text-destructive">
-                <li v-for="(rejection, index) in device.lastRejections" :key="index">
-                  {{ reason(rejection) }}
-                </li>
-              </ul>
-            </div>
-            <DeviceActions
-              :vivarium-id="props.vivarium.id"
-              :device="device"
-              :is-owner="props.isOwner"
-              :archived="props.vivarium.isArchived"
-              :types="props.deviceTypes"
-            />
-          </li>
-        </ul>
+              <DeviceActions
+                :vivarium-id="props.vivarium.id"
+                :device="device"
+                :is-owner="props.isOwner"
+                :archived="props.vivarium.isArchived"
+                :types="props.deviceTypes"
+              />
+            </li>
+          </ul>
+        </Card>
         <NewDeviceDialog
           v-if="props.isOwner && !props.vivarium.isArchived"
           :vivarium-id="props.vivarium.id"
@@ -130,7 +129,25 @@ function reason(rejection: Data.Device['lastRejections'][number]) {
     <template v-if="props.guide">
       <Separator />
       <SettingsSection :title="t('devices.guide.title')">
-        <HomeAssistantGuide :url="props.guide.url" :parameters="props.guide.parameters" />
+        <Card class="gap-0 py-0 text-base">
+          <details class="group">
+            <summary
+              class="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 py-3 font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset [&::-webkit-details-marker]:hidden"
+            >
+              <ChevronRight
+                class="size-4 text-muted-foreground group-open:rotate-90"
+                aria-hidden="true"
+              />
+              <span class="group-open:hidden">{{ t('devices.guide.show') }}</span>
+              <span class="hidden group-open:inline">{{ t('devices.guide.hide') }}</span>
+            </summary>
+            <HomeAssistantGuide
+              class="border-t p-4"
+              :url="props.guide.url"
+              :parameters="props.guide.parameters"
+            />
+          </details>
+        </Card>
       </SettingsSection>
       <DeviceTokenDialog :guide="props.guide" />
     </template>

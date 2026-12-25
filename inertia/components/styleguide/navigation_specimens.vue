@@ -21,6 +21,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from '~/components/ui/sidebar'
+import LinkTabs from '~/components/link_tabs.vue'
 import TopBar from '~/components/navigation/top_bar.vue'
 import BottomBar from '~/components/navigation/bottom_bar.vue'
 import VivariumMini from '~/components/vivariums/vivarium_mini.vue'
@@ -60,6 +61,12 @@ const vivariums = (
   isOwner: true,
   ...vivarium,
 })) as Data.Vivarium.Variants['forViewer'][]
+const ranges = [
+  { label: '24 heures', shortLabel: '24 h' },
+  { label: '7 jours', shortLabel: '7 j' },
+  { label: '30 jours', shortLabel: '30 j' },
+  { label: '3 mois', shortLabel: '3 mois' },
+].map((range, index) => ({ ...range, href: `?range=${index}#navigation`, current: index === 2 }))
 const archived = { ...vivariums[2], isArchived: true }
 </script>
 
@@ -126,6 +133,9 @@ const archived = { ...vivariums[2], isArchived: true }
         <div class="h-16 bg-background" />
         <BottomBar :vivarium="vivarium" section="todo" :due="due" class="border-t bg-card" />
       </div>
+    </SpecimenRow>
+    <SpecimenRow title="Onglets-liens, aux libellés courts">
+      <LinkTabs label="Période" :tabs="ranges" same-page />
     </SpecimenRow>
     <SpecimenRow title="Fil d'Ariane">
       <Breadcrumb>

@@ -18,6 +18,10 @@ import SpecimenRow from '~/components/styleguide/specimen_row.vue'
 const timezone = ref('Europe/Paris')
 const product = ref('')
 const frequency = ref('week')
+const yaml = `rest_command:
+  aquatracking:
+    url: https://aquatracking.test/api/device/measures
+    method: post`
 </script>
 
 <template>
@@ -92,6 +96,7 @@ const frequency = ref('week')
       </SpecimenRow>
       <SpecimenRow title="Valeur à copier, case à cocher">
         <CopyField label="Adresse du serveur" value="https://aquatracking.test/api/measures" />
+        <CopyField class="w-full" label="Bloc YAML" :value="yaml" multiline />
         <div class="flex min-h-11 items-center gap-3">
           <Checkbox id="sg-checked" :default-value="true" />
           <Label for="sg-checked">Cochée</Label>

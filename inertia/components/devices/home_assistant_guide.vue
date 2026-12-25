@@ -33,9 +33,9 @@ const yaml = computed(() =>
 )
 
 const steps = computed(() => [
-  { key: 'secrets', yaml: yaml.value.secrets, rows: 2 },
-  { key: 'configuration', yaml: yaml.value.configuration, rows: 9 },
-  { key: 'automation', yaml: yaml.value.automation, rows: 16 },
+  { key: 'secrets', yaml: yaml.value.secrets },
+  { key: 'configuration', yaml: yaml.value.configuration },
+  { key: 'automation', yaml: yaml.value.automation },
 ])
 </script>
 
@@ -49,7 +49,6 @@ const steps = computed(() => [
         <CopyField
           :value="step.yaml"
           :label="t(`devices.guide.steps.${step.key}.title`)"
-          :rows="step.rows"
           multiline
         />
       </li>

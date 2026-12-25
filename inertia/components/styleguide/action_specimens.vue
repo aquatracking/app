@@ -11,6 +11,7 @@ import {
 } from '~/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~/components/ui/tooltip'
 import MoreButton from '~/components/more_button.vue'
+import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import PageHeader from '~/components/page_header.vue'
 import FloatingButton from '~/components/floating_button.vue'
 import SpecimenGroup from '~/components/styleguide/specimen_group.vue'
@@ -58,7 +59,7 @@ const VARIANTS = [
         </TooltipProvider>
       </div>
     </SpecimenRow>
-    <SpecimenRow title="En-tête de page, son menu et son action principale">
+    <SpecimenRow title="En-tête de page, son menu et son action principale ; liste en titre">
       <PageHeader
         title="Aquarium du salon au nom particulièrement long"
         description="Eau douce, 240 L"
@@ -67,6 +68,20 @@ const VARIANTS = [
           <DropdownMenuItem><Pencil />Modifier</DropdownMenuItem>
           <DropdownMenuItem disabled>Exporter</DropdownMenuItem>
           <DropdownMenuItem variant="destructive"><Trash2 />Supprimer</DropdownMenuItem>
+        </template>
+        <template #actions>
+          <Button><Plus />Ajouter</Button>
+        </template>
+      </PageHeader>
+      <PageHeader title="Température">
+        <template #title>
+          <NativeSelect
+            class="w-full md:w-90 [&_select]:text-xl [&_select]:font-semibold"
+            aria-label="Paramètre"
+          >
+            <NativeSelectOption value="temperature">Température</NativeSelectOption>
+            <NativeSelectOption value="ph">pH</NativeSelectOption>
+          </NativeSelect>
         </template>
         <template #actions>
           <Button><Plus />Ajouter</Button>

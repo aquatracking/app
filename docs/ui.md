@@ -2,7 +2,7 @@
 
 Règles de mise en page des pages Inertia. Elles s'appliquent à toute nouvelle page ; une page qui n'entre dans aucun gabarit demande d'abord de modifier ce document. Le choix de la navigation est expliqué dans les ADR [0009](adr/0009-navigation-sidebar.md) et [0017](adr/0017-barre-du-bas-et-sections-regroupees.md).
 
-> Ce document décrit la **cible** de la [refonte de l'interface](features/19-interface-redesign.md), livrée [par étapes](features/19-interface-redesign.md#étapes). Une page dont l'étape n'est pas livrée garde sa présentation actuelle, décrite par sa spec : un correctif n'a pas à l'amener à la cible. Les règles d'[actions](#actions) sur la confirmation, les droits et l'archivage valent dès maintenant.
+> Ce document décrit l'interface issue de la [refonte](features/19-interface-redesign.md), dont toutes les étapes sont livrées.
 
 ## Principes
 
@@ -35,10 +35,10 @@ Les pages isolées (connexion, inscription, mot de passe oublié, réinitialisat
 ## Gabarits de page
 
 1. **Page de données** (tableau de bord, à faire, agenda, activité, population, habitant, graphe, accueil, archivés, listes de l'administration) : une colonne principale et, si besoin, une colonne de droite qui passe au-dessus ou au-dessous sur mobile, selon la spec.
-2. **Page de réglages** (onglets des Réglages, profil, création d'un vivarium) : une suite de **sections** séparées par un filet, chacune en deux colonnes sur desktop (titre et description 1/3, contenu 2/3), en une sur mobile. Une section a son propre bouton d'enregistrement. Les actions irréversibles ou qui retirent quelque chose (archiver, quitter) sont dans une dernière section.
+2. **Page de réglages** (onglets des Réglages, profil, création d'un vivarium) : une suite de **sections** séparées par un filet, chacune en deux colonnes sur desktop (titre et description 1/3, contenu 2/3), en une sur mobile. Le contenu d'une section est dans un tiroir ; une liste est elle-même le tiroir. Une section a son propre bouton d'enregistrement, principal ; ses autres actions (« Nouveau capteur », « Partager ») sont sous le tiroir, neutres, de largeur naturelle et alignées à gauche. Les actions qui retirent quelque chose (archiver, quitter) sont dans une dernière section, au titre ordinaire.
 3. **Page isolée** : une carte étroite centrée. C'est le seul gabarit en colonne étroite.
 
-Chaque page commence par un **en-tête** (`PageHeader`) : titre, description facultative et actions. Le fil d'Ariane, ou le lien de retour sur mobile, est au-dessus du titre, sur les seules pages de détail (graphe, habitant). Sur le tableau de bord mobile, le sélecteur de bac tient lieu de titre visible : le `h1` reste celui de l'en-tête, gardé pour les lecteurs d'écran (`sr-only`), et le sélecteur n'est pas un titre dans le HTML. Toute page a un et un seul `h1`, y compris dans le HTML du serveur.
+Chaque page commence par un **en-tête** (`PageHeader`) : titre, description facultative et actions. Le fil d'Ariane, ou le lien de retour sur mobile, est au-dessus du titre, sur les seules pages de détail (graphe, habitant). Sur le tableau de bord mobile, le sélecteur de bac tient lieu de titre visible : le `h1` reste celui de l'en-tête, gardé pour les lecteurs d'écran (`sr-only`), et le sélecteur n'est pas un titre dans le HTML. De même, sur un graphe, la liste déroulante des paramètres tient lieu de titre visible (emplacement `title` de `PageHeader`). Toute page a un et un seul `h1`, y compris dans le HTML du serveur.
 
 Le HTML du serveur contient les deux ossatures, mobile et desktop, et le CSS choisit : rien ne saute au chargement. `useIsMobile` ne sert qu'aux fenêtres, qui s'ouvrent dans le navigateur.
 
@@ -52,7 +52,7 @@ Le HTML du serveur contient les deux ossatures, mobile et desktop, et le CSS cho
 
 ## Actions
 
-- **Navigation** : passer d'une page à une autre se fait par la navigation, jamais par un bouton dans la page. Une page peut avoir des **onglets** quand ce sont des vues de ses propres données, avec l'onglet dans l'URL (`?tab=`) : Agenda, Routine et Prévu de la page « À faire », Tout, Relevés, Journal et Capteurs d'Activité. Les onglets des Réglages sont des liens entre des pages distinctes, de même apparence. Un lien lié au contexte reste permis : action d'un état vide, entrée d'un menu `⋯`, « Tout voir » d'un bloc.
+- **Navigation** : passer d'une page à une autre se fait par la navigation, jamais par un bouton dans la page. Une page peut avoir des **onglets** quand ce sont des vues de ses propres données, avec l'onglet dans l'URL (`?tab=`) : Agenda, Routine et Prévu de la page « À faire », Tout, Relevés, Journal et Capteurs d'Activité. Les onglets des Réglages sont des liens entre des pages distinctes, de même apparence, comme les plages d'un graphe (`?range=`). Un lien lié au contexte reste permis : action d'un état vide, entrée d'un menu `⋯`, « Tout voir » d'un bloc.
 - **En-tête** : au plus **une** action principale visible. Les autres actions de la page sont dans un menu `⋯`. Les pages des Réglages n'en ont pas : leurs actions sont dans leur section.
 - **Ajouter** (relevé, entrée du journal, prévision) : action principale de toutes les pages d'un vivarium qui montrent ce qu'elle crée. Desktop : bouton de l'en-tête et `Dialog` ; mobile : barre du bas et `Drawer`. La fenêtre propose Relevé, Entrée du journal ou Prévoir ([19](features/19-interface-redesign.md#fenêtre--ajouter--13-15)). `?add=reading` ouvre le tableau de bord avec cette fenêtre.
 - **Action propre à une page** (« Nouvel habitant », « Nouvelle entrée » d'un habitant) : bouton de l'en-tête sur desktop, bouton flottant sur mobile, au-dessus de la barre du bas s'il y en a une.
@@ -83,7 +83,7 @@ Composants de shadcn-vue (`inertia/components/ui/`, ajoutés avec `pnpm shadcn-v
 | Besoin | Composant |
 |---|---|
 | Navigation desktop, menu utilisateur | `Sidebar`, `DropdownMenu` |
-| Onglets-liens entre des pages (Réglages, administration sur mobile) | `LinkTabs` |
+| Onglets-liens entre des pages (Réglages, administration sur mobile) ou les vues d'une page (plages d'un graphe) | `LinkTabs`, avec un libellé court facultatif ; la rangée défile faute de place |
 | Bouton | `Button`, quatre variantes : principale, neutre, discrète, destructive |
 | Onglets, choix exclusif court | `Tabs`, en segments |
 | Fil d'Ariane | `Breadcrumb` |
@@ -94,6 +94,7 @@ Composants de shadcn-vue (`inertia/components/ui/`, ajoutés avec `pnpm shadcn-v
 | Liste sans contenu | `Empty` |
 | Info-bulle d'une icône seule | `Tooltip` |
 | Section de formulaire | `Field`, `FieldSet`, `Separator` |
+| Texte à copier (jeton, bloc YAML) | `CopyField` : sur une ligne, ou en bloc gris qui défile avec son bouton dans le coin |
 | Quantité et son unité | `UnitInput`, unité à droite dans le champ et non dans le libellé |
 | Étiquette | `Badge` : neutre, en contour, pleine et sombre, destructive |
 | Menu `⋯` d'une page ou d'une ligne | `MoreButton`, qui aligne ses points sur la marge intérieure |

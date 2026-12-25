@@ -22,10 +22,12 @@ import {
 } from '~/components/ui/dropdown-menu'
 
 /**
- * Header of a page (docs/ui.md): its title, with a "badge" beside it, a
- * description and details below ("default"), then at most
- * one primary action ("actions"), last, after the other actions of the
- * page in a "⋯" menu ("menu", made of DropdownMenuItem).
+ * Header of a page (docs/ui.md): its title, a description and details
+ * below ("default"), then at most one primary action ("actions"), last,
+ * after the other actions of the page in a "⋯" menu ("menu", made of
+ * DropdownMenuItem). A 44 px control may stand as the visible title
+ * ("title", the list of the parameters of a chart): the title is then
+ * only for screen readers.
  *
  * A detail page gives the page it depends on ("parent"): a breadcrumb on
  * desktop, a link back on mobile. On mobile, the pages outside a vivarium,
@@ -77,33 +79,29 @@ const homeLink = computed(() => !vivarium.value && page.component !== 'vivariums
       >
     </div>
     <div class="flex min-w-0 flex-1 flex-col gap-1">
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <div class="flex min-w-0 items-center gap-1">
-          <Button
-            v-if="homeLink"
-            variant="ghost"
-            size="icon"
-            class="-my-2 -ml-3 md:hidden"
-            as-child
-          >
-            <Link route="vivariums.index" :aria-label="t('navigation.home')" data-home
-              ><House
-            /></Link>
-          </Button>
-          <h1
-            class="text-2xl font-semibold tracking-tight wrap-anywhere"
-            :class="{ 'max-md:sr-only': props.mobileTitleHidden }"
-          >
-            {{ props.title }}
-          </h1>
-        </div>
-        <slot name="badge" />
+      <div class="flex min-w-0 items-center gap-1">
+        <Button v-if="homeLink" variant="ghost" size="icon" class="-my-2 -ml-3 md:hidden" as-child>
+          <Link route="vivariums.index" :aria-label="t('navigation.home')" data-home
+            ><House
+          /></Link>
+        </Button>
+        <h1
+          class="text-2xl font-semibold tracking-tight wrap-anywhere"
+          :class="{ 'sr-only': $slots.title, 'max-md:sr-only': props.mobileTitleHidden }"
+        >
+          {{ props.title }}
+        </h1>
+        <slot name="title" />
       </div>
       <p v-if="props.description" class="text-muted-foreground">{{ props.description }}</p>
       <slot />
     </div>
     <!-- Raised so that the 44 px buttons are centred on the first line of the title (32 px) -->
-    <div v-if="$slots.actions || $slots.menu" class="-mt-1.5 flex shrink-0 items-center gap-2">
+    <div
+      v-if="$slots.actions || $slots.menu"
+      class="flex shrink-0 items-center gap-2"
+      :class="{ '-mt-1.5': !$slots.title }"
+    >
       <DropdownMenu v-if="$slots.menu">
         <DropdownMenuTrigger as-child>
           <MoreButton
