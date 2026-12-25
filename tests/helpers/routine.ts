@@ -144,13 +144,23 @@ export function markLabel(mark: { status: string; days: number } | null) {
   return mark ? `${mark.status}:${mark.days}` : 'none'
 }
 
+export interface DayProps {
+  date: string
+  offset: number
+  items: ItemProps[]
+}
+
 /**
- * The days of the agenda of the props: "<date>: <line> | <line>".
+ * The days after today of the agenda of the props, "<date>: <line> |
+ * <line>": the next 7 days, then "Later", or only one of them.
  */
-export function daysOf(props: Record<string, unknown>) {
-  return (props.agendaDays as { date: string; items: ItemProps[] }[]).map(
-    ({ date, items }) => `${date}: ${items.map(itemLabel).join(' | ')}`
-  )
+export function daysOf(
+  props: Record<string, unknown>,
+  sections: ('agendaWeek' | 'agendaLater')[] = ['agendaWeek', 'agendaLater']
+) {
+  return sections
+    .flatMap((section) => props[section] as DayProps[])
+    .map(({ date, items }) => `${date}: ${items.map(itemLabel).join(' | ')}`)
 }
 
 export function dueOf(props: Record<string, unknown>) {
@@ -253,23 +263,4 @@ export async function stateOf(client: ApiClient, user: User, vivarium: Vivarium,
     return `ended ${task.endedOn}`
   }
   return `${task.dueOn} ${markLabel(task.mark)}${task.canComplete ? ' done' : ''}`
-}
-
-/**
- * A slice of the agenda of the "To do" page or of the global agenda, by
- * partial reload.
- */
-export async function agendaSlice(
-  client: ApiClient,
-  user: User,
-  page: { url: string; component: 'todo/index' | 'agenda/index' },
-  index: number
-) {
-  const response = await client
-    .get(page.url)
-    .qs({ slice: index })
-    .withInertiaPartialReload(page.component, ['agendaDays', 'agendaNext'])
-    .loginAs(user)
-  response.assertStatus(200)
-  return response
 }

@@ -9,7 +9,7 @@ import { Button } from '~/components/ui/button'
 import AddButton from '~/components/add_button.vue'
 import { useAddWindow } from '~/composables/use_add_window'
 import { useI18n } from '~/composables/use_i18n'
-import { agendaSlicesShown, useLiveUpdates } from '~/composables/use_live_updates'
+import { useLiveUpdates } from '~/composables/use_live_updates'
 import PageHeader from '~/components/page_header.vue'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import RoutineRow from '~/components/routine/routine_row.vue'
@@ -44,10 +44,10 @@ const props = defineProps<{
   recurringTasks: Data.RecurringTask[]
   plannedEntries: Data.PlannedEntry[]
   agendaDue: Data.AgendaItem[]
-  agendaDays: Data.AgendaDay[]
-  agendaNext: number | null
+  agendaWeek: Data.AgendaDay[]
+  agendaLater: Data.AgendaDay[]
+  agendaUndated: Data.AgendaItem[]
   agendaEmpty: boolean
-  agendaLimit: string
 }>()
 
 const { t } = useI18n()
@@ -55,9 +55,8 @@ const { t } = useI18n()
 const archived = computed(() => props.vivarium.isArchived)
 
 /**
- * The tab shown follows every change of the vivarium: what is due and
- * the slices of the agenda shown, read again at once, or the list of
- * the tab; the "Completes" field follows its log and routine
+ * The tab shown follows every change of the vivarium: the agenda, read
+ * again at once, or the list of the tab; the "Completes" field follows its log and routine
  * (docs/features/16-live-updates.md). Not on an archived vivarium.
  */
 useLiveUpdates({
@@ -65,24 +64,30 @@ useLiveUpdates({
   enabled: () => !archived.value,
   props: () =>
     props.tab === 'agenda'
-      ? ['agendaDue', 'agendaDays', 'agendaNext', 'agendaEmpty', 'recurringTasks', 'plannedEntries']
+      ? [
+          'agendaDue',
+          'agendaWeek',
+          'agendaLater',
+          'agendaUndated',
+          'agendaEmpty',
+          'recurringTasks',
+          'plannedEntries',
+        ]
       : [props.tab === 'routine' ? 'recurringTasks' : 'plannedEntries'],
-  data: () => (props.tab === 'agenda' ? { slices: agendaSlicesShown(props) } : {}),
 })
 const returnTo = computed<WindowReturn>(() => ({ from: 'todo', tab: props.tab }))
 
-const inProgress = computed(() => props.recurringTasks.filter(({ ended }) => !ended))
-const ended = computed(() => props.recurringTasks.filter((task) => task.ended))
+/**
+ * On an archived vivarium, one list by title, the ended tasks included.
+ */
+const inProgress = computed(() =>
+  archived.value ? props.recurringTasks : props.recurringTasks.filter(({ ended }) => !ended)
+)
+const ended = computed(() =>
+  archived.value ? [] : props.recurringTasks.filter((task) => task.ended)
+)
 const dated = computed(() => props.plannedEntries.filter(({ dueOn }) => dueOn !== null))
 const undated = computed(() => props.plannedEntries.filter(({ dueOn }) => dueOn === null))
-
-/**
- * The agenda is empty without task, planned entry nor tracked measure
- * due or coming up.
- */
-const emptyAgenda = computed(
-  () => props.recurringTasks.length === 0 && props.plannedEntries.length === 0 && props.agendaEmpty
-)
 
 const planning = ref(false)
 const editing = ref<PlanEditing | null>(null)
@@ -140,7 +145,7 @@ const { openAdd } = useAddWindow()
       <p v-if="archived" class="text-sm text-muted-foreground" data-archived>
         {{ t('routine.agenda.archived') }}
       </p>
-      <Empty v-else-if="emptyAgenda" data-empty>
+      <Empty v-else-if="props.agendaEmpty" data-empty>
         <EmptyHeader>
           <EmptyMedia><ListTodo /></EmptyMedia>
           <EmptyTitle>{{ t('routine.agenda.empty_title') }}</EmptyTitle>
@@ -155,9 +160,9 @@ const { openAdd } = useAddWindow()
       <AgendaView
         v-else
         :due="props.agendaDue"
-        :days="props.agendaDays"
-        :next="props.agendaNext"
-        :limit="props.agendaLimit"
+        :week="props.agendaWeek"
+        :later="props.agendaLater"
+        :undated="props.agendaUndated"
         :return-to="returnTo"
         @done="completeItem"
         @edit="editItem"
@@ -249,7 +254,6 @@ const { openAdd } = useAddWindow()
     <template v-if="!archived">
       <PlanDialog
         v-model:open="planning"
-        :vivariums="[props.vivarium]"
         :today="props.today"
         :editing="editing"
         :return-to="returnTo"

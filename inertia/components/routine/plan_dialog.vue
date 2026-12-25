@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
 import PlanForm from '~/components/routine/plan_form.vue'
@@ -15,66 +15,35 @@ export type PlanEditing =
   | { kind: 'planned'; template: Data.PlannedEntry }
 
 /**
- * A vivarium the window can plan on.
- */
-export interface PlanVivarium {
-  id: string
-  name: string
-}
-
-/**
  * The window that edits a recurring task or a planned entry
- * (docs/features/15-routine.md, "Fenêtre « Prévoir »"), and that plans one
- * from the global agenda, starting with the choice of the vivarium. On a
- * vivarium, "Add" plans.
+ * (docs/features/15-routine.md, "Fenêtre « Prévoir »"). "Add" plans one.
  */
 const props = defineProps<{
-  vivariums: PlanVivarium[]
   /**
    * Today for the user ("YYYY-MM-DD"), from the server.
    */
   today: string
   editing: PlanEditing | null
-  /**
-   * With several vivariums (global agenda), the "Tank" field.
-   */
-  chooseVivarium?: boolean
   returnTo: WindowReturn
 }>()
 const open = defineModel<boolean>('open', { default: false })
 
 const { t } = useI18n()
 
-const vivariumId = ref('')
-watch(
-  open,
-  () => {
-    vivariumId.value =
-      props.editing?.template.vivariumId ??
-      (props.vivariums.length === 1 ? props.vivariums[0].id : '')
-  },
-  { immediate: true }
-)
-provideWindowData(() => (open.value && vivariumId.value) || null)
+provideWindowData(() => (open.value && props.editing?.template.vivariumId) || null)
 
 const title = computed(() =>
-  props.editing?.kind === 'recurring'
-    ? t('routine.form.edit_task')
-    : props.editing?.kind === 'planned'
-      ? t('routine.form.edit_planned')
-      : t('routine.form.title')
+  props.editing?.kind === 'recurring' ? t('routine.form.edit_task') : t('routine.form.edit_planned')
 )
 </script>
 
 <template>
   <ResponsiveDialog v-model:open="open" :title="title">
     <PlanForm
-      v-if="open"
-      v-model:vivarium-id="vivariumId"
-      :vivariums="props.vivariums"
+      v-if="open && props.editing"
+      :vivarium-id="props.editing.template.vivariumId"
       :today="props.today"
       :editing="props.editing"
-      :choose-vivarium="props.chooseVivarium"
       :return-to="props.returnTo"
       @success="open = false"
       @cancel="open = false"

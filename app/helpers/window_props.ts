@@ -2,7 +2,6 @@ import { DateTime } from 'luxon'
 import { inject } from '@adonisjs/core'
 import type Vivarium from '#models/vivarium'
 import type { HttpContext } from '@adonisjs/core/http'
-import { recurrenceOptions } from '#helpers/agenda_props'
 import { ReadingService } from '#services/reading_service'
 import { LogEntryService } from '#services/log_entry_service'
 import { InhabitantService } from '#services/inhabitant_service'
@@ -14,6 +13,7 @@ import PlannedEntryTransformer from '#transformers/planned_entry_transformer'
 import RecurringTaskTransformer from '#transformers/recurring_task_transformer'
 import LogProductSuggestionTransformer from '#transformers/log_product_suggestion_transformer'
 import MeasureTypeDefinitionTransformer from '#transformers/measure_type_definition_transformer'
+import { FREQUENCIES, MAX_INTERVALS, MONTH_WEEKS, WEEKDAYS } from '#models/recurring_task'
 
 /**
  * The data of the windows that write in a vivarium: "Add", "Done", "Plan"
@@ -116,6 +116,19 @@ export class WindowProps {
         open ? this.logEntryService.taskSuggestions(user) : []
       ),
     }
+  }
+}
+
+/**
+ * The values a recurrence accepts, as the server checks them, for the
+ * "Plan" window (docs/features/15-routine.md).
+ */
+function recurrenceOptions() {
+  return {
+    frequencies: [...FREQUENCIES],
+    maxIntervals: MAX_INTERVALS,
+    monthWeeks: [...MONTH_WEEKS],
+    weekdays: [...WEEKDAYS],
   }
 }
 

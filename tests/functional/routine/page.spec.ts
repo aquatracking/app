@@ -7,13 +7,12 @@ import RecurringTask from '#models/recurring_task'
 import limiter from '@adonisjs/limiter/services/main'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { renderedPage } from '#tests/helpers/responses'
-import { countQueries, setSchedule } from '#tests/helpers/schedule'
+import { setSchedule } from '#tests/helpers/schedule'
 import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { postEntry, vivariumWithLog } from '#tests/helpers/log'
 import { storeMeasures, vivariumTracking } from '#tests/helpers/measures'
 import {
   blocksInParagraphs,
-  agendaSlice,
   daysOf,
   dueOf,
   pageText,
@@ -26,6 +25,7 @@ import {
   todoPage,
   todoProps,
   todoUrl,
+  type DayProps,
   type ItemProps,
 } from '#tests/helpers/routine'
 
@@ -53,7 +53,7 @@ test.group('Routine: the "To do" page', (group) => {
   group.each.setup(() => freezeNow(NOW))
   group.each.teardown(() => unfreezeNow())
 
-  test('RTN-24 the agenda shows what is due, the most overdue first, then the days of the next 4 weeks under their headings', async ({
+  test('RTN-24 the agenda shows what is due, the most overdue first, then the next 7 days and "Later" under their headings', async ({
     client,
     assert,
   }) => {
@@ -69,9 +69,9 @@ test.group('Routine: the "To do" page', (group) => {
     await storeLinked(vivarium, task, '2026-12-01T10:00:00Z')
     await storePlanned(vivarium, { category: 'maintenance', task: 'Today' }, '2026-12-09')
     await storePlanned(vivarium, { category: 'maintenance', task: 'Soon' }, '2026-12-12')
-    await storePlanned(vivarium, { category: 'maintenance', task: 'Next' }, '2026-12-19')
+    await storePlanned(vivarium, { category: 'maintenance', task: 'Filter' }, '2026-12-19')
     await storePlanned(vivarium, { category: 'maintenance', task: 'Late' }, '2027-01-02')
-    await storePlanned(vivarium, { category: 'maintenance', task: 'Too late' }, '2027-01-10')
+    await storePlanned(vivarium, { category: 'maintenance', task: 'Latest' }, '2027-01-10')
 
     const props = await todoProps(client, user, vivarium)
     assert.deepEqual(dueOf(props), [
@@ -84,11 +84,10 @@ test.group('Routine: the "To do" page', (group) => {
     assert.deepEqual(daysOf(props), [
       '2026-12-12: planned Soon upcoming:3',
       '2026-12-15: projection Overdue one',
-      '2026-12-19: planned Next upcoming:10',
+      '2026-12-19: planned Filter upcoming:10',
       '2026-12-22: projection Overdue one',
-      '2026-12-29: projection Overdue one',
       '2027-01-02: planned Late upcoming:24',
-      '2027-01-05: projection Overdue one',
+      '2027-01-10: planned Latest upcoming:32',
     ])
 
     const rendered = await client.get(todoUrl(vivarium)).loginAs(user)
@@ -101,12 +100,12 @@ test.group('Routine: the "To do" page', (group) => {
       'Today',
       'pH',
       'KH',
-      'This week',
+      'Next 7 days',
       'Saturday, December 12',
       'Soon',
-      'Next week',
-      'Saturday, December 19',
       'Later',
+      'Saturday, December 19',
+      'Filter',
       'Saturday, January 2',
     ].map((label) => text.indexOf(label))
     assert.notInclude(order, -1)
@@ -116,7 +115,7 @@ test.group('Routine: the "To do" page', (group) => {
     )
   })
 
-  test('RTN-25 without anything, the agenda explains the routine; with only upcoming lines, "Nothing to do for now" then the days', async ({
+  test('RTN-25 without anything, the agenda explains the routine; with only upcoming lines, "Nothing to do today" then the days', async ({
     client,
     assert,
   }) => {
@@ -124,16 +123,17 @@ test.group('Routine: the "To do" page', (group) => {
 
     const empty = await client.get(todoUrl(vivarium)).loginAs(user)
     const html = renderedPage(empty)
-    assert.include(pageText(empty), 'Nothing to do or coming up')
+    assert.include(pageText(empty), 'Nothing planned')
     assert.include(html, 'data-empty-action')
 
     await storePlanned(vivarium, { category: 'pruning' }, '2026-12-10')
     const upcoming = pageText(await client.get(todoUrl(vivarium)).loginAs(user))
-    assert.include(upcoming, 'Nothing to do for now')
+    assert.notInclude(upcoming, 'Nothing planned')
+    assert.include(upcoming, 'Nothing to do today')
     assert.include(upcoming, 'Tomorrow · Thursday, December 10')
   })
 
-  test('RTN-25 a tracked measure due only after the first 4 weeks keeps the agenda from being empty', async ({
+  test('RTN-25 a tracked measure due only in 2 months keeps the agenda from being empty', async ({
     client,
     assert,
   }) => {
@@ -142,7 +142,7 @@ test.group('Routine: the "To do" page', (group) => {
     await setSchedule(vivarium, 'ph', { measureEveryDays: 60 })
 
     const response = await client.get(todoUrl(vivarium)).loginAs(user)
-    assert.notInclude(pageText(response), 'Nothing to do or coming up')
+    assert.notInclude(pageText(response), 'Nothing planned')
     const props = await todoProps(client, user, vivarium)
     assert.isFalse(props.agendaEmpty)
   })
@@ -166,7 +166,8 @@ test.group('Routine: the "To do" page', (group) => {
     assert.notInclude(renderedPage(agenda), 'data-add')
     const props = await todoProps(client, user, vivarium)
     assert.deepEqual(props.agendaDue, [])
-    assert.deepEqual(props.agendaDays, [])
+    assert.deepEqual(daysOf(props), [])
+    assert.deepEqual(props.agendaUndated, [])
     for (const tab of ['routine', 'planned']) {
       const page = await client.get(todoUrl(vivarium, `?tab=${tab}`)).loginAs(user)
       const html = renderedPage(page)
@@ -220,7 +221,7 @@ test.group('Routine: the "To do" page', (group) => {
     assert.isNull(planned.comment)
   })
 
-  test('RTN-40 a task done shows on its due date, with "Done" once a linked entry would count, then its projections', async ({
+  test('RTN-40 a task done shows on its due date, with "Done" once a linked entry would count, then its projection', async ({
     client,
     assert,
   }) => {
@@ -232,15 +233,12 @@ test.group('Routine: the "To do" page', (group) => {
     )
     await storeLinked(vivarium, task, '2026-12-06T10:00:00Z')
     const lineOf = (props: Record<string, unknown>, date: string) =>
-      (props.agendaDays as { date: string; items: ItemProps[] }[]).find((day) => day.date === date)
-        ?.items[0]
+      (props.agendaWeek as DayProps[]).find((day) => day.date === date)?.items[0]
 
     let props = await todoProps(client, user, vivarium)
     assert.deepEqual(daysOf(props), [
       '2026-12-13: recurring Water change · 15 L upcoming:4',
       '2026-12-20: projection Water change · 15 L',
-      '2026-12-27: projection Water change · 15 L',
-      '2027-01-03: projection Water change · 15 L',
     ])
     assert.isFalse(lineOf(props, '2026-12-13')!.task!.canComplete)
 
@@ -255,75 +253,10 @@ test.group('Routine: the "To do" page', (group) => {
       .delete()
     props = await todoProps(client, user, vivarium)
     assert.deepEqual(dueOf(props), ['recurring Water change · 15 L overdue:4'])
-    assert.deepEqual(daysOf(props).slice(0, 2), [
+    assert.deepEqual(daysOf(props), [
       '2026-12-13: projection Water change · 15 L',
       '2026-12-20: projection Water change · 15 L',
     ])
-  })
-
-  test('RTN-41 a daily task has a projection each day, and the agenda stops 12 months after today', async ({
-    client,
-    assert,
-  }) => {
-    const { user, vivarium } = await vivariumWithLog()
-    await storeTask(vivarium, { category: 'top_off' }, { frequency: 'day', startsOn: '2026-12-09' })
-    const page = { url: todoUrl(vivarium), component: 'todo/index' as const }
-
-    const first = await agendaSlice(client, user, page, 0)
-    assert.lengthOf(first.inertiaProps.agendaDays as unknown[], 28)
-    assert.equal(first.inertiaProps.agendaNext, 1)
-
-    const beforeLast = await agendaSlice(client, user, page, 12)
-    assert.equal(beforeLast.inertiaProps.agendaNext, 13)
-    const last = await agendaSlice(client, user, page, 13)
-    assert.deepEqual(daysOf(last.inertiaProps), ['2027-12-09: projection Top-off'])
-    assert.isNull(last.inertiaProps.agendaNext)
-    const after = await agendaSlice(client, user, page, 14)
-    assert.deepEqual(after.inertiaProps.agendaDays, [])
-    assert.isNull(after.inertiaProps.agendaNext)
-    const far = await agendaSlice(client, user, page, 1_000_000)
-    assert.deepEqual(far.inertiaProps.agendaDays, [])
-    assert.isNull(far.inertiaProps.agendaNext)
-  })
-
-  test('RTN-42 the partial reload of a slice sends only its days, in a number of queries independent of the number of tasks', async ({
-    client,
-    assert,
-  }) => {
-    const { user, vivarium } = await vivariumWithLog()
-    const page = { url: todoUrl(vivarium), component: 'todo/index' as const }
-    const addTasks = async (count: number) => {
-      for (let index = 0; index < count; index++) {
-        const task = await storeTask(
-          vivarium,
-          { category: 'maintenance', task: `Task ${index}` },
-          { frequency: 'day', interval: 3, startsOn: '2026-12-01' }
-        )
-        await storeLinked(vivarium, task, '2026-12-07T10:00:00Z')
-      }
-    }
-
-    await addTasks(1)
-    const slice = await agendaSlice(client, user, page, 1)
-    const keys = Object.keys(slice.inertiaProps)
-    assert.includeMembers(keys, ['agendaDays', 'agendaNext'])
-    for (const prop of [
-      'agendaDue',
-      'recurringTasks',
-      'plannedEntries',
-      'vivarium',
-      'readingFields',
-    ]) {
-      assert.notInclude(keys, prop)
-    }
-    const dates = (slice.inertiaProps.agendaDays as { date: string }[]).map(({ date }) => date)
-    assert.equal(dates[0] >= '2027-01-07', true)
-    assert.equal(dates.at(-1)! <= '2027-02-03', true)
-    const one = await countQueries(() => agendaSlice(client, user, page, 1))
-
-    await addTasks(9)
-    const ten = await countQueries(() => agendaSlice(client, user, page, 1))
-    assert.equal(ten, one)
   })
 
   test('RTN-43 a tracked measure without level is on the "To measure" line of its due day, in "To do" when due later today, then once due', async ({

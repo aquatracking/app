@@ -6,7 +6,6 @@ import { UserFactory } from '#database/factories/user_factory'
 import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { deleteEntry, putEntry, vivariumWithLog } from '#tests/helpers/log'
 import {
-  agendaSlice,
   daysOf,
   dueOf,
   pageText,
@@ -115,7 +114,6 @@ test.group('Routine: due dates and marks', (group) => {
     assert,
   }) => {
     const { user, vivarium } = await vivariumWithLog()
-    const page = { url: todoUrl(vivarium), component: 'todo/index' as const }
 
     freezeNow('2027-02-01T12:00:00Z')
     await storeTask(
@@ -123,16 +121,15 @@ test.group('Routine: due dates and marks', (group) => {
       { category: 'maintenance', task: 'Filter' },
       { frequency: 'month', monthDay: 31, startsOn: '2027-02-01' }
     )
-    const dates = []
-    for (let index = 0; index < 4; index++) {
-      const slice = await agendaSlice(client, user, page, index)
-      dates.push(...daysOf(slice.inertiaProps))
-    }
-    assert.deepEqual(dates, [
-      '2027-02-28: recurring Filter upcoming:27',
+    freezeNow('2027-02-21T12:00:00Z')
+    const february = await todoPage(client, user, vivarium)
+    assert.deepEqual(daysOf(february.inertiaProps), [
+      '2027-02-28: recurring Filter upcoming:7',
       '2027-03-31: projection Filter',
-      '2027-04-30: projection Filter',
     ])
+    freezeNow('2027-03-31T12:00:00Z')
+    const march = await todoPage(client, user, vivarium)
+    assert.deepEqual(daysOf(march.inertiaProps), ['2027-04-30: projection Filter'])
 
     freezeNow('2026-12-16T12:00:00Z')
     const { user: other, vivarium: second } = await vivariumWithLog()

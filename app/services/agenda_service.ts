@@ -15,6 +15,7 @@ import {
   addDays,
   daysBetween,
   dueMarkOf,
+  firstOccurrence,
   occurrences,
   type DueMark,
   type TaskState,
@@ -86,15 +87,6 @@ export interface AgendaDay {
 }
 
 /**
- * A slice of the agenda: its days that have a line, whether there is a
- * next one, and the last day of the agenda.
- */
-export interface AgendaSlice {
-  days: AgendaDay[]
-  next: number | null
-}
-
-/**
  * What the home page and "list_vivariums" tell of the routine of a
  * vivarium in service: its tasks and planned entries due, the most overdue
  * first (docs/features/15-routine.md, "Accueil").
@@ -112,9 +104,17 @@ export interface DueTask {
 }
 
 /**
- * Days of a slice of the agenda: 4 weeks.
+ * Days of the week of the agenda, from tomorrow: "Later" starts after
+ * them.
  */
-export const SLICE_DAYS = 28
+const WEEK_DAYS = 7
+
+/**
+ * Adds a line to a day of the agenda: the lines of a vivarium are in the
+ * order of their rank, then of their title.
+ */
+type AddLine = (date: string, rank: number, title: string, item: AgendaItem) => void
+const RANKS = { planned: 0, recurring: 1, projection: 2, measures: 3 }
 
 /**
  * The agenda and what is due (docs/features/15-routine.md): computed for
@@ -133,13 +133,6 @@ export class AgendaService {
 
   today(viewer: Viewer) {
     return viewer.now.setZone(viewer.timezone).toISODate()!
-  }
-
-  /**
-   * The last day of the agenda: 12 months after today.
-   */
-  limit(viewer: Viewer) {
-    return viewer.now.setZone(viewer.timezone).plus({ months: 12 }).toISODate()!
   }
 
   /**
@@ -214,6 +207,14 @@ export class AgendaService {
   }
 
   /**
+   * The tasks of the "Routine" tab of an archived vivarium, which has no
+   * due date: all of them by title.
+   */
+  titleOrder(tasks: TaskView[], viewer: Viewer) {
+    return [...tasks].sort((one, other) => one.title.localeCompare(other.title, viewer.i18n.locale))
+  }
+
+  /**
    * The planned entries of the "Planned" tab: those with a date, by date
    * then by title; then those without date, the most recent first.
    */
@@ -227,11 +228,7 @@ export class AgendaService {
       )
     const undated = planned
       .filter(({ entry }) => entry.dueDate === null)
-      .sort(
-        (one, other) =>
-          other.entry.createdAt.toMillis() - one.entry.createdAt.toMillis() ||
-          other.entry.id.localeCompare(one.entry.id)
-      )
+      .sort((one, other) => this.compareCreation(one, other))
     return [...dated, ...undated]
   }
 
@@ -272,12 +269,10 @@ export class AgendaService {
   }
 
   /**
-   * Whether the agenda of the vivariums is empty (docs/features/15-routine.md,
-   * "États"): nothing due, no task in progress, no dated planned entry, no
-   * tracked measure with a due date. Not read from the loaded slices: one
-   * may be empty while a later one is not. A task or a planned entry after
-   * the 12 months of the agenda keeps it from being empty, though no day
-   * shows it.
+   * Whether the agenda of the vivariums is empty
+   * (docs/features/19-interface-redesign.md, "Onglet Agenda"): nothing
+   * due, coming up nor without date. A task in progress and a tracked
+   * measure with a due date always have a line, whatever their date.
    */
   isEmpty(routines: VivariumRoutine[], viewer: Viewer) {
     return (
@@ -285,7 +280,7 @@ export class AgendaService {
       !routines.some(
         ({ tasks, planned, measures }) =>
           tasks.some(({ state }) => !state.ended) ||
-          planned.some(({ entry }) => entry.dueOn !== null) ||
+          planned.length > 0 ||
           measures.some(({ dueAt }) => dueAt !== null)
       )
     )
@@ -357,22 +352,16 @@ export class AgendaService {
    */
   days(routines: VivariumRoutine[], viewer: Viewer, from: string, to: string): AgendaDay[] {
     const today = this.today(viewer)
-    const lines = new Map<string, { rank: number; title: string; item: AgendaItem }[]>()
-    const add = (date: string, rank: number, title: string, item: AgendaItem) => {
-      if (date < from || date > to) {
-        return
+    return this.byDay(routines, viewer, ({ vivarium, tasks, planned, measures }, addLine) => {
+      const add: AddLine = (date, ...line) => {
+        if (date >= from && date <= to) {
+          addLine(date, ...line)
+        }
       }
-      lines.set(date, [...(lines.get(date) ?? []), { rank, title, item }])
-    }
-    const compare = (one: string, other: string) => one.localeCompare(other, viewer.i18n.locale)
-
-    const days = new Map<string, AgendaItem[]>()
-    for (const { vivarium, tasks, planned, measures } of this.byName(routines)) {
-      lines.clear()
       for (const view of planned) {
         const dueOn = view.entry.dueDate
         if (dueOn && dueOn > today) {
-          add(dueOn, 0, view.title, { kind: 'planned', vivarium, view })
+          add(dueOn, RANKS.planned, view.title, { kind: 'planned', vivarium, view })
         }
       }
       for (const view of tasks) {
@@ -381,7 +370,7 @@ export class AgendaService {
           continue
         }
         if (dueOn > today) {
-          add(dueOn, 1, view.title, { kind: 'recurring', vivarium, view })
+          add(dueOn, RANKS.recurring, view.title, { kind: 'recurring', vivarium, view })
         }
         const after = addDays(dueOn > today ? dueOn : today, 1)
         for (const date of occurrences(
@@ -392,83 +381,76 @@ export class AgendaService {
           if (date > to) {
             break
           }
-          add(date, 2, view.title, { kind: 'projection', vivarium, view })
+          add(date, RANKS.projection, view.title, { kind: 'projection', vivarium, view })
         }
       }
-      const measuresByDay = new Map<string, string[]>()
-      for (const measure of measures) {
-        if (measure.dueStatus === null && measure.dueAt) {
-          const date = measure.dueAt.setZone(viewer.timezone).toISODate()!
-          measuresByDay.set(date, [...(measuresByDay.get(date) ?? []), measure.code])
-        }
+      for (const [date, codes] of this.upcomingMeasures(measures, viewer)) {
+        add(date, RANKS.measures, '', { kind: 'measures', vivarium, codes })
       }
-      for (const [date, codes] of measuresByDay) {
-        add(date, 3, '', { kind: 'measures', vivarium, codes })
-      }
-      for (const [date, dayLines] of lines) {
-        dayLines.sort((one, other) => one.rank - other.rank || compare(one.title, other.title))
-        days.set(date, [...(days.get(date) ?? []), ...dayLines.map(({ item }) => item)])
-      }
-    }
-    return [...days.entries()]
-      .sort(([one], [other]) => one.localeCompare(other))
-      .map(([date, items]) => ({ date, offset: daysBetween(today, date), items }))
+    })
   }
 
   /**
-   * The slice of the agenda of this index: 4 weeks from tomorrow for the
-   * first one, never after 12 months from today.
+   * The next 7 days of the agenda, from tomorrow
+   * (docs/features/19-interface-redesign.md, "Onglet Agenda"): every
+   * occurrence, projections included.
    */
-  sliceRange(viewer: Viewer, index: number) {
-    const limit = this.limit(viewer)
+  week(routines: VivariumRoutine[], viewer: Viewer) {
     const today = this.today(viewer)
-    /**
-     * Compared in days before any date is built: a huge index would give
-     * a year after 9999, written "+078688-…", which sorts before the limit.
-     */
-    if (1 + SLICE_DAYS * index > daysBetween(today, limit)) {
-      return null
-    }
-    const from = addDays(today, 1 + SLICE_DAYS * index)
-    const last = addDays(from, SLICE_DAYS - 1)
-    return { from, to: last < limit ? last : limit, limit }
+    return this.days(routines, viewer, addDays(today, 1), addDays(today, WEEK_DAYS))
   }
 
   /**
-   * A slice of the agenda of the vivariums: its days, and the index of
-   * the next one, null once the limit is reached.
+   * "Later", after the next 7 days, without limit: the next date only of
+   * each thing (docs/features/19-interface-redesign.md, "Onglet
+   * Agenda"). A recurring task has its first date after the week, from
+   * its due date on, even when it is overdue or has lines in the week: its
+   * due date itself, or a projection; none once the task ends before.
    */
-  async slice(vivariums: Vivarium[], viewer: Viewer, index: number): Promise<AgendaSlice> {
-    const range = this.sliceRange(viewer, index)
-    if (!range) {
-      return { days: [], next: null }
-    }
-    const routines = await this.routines(vivariums, viewer, { until: range.to })
-    return {
-      days: this.days(routines, viewer, range.from, range.to),
-      next: range.to < range.limit ? index + 1 : null,
-    }
+  later(routines: VivariumRoutine[], viewer: Viewer) {
+    const weekEnd = addDays(this.today(viewer), WEEK_DAYS)
+    return this.byDay(routines, viewer, ({ vivarium, tasks, planned, measures }, add) => {
+      for (const view of planned) {
+        const dueOn = view.entry.dueDate
+        if (dueOn && dueOn > weekEnd) {
+          add(dueOn, RANKS.planned, view.title, { kind: 'planned', vivarium, view })
+        }
+      }
+      for (const view of tasks) {
+        const { dueOn } = view.state
+        if (dueOn === null) {
+          continue
+        }
+        if (dueOn > weekEnd) {
+          add(dueOn, RANKS.recurring, view.title, { kind: 'recurring', vivarium, view })
+          continue
+        }
+        const { recurrence, period } = view.task
+        const next = firstOccurrence(recurrence, period, addDays(weekEnd, 1))
+        if (next) {
+          add(next, RANKS.projection, view.title, { kind: 'projection', vivarium, view })
+        }
+      }
+      for (const [date, codes] of this.upcomingMeasures(measures, viewer)) {
+        if (date > weekEnd) {
+          add(date, RANKS.measures, '', { kind: 'measures', vivarium, codes })
+        }
+      }
+    })
   }
 
   /**
-   * The slices 0 to count - 1 of the agenda as one, in the same queries
-   * as one slice whatever their number, the count bounded by the limit
-   * of 12 months: the slices a page has loaded, read again by a live
-   * update (docs/features/16-live-updates.md).
+   * The planned entries without date of the vivariums, the most recent
+   * first.
    */
-  async slices(vivariums: Vivarium[], viewer: Viewer, count: number): Promise<AgendaSlice> {
-    const total = daysBetween(this.today(viewer), this.limit(viewer))
-    const last = Math.min(count, Math.ceil(total / SLICE_DAYS)) - 1
-    const first = this.sliceRange(viewer, 0)
-    const range = this.sliceRange(viewer, last)
-    if (!first || !range) {
-      return { days: [], next: null }
-    }
-    const routines = await this.routines(vivariums, viewer, { until: range.to })
-    return {
-      days: this.days(routines, viewer, first.from, range.to),
-      next: range.to < range.limit ? last + 1 : null,
-    }
+  undated(routines: VivariumRoutine[]): AgendaItem[] {
+    return routines
+      .flatMap(({ vivarium, planned }) =>
+        planned
+          .filter(({ entry }) => entry.dueDate === null)
+          .map((view) => ({ kind: 'planned' as const, vivarium, view }))
+      )
+      .sort((one, other) => this.compareCreation(one.view, other.view))
   }
 
   /**
@@ -542,11 +524,65 @@ export class AgendaService {
     return daysBetween(date, instant.setZone(viewer.timezone).toISODate()!)
   }
 
+  /**
+   * The lines of the vivariums by date: in each day, grouped by vivarium,
+   * by name, then by rank, then by title.
+   */
+  private byDay(
+    routines: VivariumRoutine[],
+    viewer: Viewer,
+    linesOf: (routine: VivariumRoutine, add: AddLine) => void
+  ): AgendaDay[] {
+    const today = this.today(viewer)
+    const days = new Map<string, AgendaItem[]>()
+    for (const routine of this.byName(routines)) {
+      const lines = new Map<string, { rank: number; title: string; item: AgendaItem }[]>()
+      linesOf(routine, (date, rank, title, item) => {
+        lines.set(date, [...(lines.get(date) ?? []), { rank, title, item }])
+      })
+      for (const [date, dayLines] of lines) {
+        dayLines.sort(
+          (one, other) =>
+            one.rank - other.rank || one.title.localeCompare(other.title, viewer.i18n.locale)
+        )
+        days.set(date, [...(days.get(date) ?? []), ...dayLines.map(({ item }) => item)])
+      }
+    }
+    return [...days.entries()]
+      .sort(([one], [other]) => one.localeCompare(other))
+      .map(([date, items]) => ({ date, offset: daysBetween(today, date), items }))
+  }
+
+  /**
+   * The codes of the tracked measures without level yet, by local date
+   * of their due date.
+   */
+  private upcomingMeasures(measures: ScheduledMeasure[], viewer: Viewer) {
+    const byDay = new Map<string, string[]>()
+    for (const { code, dueStatus, dueAt } of measures) {
+      if (dueStatus === null && dueAt) {
+        const date = dueAt.setZone(viewer.timezone).toISODate()!
+        byDay.set(date, [...(byDay.get(date) ?? []), code])
+      }
+    }
+    return byDay
+  }
+
   private byName(routines: VivariumRoutine[]) {
     return [...routines].sort(
       (one, other) =>
         one.vivarium.name.localeCompare(other.vivarium.name) ||
         one.vivarium.id.localeCompare(other.vivarium.id)
+    )
+  }
+
+  /**
+   * The most recent first.
+   */
+  private compareCreation(one: PlannedView, other: PlannedView) {
+    return (
+      other.entry.createdAt.toMillis() - one.entry.createdAt.toMillis() ||
+      other.entry.id.localeCompare(one.entry.id)
     )
   }
 

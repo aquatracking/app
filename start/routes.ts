@@ -115,8 +115,7 @@ router
      */
     router.get('/', [controllers.Vivariums, 'index'])
     /**
-     * The global agenda (docs/features/15-routine.md): "?slice=" for the
-     * next 4 weeks.
+     * The global agenda (docs/features/15-routine.md).
      */
     router.get('/agenda', [controllers.Agenda, 'index'])
     router.get('/vivariums/archived', [controllers.Vivariums, 'archived'])
@@ -211,9 +210,8 @@ router
 
         /**
          * Routine and planned entries (docs/features/15-routine.md): the
-         * "To do" page, "?tab=" among its tabs and "?slice=" for the next
-         * 4 weeks of its agenda, the recurring tasks and the planned
-         * entries. Completing one is creating a log entry.
+         * "To do" page, "?tab=" among its tabs, the recurring tasks and the
+         * planned entries. Completing one is creating a log entry.
          */
         router.get('/todo', [controllers.Todo, 'index'])
         router.post('/recurring-tasks', [controllers.RecurringTasks, 'store'])

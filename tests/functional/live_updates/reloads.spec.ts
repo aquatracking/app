@@ -11,15 +11,17 @@ import { ReadingService } from '#services/reading_service'
 import { MeasureSeriesService } from '#services/measure_series_service'
 import { postEntry, vivariumWithLog } from '#tests/helpers/log'
 import { storeMeasures, vivariumTracking } from '#tests/helpers/measures'
-import {
-  countCalls,
-  countQueries,
-  setSchedule,
-  type HomeProps,
-  type TileProps,
-} from '#tests/helpers/schedule'
+import { countCalls, setSchedule, type HomeProps, type TileProps } from '#tests/helpers/schedule'
 import { createDevice, freezeNow, sendMeasures, unfreezeNow } from '#tests/helpers/devices'
-import { daysOf, dueOf, storePlanned, storeTask, todoUrl } from '#tests/helpers/routine'
+import {
+  daysOf,
+  dueOf,
+  itemLabel,
+  storePlanned,
+  storeTask,
+  todoUrl,
+  type ItemProps,
+} from '#tests/helpers/routine'
 
 /**
  * The partial reloads of the pages that follow the changes
@@ -31,10 +33,9 @@ function partialReload<Page extends keyof InertiaPages>(
   user: User,
   url: string,
   component: Page,
-  props: (keyof InertiaPages[Page])[],
-  qs: Record<string, string | number> = {}
+  props: (keyof InertiaPages[Page])[]
 ) {
-  return client.get(url).qs(qs).withInertiaPartialReload(component, props).loginAs(user)
+  return client.get(url).withInertiaPartialReload(component, props).loginAs(user)
 }
 
 /**
@@ -172,84 +173,60 @@ test.group('Live updates: partial reloads', (group) => {
     })
   })
 
-  test('LIV-18 "?slices=3" gives the days of the first three slices in one response, which replace the days shown, in as many queries as one slice', async ({
+  test('LIV-18 the partial reload of the days of the agenda replaces those shown, without a day emptied by a log entry', async ({
     client,
     assert,
   }) => {
     freezeNow(NOW)
     const { user, vivarium } = await vivariumWithLog()
-    await storePlanned(vivarium, { category: 'maintenance', task: 'First' }, '2026-12-20')
-    const emptied = await storePlanned(
-      vivarium,
-      { category: 'maintenance', task: 'Second' },
-      '2027-01-20'
-    )
+    await storePlanned(vivarium, { category: 'maintenance', task: 'First' }, '2026-12-12')
+    const second = { category: 'maintenance', task: 'Second' } as const
+    const emptied = await storePlanned(vivarium, second, '2026-12-14')
+    const later = await storePlanned(vivarium, second, '2027-01-20')
     await storePlanned(vivarium, { category: 'maintenance', task: 'Third' }, '2027-02-20')
-    await storePlanned(vivarium, { category: 'maintenance', task: 'Fourth' }, '2027-03-20')
+    const undated = await storePlanned(vivarium, second)
 
-    for (const page of [
-      { url: '/agenda', component: 'agenda/index' as const },
-      { url: todoUrl(vivarium), component: 'todo/index' as const },
-    ]) {
-      const slices = (count: number) =>
-        partialReload(client, user, page.url, page.component, ['agendaDays', 'agendaNext'], {
-          slices: count,
+    const reload = async () => {
+      const reloads = []
+      for (const page of [
+        { url: '/agenda', component: 'agenda/index' as const },
+        { url: todoUrl(vivarium), component: 'todo/index' as const },
+      ]) {
+        const response = await partialReload(client, user, page.url, page.component, [
+          'agendaWeek',
+          'agendaLater',
+          'agendaUndated',
+        ])
+        response.assertStatus(200)
+        assert.isEmpty(response.body().mergeProps ?? [])
+        assert.notProperty(response.inertiaProps, 'agendaDue')
+        reloads.push({
+          week: daysOf(response.inertiaProps, ['agendaWeek']),
+          later: daysOf(response.inertiaProps, ['agendaLater']),
+          undated: (response.inertiaProps.agendaUndated as ItemProps[]).map(itemLabel),
         })
-
-      const three = await slices(3)
-      three.assertStatus(200)
-      assert.deepEqual(
-        daysOf(three.inertiaProps),
-        [
-          '2026-12-20: planned First upcoming:11',
-          '2027-01-20: planned Second upcoming:42',
-          '2027-02-20: planned Third upcoming:73',
-        ],
-        page.url
-      )
-      assert.equal(three.inertiaProps.agendaNext, 3)
-      /**
-       * Not merged with the days shown, unlike the next slice.
-       */
-      assert.notInclude(three.body().mergeProps ?? [], 'agendaDays')
-      const next = await partialReload(
-        client,
-        user,
-        page.url,
-        page.component,
-        ['agendaDays', 'agendaNext'],
-        { slice: 3 }
-      )
-      assert.include(next.body().mergeProps, 'agendaDays')
-      assert.deepEqual(daysOf(next.inertiaProps), ['2027-03-20: planned Fourth upcoming:101'])
-
-      await slices(1)
-      assert.equal(await countQueries(() => slices(1)), await countQueries(() => slices(3)))
+      }
+      assert.deepEqual(reloads[0], reloads[1])
+      return reloads[0]
     }
 
-    await postEntry(client, user, vivarium, {
-      category: 'maintenance',
-      task: 'Second',
-      occurredAt: '2026-12-09T10:00',
-      plannedEntryId: emptied.id,
+    assert.deepEqual(await reload(), {
+      week: ['2026-12-12: planned First upcoming:3', '2026-12-14: planned Second upcoming:5'],
+      later: ['2027-01-20: planned Second upcoming:42', '2027-02-20: planned Third upcoming:73'],
+      undated: ['planned Second'],
     })
-    for (const page of [
-      { url: '/agenda', component: 'agenda/index' as const },
-      { url: todoUrl(vivarium), component: 'todo/index' as const },
-    ]) {
-      const three = await partialReload(
-        client,
-        user,
-        page.url,
-        page.component,
-        ['agendaDays', 'agendaNext'],
-        { slices: 3 }
-      )
-      assert.deepEqual(
-        daysOf(three.inertiaProps),
-        ['2026-12-20: planned First upcoming:11', '2027-02-20: planned Third upcoming:73'],
-        page.url
-      )
+
+    for (const { id } of [emptied, later, undated]) {
+      await postEntry(client, user, vivarium, {
+        ...second,
+        occurredAt: '2026-12-09T10:00',
+        plannedEntryId: id,
+      })
     }
+    assert.deepEqual(await reload(), {
+      week: ['2026-12-12: planned First upcoming:3'],
+      later: ['2027-02-20: planned Third upcoming:73'],
+      undated: [],
+    })
   })
 })

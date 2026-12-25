@@ -33,7 +33,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs'
  * (docs/features/17-population.md), without choice.
  */
 const props = defineProps<{
-  vivarium: Data.Vivarium.Variants['forViewer']
+  vivarium: Data.Vivarium.Variants['forNavigation']
   /**
    * The choice the window opens on, a reading by default.
    */
@@ -160,7 +160,6 @@ const LABELS = {
         <TabsContent value="plan">
           <PlanForm
             :vivarium-id="props.vivarium.id"
-            :vivariums="[props.vivarium]"
             :today="today"
             :draft="draft"
             :return-to="props.returnTo"

@@ -1,6 +1,5 @@
 import { onMounted, onUnmounted, watch } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
-import type { RequestPayload } from '@inertiajs/core'
 import { Transmit } from '@adonisjs/transmit-client'
 
 /**
@@ -181,10 +180,6 @@ export interface LiveUpdatesOptions {
    * and the data of a window, that every page reloads.
    */
   props: (topics: Set<LiveTopic>) => string[]
-  /**
-   * Query string of the reload (the slices of the agenda shown).
-   */
-  data?: () => RequestPayload
 }
 
 /**
@@ -229,10 +224,7 @@ export function useLiveUpdates(options: LiveUpdatesOptions) {
     reloading = true
     router.reload({
       only,
-      data: {
-        ...options.data?.(),
-        ...(windowVivariumId ? { vivarium: windowVivariumId } : {}),
-      },
+      data: windowVivariumId ? { vivarium: windowVivariumId } : {},
       preserveUrl: true,
       /**
        * The errors of a window open stay shown.
@@ -328,24 +320,4 @@ function windowProps(topics: Set<LiveTopic>, props: Record<string, unknown>) {
   if (!topics.has('log') && !topics.has('routine')) return []
   const loaded = WINDOW_PROPS.filter((name) => props[name] !== undefined)
   return loaded.length > 0 ? ['windowVivariumId', ...loaded] : []
-}
-
-/**
- * Days of a slice of the agenda, as the server cuts them.
- */
-const SLICE_DAYS = 28
-
-/**
- * The number of slices of the agenda shown, read again at once by a live
- * update ("?slices=N", docs/features/16-live-updates.md): the index of
- * the next one, or all of them up to the limit once it is reached.
- */
-export function agendaSlicesShown(props: {
-  agendaNext: number | null
-  today: string
-  agendaLimit: string
-}) {
-  if (props.agendaNext !== null) return props.agendaNext
-  const days = (Date.parse(props.agendaLimit) - Date.parse(props.today)) / 86_400_000
-  return Math.max(1, Math.ceil(days / SLICE_DAYS))
 }

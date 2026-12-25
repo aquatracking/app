@@ -62,11 +62,13 @@ export function useRoutine() {
   }
 
   /**
-   * "jeudi 10 décembre 2027": a date a year away, such as the last day
-   * of the agenda, which would otherwise read as today.
+   * "Jeudi 10 décembre 2027": a day of the agenda a year away or more,
+   * which would otherwise read as one of this year.
    */
   function yearDateLabel(date: string) {
-    return format(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    return capitalize(
+      format(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    )
   }
 
   /**

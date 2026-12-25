@@ -32,16 +32,14 @@
   },
   "agenda": {
     "due": "To do",
-    "nothing_due": "Nothing to do for now",
-    "this_week": "This week",
-    "next_week": "Next week",
+    "nothing_due": "Nothing to do today",
+    "week": "Next 7 days",
     "later": "Later",
+    "undated": "No date",
     "tomorrow": "Tomorrow · {date}",
-    "limit": "Nothing after {date}",
     "loading": "Loading…",
-    "offline": "No connection",
     "archived": "Archived tank: no due date",
-    "empty_title": "Nothing to do or coming up",
+    "empty_title": "Nothing planned",
     "empty_description": "Describe the routine of the tank, what comes back regularly, and plan the actions to do once, with or without a date. The parameters to measure show up here too.",
     "global_empty_description": "Describe the routine of a tank from its \"To do\" page: what is to do on your tanks will show up here."
   },
@@ -89,11 +87,8 @@
     "cancel": "Cancel"
   },
   "form": {
-    "title": "Plan",
     "edit_task": "Edit the task",
     "edit_planned": "Edit the planned entry",
-    "vivarium": "Tank",
-    "choose_vivarium": "Choose a tank",
     "comment_hint": "Copied into the log entry.",
     "instructions": "Instructions",
     "instructions_hint": "Shown with the task, never copied into the log.",

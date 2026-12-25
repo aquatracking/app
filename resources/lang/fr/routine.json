@@ -32,16 +32,14 @@
   },
   "agenda": {
     "due": "À faire",
-    "nothing_due": "Rien à faire pour l'instant",
-    "this_week": "Cette semaine",
-    "next_week": "Semaine prochaine",
+    "nothing_due": "Rien à faire aujourd'hui",
+    "week": "7 prochains jours",
     "later": "Plus tard",
+    "undated": "Sans date",
     "tomorrow": "Demain · {date}",
-    "limit": "Rien au-delà du {date}",
     "loading": "Chargement…",
-    "offline": "Pas de connexion",
     "archived": "Bac archivé : pas d'échéance",
-    "empty_title": "Rien à faire ni à venir",
+    "empty_title": "Rien de prévu",
     "empty_description": "Décrivez la routine du bac, ce qui revient régulièrement, et prévoyez les actions à faire une fois, avec ou sans date. Les paramètres à mesurer apparaissent aussi ici.",
     "global_empty_description": "Décrivez la routine d'un bac depuis sa page « À faire » : ce qui est à faire sur vos bacs apparaîtra ici."
   },
@@ -89,11 +87,8 @@
     "cancel": "Annuler"
   },
   "form": {
-    "title": "Prévoir",
     "edit_task": "Modifier la tâche",
     "edit_planned": "Modifier l'entrée prévue",
-    "vivarium": "Bac",
-    "choose_vivarium": "Choisir un bac",
     "comment_hint": "Repris dans l'entrée du journal.",
     "instructions": "Consignes",
     "instructions_hint": "Affichées sur la tâche, jamais copiées dans le journal.",

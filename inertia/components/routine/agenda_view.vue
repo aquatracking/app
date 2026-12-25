@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { router } from '@inertiajs/vue3'
+import { computed } from 'vue'
 import { TestTubeDiagonal } from '@lucide/vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
@@ -11,57 +10,38 @@ import MeasureRow from '~/components/routine/measure_row.vue'
 import VivariumPicture from '~/components/vivariums/vivarium_picture.vue'
 
 /**
- * The agenda (docs/features/15-routine.md, "Onglet Agenda"): what is
- * due, then the days to come from tomorrow that have a line, under
- * "This week", "Next week" and "Later". The next 4 weeks are loaded when
- * the bottom of the list shows, by a partial reload whose days the
- * server merges with those shown ("?slice="), up to 12 months after
- * today. Without network, "No connection" replaces the loading, and it
- * is tried again when the bottom shows again. The lines of the global
- * agenda show their vivarium.
+ * The agenda (docs/features/19-interface-redesign.md, "Onglet Agenda"):
+ * what is due, the next 7 days that have a line, "Later", with the next
+ * date only of each thing, then the planned entries without date. The
+ * lines of the global agenda show their vivarium.
  */
 const props = defineProps<{
   due: Data.AgendaItem[]
-  days: Data.AgendaDay[]
-  next: number | null
-  limit: string
+  week: Data.AgendaDay[]
+  later: Data.AgendaDay[]
+  undated: Data.AgendaItem[]
   global?: boolean
   returnTo: WindowReturn
 }>()
 const emit = defineEmits<{
   done: [item: Data.AgendaItem]
   edit: [item: Data.AgendaItem]
-  reading: [vivariumId: string]
+  reading: [vivarium: Data.AgendaItem['vivarium']]
 }>()
 
 const { t } = useI18n()
 const { dayLabel, dateLabel, yearDateLabel } = useRoutine()
 
-/**
- * Days after today of the end of "This week" and of "Next week".
- */
-const THIS_WEEK = 7
-const NEXT_WEEK = 14
-
 const sections = computed(() =>
-  (
-    [
-      ['this_week', (offset: number) => offset <= THIS_WEEK],
-      ['next_week', (offset: number) => offset > THIS_WEEK && offset <= NEXT_WEEK],
-      ['later', (offset: number) => offset > NEXT_WEEK],
-    ] as const
-  )
-    .map(([group, within]) => ({
-      key: group,
-      days: props.days.filter(({ offset }) => within(offset)),
-    }))
-    .filter(({ days }) => days.length > 0)
+  [
+    { key: 'week', days: props.week },
+    { key: 'later', days: props.later },
+  ].filter(({ days }) => days.length > 0)
 )
 
 function heading(day: Data.AgendaDay) {
-  return day.offset === 1
-    ? t('routine.agenda.tomorrow', { date: dateLabel(day.date) })
-    : dayLabel(day.date)
+  if (day.offset === 1) return t('routine.agenda.tomorrow', { date: dateLabel(day.date) })
+  return day.offset < 365 ? dayLabel(day.date) : yearDateLabel(day.date)
 }
 
 function measureTypes(item: Data.AgendaItem) {
@@ -71,53 +51,6 @@ function measureTypes(item: Data.AgendaItem) {
 function key(item: Data.AgendaItem, index: number) {
   return `${item.kind}-${item.task?.id ?? item.entry?.id ?? item.measure?.code ?? item.vivarium.id}-${index}`
 }
-
-const loading = ref(false)
-const offline = ref(false)
-const sentinel = ref<HTMLElement | null>(null)
-let observer: IntersectionObserver | undefined
-
-function loadNext() {
-  if (props.next === null || loading.value) return
-  loading.value = true
-  offline.value = false
-  router.reload({
-    only: ['agendaDays', 'agendaNext'],
-    data: { slice: props.next },
-    preserveUrl: true,
-    onNetworkError: () => {
-      offline.value = true
-      return false
-    },
-    onSuccess: () => {
-      /**
-       * The marker may still be visible after a short slice: observed
-       * again, it is reported at once and loads the next one.
-       */
-      nextTick(() => {
-        if (observer && sentinel.value) {
-          observer.unobserve(sentinel.value)
-          observer.observe(sentinel.value)
-        }
-      })
-    },
-    onFinish: () => {
-      loading.value = false
-    },
-  })
-}
-
-onMounted(() => {
-  observer = new IntersectionObserver((entries) => {
-    if (entries.some(({ isIntersecting }) => isIntersecting)) loadNext()
-  })
-  if (sentinel.value) observer.observe(sentinel.value)
-})
-watch(sentinel, (element, previous) => {
-  if (previous) observer?.unobserve(previous)
-  if (element) observer?.observe(element)
-})
-onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
@@ -133,7 +66,7 @@ onBeforeUnmount(() => observer?.disconnect())
             v-if="item.kind === 'measure' && item.measure"
             :measure="item.measure"
             :vivarium="props.global ? item.vivarium : undefined"
-            @reading="emit('reading', item.vivarium.id)"
+            @reading="emit('reading', item.vivarium)"
           />
           <RoutineRow
             v-else-if="item.kind === 'recurring' || item.kind === 'planned'"
@@ -205,17 +138,25 @@ onBeforeUnmount(() => observer?.disconnect())
       </div>
     </section>
 
-    <div
-      v-if="props.next !== null"
-      ref="sentinel"
-      class="py-4 text-center text-sm text-muted-foreground"
-      data-more
+    <section
+      v-if="props.undated.length > 0"
+      class="flex flex-col gap-2"
+      aria-labelledby="agenda-undated"
+      data-section="undated"
     >
-      <span v-if="offline" role="status">{{ t('routine.agenda.offline') }}</span>
-      <span v-else>{{ t('routine.agenda.loading') }}</span>
-    </div>
-    <p v-else class="text-center text-sm text-muted-foreground" data-limit>
-      {{ t('routine.agenda.limit', { date: yearDateLabel(props.limit) }) }}
-    </p>
+      <h2 id="agenda-undated" class="text-sm font-semibold">{{ t('routine.agenda.undated') }}</h2>
+      <ul class="divide-y rounded-lg border">
+        <RoutineRow
+          v-for="item in props.undated"
+          :key="item.entry!.id"
+          kind="planned"
+          :entry="item.entry"
+          :vivarium="props.global ? item.vivarium : undefined"
+          :return-to="props.returnTo"
+          @done="emit('done', item)"
+          @edit="emit('edit', item)"
+        />
+      </ul>
+    </section>
   </div>
 </template>

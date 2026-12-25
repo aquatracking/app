@@ -181,7 +181,6 @@ function complete({ task, entry }: Data.AgendaItem) {
   <template v-if="!props.vivarium.isArchived">
     <PlanDialog
       v-model:open="planning"
-      :vivariums="[props.vivarium]"
       :today="props.today"
       :editing="editing"
       :return-to="{ from: 'dashboard' }"
