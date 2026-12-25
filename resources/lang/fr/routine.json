@@ -67,7 +67,9 @@
     "planned_on": "Prévu le {date}",
     "stale_measure": "Mesure périmée",
     "last_measure": "dernière mesure {relative}",
-    "never_measured": "jamais mesuré"
+    "never_measured": "jamais mesuré",
+    "more": "Lire la suite",
+    "less": "Réduire"
   },
   "routine": {
     "ended": "Terminées",

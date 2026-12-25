@@ -67,7 +67,9 @@
     "planned_on": "Planned for {date}",
     "stale_measure": "Stale measure",
     "last_measure": "last measured {relative}",
-    "never_measured": "never measured"
+    "never_measured": "never measured",
+    "more": "Read more",
+    "less": "Show less"
   },
   "routine": {
     "ended": "Ended",

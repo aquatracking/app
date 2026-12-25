@@ -8,6 +8,7 @@ import { useDates } from '~/composables/use_dates'
 import { agendaItemKey, useRoutine } from '~/composables/use_routine'
 import { useMeasures } from '~/composables/use_measures'
 import type { WindowReturn } from '~/composables/use_window_return'
+import AgendaRowTexts from '~/components/routine/agenda_row_texts.vue'
 import DueMarkBadge from '~/components/routine/due_mark_badge.vue'
 import RoutineActions from '~/components/routine/routine_actions.vue'
 import VivariumMini from '~/components/vivariums/vivarium_mini.vue'
@@ -38,7 +39,7 @@ const props = defineProps<{
    */
   withVivarium?: boolean
   /**
-   * On the "Routine" and "Planned" tabs, the instructions are whole; on
+   * On the "Routine" and "Planned" tabs, the texts are whole; on
    * "Routine", the line has the icon of its category, without "Done", and
    * tells when the task was last done and when it ended.
    */
@@ -209,21 +210,12 @@ const doneTask = computed(() => (props.tab === 'routine' ? props.item.task : nul
             </template>
           </template>
         </p>
-        <p
-          v-if="template?.comment"
-          class="text-sm break-words whitespace-pre-line text-muted-foreground"
-          :class="{ 'line-clamp-2': props.compact }"
-        >
-          {{ template.comment }}
-        </p>
-        <p
-          v-if="template?.instructions"
-          class="text-sm break-words whitespace-pre-line text-muted-foreground"
-          :class="{ 'line-clamp-2': !props.tab }"
-          data-instructions
-        >
-          {{ template.instructions }}
-        </p>
+        <AgendaRowTexts
+          v-if="template"
+          :comment="template.comment"
+          :instructions="template.instructions"
+          :clamped="!props.tab"
+        />
       </div>
       <p
         v-if="props.withVivarium"

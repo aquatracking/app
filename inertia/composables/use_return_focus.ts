@@ -13,6 +13,11 @@ function focusedElement() {
   return element instanceof HTMLElement && element !== document.body ? element : null
 }
 
+/**
+ * The buttons that act on a line, not the one that unfolds its texts.
+ */
+const ACTION = 'button:not([data-more])'
+
 function actionRows() {
   return [...document.querySelectorAll<HTMLElement>('[data-row-key]')]
 }
@@ -40,13 +45,13 @@ function placeOf(opener: HTMLElement) {
     // comes back on another day has left its place to the next line.
     const same = find(keys[index])
     if (same && (fromMenu || rows.indexOf(same) === index)) {
-      const buttons = same.querySelectorAll('button')
+      const buttons = same.querySelectorAll<HTMLElement>(ACTION)
       return buttons[fromMenu ? buttons.length - 1 : 0]
     }
 
     const others = [...keys.slice(index + 1), ...keys.slice(0, index).reverse()]
     for (const key of others) {
-      const action = find(key)?.querySelector('button')
+      const action = find(key)?.querySelector<HTMLElement>(ACTION)
       if (action) return action
     }
 
