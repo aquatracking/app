@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Data } from '@generated/data'
 import AgendaRow from '~/components/routine/agenda_row.vue'
+import AgendaSheet, { type AgendaGroup } from '~/components/routine/agenda_sheet.vue'
 import MeasureTile from '~/components/charts/measure_tile.vue'
 import VivariumTank from '~/components/vivariums/vivarium_tank.vue'
 import SpecimenRow from '~/components/styleguide/specimen_row.vue'
@@ -149,6 +150,34 @@ const items: Data.AgendaItem[] = [
   }),
   measure({ code: 'ph', dueStatus: 'due', lastMeasuredAt: null, dueAt: null, staleInDays: null }),
 ]
+
+const agendaGroups: AgendaGroup[] = [
+  { label: 'overdue', items: items.slice(0, 2) },
+  { date: '2026-12-18', items: items.slice(2) },
+  { date: '2026-12-19', items: [task('Engrais liquide · 5 mL', 'Tous les 2 jours', {})] },
+  {
+    date: '2026-12-20',
+    items: [
+      { ...task('Taille', 'Chaque dimanche', { canComplete: false }), kind: 'projection' },
+      {
+        kind: 'measures',
+        vivarium,
+        task: null,
+        entry: null,
+        measure: null,
+        codes: ['kh', 'no3'],
+      },
+    ],
+  },
+  {
+    date: '2028-06-09',
+    items: [task('Vidange complète', 'Tous les 24 mois, le 9', { canComplete: false })],
+  },
+]
+const routineGroups: AgendaGroup[] = [
+  { label: 'overdue', items: items.slice(0, 1) },
+  { date: '2026-12-22', items: items.slice(2, 4) },
+]
 </script>
 
 <template>
@@ -182,9 +211,38 @@ const items: Data.AgendaItem[] = [
           v-for="item in items"
           :key="item.task?.id ?? item.measure?.code"
           :item="item"
+          compact
           :return-to="{ from: 'dashboard' }"
         />
       </ul>
+    </SpecimenRow>
+    <SpecimenRow title="Agenda, avec le bac">
+      <AgendaSheet
+        :groups="agendaGroups"
+        today="2026-12-18"
+        :level="3"
+        with-vivarium
+        :return-to="{ from: 'agenda' }"
+      />
+    </SpecimenRow>
+    <SpecimenRow title="Onglet Routine">
+      <AgendaSheet
+        :groups="routineGroups"
+        today="2026-12-18"
+        :level="3"
+        tab="routine"
+        :return-to="{ from: 'todo', tab: 'routine' }"
+      />
+    </SpecimenRow>
+    <SpecimenRow title="Bac archivé, en lecture seule">
+      <AgendaSheet
+        :groups="[{ items: routineGroups[1].items }]"
+        :today="null"
+        :level="3"
+        tab="routine"
+        read-only
+        :return-to="{ from: 'todo', tab: 'routine' }"
+      />
     </SpecimenRow>
   </SpecimenGroup>
 </template>

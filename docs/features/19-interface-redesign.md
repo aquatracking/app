@@ -23,11 +23,11 @@ Une PR par étape, dans cet ordre. Une étape ne laisse jamais l'application ent
 | 3. Composants (livrée) | Composants de shadcn-vue et « État de mesure » de [ui.md](../ui.md#composants), page de développement `/dev/styleguide` qui les montre. Les autres composants propres à l'application arrivent avec la première étape qui s'en sert, et s'ajoutent alors à cette page : barre du bas, sélecteur et mini-cuve (4), cuve, meuble, tuile et rangée d'agenda (5, la rangée étendue à l'étape 6), courbe en escalier (7) | UIX-3 |
 | 4. Navigation (livrée) | Barre du bas, barre latérale, sélecteur, fenêtre « Ajouter », onglets des Réglages | UIX-4 à 13 |
 | 5. Accueil et tableau de bord (livrée) | Cartes de l'accueil avec leur bilan, lignes « À faire » en nombres, cuve et meuble du tableau de bord, plage cible sur les tuiles, bloc « À faire » du tableau de bord | UIX-14 à 19 |
-| 6. À faire et agenda | | UIX-20 à 29 |
+| 6. À faire et agenda (livrée) | Agenda sur les 7 prochains jours, « Plus tard » et « Sans date », lignes groupées par date, « Fait » en rond à cocher, onglets Routine et Prévu, agenda global avec le bac de chaque ligne et sans « Prévoir » | UIX-20 à 29 |
 | 7. Population | | UIX-30 à 35 |
 | 8. Graphes et réglages | | UIX-36, 37 |
 
-**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place ; les étapes 1 à 5 sont livrées.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
+**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place ; les étapes 1 à 6 sont livrées.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
 
 ## Règles métier
 
@@ -72,6 +72,7 @@ Les trois onglets et leurs URL ne changent pas. L'agenda montre la semaine en en
 - Sous le titre : la récurrence (ou « Une fois », ou « Prévu le 16 déc. » pour une prévision en retard), le commentaire, puis les consignes, limitées comme avant.
 - Un retard est une étiquette « **retard N j** », grise jusqu'à 7 jours, pleine et sombre au-delà. Jamais en orange ni en rouge.
 - Une **projection** est en texte gris avec l'icône de répétition, sans rond ni menu. Le mot « Projection » disparaît de la ligne ; la légende « reviendra, si la précédente est faite » l'explique en tête de la semaine quand il y en a une. L'icône a ce texte pour nom accessible.
+- Quand une ligne disparaît après « Fait », « Renoncer », « Supprimer » ou un relevé, le focus va à l'action de la ligne qui prend sa place (la suivante, sinon la précédente), sinon au titre de la page ou du bloc ; si elle est encore là, il revient sur elle.
 
 #### Onglet « Agenda »
 1. **Ce qui est dû** : « En retard », puis « Aujourd'hui » avec la date. Même contenu et même ordre que la section « À faire » d'avant. Sans rien : « Rien à faire aujourd'hui ».

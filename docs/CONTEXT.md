@@ -160,7 +160,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Agenda** — Onglet de la page « À faire » d'un vivarium, et page globale qui fait de même pour tous les vivariums en service de l'utilisateur (`/agenda`) : ce qui est dû, puis les entrées prévues, les tâches récurrentes à leur prochaine échéance, leurs **projections** et les échéances des mesures suivies : les 7 prochains jours en entier, puis seulement la prochaine date de chaque chose, sans limite ([refonte](features/19-interface-redesign.md#onglet--agenda-)), et enfin les entrées prévues sans date. Le passé n'y est pas : c'est le journal. Libellés : « agenda » (fr), « agenda » (en).
 
-**Projection** — Occurrence future d'une tâche récurrente, après sa prochaine échéance, calculée pour l'agenda et jamais stockée. Elle ne se fait pas : seule la prochaine échéance se fait. Libellés : « projection » (fr), « projected » (en), remplacés avec la [refonte](features/19-interface-redesign.md#lignes) par une icône de répétition : « reviendra, si la précédente est faite » (fr), « will come back, if the previous one is done » (en).
+**Projection** — Occurrence future d'une tâche récurrente, après sa prochaine échéance, calculée pour l'agenda et jamais stockée. Elle ne se fait pas : seule la prochaine échéance se fait. Le mot n'est pas dans l'interface : une icône de répétition a pour libellé ([refonte](features/19-interface-redesign.md#lignes)) « reviendra, si la précédente est faite » (fr), « will come back, if the previous one is done » (en).
 
 **Réalisation** — Fait de saisir l'entrée du journal d'une tâche récurrente ou d'une entrée prévue, préremplie par son modèle. Libellé : « fait » (fr), « done » (en).
 

@@ -5,6 +5,7 @@ import { Form } from '@adonisjs/inertia/vue'
 import { Button } from '~/components/ui/button'
 import MoreButton from '~/components/more_button.vue'
 import { useI18n } from '~/composables/use_i18n'
+import { useReturnFocus } from '~/composables/use_return_focus'
 import { returnQs, type WindowReturn } from '~/composables/use_window_return'
 import {
   AlertDialog,
@@ -46,6 +47,12 @@ const emit = defineEmits<{ edit: [] }>()
 const { t } = useI18n()
 const confirming = ref(false)
 const recurring = props.kind === 'recurring'
+
+const { remember, restore } = useReturnFocus()
+function confirm() {
+  remember()
+  confirming.value = true
+}
 </script>
 
 <template>
@@ -58,14 +65,14 @@ const recurring = props.kind === 'recurring'
         ><Pencil />{{ t('routine.row.edit') }}</DropdownMenuItem
       >
       <DropdownMenuSeparator />
-      <DropdownMenuItem variant="destructive" @select="confirming = true">
+      <DropdownMenuItem variant="destructive" @select="confirm">
         <template v-if="recurring"><Trash2 />{{ t('routine.row.delete') }}</template>
         <template v-else><X />{{ t('routine.row.drop') }}</template>
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
   <AlertDialog v-model:open="confirming">
-    <AlertDialogContent>
+    <AlertDialogContent @close-auto-focus="restore">
       <Form
         v-slot="{ processing }"
         :route="recurring ? 'recurring_tasks.destroy' : 'planned_entries.destroy'"

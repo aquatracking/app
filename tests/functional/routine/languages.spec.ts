@@ -87,7 +87,13 @@ test.group('Routine: languages', (group) => {
       ['navigation.agenda', {}, ['Agenda', 'Agenda']],
       ['navigation.home', {}, ['Accueil', 'Home']],
       ['navigation.choose_vivarium', {}, ['Choisir un bac', 'Choose a tank']],
-      ['routine.row.projection', {}, ['Projection', 'Projected']],
+      [
+        'routine.agenda.projection',
+        {},
+        ['reviendra, si la précédente est faite', 'will come back, if the previous one is done'],
+      ],
+      ['routine.agenda.overdue', {}, ['En retard', 'Overdue']],
+      ['routine.agenda.later_hint', {}, ['prochaine date seulement', 'next date only']],
       ['routine.agenda.week', {}, ['7 prochains jours', 'Next 7 days']],
       ['routine.agenda.later', {}, ['Plus tard', 'Later']],
       ['routine.agenda.undated', {}, ['Sans date', 'No date']],
@@ -190,10 +196,10 @@ test.group('Routine: languages', (group) => {
       }
     }
     assert.include(seen.fr.page, 'En retard de 3 jours')
-    assert.include(seen.fr.page, 'Dans 4 jours')
+    assert.include(seen.fr.page, 'Dimanche 13 décembre')
     assert.include(seen.fr.page, 'Demain')
     assert.include(seen.en.page, '3 days overdue')
-    assert.include(seen.en.page, 'In 4 days')
+    assert.include(seen.en.page, 'Sunday, December 13')
     assert.include(seen.en.page, 'Tomorrow')
     assert.equal(seen.fr.notification, 'Tâche ajoutée à la routine.')
     assert.equal(seen.en.notification, 'Task added to the routine.')

@@ -74,6 +74,20 @@ function gesturesOf(html: string) {
   )
 }
 
+/**
+ * The groups of lines of the page rendered by the server (SSR), each with
+ * its label or its date, then the titles of its lines.
+ */
+function groupsOf(html: string) {
+  return html
+    .split(/(?=<div[^>]*data-group=")/)
+    .slice(1)
+    .map((part) => [
+      part.match(/data-group="([^"]*)"/)![1],
+      ...[...part.matchAll(/data-title[^>]*>([^<]*)</g)].map(([, title]) => title.trim()),
+    ])
+}
+
 test.group('Interface: agenda of a vivarium', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
   group.each.setup(() => limiter.clear())
@@ -330,6 +344,49 @@ test.group('Interface: agenda of a vivarium', (group) => {
     assert.isNull(projection.task!.mark)
   })
 
+  test('UIX-26 the legend of the projections is there with one in the week only, and each has it as the name of its icon', async ({
+    client,
+    assert,
+  }) => {
+    const LEGEND = 'will come back, if the previous one is done'
+    const { user, vivarium } = await vivariumWithLog()
+    const agenda = async () => renderedPage(await client.get(todoUrl(vivarium)).loginAs(user))
+
+    // Every Saturday: the 12th is real, the 19th, a projection, is "Later"
+    await storeTask(
+      vivarium,
+      { category: 'pruning' },
+      { frequency: 'week', weekdays: [6], startsOn: '2026-12-09' }
+    )
+    const without = await agenda()
+    assert.notInclude(without, 'data-legend')
+    assert.lengthOf(without.match(new RegExp(`role="img"[^>]*aria-label="${LEGEND}"`, 'g'))!, 1)
+
+    await storeTask(
+      vivarium,
+      { category: 'maintenance', task: 'Pump' },
+      { frequency: 'day', interval: 3, startsOn: '2026-12-10' }
+    )
+    const html = await agenda()
+    assert.match(html, /data-legend/)
+    assert.include(textOf(html), LEGEND)
+  })
+
+  test('UIX-28 a line names its gestures: "Done" and its menu for a task, "Reading" for a parameter', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumTracking(['ph'])
+    await storePlanned(vivarium, { category: 'maintenance', task: 'Pump' }, '2026-12-09')
+
+    for (const url of [todoUrl(vivarium), '/agenda']) {
+      const html = renderedPage(await client.get(url).loginAs(user))
+      assert.match(html, /<button[^>]*aria-label="Done: Pump"/)
+      assert.match(html, /aria-label="Actions of (&quot;|")Pump/)
+      assert.match(html, /<button[^>]*aria-label="Reading: pH"/)
+    }
+  })
+
   test('UIX-27 the "Routine" tab has the tasks by next date, the overdue ones first, with their last time, then the ended ones', async ({
     client,
     assert,
@@ -374,6 +431,78 @@ test.group('Interface: agenda of a vivarium', (group) => {
     )
   })
 
+  test('UIX-27 the "Routine" tab groups the tasks by next date, with their menu and without "Done"', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    for (const [task, startsOn, endsOn] of [
+      ['Ended', '2026-11-01', '2026-11-05'],
+      ['Beta', '2026-12-15'],
+      ['Alpha', '2026-12-15'],
+      ['Zeta', '2026-12-06'],
+      ['Today', '2026-12-09'],
+    ]) {
+      await storeTask(
+        vivarium,
+        { category: 'maintenance', task },
+        { frequency: 'day', interval: 10, startsOn, endsOn }
+      )
+    }
+
+    const html = renderedPage(await client.get(todoUrl(vivarium, '?tab=routine')).loginAs(user))
+
+    assert.deepEqual(groupsOf(html), [
+      ['overdue', 'Zeta'],
+      ['2026-12-09', 'Today'],
+      ['2026-12-15', 'Alpha', 'Beta'],
+      ['none', 'Ended'],
+    ])
+    assert.deepEqual(gesturesOf(html), Array(5).fill('recurring menu'))
+    const text = textOf(html)
+    assert.include(text, '3 days overdue')
+    assert.include(text, 'Tuesday, December 15')
+  })
+
+  test('UIX-27 the "Planned" tab groups the planned entries by date, with "Done"; an archived vivarium keeps the dates, without lateness nor action', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    for (const [task, dueOn] of [
+      ['Late', '2026-12-06'],
+      ['Soon', '2026-12-12'],
+      ['Far', '2028-06-09'],
+      ['Someday', undefined],
+    ] as const) {
+      await storePlanned(vivarium, { category: 'maintenance', task }, dueOn)
+    }
+    const planned = async () =>
+      renderedPage(await client.get(todoUrl(vivarium, '?tab=planned')).loginAs(user))
+
+    const html = await planned()
+    assert.deepEqual(groupsOf(html), [
+      ['overdue', 'Late'],
+      ['2026-12-12', 'Soon'],
+      ['2028-06-09', 'Far'],
+      ['undated', 'Someday'],
+    ])
+    assert.deepEqual(gesturesOf(html), Array(4).fill('planned done menu'))
+    assert.include(textOf(html), 'June 9, 2028')
+
+    await vivarium.merge({ archivedAt: DateTime.now() }).save()
+    const archived = await planned()
+    assert.deepEqual(groupsOf(archived), [
+      ['2026-12-06', 'Late'],
+      ['2026-12-12', 'Soon'],
+      ['2028-06-09', 'Far'],
+      ['undated', 'Someday'],
+    ])
+    assert.deepEqual(gesturesOf(archived), Array(4).fill('planned'))
+    assert.notInclude(archived, 'data-mark')
+    assert.include(textOf(archived), 'December 6, 2026')
+  })
+
   test('UIX-27 the "Routine" tab of an archived vivarium has every task by title, without date nor lateness', async ({
     client,
     assert,
@@ -407,6 +536,9 @@ test.group('Interface: agenda of a vivarium', (group) => {
     const html = renderedPage(await client.get(todoUrl(vivarium, '?tab=routine')).loginAs(user))
     const titles = [...html.matchAll(/data-title[^>]*>([^<]*)</g)].map(([, title]) => title.trim())
     assert.deepEqual(titles, ['Alpha', 'Beta', 'Delta', 'Gamma'])
+    assert.deepEqual(gesturesOf(html), Array(4).fill('recurring'))
+    assert.notInclude(html, 'data-mark')
+    assert.notInclude(html, 'data-day')
   })
 
   test('UIX-29 the agenda makes the same number of queries with 1 and 10 tasks', async ({

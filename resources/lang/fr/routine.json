@@ -40,15 +40,18 @@
     "loading": "Chargement…",
     "archived": "Bac archivé : pas d'échéance",
     "empty_title": "Rien de prévu",
-    "empty_description": "Décrivez la routine du bac, ce qui revient régulièrement, et prévoyez les actions à faire une fois, avec ou sans date. Les paramètres à mesurer apparaissent aussi ici.",
-    "global_empty_description": "Décrivez la routine d'un bac depuis sa page « À faire » : ce qui est à faire sur vos bacs apparaîtra ici."
+    "empty_description": "Prévoyez une tâche, une fois ou régulièrement.",
+    "global_empty_description": "Les tâches de vos bacs apparaîtront ici.",
+    "overdue": "En retard",
+    "nothing_due_description": "Aucun retard, aucune mesure en attente.",
+    "later_hint": "prochaine date seulement",
+    "projection": "reviendra, si la précédente est faite",
+    "tomorrow_beside": "demain",
+    "tomorrow_narrow": "Demain {date}"
   },
   "row": {
     "no_date": "Sans date",
-    "planned": "Prévu",
-    "projection": "Projection",
     "done": "Fait",
-    "reading": "Relevé",
     "actions": "Actions de « {title} »",
     "edit": "Modifier",
     "delete": "Supprimer",
@@ -59,8 +62,6 @@
     "measures": "À mesurer",
     "due_at": "À mesurer à partir de {time}",
     "stale_in": "{days, plural, =0 {Périmée aujourd'hui} one {Périmée demain} other {Périmée dans # jours}}",
-    "last_value": "Dernière valeur {relative}",
-    "no_value": "Aucune valeur",
     "done_title": "Fait : {title}",
     "reading_parameter": "Relevé : {parameter}",
     "planned_on": "Prévu le {date}",
@@ -73,8 +74,6 @@
     "empty": "Aucune tâche récurrente"
   },
   "planned": {
-    "dated": "Avec une date",
-    "undated": "Sans date",
     "empty": "Aucune entrée prévue"
   },
   "confirm": {

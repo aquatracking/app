@@ -326,8 +326,20 @@ test.group('Routine: the "To do" page', (group) => {
       ['Sooner', 'Later', 'Undated new', 'Undated old']
     )
     const text = pageText(await client.get(todoUrl(vivarium, '?tab=planned')).loginAs(user))
-    assert.isBelow(text.indexOf('With a date'), text.indexOf('Sooner'))
-    assert.isBelow(text.indexOf('Later'), text.indexOf('No date'))
+    const order = [
+      'Tomorrow · Thursday, December 10',
+      'Sooner',
+      'Sunday, December 20',
+      'Later',
+      'No date',
+      'Undated new',
+      'Undated old',
+    ].map((label) => text.indexOf(label))
+    assert.notInclude(order, -1)
+    assert.deepEqual(
+      order,
+      [...order].sort((one, other) => one - other)
+    )
 
     const unknown = await todoPage(client, user, vivarium, '?tab=log')
     assert.equal(unknown.inertiaProps.tab, 'agenda')

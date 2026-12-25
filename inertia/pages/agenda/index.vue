@@ -115,6 +115,7 @@ const readingOpen = computed({
     </Empty>
     <AgendaView
       v-else
+      :today="props.today"
       :due="props.agendaDue"
       :week="props.agendaWeek"
       :later="props.agendaLater"
@@ -123,7 +124,7 @@ const readingOpen = computed({
       :return-to="returnTo"
       @done="completeItem"
       @edit="editItem"
-      @reading="(vivarium) => (readingVivarium = vivarium)"
+      @reading="({ vivarium }) => (readingVivarium = vivarium)"
     />
 
     <template v-if="firstVivarium">

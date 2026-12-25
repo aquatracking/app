@@ -1,35 +1,96 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Check, Plus } from '@lucide/vue'
+import { Check, Plus, Repeat, TestTubeDiagonal } from '@lucide/vue'
 import type { Data } from '@generated/data'
 import { LOG_ICONS } from '~/composables/use_log'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
-import { useRoutine } from '~/composables/use_routine'
+import { agendaItemKey, useRoutine } from '~/composables/use_routine'
 import { useMeasures } from '~/composables/use_measures'
 import type { WindowReturn } from '~/composables/use_window_return'
 import DueMarkBadge from '~/components/routine/due_mark_badge.vue'
 import RoutineActions from '~/components/routine/routine_actions.vue'
+import VivariumMini from '~/components/vivariums/vivarium_mini.vue'
 
 /**
- * A line of what is due, with the look of the redesign
+ * A line of what is to do, with the look of the redesign
  * (docs/features/19-interface-redesign.md, "Lignes"): on its left, the
  * round to check of a task or a planned entry ("done"), or the "+" of a
- * tracked measure ("reading"), then its title, what it is under it, and
- * the "⋯" menu of a task or a planned entry ("edit"). A task that cannot
- * be done has the icon of its category instead of the round. "Done" and
- * "+" open their window: nothing is saved by the first press.
+ * tracked measure ("reading"), then its title, what it is under it, how
+ * late it is, and the "⋯" menu of a task or a planned entry ("edit"). A
+ * task that cannot be done has the icon of its category instead of the
+ * round. "Done" and "+" open their window: nothing is saved by the first
+ * press.
+ *
+ * A projection and the measures of a coming day are calm: in grey, with
+ * an icon that says what they are, without action.
  */
-const props = defineProps<{ item: Data.AgendaItem; returnTo: WindowReturn }>()
+const props = defineProps<{
+  item: Data.AgendaItem
+  returnTo: WindowReturn
+  /**
+   * In the narrow block of the dashboard: how late it is stands before
+   * the details, on their line.
+   */
+  compact?: boolean
+  /**
+   * On the global agenda, with its vivarium.
+   */
+  withVivarium?: boolean
+  /**
+   * On the "Routine" and "Planned" tabs, the instructions are whole; on
+   * "Routine", the line has the icon of its category, without "Done", and
+   * tells when the task was last done and when it ended.
+   */
+  tab?: 'routine' | 'planned'
+  /**
+   * On an archived vivarium, without action.
+   */
+  readOnly?: boolean
+}>()
 const emit = defineEmits<{ done: []; reading: []; edit: [] }>()
 
 const { t } = useI18n()
 const { typeLabel } = useMeasures()
-const { shortDate } = useRoutine()
+const { shortDate, dateLabel } = useRoutine()
 const { formatRelative, formatTime } = useDates()
 
 const template = computed(() => props.item.task ?? props.item.entry ?? null)
-const canComplete = computed(() => !props.item.task || props.item.task.canComplete)
+const calm = computed(() => props.item.kind === 'projection' || props.item.kind === 'measures')
+const hasMenu = computed(() => template.value !== null && !calm.value && !props.readOnly)
+
+const canComplete = computed(
+  () =>
+    hasMenu.value && props.tab !== 'routine' && (!props.item.task || props.item.task.canComplete)
+)
+const action = computed(() => {
+  if (props.item.measure) {
+    return {
+      name: 'reading' as const,
+      label: t('routine.row.reading_parameter', { parameter: typeLabel(props.item.measure) }),
+    }
+  }
+  return canComplete.value && template.value
+    ? {
+        name: 'done' as const,
+        label: t('routine.row.done_title', { title: template.value.title }),
+      }
+    : null
+})
+function act() {
+  if (action.value?.name === 'reading') emit('reading')
+  else emit('done')
+}
+
+const icon = computed(() => {
+  if (props.item.kind === 'projection') return Repeat
+  return template.value ? LOG_ICONS[template.value.category] : TestTubeDiagonal
+})
+
+const title = computed(() => {
+  if (props.item.measure) return typeLabel(props.item.measure)
+  return template.value?.title ?? t('routine.row.measures')
+})
 
 const mark = computed(() => {
   const due = template.value?.mark
@@ -37,24 +98,10 @@ const mark = computed(() => {
 })
 
 /**
- * The recurrence of a task; "Once" for a planned entry, or its date when
- * it is overdue.
- */
-const details = computed(() => {
-  const { task, entry } = props.item
-  if (task) return task.summary
-  return mark.value && entry?.dueOn
-    ? t('routine.row.planned_on', { date: shortDate(entry.dueOn) })
-    : t('routine.form.once')
-})
-
-/**
  * "Stale measure · last measured 2 months ago", "Due · never measured",
  * "Due · last measured 13 days ago · Stale in 2 days".
  */
-const measureDetails = computed(() => {
-  const { measure } = props.item
-  if (!measure) return null
+function measureDetails(measure: NonNullable<Data.AgendaItem['measure']>) {
   const { dueStatus, dueAt, lastMeasuredAt, staleInDays } = measure
   const state =
     dueStatus === 'stale'
@@ -71,85 +118,126 @@ const measureDetails = computed(() => {
   ]
     .filter(Boolean)
     .join(' · ')
+}
+
+/**
+ * The recurrence of a task; "Once" for a planned entry, or its date when
+ * it is overdue; what a measure is waiting for, or the parameters to
+ * measure on a day.
+ */
+const details = computed(() => {
+  const { task, entry, measure, codes } = props.item
+  if (measure) return measureDetails(measure)
+  if (codes) return codes.map((code) => typeLabel({ code })).join(', ')
+  if (task) return task.summary
+  return mark.value && entry?.dueOn
+    ? t('routine.row.planned_on', { date: shortDate(entry.dueOn) })
+    : t('routine.form.once')
 })
 
-const ROUND =
-  'group/round -ml-2.25 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
+const doneTask = computed(() => (props.tab === 'routine' ? props.item.task : null))
 </script>
 
 <template>
   <li
-    v-if="props.item.measure"
-    class="flex min-h-15 items-center gap-1 py-1.5"
-    data-line="measure"
-    :data-code="props.item.measure.code"
-  >
-    <button
-      type="button"
-      :class="ROUND"
-      :aria-label="t('routine.row.reading_parameter', { parameter: typeLabel(props.item.measure) })"
-      data-reading
-      @click="emit('reading')"
-    >
-      <span
-        class="flex size-6.5 items-center justify-center rounded-full border-[1.8px] border-dashed border-input text-primary transition-colors group-hover/round:border-solid group-hover/round:border-primary group-hover/round:bg-primary group-hover/round:text-primary-foreground"
-      >
-        <Plus class="size-3.75" aria-hidden="true" />
-      </span>
-    </button>
-    <div class="min-w-0 flex-1">
-      <p class="font-medium break-words" data-title>{{ typeLabel(props.item.measure) }}</p>
-      <p class="text-sm break-words text-muted-foreground" data-details>{{ measureDetails }}</p>
-    </div>
-  </li>
-  <li
-    v-else-if="template"
-    class="flex min-h-15 items-center gap-1 py-1.5"
+    class="flex items-center gap-1 py-1.5"
+    :class="calm ? 'min-h-11 text-muted-foreground' : 'min-h-15'"
+    :data-id="template?.id"
+    :data-code="props.item.measure?.code"
+    :data-calm="calm ? '' : undefined"
+    :data-row-key="action || hasMenu ? agendaItemKey(props.item) : undefined"
     :data-line="props.item.kind"
-    :data-id="template.id"
   >
     <button
-      v-if="canComplete"
+      v-if="action"
       type="button"
-      :class="ROUND"
-      :aria-label="t('routine.row.done_title', { title: template.title })"
-      data-done
-      @click="emit('done')"
+      class="group/round -ml-2.25 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      :aria-label="action.label"
+      v-bind="{ [`data-${action.name}`]: '' }"
+      @click="act"
     >
       <span
-        class="flex size-6.5 items-center justify-center rounded-full border-[1.8px] border-input text-transparent transition-colors group-hover/round:border-primary group-hover/round:bg-primary group-hover/round:text-primary-foreground"
+        class="flex size-6.5 items-center justify-center rounded-full border-[1.8px] border-input transition-colors group-hover/round:border-primary group-hover/round:bg-primary group-hover/round:text-primary-foreground"
+        :class="
+          action.name === 'reading'
+            ? 'border-dashed text-primary group-hover/round:border-solid'
+            : 'text-transparent'
+        "
       >
-        <Check class="size-3.75" stroke-width="3" aria-hidden="true" />
+        <Plus v-if="action.name === 'reading'" class="size-3.75" aria-hidden="true" />
+        <Check v-else class="size-3.75" stroke-width="3" aria-hidden="true" />
       </span>
     </button>
     <span
       v-else
       class="-ml-2.25 flex size-11 shrink-0 items-center justify-center text-muted-foreground"
-      aria-hidden="true"
+      :class="{ '-my-1.5': calm }"
+      v-bind="
+        props.item.kind === 'projection'
+          ? { 'role': 'img', 'aria-label': t('routine.agenda.projection') }
+          : { 'aria-hidden': true }
+      "
     >
-      <component :is="LOG_ICONS[template.category]" class="size-4.5" />
+      <component :is="icon" class="size-4.5" aria-hidden="true" />
     </span>
-    <div class="min-w-0 flex-1">
-      <p class="font-medium break-words" data-title>{{ template.title }}</p>
-      <p class="flex items-center gap-2 text-sm text-muted-foreground">
-        <DueMarkBadge v-if="mark" :mark="mark" short />
-        <span class="truncate" data-details>{{ details }}</span>
-      </p>
+
+    <div class="min-w-0 flex-1 lg:flex lg:items-center lg:gap-2.5">
+      <div class="min-w-0 lg:flex-1">
+        <p class="break-words" :class="{ 'font-medium': !calm }" data-title>{{ title }}</p>
+        <p v-if="props.compact" class="flex items-center gap-2 text-sm text-muted-foreground">
+          <DueMarkBadge v-if="mark" :mark="mark" short />
+          <span :class="props.item.measure ? 'break-words' : 'truncate'" data-details>{{
+            details
+          }}</span>
+        </p>
+        <p v-else class="text-sm break-words text-muted-foreground">
+          <span data-details>{{ details }}</span>
+          <template v-if="doneTask">
+            ·
+            <span data-last-done>{{
+              doneTask.lastDoneOn
+                ? t('routine.row.last_done', { date: dateLabel(doneTask.lastDoneOn) })
+                : t('routine.row.never')
+            }}</span>
+            <template v-if="doneTask.ended && doneTask.endedOn">
+              ·
+              <span data-ended>{{
+                t('routine.row.ended_on', { date: dateLabel(doneTask.endedOn) })
+              }}</span>
+            </template>
+          </template>
+        </p>
+        <p
+          v-if="template?.comment"
+          class="text-sm break-words whitespace-pre-line text-muted-foreground"
+          :class="{ 'line-clamp-2': props.compact }"
+        >
+          {{ template.comment }}
+        </p>
+        <p
+          v-if="template?.instructions"
+          class="text-sm break-words whitespace-pre-line text-muted-foreground"
+          :class="{ 'line-clamp-2': !props.tab }"
+          data-instructions
+        >
+          {{ template.instructions }}
+        </p>
+      </div>
       <p
-        v-if="template.comment"
-        class="line-clamp-2 text-sm break-words whitespace-pre-line text-muted-foreground"
+        v-if="props.withVivarium"
+        class="flex items-center gap-2 text-sm text-muted-foreground lg:order-last lg:w-47.5 lg:shrink-0"
+        data-vivarium
       >
-        {{ template.comment }}
+        <VivariumMini :vivarium="props.item.vivarium" class="size-5.5 max-lg:hidden" />
+        <span class="truncate">{{ props.item.vivarium.name }}</span>
       </p>
-      <p
-        v-if="template.instructions"
-        class="line-clamp-2 text-sm break-words whitespace-pre-line text-muted-foreground"
-        data-instructions
-      >
-        {{ template.instructions }}
+      <p v-if="mark && !props.compact" class="flex shrink-0 max-lg:mt-0.75">
+        <DueMarkBadge :mark="mark" short />
       </p>
     </div>
+
     <RoutineActions
+      v-if="hasMenu && template"
       :id="template.id"
       :kind="props.item.entry ? 'planned' : 'recurring'"
       :vivarium-id="template.vivariumId"
@@ -160,5 +248,7 @@ const ROUND =
       :return-to="props.returnTo"
       @edit="emit('edit')"
     />
+    <!-- As wide as the menu, so that the vivariums stay aligned from line to line -->
+    <span v-else-if="props.withVivarium" class="w-7.5 shrink-0 max-lg:hidden" />
   </li>
 </template>

@@ -40,15 +40,18 @@
     "loading": "Loading…",
     "archived": "Archived tank: no due date",
     "empty_title": "Nothing planned",
-    "empty_description": "Describe the routine of the tank, what comes back regularly, and plan the actions to do once, with or without a date. The parameters to measure show up here too.",
-    "global_empty_description": "Describe the routine of a tank from its \"To do\" page: what is to do on your tanks will show up here."
+    "empty_description": "Plan a task, once or regularly.",
+    "global_empty_description": "The tasks of your tanks will show up here.",
+    "overdue": "Overdue",
+    "nothing_due_description": "Nothing overdue, nothing to measure.",
+    "later_hint": "next date only",
+    "projection": "will come back, if the previous one is done",
+    "tomorrow_beside": "Tomorrow",
+    "tomorrow_narrow": "Tomorrow, {date}"
   },
   "row": {
     "no_date": "No date",
-    "planned": "Planned",
-    "projection": "Projected",
     "done": "Done",
-    "reading": "Reading",
     "actions": "Actions of \"{title}\"",
     "edit": "Edit",
     "delete": "Delete",
@@ -59,8 +62,6 @@
     "measures": "To measure",
     "due_at": "To measure from {time}",
     "stale_in": "{days, plural, =0 {Stale today} one {Stale tomorrow} other {Stale in # days}}",
-    "last_value": "Last value {relative}",
-    "no_value": "No value yet",
     "done_title": "Done: {title}",
     "reading_parameter": "Reading: {parameter}",
     "planned_on": "Planned for {date}",
@@ -73,8 +74,6 @@
     "empty": "No recurring task"
   },
   "planned": {
-    "dated": "With a date",
-    "undated": "No date",
     "empty": "No planned entry"
   },
   "confirm": {

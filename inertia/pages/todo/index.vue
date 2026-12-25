@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ListTodo } from '@lucide/vue'
+import { CalendarDays, Repeat } from '@lucide/vue'
 import { Head } from '@inertiajs/vue3'
 import { Link } from '@adonisjs/inertia/vue'
 import AppLayout from '~/layouts/app.vue'
@@ -12,7 +12,7 @@ import { useI18n } from '~/composables/use_i18n'
 import { useLiveUpdates } from '~/composables/use_live_updates'
 import PageHeader from '~/components/page_header.vue'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
-import RoutineRow from '~/components/routine/routine_row.vue'
+import AgendaSheet, { type AgendaGroup } from '~/components/routine/agenda_sheet.vue'
 import AgendaView from '~/components/routine/agenda_view.vue'
 import PlanDialog, { type PlanEditing } from '~/components/routine/plan_dialog.vue'
 import CompleteDialog, { type Completing } from '~/components/routine/complete_dialog.vue'
@@ -77,36 +77,63 @@ useLiveUpdates({
 })
 const returnTo = computed<WindowReturn>(() => ({ from: 'todo', tab: props.tab }))
 
+function taskItem(task: Data.RecurringTask): Data.AgendaItem {
+  const { vivarium } = props
+  return { kind: 'recurring', vivarium, task, entry: null, measure: null, codes: null }
+}
+function entryItem(entry: Data.PlannedEntry): Data.AgendaItem {
+  const { vivarium } = props
+  return { kind: 'planned', vivarium, task: null, entry, measure: null, codes: null }
+}
+
+/**
+ * What is overdue, then one group per date, then what has none.
+ */
+function groupByDate(items: Data.AgendaItem[], undatedLabel?: 'undated'): AgendaGroup[] {
+  const overdue: Data.AgendaItem[] = []
+  const undated: Data.AgendaItem[] = []
+  const byDate = new Map<string, Data.AgendaItem[]>()
+  for (const item of items) {
+    const { mark, dueOn } = (item.task ?? item.entry)!
+    if (mark?.status === 'overdue') overdue.push(item)
+    else if (dueOn) byDate.set(dueOn, [...(byDate.get(dueOn) ?? []), item])
+    else undated.push(item)
+  }
+  return [
+    { label: 'overdue', items: overdue },
+    ...[...byDate.keys()].sort().map((date) => ({ date, items: byDate.get(date)! })),
+    { label: undatedLabel, items: undated },
+  ]
+}
+
 /**
  * On an archived vivarium, one list by title, the ended tasks included.
  */
-const inProgress = computed(() =>
-  archived.value ? props.recurringTasks : props.recurringTasks.filter(({ ended }) => !ended)
+const inProgressGroups = computed(() =>
+  archived.value
+    ? [{ items: props.recurringTasks.map(taskItem) }]
+    : groupByDate(props.recurringTasks.filter(({ ended }) => !ended).map(taskItem))
 )
 const ended = computed(() =>
-  archived.value ? [] : props.recurringTasks.filter((task) => task.ended)
+  archived.value ? [] : props.recurringTasks.filter((task) => task.ended).map(taskItem)
 )
-const dated = computed(() => props.plannedEntries.filter(({ dueOn }) => dueOn !== null))
-const undated = computed(() => props.plannedEntries.filter(({ dueOn }) => dueOn === null))
+const plannedGroups = computed(() => groupByDate(props.plannedEntries.map(entryItem), 'undated'))
 
 const planning = ref(false)
 const editing = ref<PlanEditing | null>(null)
-function edit(value: PlanEditing) {
-  editing.value = value
+function edit(item: Data.AgendaItem) {
+  editing.value = item.task
+    ? { kind: 'recurring', template: item.task }
+    : { kind: 'planned', template: item.entry! }
   planning.value = true
-}
-function editItem(item: Data.AgendaItem) {
-  if (item.task) edit({ kind: 'recurring', template: item.task })
-  else if (item.entry) edit({ kind: 'planned', template: item.entry })
 }
 
 const completing = ref<Completing | null>(null)
-function complete(kind: 'recurring' | 'planned', template: Completing['template']) {
-  completing.value = { kind, template, vivarium: props.vivarium }
-}
-function completeItem(item: Data.AgendaItem) {
-  if (item.task) complete('recurring', item.task)
-  else if (item.entry) complete('planned', item.entry)
+function complete(item: Data.AgendaItem) {
+  const { vivarium } = props
+  completing.value = item.task
+    ? { kind: 'recurring', template: item.task, vivarium }
+    : { kind: 'planned', template: item.entry!, vivarium }
 }
 
 const { openAdd } = useAddWindow()
@@ -147,7 +174,7 @@ const { openAdd } = useAddWindow()
       </p>
       <Empty v-else-if="props.agendaEmpty" data-empty>
         <EmptyHeader>
-          <EmptyMedia><ListTodo /></EmptyMedia>
+          <EmptyMedia><CalendarDays /></EmptyMedia>
           <EmptyTitle>{{ t('routine.agenda.empty_title') }}</EmptyTitle>
           <EmptyDescription>{{ t('routine.agenda.empty_description') }}</EmptyDescription>
         </EmptyHeader>
@@ -159,13 +186,14 @@ const { openAdd } = useAddWindow()
       </Empty>
       <AgendaView
         v-else
+        :today="props.today"
         :due="props.agendaDue"
         :week="props.agendaWeek"
         :later="props.agendaLater"
         :undated="props.agendaUndated"
         :return-to="returnTo"
-        @done="completeItem"
-        @edit="editItem"
+        @done="complete"
+        @edit="edit"
         @reading="openAdd({ choice: 'reading' })"
       />
     </template>
@@ -174,7 +202,8 @@ const { openAdd } = useAddWindow()
       <p class="text-sm text-muted-foreground">{{ t('routine.routine_hint') }}</p>
       <Empty v-if="props.recurringTasks.length === 0" data-empty>
         <EmptyHeader>
-          <EmptyDescription>{{ t('routine.routine.empty') }}</EmptyDescription>
+          <EmptyMedia><Repeat /></EmptyMedia>
+          <EmptyTitle>{{ t('routine.routine.empty') }}</EmptyTitle>
         </EmptyHeader>
         <EmptyContent v-if="!archived">
           <Button variant="secondary" data-empty-action @click="openAdd({ choice: 'plan' })">{{
@@ -182,42 +211,39 @@ const { openAdd } = useAddWindow()
           }}</Button>
         </EmptyContent>
       </Empty>
-      <ul v-if="inProgress.length > 0" class="divide-y rounded-lg border">
-        <RoutineRow
-          v-for="task in inProgress"
-          :key="task.id"
-          kind="recurring"
-          :task="task"
-          with-last-done
-          full-instructions
-          :read-only="archived"
+      <AgendaSheet
+        v-if="inProgressGroups.some(({ items }) => items.length > 0)"
+        :groups="inProgressGroups"
+        :today="props.today"
+        :level="2"
+        tab="routine"
+        :read-only="archived"
+        :return-to="returnTo"
+        @edit="edit"
+      />
+      <section
+        v-if="ended.length > 0"
+        class="mt-1 flex flex-col gap-2"
+        aria-labelledby="routine-ended"
+        data-section="ended"
+      >
+        <h2 id="routine-ended" class="text-lg font-semibold">{{ t('routine.routine.ended') }}</h2>
+        <AgendaSheet
+          :groups="[{ items: ended }]"
+          :today="props.today"
+          :level="3"
+          tab="routine"
           :return-to="returnTo"
-          @done="complete('recurring', task)"
-          @edit="edit({ kind: 'recurring', template: task })"
+          @edit="edit"
         />
-      </ul>
-      <section v-if="ended.length > 0" class="flex flex-col gap-2" data-section="ended">
-        <h2 class="text-sm font-semibold">{{ t('routine.routine.ended') }}</h2>
-        <ul class="divide-y rounded-lg border">
-          <RoutineRow
-            v-for="task in ended"
-            :key="task.id"
-            kind="recurring"
-            :task="task"
-            with-last-done
-            full-instructions
-            :read-only="archived"
-            :return-to="returnTo"
-            @edit="edit({ kind: 'recurring', template: task })"
-          />
-        </ul>
       </section>
     </template>
 
     <template v-else>
       <Empty v-if="props.plannedEntries.length === 0" data-empty>
         <EmptyHeader>
-          <EmptyDescription>{{ t('routine.planned.empty') }}</EmptyDescription>
+          <EmptyMedia><CalendarDays /></EmptyMedia>
+          <EmptyTitle>{{ t('routine.planned.empty') }}</EmptyTitle>
         </EmptyHeader>
         <EmptyContent v-if="!archived">
           <Button variant="secondary" data-empty-action @click="openAdd({ choice: 'plan' })">{{
@@ -225,30 +251,17 @@ const { openAdd } = useAddWindow()
           }}</Button>
         </EmptyContent>
       </Empty>
-      <section
-        v-for="group in [
-          { key: 'dated', entries: dated },
-          { key: 'undated', entries: undated },
-        ].filter(({ entries }) => entries.length > 0)"
-        :key="group.key"
-        class="flex flex-col gap-2"
-        :data-section="group.key"
-      >
-        <h2 class="text-sm font-semibold">{{ t(`routine.planned.${group.key}`) }}</h2>
-        <ul class="divide-y rounded-lg border">
-          <RoutineRow
-            v-for="entry in group.entries"
-            :key="entry.id"
-            kind="planned"
-            :entry="entry"
-            full-instructions
-            :read-only="archived"
-            :return-to="returnTo"
-            @done="complete('planned', entry)"
-            @edit="edit({ kind: 'planned', template: entry })"
-          />
-        </ul>
-      </section>
+      <AgendaSheet
+        v-else
+        :groups="plannedGroups"
+        :today="archived ? null : props.today"
+        :level="2"
+        tab="planned"
+        :read-only="archived"
+        :return-to="returnTo"
+        @done="complete"
+        @edit="edit"
+      />
     </template>
 
     <template v-if="!archived">

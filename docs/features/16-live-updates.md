@@ -1,6 +1,6 @@
 # 16 — Mise à jour en direct
 
-> La [refonte de l'interface](19-interface-redesign.md) change l'agenda, et a changé le tableau de bord et le nombre d'éléments dus. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La présentation du tableau de bord, de l'agenda et du nombre d'éléments dus est celle de la [refonte de l'interface](19-interface-redesign.md).
 
 ## Objectif
 Une page ouverte se met à jour toute seule quand un bac change ailleurs : une mesure envoyée par un capteur, un relevé saisi par un membre ou par un assistant, une tâche faite depuis un autre appareil. Le tableau de bord, les graphes, l'accueil, la page « À faire » et l'agenda montrent ce qui est vrai maintenant, sans qu'on ait à recharger la page.

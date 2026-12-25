@@ -155,7 +155,7 @@ test.group('Routine: global agenda', (group) => {
     ])
     const rendered = await client.get('/agenda').loginAs(user)
     assert.deepEqual(blocksInParagraphs(rendered), [])
-    assert.include(pageText(rendered), 'To measure Alpha pH, KH')
+    assert.include(pageText(rendered), 'To measure pH, Carbonate hardness (KH) Alpha')
   })
 
   test('RTN-48 editing, completing or a reading from the global agenda comes back to it', async ({
