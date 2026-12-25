@@ -124,7 +124,7 @@ Savoir quand refaire un test : pour chaque paramètre suivi, dire à quel rythme
 ## Routes et pages
 Aucune route nouvelle. `tracked_measures.update` (`PUT /vivariums/:id/tracked-measures/:trackedMeasureId`, [10](10-target-ranges.md)) reçoit les deux durées en plus des quatre bornes. `vivariums.show` accepte `?add=reading`, lu par la page seulement.
 
-Pages modifiées : `tracked_measures/index` (résumé, dialogue, confirmation du retrait), `vivariums/show` (marque des tuiles, valeur périmée atténuée, grille et tuile compacte, ouverture de la fenêtre « Ajouter » par `?add=reading`), `charts/show` (marque à côté du titre, libellé du lien « Plages et rythme »), `vivariums/index` (liste « À faire »).
+Pages modifiées : `tracked_measures/index` (résumé, dialogue, confirmation du retrait), `vivariums/show` (marque des tuiles, valeur périmée atténuée, grille et tuile compacte, ouverture de la fenêtre « Ajouter » par `?add=reading`), `charts/show` (marque avec la dernière valeur, libellé du lien « Plages et rythme »), `vivariums/index` (liste « À faire »).
 
 ## Critères d'acceptation
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted, ref, watch } from 'vue'
 import { Link } from '@adonisjs/inertia/vue'
 
 /**
@@ -6,7 +7,7 @@ import { Link } from '@adonisjs/inertia/vue'
  * between distinct pages, or between the views of one ("samePage"), which
  * then keeps its scroll and its focus.
  *
- * A row that does not fit scrolls. "shortLabel" is what is shown for lack
+ * A row that does not fit scrolls, with the current tab in view. "shortLabel" is what is shown for lack
  * of room; screen readers get the label.
  */
 const props = defineProps<{
@@ -14,10 +15,27 @@ const props = defineProps<{
   tabs: { label: string; shortLabel?: string; href: string; current: boolean }[]
   samePage?: boolean
 }>()
+
+const nav = ref<HTMLElement | null>(null)
+
+/**
+ * Scrolls the row only: "scrollIntoView" would move the page too.
+ */
+function showCurrent() {
+  const current = nav.value?.querySelector('[aria-current=page]')
+  if (!nav.value || !current) {
+    return
+  }
+  const row = nav.value.getBoundingClientRect()
+  const tab = current.getBoundingClientRect()
+  nav.value.scrollLeft += tab.left + tab.width / 2 - (row.left + row.width / 2)
+}
+onMounted(showCurrent)
+watch(() => props.tabs.find((tab) => tab.current)?.href, showCurrent, { flush: 'post' })
 </script>
 
 <template>
-  <nav :aria-label="props.label" class="-m-1 overflow-x-auto p-1" data-link-tabs>
+  <nav ref="nav" :aria-label="props.label" class="-m-1 overflow-x-auto p-1" data-link-tabs>
     <ul class="flex w-full min-w-max items-center gap-1 rounded-segments bg-muted p-1 md:w-fit">
       <li v-for="tab in props.tabs" :key="tab.href" class="flex flex-auto">
         <Link
