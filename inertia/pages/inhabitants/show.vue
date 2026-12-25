@@ -53,7 +53,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const { formatShortDate, formatTime } = useDates()
-const { countLabel, movementDetails, formatCount, formatDifference, longDate } = usePopulation()
+const { countLabel, movementDetails, formatCount, formatDifference } = usePopulation()
 const now = useNow()
 
 /**
@@ -92,7 +92,7 @@ const status = computed(() => {
   }
   if (props.inhabitant.former) {
     return props.inhabitant.departedAt
-      ? t('population.former_since', { date: longDate(props.inhabitant.departedAt) })
+      ? t('population.former_since', { date: formatShortDate(props.inhabitant.departedAt) })
       : t('population.former_without_entries')
   }
   return props.inhabitant.firstAt
@@ -136,7 +136,7 @@ const totals = computed(() => {
         href: urlFor('inhabitants.index', { id: props.vivarium.id }),
       }"
     >
-      <p class="text-muted-foreground" data-card>
+      <p class="text-muted-foreground wrap-anywhere" data-card>
         <template v-if="props.inhabitant.name">{{ props.inhabitant.species }} · </template>
         <template v-if="props.inhabitant.scientificName"
           ><i>{{ props.inhabitant.scientificName }}</i> ·
@@ -168,7 +168,7 @@ const totals = computed(() => {
       <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span
           v-if="!planned && !props.inhabitant.former"
-          class="text-6xl leading-none font-semibold tracking-tight tabular-nums"
+          class="text-6xl leading-none font-semibold tracking-tight"
           data-count
           >{{ countLabel(props.inhabitant) }}</span
         >
@@ -247,14 +247,14 @@ const totals = computed(() => {
               >
                 <time
                   :datetime="entry.occurredAt"
-                  class="flex w-20 shrink-0 flex-col self-start sm:w-28"
+                  class="flex w-16 shrink-0 flex-col self-start sm:w-28"
                 >
                   <span>{{ formatShortDate(entry.occurredAt) }}</span>
                   <span class="text-sm text-muted-foreground">{{
                     formatTime(entry.occurredAt)
                   }}</span>
                 </time>
-                <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <div class="flex min-w-0 flex-1 flex-col gap-0.5 wrap-anywhere">
                   <p class="flex flex-wrap items-baseline gap-x-2">
                     <span class="font-medium" data-details>{{ movementDetails(entry) }}</span>
                     <span v-if="entry.recurringTaskId" class="self-center" data-linked>
@@ -290,9 +290,9 @@ const totals = computed(() => {
 
         <nav
           v-if="props.pagination.lastPage > 1"
-          class="grid grid-cols-3 items-center gap-2 text-sm"
+          class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm"
         >
-          <span>
+          <span class="min-w-0">
             <Button v-if="props.pagination.currentPage > 1" variant="secondary" as-child>
               <Link
                 route="inhabitants.show"
@@ -308,7 +308,7 @@ const totals = computed(() => {
               last: props.pagination.lastPage,
             })
           }}</span>
-          <span class="text-right">
+          <span class="min-w-0 text-right">
             <Button
               v-if="props.pagination.currentPage < props.pagination.lastPage"
               variant="secondary"

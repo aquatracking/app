@@ -91,7 +91,7 @@ const homeLink = computed(() => !vivarium.value && page.component !== 'vivariums
             /></Link>
           </Button>
           <h1
-            class="text-2xl font-semibold tracking-tight"
+            class="text-2xl font-semibold tracking-tight wrap-anywhere"
             :class="{ 'max-md:sr-only': props.mobileTitleHidden }"
           >
             {{ props.title }}

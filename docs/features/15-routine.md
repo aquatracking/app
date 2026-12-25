@@ -76,7 +76,7 @@ Une tâche récurrente a l'une de ces formes :
 
 ### Marque
 - La **marque** d'une tâche récurrente ou d'une entrée prévue datée compare son échéance E à la date du jour T de celui qui regarde :
-  - E après T : **à venir**, « Demain » ou « Dans N jours » ;
+  - E après T : **à venir**, sans marque : sa date se lit sur la ligne ;
   - E égale à T : **aujourd'hui**, « Aujourd'hui » ;
   - E avant T : **en retard**, « En retard d'un jour », « En retard de N jours ».
 - Une tâche ou une prévision **due** est aujourd'hui ou en retard. Seules les dues rejoignent la liste « À faire » de l'accueil et le bloc « À faire » du tableau de bord ; celles à venir sont dans l'agenda.
@@ -263,7 +263,7 @@ Mêmes validators, policy et services que l'interface. Les dates d'échéance so
 - **RTN-59** Une tâche récurrente et une entrée prévue s'enregistrent avec des consignes, sur toutes les catégories ; des consignes de plus de 2 000 caractères sont refusées avec un message sur le champ, et des consignes faites d'espaces sont enregistrées comme absentes.
 
 ### Échéance et marque
-- **RTN-7** Sans entrée liée, l'échéance est la première date de la récurrence à partir de la date de début : une tâche « chaque dimanche » créée un dimanche est « Aujourd'hui », créée un lundi est « Dans 6 jours ».
+- **RTN-7** Sans entrée liée, l'échéance est la première date de la récurrence à partir de la date de début : une tâche « chaque dimanche » créée un dimanche est « Aujourd'hui », créée un lundi est à venir, dans 6 jours.
 - **RTN-8** « Le premier samedi du mois » avec le samedi 6 mars 2027 : une dernière entrée liée le vendredi 5 mars ou le lundi 8 mars donne l'échéance du samedi 3 avril ; une dernière entrée liée le 6 février donne, le 10 avril, l'échéance du 6 mars, « En retard de 35 jours », sur une seule ligne.
 - **RTN-9** « Chaque dimanche » : une entrée liée un jeudi compte pour le dimanche qui suit, et l'échéance est le dimanche d'après ; une entrée liée un mercredi compte pour le dimanche qui précède, et l'échéance est le dimanche qui suit. « Tous les 2 jours » : une entrée liée un jour sans date de la récurrence, à égalité entre deux dates, compte pour la veille.
 - **RTN-10** « Chaque mois, le 31 » a ses dates le 28 février 2027, le 31 mars et le 30 avril. « Toutes les 2 semaines, le samedi » qui commence le mercredi 16 décembre 2026 a ses dates le 19 décembre et le 2 janvier ; commencée le dimanche 20 décembre, sa première date est le 2 janvier.
@@ -271,11 +271,11 @@ Mêmes validators, policy et services que l'interface. Les dates d'échéance so
 - **RTN-51** « Tous les jours » du 10 au 14 décembre : le 14, l'échéance est le 14 ; le 15, sans entrée liée le 14, la tâche est terminée, sans marque ni ligne dans « À faire » ni projection, et l'onglet Routine la range sous « Terminées ».
 - **RTN-52** Une tâche dont la seule date restante tombe après sa fin (« le 1er du mois » jusqu'au 20 décembre, faite le 1er décembre) est terminée ; repousser sa fin au 15 janvier lui redonne l'échéance du 1er janvier.
 - **RTN-53** L'agenda ne projette aucune date après la fin d'une tâche.
-- **RTN-54** « Chaque dimanche », dernière entrée liée le dimanche 29 novembre 2026 ; modifiée le mercredi 9 décembre en « chaque samedi » à partir du 9 décembre, son échéance est le samedi 12 décembre, « Dans 3 jours ».
+- **RTN-54** « Chaque dimanche », dernière entrée liée le dimanche 29 novembre 2026 ; modifiée le mercredi 9 décembre en « chaque samedi » à partir du 9 décembre, son échéance est le samedi 12 décembre, à venir dans 3 jours.
 - **RTN-55** « Le premier samedi du mois », faite le samedi 5 décembre 2026, échéance le samedi 2 janvier 2027 : sa ligne n'a pas « Fait » le 19 décembre (à égale distance, une entrée compterait pour le 5 décembre), elle l'a le 20 décembre ; une tâche qui commence le 15 décembre n'a pas « Fait » avant le 15.
 - **RTN-12** Supprimer la dernière entrée liée, déplacer sa date ou retirer son lien ramène l'échéance à celle que donne l'entrée liée précédente, ou à la date de début.
 - **RTN-13** « Tous les jours » : une dernière entrée liée stockée le samedi 6 mars 2027 à `23:30Z` donne, pour un utilisateur en `Europe/Paris`, l'échéance du lundi 8 mars (l'entrée est du dimanche) ; pour un utilisateur en `America/Toronto`, celle du dimanche 7 mars.
-- **RTN-14** Une entrée prévue datée d'hier est « En retard d'un jour », d'aujourd'hui « Aujourd'hui », de demain « Demain » ; sans date, elle n'a ni échéance ni marque.
+- **RTN-14** Une entrée prévue datée d'hier est « En retard d'un jour », d'aujourd'hui « Aujourd'hui », de demain à venir, sans marque ; sans date, elle n'a ni échéance ni marque.
 - **RTN-15** Une entrée prévue ne peut être créée ni déplacée à une date passée ; une prévision en retard dont on ne modifie que le commentaire garde sa date.
 - **RTN-58** Une tâche « chaque mois, le 1er » qui commence le 31 décembre 9999 n'a ni échéance ni marque, et sa page « À faire » répond.
 
@@ -327,4 +327,4 @@ Mêmes validators, policy et services que l'interface. Les dates d'échéance so
 - **RTN-45** `list_agenda` sans `vivariumId` renvoie l'agenda de tous les vivariums en service de l'utilisateur, chaque élément avec son vivarium, et aucun d'un vivarium archivé ; sans période, il renvoie ce qui est dû puis les jours de demain à aujourd'hui + 13, projections marquées `projected` ; une période de 93 jours, une période inversée ou qui commence hier est refusée dans la langue de l'utilisateur ; 92 jours sont acceptés, et une période qui finit le 31 décembre 9999 aussi. Un paramètre dû plus tard aujourd'hui est dans ce qui est dû, avec `status: null` et son `dueAt`.
 
 ### Langues
-- **RTN-38** Les libellés « À faire », « Prévoir », « Prévu », « Routine », « Une fois », « Régulièrement », « Fait », « Renoncer », « Sans date », « Aujourd'hui », « Demain », « Dans N jours », « En retard de N jours », « Voir », « Réalise », « Agenda », « Accueil », « Choisir un bac », « reviendra, si la précédente est faite », « 7 prochains jours », « Plus tard », « Rien de prévu », « Périmée dans N jours », « Dernière fois », « Jamais », « À partir du », « Jusqu'au », « Terminées », « Terminée le {date} », « Consignes » et les aides du commentaire et des consignes, les rangs, les récapitulatifs, les confirmations et les notifications existent en `fr` et en `en`, accordés au nombre.
+- **RTN-38** Les libellés « À faire », « Prévoir », « Prévu », « Routine », « Une fois », « Régulièrement », « Fait », « Renoncer », « Sans date », « Aujourd'hui », « Demain », « En retard de N jours », « Fait : {titre} », « Voir », « Réalise », « Agenda », « Accueil », « Choisir un bac », « reviendra, si la précédente est faite », « 7 prochains jours », « Plus tard », « Rien de prévu », « Périmée dans N jours », « Dernière fois », « Jamais », « À partir du », « Jusqu'au », « Terminées », « Terminée le {date} », « Consignes » et les aides du commentaire et des consignes, les rangs, les récapitulatifs, les confirmations et les notifications existent en `fr` et en `en`, accordés au nombre.

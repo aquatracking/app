@@ -22,6 +22,14 @@ export function daysBetween(from: string, to: string) {
 }
 
 /**
+ * Whether a local date is a year away or more from today: its day then
+ * shows its year, which would otherwise read as one of this year.
+ */
+export function isYearAway(date: string, today: string) {
+  return Math.abs(daysBetween(today, date)) >= 365
+}
+
+/**
  * A recurrence as entered in the "Plan" window.
  */
 export interface RecurrenceDraft {
@@ -61,10 +69,15 @@ export function useRoutine() {
   }
 
   /**
-   * "samedi 12 décembre", within a sentence.
+   * "samedi 12 décembre", or "samedi 11 décembre 2027", within a sentence.
    */
-  function dateLabel(date: string) {
-    return format(date, { weekday: 'long', day: 'numeric', month: 'long' })
+  function dateLabel(date: string, withYear = false) {
+    return format(date, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: withYear ? 'numeric' : undefined,
+    })
   }
 
   /**

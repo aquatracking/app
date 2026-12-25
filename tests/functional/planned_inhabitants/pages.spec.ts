@@ -152,7 +152,7 @@ test.group('Planned inhabitants: pages', (group) => {
     assert.include(textOf(planned), 'Arrival · Blue neon · 10')
   })
 
-  test('PLI-16 with only planned inhabitants, the population shows "Planned" then each under its group with its number planned, without the empty state', async ({
+  test('PLI-16 with only planned inhabitants, the population shows "Planned" then each under its group with its number planned and with the year of an arrival a year away, without the empty state or a number beside the group', async ({
     client,
     assert,
   }) => {
@@ -181,10 +181,11 @@ test.group('Planned inhabitants: pages', (group) => {
     const text = textOf(html)
     assert.isBelow(html.indexOf('data-section="planned"'), html.indexOf('data-group="fauna"'))
     assert.deepEqual(renderedItems(page, 'data-inhabitant'), [
-      'Blue neon Arrival Wednesday, March 4 15 planned',
+      'Blue neon Arrival Wednesday, March 4, 2099 15 planned',
       'Guppy Birth, no date Planned',
     ])
     assert.include(text, 'Population No inhabitants')
+    assert.include(text, 'Fauna Blue neon')
     assert.notInclude(text, 'No inhabitants for now')
     assert.notInclude(html, 'data-empty-action')
     assert.notInclude(html, 'data-former')

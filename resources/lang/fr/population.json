@@ -22,7 +22,7 @@
   "not_counted": "Non compté",
   "estimate": "≈ {count}",
   "all": "tout",
-  "difference": "écart {difference}",
+  "difference": "écart\u00a0{difference}",
   "currently": "Actuellement : {count}",
   "since": "Depuis le {date}",
   "left_on": "Parti le {date}",
@@ -42,7 +42,7 @@
   "planned_undated": "{movement} sans date",
   "last_change": {
     "counted": "compté",
-    "when": "{change} {days, plural, =0 {aujourd'hui} other {il y a # j}}"
+    "when": "{change} {days, plural, =0 {aujourd'hui} other {il\u00a0y\u00a0a\u00a0#\u00a0j}}"
   },
   "summary": {
     "present_at_start": "Présents au départ",

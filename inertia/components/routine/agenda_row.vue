@@ -9,7 +9,7 @@ import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { useNow } from '~/composables/use_now'
 import { dateIn } from '~/composables/use_vivarium'
-import { agendaItemKey, daysBetween, useRoutine } from '~/composables/use_routine'
+import { agendaItemKey, isYearAway, useRoutine } from '~/composables/use_routine'
 import { useMeasures } from '~/composables/use_measures'
 import type { WindowReturn } from '~/composables/use_window_return'
 import AgendaRowTexts from '~/components/routine/agenda_row_texts.vue'
@@ -132,8 +132,9 @@ const date = computed(() => {
   const dueOn = template.value?.dueOn
   if (!dueOn) return null
   if (template.value?.mark?.status === 'today') return t('routine.marks.today')
-  const days = daysBetween(dateIn(now.value, page.props.timezone), dueOn)
-  return Math.abs(days) >= 365 ? yearDateLabel(dueOn) : dayLabel(dueOn)
+  return isYearAway(dueOn, dateIn(now.value, page.props.timezone))
+    ? yearDateLabel(dueOn)
+    : dayLabel(dueOn)
 })
 
 const mark = computed(() => {

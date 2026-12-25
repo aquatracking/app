@@ -77,8 +77,8 @@ test.group('Population: pages', (group) => {
       'Bottom Corydoras Since Jan 11 6',
       'Zebra danio Since Jan 10 3',
       'Anubias Since Jan 10 5',
-      'Rasbora Left on January 14, 2026',
-      'Guppy Left on January 12, 2026',
+      'Rasbora Left on Jan 14',
+      'Guppy Left on Jan 12',
       'Apistogramma No entries',
     ])
     assert.include(text, 'Former inhabitants (3)')
@@ -385,6 +385,46 @@ test.group('Population: planned', (group) => {
     assert.notInclude(textOf(renderedPage(ofCorydoras)), 'Planned')
   })
 
+  test('POP-40 the lines of "Planned" show their date, with its lateness only when overdue, "Today" for today and "No date" without date', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const neons = await storeInhabitant(vivarium, { species: 'Neon tetra' })
+    await storeMovement(neons, '2026-01-10T18:00:00Z', 'arrival', 12)
+    for (const [movement, dueOn] of [
+      ['removal', inDays(-3)],
+      ['death', inDays(0)],
+      ['arrival', inDays(5)],
+      ['birth', undefined],
+    ] as const) {
+      await storePlanned(
+        vivarium,
+        { category: 'inhabitants', inhabitantId: neons.id, movement },
+        dueOn
+      )
+    }
+
+    const lines = renderedItems(
+      await client.get(populationUrl(vivarium)).loginAs(user),
+      'data-line'
+    )
+
+    const day = (days: number) =>
+      new Intl.DateTimeFormat('en', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'UTC',
+      }).format(new Date(`${inDays(days)}T00:00:00Z`))
+    assert.deepEqual(lines, [
+      `Removal · Neon tetra ${day(-3)} 3 d overdue 3 days overdue`,
+      'Death · Neon tetra Today',
+      `Arrival · Neon tetra ${day(5)}`,
+      'Birth · Neon tetra No date',
+    ])
+  })
+
   test('POP-41 "Done" on the planned arrival goes back to the page it was opened from with the updated number; an archived vivarium has neither "Done" nor menu; the queries do not depend on the number of lines', async ({
     client,
     assert,
@@ -455,9 +495,19 @@ test.group('Population: planned', (group) => {
       inhabitantId: neons.id,
       movement: 'removal',
     })
+    await storePlanned(
+      vivarium,
+      { category: 'inhabitants', inhabitantId: neons.id, movement: 'removal', quantity: 1 },
+      inDays(-2)
+    )
+    const urls = [populationUrl(vivarium), populationUrl(vivarium, neons)]
+    for (const url of urls) {
+      const active = await client.get(url).loginAs(user)
+      assert.include(renderedPage(active), 'data-mark', url)
+    }
     vivarium.archivedAt = DateTime.now()
     await vivarium.save()
-    for (const url of [populationUrl(vivarium), populationUrl(vivarium, neons)]) {
+    for (const url of urls) {
       const archived = await client.get(url).loginAs(user)
       const html = renderedPage(archived)
       assert.include(html, 'data-section="planned"')

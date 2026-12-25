@@ -11,7 +11,7 @@ import { useNow } from '~/composables/use_now'
 import { useDates } from '~/composables/use_dates'
 import { useI18n } from '~/composables/use_i18n'
 import { usePopulation } from '~/composables/use_population'
-import { useRoutine } from '~/composables/use_routine'
+import { isYearAway, useRoutine } from '~/composables/use_routine'
 import PageHeader from '~/components/page_header.vue'
 import StepSparkline from '~/components/charts/step_sparkline.vue'
 import InhabitantDialog from '~/components/inhabitants/inhabitant_dialog.vue'
@@ -51,7 +51,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const { countLabel, lastChangeLabel, movementLabel, longDate } = usePopulation()
+const { countLabel, lastChangeLabel, movementLabel } = usePopulation()
 const { dateLabel } = useRoutine()
 const { formatShortDate } = useDates()
 const page = usePage()
@@ -95,7 +95,7 @@ function plannedSummary(inhabitant: Data.Inhabitant) {
       ? first.dueOn
         ? t('population.planned_on', {
             movement: movementLabel(first.movement!),
-            date: dateLabel(first.dueOn),
+            date: dateLabel(first.dueOn, isYearAway(first.dueOn, props.today)),
           })
         : t('population.planned_undated', { movement: movementLabel(first.movement!) })
       : null,
@@ -271,7 +271,7 @@ const creating = ref(false)
                     <span class="font-medium wrap-anywhere">{{ inhabitant.displayName }}</span>
                     <span class="text-sm text-muted-foreground">{{
                       inhabitant.departedAt
-                        ? t('population.left_on', { date: longDate(inhabitant.departedAt) })
+                        ? t('population.left_on', { date: formatShortDate(inhabitant.departedAt) })
                         : t('population.no_entries')
                     }}</span>
                   </div>

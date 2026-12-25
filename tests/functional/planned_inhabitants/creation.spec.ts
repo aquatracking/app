@@ -97,6 +97,7 @@ test.group('Planned inhabitants: creation', (group) => {
     page.assertStatus(200)
     const text = textOf(renderedPage(page))
     assert.include(text, 'Population 1 inhabitant')
+    assert.include(text, 'Fauna 1 Blue neon')
     const lines = renderedItems(page, 'data-line')
     assert.lengthOf(lines, 1)
     assert.match(lines[0], /^Arrival · Blue neon · 10 /)

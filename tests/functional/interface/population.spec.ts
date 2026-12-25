@@ -114,8 +114,8 @@ test.group('Interface: population', (group) => {
         }),
       ]
     }
-    assert.deepEqual(texts('fr'), ['−2 il y a 5 j', "compté aujourd'hui"])
-    assert.deepEqual(texts('en'), ['−2 5 d ago', 'counted today'])
+    assert.deepEqual(texts('fr'), [`−2 il\u00a0y\u00a0a\u00a05\u00a0j`, "compté aujourd'hui"])
+    assert.deepEqual(texts('en'), [`−2 5\u00a0d\u00a0ago`, 'counted today'])
   })
 
   test('UIX-31 the points of the sparkline are the numbers after each entry, in order; none with a single entry', async ({
@@ -450,7 +450,7 @@ test.group('Interface: population, rendered pages', (group) => {
     const changes = [...html.matchAll(/<span[^>]*data-change[^>]*>([^<]*)</g)].map(
       ([, text]) => text
     )
-    assert.sameMembers([...new Set(changes)], ['+10', 'écart −3'])
+    assert.sameMembers([...new Set(changes)], ['+10', `écart\u00a0−3`])
     assert.include(textOf(html), 'Courbe de 2 entrées, du 1 janvier 2026 au 20 janvier 2026.')
   })
 

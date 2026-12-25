@@ -75,6 +75,7 @@ test.group('Routine: languages', (group) => {
       ['routine.form.once', {}, ['Une fois', 'Once']],
       ['routine.form.regularly', {}, ['Régulièrement', 'Regularly']],
       ['routine.row.drop', {}, ['Renoncer', 'Drop']],
+      ['routine.row.done_title', { title: 'Filtre' }, ['Fait : Filtre', 'Done: Filtre']],
       ['routine.row.no_date', {}, ['Sans date', 'No date']],
       ['routine.marks.today', {}, ["Aujourd'hui", 'Today']],
       ['routine.marks.overdue', { days: 1 }, ["En retard d'un jour", 'One day overdue']],

@@ -22,7 +22,7 @@
   "not_counted": "Not counted",
   "estimate": "≈ {count}",
   "all": "all",
-  "difference": "difference {difference}",
+  "difference": "difference\u00a0{difference}",
   "currently": "Currently: {count}",
   "since": "Since {date}",
   "left_on": "Left on {date}",
@@ -42,10 +42,10 @@
   "planned_undated": "{movement}, no date",
   "last_change": {
     "counted": "counted",
-    "when": "{change} {days, plural, =0 {today} other {# d ago}}"
+    "when": "{change} {days, plural, =0 {today} other {#\u00a0d\u00a0ago}}"
   },
   "summary": {
-    "present_at_start": "Present at the start",
+    "present_at_start": "Present at start",
     "arrived": "Arrived",
     "born": "Born here",
     "died": "Died",
