@@ -24,10 +24,10 @@ Une PR par étape, dans cet ordre. Une étape ne laisse jamais l'application ent
 | 4. Navigation (livrée) | Barre du bas, barre latérale, sélecteur, fenêtre « Ajouter », onglets des Réglages | UIX-4 à 13 |
 | 5. Accueil et tableau de bord (livrée) | Cartes de l'accueil avec leur bilan, lignes « À faire » en nombres, cuve et meuble du tableau de bord, plage cible sur les tuiles, bloc « À faire » du tableau de bord | UIX-14 à 19 |
 | 6. À faire et agenda (livrée) | Agenda sur les 7 prochains jours, « Plus tard » et « Sans date », lignes groupées par date, « Fait » en rond à cocher, onglets Routine et Prévu, agenda global avec le bac de chaque ligne et sans « Prévoir » | UIX-20 à 29 |
-| 7. Population | | UIX-30 à 35 |
+| 7. Population (livrée) | Registre avec dernier changement et mini-courbe en escalier, page d'un habitant avec synthèse et évolution, « Prévu » en colonne avec la rangée d'agenda | UIX-30 à 35 |
 | 8. Graphes et réglages | | UIX-36, 37 |
 
-**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place ; les étapes 1 à 6 sont livrées.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
+**Tant qu'une étape n'est pas livrée, les specs 04 à 18 décrivent ce qui est en place ; les étapes 1 à 7 sont livrées.** Chaque étape met à jour, dans sa PR, les passages et les critères d'acceptation des anciennes specs qu'elle remplace ([liste](#critères-remplacés)). Une règle d'une ancienne spec que cette page ne cite pas ne change pas.
 
 ## Règles métier
 

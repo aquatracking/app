@@ -110,10 +110,8 @@ Composants propres à l'application, un seul de chaque :
 | Meuble (utilitaire `cabinet`) et tuile (`MeasureTile`) | Paramètres suivis du tableau de bord. Chaque tuile porte son filet de droite et du bas : la dernière rangée reste propre quel que soit leur nombre |
 | Mini-courbe (`Sparkline`) | Courbe d'une tuile, avec la bande de sa plage cible |
 | État de mesure (`MeasureState`) | Icône, libellé et couleur d'un état ou d'un niveau : **seul** composant qui connaît les couleurs d'état, avec les limites d'alerte tracées sur un graphe |
-| Rangée d'agenda (`AgendaRow`) | Une ligne de tâche, de prévision, de projection ou de mesure due, partagée par À faire, l'agenda global et le tableau de bord ; groupée par date dans une feuille (`AgendaSheet`) sur les deux premiers |
+| Rangée d'agenda (`AgendaRow`) | Une ligne de tâche, de prévision, de projection ou de mesure due, partagée par À faire, l'agenda global, le tableau de bord et « Prévu » de la population ; groupée par date dans une feuille (`AgendaSheet`) sur les deux premiers, avec sa date dans la ligne sur la dernière |
 | Barre du bas (`BottomBar`), sélecteur de bac (`VivariumSwitcher`) | Navigation |
-| Courbe en escalier | Nombre d'un habitant |
-
-La rangée d'agenda remplace celle de Population, et la courbe en escalier arrive, avec l'[étape 7](features/19-interface-redesign.md#étapes) de la refonte.
+| Courbe en escalier (`StepCurve`), et la petite (`StepSparkline`) | Nombre d'un habitant entre ses entrées, sur un axe temporel réel et depuis 0, en pointillés s'il n'est pas compté. Une différence qui en toucherait une autre n'est pas écrite |
 
 **Focus** : une fenêtre rend le focus à ce qui l'a ouverte. Si c'était une rangée d'agenda qui a disparu, il va à la rangée qui prend sa place, sinon au titre (`use_return_focus`, partagé par les fenêtres et les confirmations de ces rangées).
