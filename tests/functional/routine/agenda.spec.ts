@@ -1,25 +1,23 @@
 import { DateTime } from 'luxon'
 import { test } from '@japa/runner'
 import type User from '#models/user'
-import RecurringTask from '#models/recurring_task'
+import type { ApiClient } from '@japa/api-client'
 import VivariumMember from '#models/vivarium_member'
 import limiter from '@adonisjs/limiter/services/main'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
-import { fieldErrors, renderedPage, textOf } from '#tests/helpers/responses'
-import { countQueries } from '#tests/helpers/schedule'
+import { renderedPage, textOf } from '#tests/helpers/responses'
 import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
-import { postEntry, terrarium, vivariumWithLog } from '#tests/helpers/log'
+import { postEntry, vivariumWithLog } from '#tests/helpers/log'
 import { postReading, storeMeasures, vivariumTracking } from '#tests/helpers/measures'
 import {
   blocksInParagraphs,
-  agendaSlice,
   pageText,
   sendForm,
-  storeLinked,
   storePlanned,
   storeTask,
   tasksUrl,
+  type DayProps,
   type ItemProps,
   todoUrl,
 } from '#tests/helpers/routine'
@@ -51,7 +49,7 @@ async function named(user: User, name: string) {
  * "<date>: <vivarium> <line> | …".
  */
 function globalDays(props: Record<string, unknown>) {
-  return (props.agendaDays as { date: string; items: ItemProps[] }[]).map(
+  return [...(props.agendaWeek as DayProps[]), ...(props.agendaLater as DayProps[])].map(
     ({ date, items }) =>
       `${date}: ${items
         .map((item) => {
@@ -65,7 +63,7 @@ function globalDays(props: Record<string, unknown>) {
   )
 }
 
-async function agendaProps(client: Parameters<typeof agendaSlice>[0], user: User) {
+async function agendaProps(client: ApiClient, user: User) {
   const response = await client.get('/agenda').withInertia().loginAs(user)
   response.assertStatus(200)
   return response.inertiaProps
@@ -77,20 +75,20 @@ test.group('Routine: global agenda', (group) => {
   group.each.setup(() => freezeNow(NOW))
   group.each.teardown(() => unfreezeNow())
 
-  test('RTN-46 the global agenda is empty only without anything to do or coming up, even beyond its first 4 weeks', async ({
+  test('RTN-46 the global agenda is empty only without anything to do or coming up, however far', async ({
     client,
     assert,
   }) => {
     const { user, vivarium } = await vivariumWithLog()
 
     const empty = await client.get('/agenda').loginAs(user)
-    assert.include(pageText(empty), 'Nothing to do or coming up')
+    assert.include(pageText(empty), 'Nothing planned')
     const emptyProps = await agendaProps(client, user)
     assert.isTrue(emptyProps.agendaEmpty)
 
     await storePlanned(vivarium, { category: 'pruning' }, '2027-02-15')
     const later = await client.get('/agenda').loginAs(user)
-    assert.notInclude(pageText(later), 'Nothing to do or coming up')
+    assert.notInclude(pageText(later), 'Nothing planned')
     const laterProps = await agendaProps(client, user)
     assert.isFalse(laterProps.agendaEmpty)
   })
@@ -126,11 +124,10 @@ test.group('Routine: global agenda', (group) => {
       (props.agendaDue as ItemProps[]).map((item) => `${item.vivarium.name} ${item.kind}`),
       ['Own planned']
     )
-    assert.deepEqual(globalDays(props).slice(0, 4), [
+    assert.deepEqual(globalDays(props), [
       '2026-12-10: Shared planned Pump',
       '2026-12-13: Measured measures ph | Own recurring Filter',
       '2026-12-20: Own projection Filter',
-      '2026-12-27: Own projection Filter',
     ])
     const text = pageText(await client.get('/agenda').loginAs(user))
     assert.include(text, 'Shared')
@@ -158,55 +155,38 @@ test.group('Routine: global agenda', (group) => {
     ])
     const rendered = await client.get('/agenda').loginAs(user)
     assert.deepEqual(blocksInParagraphs(rendered), [])
-    assert.include(pageText(rendered), 'To measure Alpha pH, KH')
+    assert.include(pageText(rendered), 'To measure pH, Carbonate hardness (KH) Alpha')
   })
 
-  test('RTN-48 planning from the global agenda follows the vivarium chosen, and completing or a reading comes back to it', async ({
+  test('RTN-48 editing, completing or a reading from the global agenda comes back to it', async ({
     client,
     assert,
   }) => {
     const user = await UserFactory.create()
-    const { vivarium: foreign } = await vivariumWithLog()
-    const { vivarium: dry } = await terrarium(user)
     const { vivarium } = await vivariumWithLog({}, user)
-    const task = {
-      category: 'water_change',
-      frequency: 'week',
-      interval: 1,
-      weekdays: [7],
-      startsOn: '2026-12-09',
-    }
+    const stored = await storeTask(
+      vivarium,
+      { category: 'water_change' },
+      { frequency: 'week', weekdays: [7], startsOn: '2026-12-09' }
+    )
 
-    const notFound = await sendForm(
+    const edited = await sendForm(
       client,
       user,
-      'post',
-      `${tasksUrl(foreign)}?from=agenda`,
-      task,
+      'put',
+      `${tasksUrl(vivarium, stored)}?from=agenda`,
+      {
+        category: 'water_change',
+        frequency: 'week',
+        interval: 1,
+        weekdays: [6],
+        startsOn: '2026-12-09',
+      },
       '/agenda'
     )
-    notFound.assertStatus(404)
-    const refused = await sendForm(
-      client,
-      user,
-      'post',
-      `${tasksUrl(dry)}?from=agenda`,
-      task,
-      '/agenda'
-    )
-    assert.isNotEmpty(fieldErrors(refused, 'category'))
-    assert.lengthOf(await RecurringTask.all(), 0)
-
-    const created = await sendForm(
-      client,
-      user,
-      'post',
-      `${tasksUrl(vivarium)}?from=agenda`,
-      task,
-      '/agenda'
-    )
-    created.assertHeader('location', '/agenda')
-    const stored = await RecurringTask.findByOrFail('vivarium_id', vivarium.id)
+    edited.assertHeader('location', '/agenda')
+    await stored.refresh()
+    assert.deepEqual(stored.weekdays, [6])
 
     const done = await postEntry(
       client,
@@ -239,39 +219,6 @@ test.group('Routine: global agenda', (group) => {
       measuredAt: '2026-12-09T11:00',
     })
     fromDashboard.assertHeader('location', `/vivariums/${tracked.id}`)
-  })
-
-  test('RTN-49 the global agenda and a slice of it make the same number of queries with 1 and 10 vivariums', async ({
-    client,
-    assert,
-  }) => {
-    const user = await UserFactory.create()
-    const add = async (count: number) => {
-      for (let index = 0; index < count; index++) {
-        const { vivarium } = await vivariumTracking(['ph'], user)
-        await storeMeasures(vivarium, before(10), { ph: 7 })
-        const task = await storeTask(
-          vivarium,
-          { category: 'pruning' },
-          { frequency: 'day', interval: 2, startsOn: '2026-12-01' }
-        )
-        await storeLinked(vivarium, task, '2026-12-05T10:00:00Z')
-        await storePlanned(vivarium, { category: 'pruning' }, '2026-12-20')
-      }
-    }
-    const page = () => client.get('/agenda').withInertia().loginAs(user)
-    const slice = () => agendaSlice(client, user, { url: '/agenda', component: 'agenda/index' }, 1)
-
-    await add(1)
-    /**
-     * The first request also records the last activity of the user.
-     */
-    await countQueries(page)
-    const pageWithOne = await countQueries(page)
-    const sliceWithOne = await countQueries(slice)
-    await add(9)
-    assert.equal(await countQueries(page), pageWithOne)
-    assert.equal(await countQueries(slice), sliceWithOne)
   })
 
   test('RTN-50 every page has the global group of the sidebar, active on the home page and the agenda, and the selector has no "All tanks"', async ({

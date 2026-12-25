@@ -72,8 +72,7 @@
     "hint": "JPEG, PNG or WebP, 15 MB at most.",
     "submit": "Upload",
     "saved": "The photo has been saved.",
-    "removed": "The photo has been removed.",
-    "alt": "Photo of {name}"
+    "removed": "The photo has been removed."
   },
   "last_reading": "Reading {when}",
   "no_reading": "No reading yet",

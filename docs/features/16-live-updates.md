@@ -1,6 +1,6 @@
 # 16 — Mise à jour en direct
 
-> La [refonte de l'interface](19-interface-redesign.md) change l'agenda, et a changé le tableau de bord et le nombre d'éléments dus. Cette page décrit ce qui est en place tant que l'étape concernée n'est pas livrée.
+> La présentation du tableau de bord, de l'agenda et du nombre d'éléments dus est celle de la [refonte de l'interface](19-interface-redesign.md).
 
 ## Objectif
 Une page ouverte se met à jour toute seule quand un bac change ailleurs : une mesure envoyée par un capteur, un relevé saisi par un membre ou par un assistant, une tâche faite depuis un autre appareil. Le tableau de bord, les graphes, l'accueil, la page « À faire » et l'agenda montrent ce qui est vrai maintenant, sans qu'on ait à recharger la page.
@@ -57,14 +57,15 @@ Une page ouverte se met à jour toute seule quand un bac change ailleurs : une m
 | Accueil (`/`) | tous | cartes et liste « À faire » | cartes et liste « À faire » |
 | Tableau de bord (`/vivariums/:id`) | ceux de ce bac | tuiles et bloc « À faire » ([19](19-interface-redesign.md#tableau-de-bord-07-10-14)) | bloc « À faire » ; options des champs « Réalise » et habitant de la fenêtre « Ajouter » ([17](17-population.md#ajouts-à-la-feature-16)) |
 | Graphe (`/vivariums/:id/charts/:code`) | ceux de ce bac | série | options des champs « Réalise » et habitant |
-| « À faire » (`/vivariums/:id/todo`) | ceux de ce bac | onglet affiché : ce qui est dû et les semaines affichées (Agenda), ou la liste (Routine, Prévu) | idem, et options des champs « Réalise » et habitant |
-| Agenda global (`/agenda`) | tous | ce qui est dû et les semaines affichées | idem, et options des champs « Réalise » et habitant |
+| « À faire » (`/vivariums/:id/todo`) | ceux de ce bac | onglet affiché : les quatre sections de l'agenda (Agenda), ou la liste (Routine, Prévu) | idem, et options des champs « Réalise » et habitant |
+| Agenda global (`/agenda`) | tous | les quatre sections de l'agenda | idem, et options des champs « Réalise » et habitant |
 
 - Sur ces pages, le nombre dû de la navigation est rechargé à chaque signal.
+- « À faire » et l'agenda global rechargent aussi la date d'aujourd'hui, dans tous les onglets : elle place les lignes (« Aujourd'hui », « demain »). Une page restée ouverte après minuit passe donc au nouveau jour à son premier rechargement.
 - Les pages d'un bac **archivé** n'ouvrent pas de flux : le bac est en lecture seule et ses données ne changent plus.
 - Les autres pages n'ouvrent pas de flux : Activité (avec ses corrections en place), population et page d'un habitant, réglages, mesures suivies, partage, capteurs. Recharger ces pages pendant qu'on corrige une ligne gênerait plus qu'il n'aiderait.
 - Seules les props listées sont rechargées. Un graphe ne recalcule pas sa série quand on coche une tâche, et le tableau de bord ne recalcule pas ses tuiles pour une entrée du journal. Les options des fenêtres et les suggestions du journal ne sont rechargées que si une fenêtre les a déjà chargées.
-- **Semaines affichées de l'agenda** : la page redemande toutes les tranches de 4 semaines déjà chargées, en une seule réponse (`?slices=N`, les tranches 0 à N−1). Ces tranches **remplacent** les jours affichés au lieu de s'y ajouter : un jour vidé disparaît, aucun jour n'est en double, et le défilement et la suite du défilement infini sont conservés ([15](15-routine.md)).
+- **Agenda** : ce qui est dû, les 7 prochains jours, « Plus tard » et « Sans date » sont relus en une seule réponse, qui **remplace** les lignes affichées : un jour vidé disparaît, aucun jour n'est en double, et le défilement est conservé ([15](15-routine.md#onglet--agenda-)).
 - La période d'un graphe et l'onglet de « À faire » sont conservés.
 - Une fenêtre ouverte (« Ajouter », « Prévoir », confirmation) reste ouverte et garde sa saisie, y compris ce qui est choisi dans « Réalise ». Les options de « Réalise » restent celles de l'ouverture de la fenêtre et sa présélection n'est pas recalculée. Si la tâche ou la prévision choisie a été réalisée ou supprimée ailleurs, l'envoi est refusé avec le message de la [15](15-routine.md) sur le champ.
 
@@ -88,7 +89,7 @@ Une page ouverte se met à jour toute seule quand un bac change ailleurs : une m
 - Exception à la notification d'erreur réseau : un rechargement déclenché par un signal échoue sans notification.
 
 ### Ajouts à la feature 15
-- La page « À faire » et l'agenda global acceptent `?slices=N` dans un rechargement partiel : ils renvoient les tranches 0 à N−1 en une seule réponse, et ces tranches remplacent les jours affichés. N est borné par la limite de 12 mois. Le nombre de requêtes ne dépend pas de N.
+- Un rechargement partiel de la page « À faire » ou de l'agenda global relit toutes les sections de l'agenda, et ne calcule que celles demandées.
 
 ## Données
 Aucune table ni colonne. Le listener lit `vivariums.user_id` et `vivarium_members`, en une seule requête par event.
@@ -100,7 +101,7 @@ Aucune table ni colonne. Le listener lit `vivariums.user_id` et `vivarium_member
 | POST | `/__transmit/subscribe` | abonnement au canal `users/<id>`, seulement le sien | — |
 | POST | `/__transmit/unsubscribe` | désabonnement | — |
 
-Ces routes sont enregistrées par Transmit (`transmit.registerRoutes`), derrière le middleware `auth` : aucune n'est ouverte sans session. `agenda/index` et `todo/index` acceptent en plus `?slices=N` dans un rechargement partiel ([ajouts à la 15](#ajouts-à-la-feature-15)).
+Ces routes sont enregistrées par Transmit (`transmit.registerRoutes`), derrière le middleware `auth` : aucune n'est ouverte sans session.
 
 ## Critères d'acceptation
 
@@ -128,7 +129,7 @@ Ces routes sont enregistrées par Transmit (`transmit.registerRoutes`), derrièr
 ### Rechargements partiels
 - **LIV-16** Un rechargement partiel limité aux tuiles du tableau de bord ne calcule ni la fenêtre « Ajouter » ni le bloc « À faire », et un rechargement limité à ce bloc ne calcule pas les tuiles ; un rechargement limité à la série du graphe ne calcule pas les options de « Réalise ».
 - **LIV-17** Après un envoi de capteur, un rechargement partiel de l'accueil limité aux cartes et à « À faire », du tableau de bord limité aux tuiles et au bloc « À faire », et de l'agenda global limité à ce qui est dû, renvoie les nouvelles valeurs.
-- **LIV-18** Sur l'agenda global et la page « À faire », `?slices=3` renvoie les jours des trois premières tranches en une réponse, marqués pour remplacer les jours affichés. Le nombre de requêtes est le même avec `slices=1` et `slices=3`. Un jour qu'une entrée du journal a vidé n'y figure plus.
+- **LIV-18** Sur l'agenda global et la page « À faire », un rechargement partiel des 7 prochains jours, de « Plus tard » et de « Sans date » renvoie les lignes à jour, qui remplacent celles affichées. Un jour qu'une entrée du journal a vidé n'y figure plus. Après minuit, la date d'aujourd'hui est rechargée avec les lignes du nouveau jour.
 
 ### Navigateur (vérifiés à la main)
 La suite de tests n'a que des tests fonctionnels ([architecture](../architecture.md#tests)). Ces critères sont vérifiés à la main sur la PR, avec deux navigateurs connectés au même bac.
@@ -136,5 +137,5 @@ La suite de tests n'a que des tests fonctionnels ([architecture](../architecture
 - **LIV-20** *(à la main)* Trois envois de capteur en moins de 2 secondes donnent un seul rechargement (onglet Réseau des outils de développement).
 - **LIV-21** *(à la main)* Un onglet caché n'a pas de flux ouvert. Quand il redevient visible, il rouvre le flux puis recharge une fois.
 - **LIV-22** *(à la main)* Après un redémarrage du serveur derrière le proxy, la page rouvre son flux d'elle-même et recharge une fois, sans notification.
-- **LIV-23** *(à la main)* Une tâche faite depuis le second navigateur disparaît de « À faire » et de l'agenda du premier, qui a défilé sur plusieurs tranches, sans jour en double et sans perte de position.
+- **LIV-23** *(à la main)* Une tâche faite depuis le second navigateur disparaît de « À faire » et de l'agenda du premier, qui a défilé, sans jour en double et sans perte de position. Une page « À faire » ou un agenda laissé ouvert après minuit affiche le nouveau jour au premier changement ou au retour au premier plan.
 - **LIV-24** *(à la main)* La fenêtre « Ajouter » ouverte en cours de saisie garde ses valeurs et sa sélection de « Réalise » pendant qu'un signal recharge la page.

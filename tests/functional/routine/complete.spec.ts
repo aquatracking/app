@@ -479,7 +479,9 @@ test.group('Routine: completing', (group) => {
     const instructionsOf = (props: Record<string, unknown>) => {
       const lines = [
         ...(props.agendaDue as Item[]),
-        ...(props.agendaDays as { items: Item[] }[]).flatMap((day) => day.items),
+        ...[props.agendaWeek, props.agendaLater].flatMap((days) =>
+          (days as { items: Item[] }[]).flatMap((day) => day.items)
+        ),
       ]
         .filter((item) => item.task ?? item.entry)
         .map((item) => `${item.kind} ${(item.task ?? item.entry).instructions}`)

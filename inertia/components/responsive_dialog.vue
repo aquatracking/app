@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3'
-import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 import { useIsMobile } from '~/composables/use_is_mobile'
+import { useReturnFocus } from '~/composables/use_return_focus'
 import {
   Dialog,
   DialogContent,
@@ -32,30 +33,12 @@ const isMobile = useIsMobile()
 
 /**
  * What had focus when the window opened gets it back when it closes: a
- * Drawer only knows its own trigger. From a menu, whose item is gone by
- * then, it is the button of the menu, that labels it.
+ * Drawer only knows its own trigger.
  */
-const opener = shallowRef<HTMLElement | null>(null)
+const { remember, restore } = useReturnFocus()
 watch(open, (isOpen) => {
-  if (!isOpen) return
-  const active = document.activeElement
-  const menu = active?.closest('[role="menu"]')
-  const element = menu
-    ? document.getElementById(menu.getAttribute('aria-labelledby') ?? '')
-    : active
-  opener.value = element instanceof HTMLElement && element !== document.body ? element : null
+  if (isOpen) remember()
 })
-
-/**
- * Unless something else took focus meanwhile.
- */
-function returnFocus(event: Event) {
-  const active = document.activeElement
-  const moved = active !== document.body && !(event.target as HTMLElement).contains(active)
-  if (moved || !opener.value?.isConnected) return
-  event.preventDefault()
-  opener.value.focus()
-}
 
 /**
  * The scroll padding keeps a focused field, or its error, above the footer.
@@ -80,6 +63,8 @@ function showFirstError() {
 
 let stopListening: (() => void) | undefined
 onMounted(() => {
+  // Mounted open, by a page that only has it while it is
+  if (open.value) remember()
   stopListening = router.on('error', showFirstError)
 })
 onBeforeUnmount(() => stopListening?.())
@@ -95,7 +80,7 @@ const describedBy = computed(() => (props.description ? {} : { 'aria-describedby
     <DrawerTrigger v-if="$slots.trigger" as-child>
       <slot name="trigger" />
     </DrawerTrigger>
-    <DrawerContent v-bind="describedBy" @close-auto-focus="returnFocus">
+    <DrawerContent v-bind="describedBy" @close-auto-focus="restore">
       <DrawerHeader class="flex-row items-center gap-3">
         <slot name="picture" />
         <div class="flex min-w-0 flex-col gap-1.5">
@@ -112,7 +97,7 @@ const describedBy = computed(() => (props.description ? {} : { 'aria-describedby
     <DialogTrigger v-if="$slots.trigger" as-child>
       <slot name="trigger" />
     </DialogTrigger>
-    <DialogContent v-bind="describedBy" @close-auto-focus="returnFocus">
+    <DialogContent v-bind="describedBy" @close-auto-focus="restore">
       <DialogHeader class="flex-row items-center gap-3">
         <slot name="picture" />
         <div class="flex min-w-0 flex-col gap-1.5">

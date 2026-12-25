@@ -17,7 +17,7 @@ import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { useRoutine } from '~/composables/use_routine'
 import { returnQs, type WindowReturn } from '~/composables/use_window_return'
 import CategoryField from '~/components/log_entries/category_field.vue'
-import type { PlanEditing, PlanVivarium } from '~/components/routine/plan_dialog.vue'
+import type { PlanEditing } from '~/components/routine/plan_dialog.vue'
 import {
   Field,
   FieldDescription,
@@ -39,8 +39,7 @@ import {
  * start and an optional end, and its summary written as it is entered.
  * Neither the next date nor the number of dates: they are the server's.
  * "Edit" opens it filled from the page: a task keeps its category and
- * stays recurring, a planned entry stays "Once". On the global agenda,
- * it starts with the "Tank" field, and stays empty until one is chosen.
+ * stays recurring, a planned entry stays "Once".
  *
  * A planned inhabitant (docs/features/18-planned-inhabitants.md) is
  * offered "Once" only: "Regularly" empties it. The arrival or birth
@@ -48,16 +47,12 @@ import {
  * inhabitant shown and not modifiable.
  */
 const props = defineProps<{
-  vivariums: PlanVivarium[]
+  vivariumId: string
   /**
    * Today for the user ("YYYY-MM-DD").
    */
   today: string
   editing?: PlanEditing | null
-  /**
-   * With several vivariums (global agenda), the "Tank" field.
-   */
-  chooseVivarium?: boolean
   returnTo: WindowReturn
   /**
    * What the window keeps when its choice changes ("Add"): the category
@@ -66,7 +61,6 @@ const props = defineProps<{
    */
   draft?: LogEntryDraft & { category: string }
 }>()
-const vivariumId = defineModel<string>('vivariumId', { required: true })
 const emit = defineEmits<{ success: []; cancel: [] }>()
 
 const { t } = useI18n()
@@ -136,18 +130,17 @@ watch(recurrenceKey, (key) => {
   }
 })
 
-const vivarium = computed(() => props.vivariums.find(({ id }) => id === vivariumId.value))
 const categories = computed(() => data.logCategories ?? [])
 const category = computed(() => categories.value.find(({ code }) => code === form.category))
 const has = (field: string) => category.value !== undefined && field in category.value.fields
 
 /**
- * Changing the vivarium keeps the fields, and empties a category that
- * does not apply to the new one, and the inhabitant of the previous one
- * (docs/features/17-population.md).
+ * Once the data of the vivarium is loaded, a category that does not apply
+ * to it and an inhabitant it no longer has
+ * (docs/features/17-population.md) are emptied.
  */
 watch(
-  () => [vivariumId.value, ready.value],
+  () => ready.value,
   () => {
     if (!ready.value) return
     if (form.category && !category.value) form.category = ''
@@ -208,7 +201,7 @@ const route = computed(() => {
   return recurring.value ? 'recurring_tasks.store' : 'planned_entries.store'
 })
 const params = computed(() => {
-  const id = vivariumId.value
+  const id = props.vivariumId
   if (props.editing?.kind === 'recurring') return { id, taskId: props.editing.template.id }
   if (props.editing?.kind === 'planned') return { id, plannedEntryId: props.editing.template.id }
   return { id }
@@ -221,7 +214,7 @@ const params = computed(() => {
  */
 const productNames = computed(() => (data.productSuggestions ?? []).map(({ name }) => name))
 watch(
-  () => [category.value?.code, vivariumId.value],
+  () => category.value?.code,
   () => {
     if (!category.value) return
     if (has('productName')) request(['productSuggestions'])
@@ -242,20 +235,8 @@ watch(
     @success="emit('success')"
   >
     <FieldGroup>
-      <Field v-if="props.chooseVivarium && !props.editing">
-        <FieldLabel for="plan-vivarium">{{ t('routine.form.vivarium') }}</FieldLabel>
-        <NativeSelect id="plan-vivarium" v-model="vivariumId" class="w-full" required>
-          <NativeSelectOption value="" disabled>{{
-            t('routine.form.choose_vivarium')
-          }}</NativeSelectOption>
-          <NativeSelectOption v-for="option in props.vivariums" :key="option.id" :value="option.id">
-            {{ option.name }}
-          </NativeSelectOption>
-        </NativeSelect>
-      </Field>
-
-      <WindowLoading v-if="vivarium && !ready" :failure="failure" @retry="load" />
-      <template v-else-if="vivarium">
+      <WindowLoading v-if="!ready" :failure="failure" @retry="load" />
+      <template v-else>
         <div
           v-if="!props.editing"
           class="grid grid-cols-2 gap-1 rounded-segments bg-muted p-1"
@@ -285,7 +266,7 @@ watch(
             v-model:inhabitant-id="form.inhabitantId"
             v-model:movement="form.movement"
             v-model:quantity="form.quantity"
-            :vivarium-id="vivariumId"
+            :vivarium-id="props.vivariumId"
             template
             :fixed="ofPlannedInhabitant"
             :edited="!!props.editing"
@@ -597,9 +578,7 @@ watch(
       <Button type="button" variant="secondary" @click="emit('cancel')">
         {{ t('routine.form.cancel') }}
       </Button>
-      <Button type="submit" :disabled="processing || !vivarium || !ready">{{
-        t('routine.form.submit')
-      }}</Button>
+      <Button type="submit" :disabled="processing || !ready">{{ t('routine.form.submit') }}</Button>
     </DialogFooter>
   </Form>
 </template>

@@ -73,7 +73,7 @@ const windowKey: InjectionKey<WindowSource> = Symbol('window data')
  * received is kept, so that the form stays in place, and read again.
  *
  * @param vivariumId The vivarium the open window writes in, null when it
- * is closed or none is chosen yet.
+ * is closed.
  */
 export function provideWindowData(vivariumId: () => string | null) {
   const page = usePage<Partial<WindowData> & { windowVivariumId?: string | null }>()

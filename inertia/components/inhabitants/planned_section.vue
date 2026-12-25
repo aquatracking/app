@@ -82,7 +82,6 @@ function complete(item: Data.AgendaItem) {
   <template v-if="!archived">
     <PlanDialog
       v-model:open="planning"
-      :vivariums="[props.vivarium]"
       :today="props.today"
       :editing="editing"
       :return-to="props.returnTo"

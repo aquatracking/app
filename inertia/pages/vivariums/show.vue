@@ -18,6 +18,7 @@ import AgendaRow from '~/components/routine/agenda_row.vue'
 import PlanDialog, { type PlanEditing } from '~/components/routine/plan_dialog.vue'
 import CompleteDialog, { type Completing } from '~/components/routine/complete_dialog.vue'
 import AddButton from '~/components/add_button.vue'
+import { agendaItemKey } from '~/composables/use_routine'
 import { useAddWindow } from '~/composables/use_add_window'
 
 defineOptions({ layout: AppLayout })
@@ -150,7 +151,9 @@ function complete({ task, entry }: Data.AgendaItem) {
 
     <section class="max-md:hidden" aria-labelledby="due-title" data-due>
       <div class="flex h-11 items-center justify-between gap-2">
-        <h2 id="due-title" class="text-lg font-semibold">{{ t('routine.agenda.due') }}</h2>
+        <h2 id="due-title" class="text-lg font-semibold" data-rows-title>
+          {{ t('routine.agenda.due') }}
+        </h2>
         <Link
           route="todo.index"
           :params="{ id: props.vivarium.id }"
@@ -167,8 +170,9 @@ function complete({ task, entry }: Data.AgendaItem) {
       <ul v-else class="divide-y">
         <AgendaRow
           v-for="item in props.agendaDue"
-          :key="item.task?.id ?? item.entry?.id ?? item.measure?.code"
+          :key="agendaItemKey(item)"
           :item="item"
+          compact
           :return-to="{ from: 'dashboard' }"
           @done="complete(item)"
           @reading="openAdd({ choice: 'reading' })"
@@ -181,7 +185,6 @@ function complete({ task, entry }: Data.AgendaItem) {
   <template v-if="!props.vivarium.isArchived">
     <PlanDialog
       v-model:open="planning"
-      :vivariums="[props.vivarium]"
       :today="props.today"
       :editing="editing"
       :return-to="{ from: 'dashboard' }"

@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/vue3'
+import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
 
 /**
@@ -13,6 +14,20 @@ export const LONG_OVERDUE_DAYS = 7
 export interface DueMark {
   status: 'upcoming' | 'today' | 'overdue'
   days: number
+}
+
+/**
+ * What tells a line of the agenda from the others of its list.
+ */
+export function agendaItemKey({ task, entry, measure, vivarium }: Data.AgendaItem) {
+  return task?.id ?? entry?.id ?? `${vivarium.id}-${measure?.code ?? 'measures'}`
+}
+
+/**
+ * The days from a local date to another, negative towards the past.
+ */
+export function daysBetween(from: string, to: string) {
+  return (Date.parse(to) - Date.parse(from)) / 86_400_000
 }
 
 /**
@@ -62,18 +77,45 @@ export function useRoutine() {
   }
 
   /**
-   * "jeudi 10 décembre 2027": a date a year away, such as the last day
-   * of the agenda, which would otherwise read as today.
+   * "Jeudi 10 décembre 2027": a day of the agenda a year away or more,
+   * which would otherwise read as one of this year.
    */
   function yearDateLabel(date: string) {
-    return format(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    return capitalize(
+      format(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    )
   }
 
   /**
-   * "12 déc.", after the title of a planned entry in a list of options.
+   * "Dimanche 20 déc.", a day of the next 7 on a narrow screen.
    */
-  function shortDate(date: string) {
-    return format(date, { day: 'numeric', month: 'short' })
+  function shortDayLabel(date: string) {
+    return capitalize(format(date, { weekday: 'long', day: 'numeric', month: 'short' }))
+  }
+
+  /**
+   * "12 déc.", or "12 déc. 2027", after the title of a planned entry in a list of options.
+   */
+  function shortDate(date: string, withYear = false) {
+    return format(date, {
+      day: 'numeric',
+      month: 'short',
+      year: withYear ? 'numeric' : undefined,
+    })
+  }
+
+  /**
+   * "déc.", or "déc. 2027", beside the number of the day.
+   */
+  function shortMonth(date: string, withYear = false) {
+    return format(date, { month: 'short', year: withYear ? 'numeric' : undefined })
+  }
+
+  /**
+   * "dimanche", beside the number of the day.
+   */
+  function dayName(date: string) {
+    return format(date, { weekday: 'long' })
   }
 
   /**
@@ -81,7 +123,7 @@ export function useRoutine() {
    * was a Monday.
    */
   function weekdayName(weekday: number) {
-    return format(`2024-01-0${weekday}`, { weekday: 'long' })
+    return dayName(`2024-01-0${weekday}`)
   }
 
   /**
@@ -138,7 +180,10 @@ export function useRoutine() {
     dayLabel,
     dateLabel,
     yearDateLabel,
+    shortDayLabel,
     shortDate,
+    shortMonth,
+    dayName,
     weekdayName,
     markLabel,
     recurrenceSummary,

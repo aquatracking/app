@@ -93,7 +93,6 @@ app/
   helpers/window_return.ts       # page où revenir après l'écriture d'une fenêtre, d'après `from`
   helpers/completion.ts          # présélection du champ « Réalise », calculée par la page pendant la saisie ; importé par les pages, comme `navigation.ts` et eux seuls (option `allowed` de la règle ESLint)
   helpers/navigation.ts          # sections d'un vivarium, onglets des Réglages accessibles, page ouverte par le sélecteur de bac
-  helpers/agenda_props.ts        # props de l'agenda (ce qui est dû, tranches de 4 semaines), partagées par la page À faire et l'agenda global
   events/                        # events métier émis par les services après commit (ReadingRecorded, LogEntryCorrected…)
   listeners/                     # live_update : event → signal Transmit sur le canal de chaque utilisateur qui voit le bac
   mails/                         # invitation_notification, password_reset_notification
