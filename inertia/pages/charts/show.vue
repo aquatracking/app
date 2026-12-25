@@ -476,11 +476,12 @@ function changeType(event: Event) {
               :num-ticks="4"
             />
             <ChartTooltip />
-            <!-- A swipe on the chart keeps scrolling the page on a touch screen -->
+            <!-- A swipe on the chart keeps scrolling the page on a touch screen.
+                 v-bind: Unovis loses the value of a hyphenated attribute. -->
             <ChartCrosshair
               :template="tooltip"
               color="var(--color-value)"
-              :follow-touch-move="false"
+              v-bind="{ followTouchMove: false }"
             />
           </VisXYContainer>
         </ChartContainer>
