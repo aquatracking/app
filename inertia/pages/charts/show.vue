@@ -476,7 +476,12 @@ function changeType(event: Event) {
               :num-ticks="4"
             />
             <ChartTooltip />
-            <ChartCrosshair :template="tooltip" color="var(--color-value)" />
+            <!-- A swipe on the chart keeps scrolling the page on a touch screen -->
+            <ChartCrosshair
+              :template="tooltip"
+              color="var(--color-value)"
+              :follow-touch-move="false"
+            />
           </VisXYContainer>
         </ChartContainer>
         <ul
