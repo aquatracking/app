@@ -9,7 +9,7 @@
 # The base image is pinned by the digest of its multi-platform index, next to
 # its tag: two builds of the same commit start from the same image.
 # Dependabot updates the digest (docker ecosystem, .github/dependabot.yml).
-FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS build-base
+FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS build-base
 WORKDIR /app
 # Node 26 no longer ships corepack: install the pnpm version of "packageManager"
 COPY package.json ./
@@ -26,13 +26,13 @@ COPY . .
 RUN node ace build
 
 # Production dependencies only, for the target platform
-FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS production-deps
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS production-deps
 WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
 RUN npm install -g "$(node -p "require('./package.json').packageManager")" \
   && pnpm install --prod --frozen-lockfile
 
-FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS production
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS production
 WORKDIR /app
 ENV NODE_ENV=production \
     TZ=UTC \
