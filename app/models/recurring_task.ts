@@ -186,23 +186,42 @@ export function lastOccurrence(recurrence: Recurrence, period: Period, until: st
 }
 
 /**
+ * The period started one interval earlier, at the beginning of its day,
+ * week or month: its dates keep their alignment, and at least one of them
+ * falls before the start.
+ */
+function withPreviousDate({ frequency, interval }: Recurrence, period: Period): Period {
+  const start = calendar(period.startsOn).startOf(frequency)
+  return { ...period, startsOn: isoDate(start.minus({ [frequency]: interval })) }
+}
+
+/**
  * The due date of a recurring task, from the local date of its last
  * linked entry (docs/features/15-routine.md, "Échéance"): the first date
  * from the start without one, or when it is before the start; else the
  * date that follows the one the entry did, the nearest date to it, the
  * older of the two on a tie. Null when none is left before the end.
+ *
+ * The date that would have preceded the start competes for the nearest
+ * one, so that an entry far from the first date does not skip it.
  */
 export function dueOnOf(recurrence: Recurrence, period: Period, lastDoneOn: string | null) {
   if (lastDoneOn === null || lastDoneOn < period.startsOn) {
     return firstOccurrence(recurrence, period, period.startsOn)
   }
-  const before = lastOccurrence(recurrence, period, lastDoneOn)
-  const after = firstOccurrence(recurrence, period, lastDoneOn)
-  let done = before ?? after
-  if (before !== null && after !== null) {
-    done = daysBetween(before, lastDoneOn) <= daysBetween(lastDoneOn, after) ? before : after
+  const before = lastOccurrence(recurrence, withPreviousDate(recurrence, period), lastDoneOn)
+  /**
+   * An entry long after the end: no date is left.
+   */
+  if (before === null) {
+    return null
   }
-  return done === null ? null : firstOccurrence(recurrence, period, addDays(done, 1))
+  const after = firstOccurrence(recurrence, period, lastDoneOn)
+  const done =
+    after !== null && daysBetween(lastDoneOn, after) < daysBetween(before, lastDoneOn)
+      ? after
+      : before
+  return firstOccurrence(recurrence, period, addDays(done, 1))
 }
 
 /**

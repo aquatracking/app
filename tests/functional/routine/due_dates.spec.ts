@@ -53,7 +53,7 @@ test.group('Routine: due dates and marks', (group) => {
       { category: 'top_off' },
       { frequency: 'week', weekdays: [7], startsOn: '2026-12-14' }
     )
-    assert.equal(await stateOf(client, user, vivarium, monday.id), '2026-12-20 upcoming:6 done')
+    assert.equal(await stateOf(client, user, vivarium, monday.id), '2026-12-20 upcoming:6')
   })
 
   test('RTN-8 the date of the recurrence nearest to the last linked entry is done, and a missed one stays due on one line', async ({
@@ -107,6 +107,41 @@ test.group('Routine: due dates and marks', (group) => {
     )
     await storeLinked(vivarium, everyOtherDay, '2026-12-04T10:00:00Z')
     assert.match(await stateOf(client, user, vivarium, everyOtherDay.id), /^2026-12-05 /)
+  })
+
+  test('RTN-63 an entry before the first date counts for it only when nearer to it than to the date before the start', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    freezeNow('2026-12-22T20:00:00Z')
+    const twiceAWeek = await storeTask(
+      vivarium,
+      { category: 'water_change' },
+      { frequency: 'week', weekdays: [3, 6], startsOn: '2026-12-20' }
+    )
+    await storeLinked(vivarium, twiceAWeek, '2026-12-20T10:00:00Z')
+    assert.match(await stateOf(client, user, vivarium, twiceAWeek.id), /^2026-12-23 /)
+    await storeLinked(vivarium, twiceAWeek, '2026-12-21T10:00:00Z')
+    assert.match(await stateOf(client, user, vivarium, twiceAWeek.id), /^2026-12-23 /)
+    await storeLinked(vivarium, twiceAWeek, '2026-12-22T10:00:00Z')
+    assert.match(await stateOf(client, user, vivarium, twiceAWeek.id), /^2026-12-26 /)
+
+    const everyOtherWeek = await storeTask(
+      vivarium,
+      { category: 'pruning' },
+      { frequency: 'week', interval: 2, weekdays: [6], startsOn: '2026-12-16' }
+    )
+    await storeLinked(vivarium, everyOtherWeek, '2026-12-16T10:00:00Z')
+    assert.match(await stateOf(client, user, vivarium, everyOtherWeek.id), /^2027-01-02 /)
+
+    const monthly = await storeTask(
+      vivarium,
+      { category: 'top_off' },
+      { frequency: 'month', monthDay: 15, startsOn: '2026-12-20' }
+    )
+    await storeLinked(vivarium, monthly, '2026-12-20T10:00:00Z')
+    assert.match(await stateOf(client, user, vivarium, monthly.id), /^2027-01-15 /)
   })
 
   test('RTN-10 a missing day of the month falls on the last day, and the dates align on the start', async ({
