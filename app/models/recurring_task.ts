@@ -209,7 +209,13 @@ export function dueOnOf(recurrence: Recurrence, period: Period, lastDoneOn: stri
   if (lastDoneOn === null || lastDoneOn < period.startsOn) {
     return firstOccurrence(recurrence, period, period.startsOn)
   }
-  const before = lastOccurrence(recurrence, withPreviousDate(recurrence, period), lastDoneOn)!
+  const before = lastOccurrence(recurrence, withPreviousDate(recurrence, period), lastDoneOn)
+  /**
+   * An entry long after the end: no date is left.
+   */
+  if (before === null) {
+    return null
+  }
   const after = firstOccurrence(recurrence, period, lastDoneOn)
   const done =
     after !== null && daysBetween(lastDoneOn, after) < daysBetween(before, lastDoneOn)
