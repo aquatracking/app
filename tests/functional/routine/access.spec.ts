@@ -28,7 +28,7 @@ const TASK = {
   category: 'pruning',
   frequency: 'week',
   interval: 1,
-  weekdays: [7],
+  weekdays: [3],
   startsOn: '2026-12-09',
 }
 
