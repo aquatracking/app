@@ -25,7 +25,7 @@ importers:
         version: 3.0.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@adonisjs/core@7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@vinejs/vine@4.4.0)(edge.js@6.5.3)(pino-pretty@13.2.0)(youch@4.1.1))(@vinejs/vine@4.4.0)(edge.js@6.5.3)
       '@adonisjs/inertia':
         specifier: ^5.0.1
-        version: 5.0.6(fa8ffb4aef078808b7b2db614eb9e280)
+        version: 5.0.6(5def8b6fe54f75b39a0b0873aa6ac71e)
       '@adonisjs/limiter':
         specifier: ^3.1.0
         version: 3.1.0(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@adonisjs/core@7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@vinejs/vine@4.4.0)(edge.js@6.5.3)(pino-pretty@13.2.0)(youch@4.1.1))(@adonisjs/i18n@3.0.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@adonisjs/core@7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@vinejs/vine@4.4.0)(edge.js@6.5.3)(pino-pretty@13.2.0)(youch@4.1.1))(@vinejs/vine@4.4.0)(edge.js@6.5.3))(@adonisjs/lucid@22.5.1(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@adonisjs/core@7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@vinejs/vine@4.4.0)(edge.js@6.5.3)(pino-pretty@13.2.0)(youch@4.1.1))(@vinejs/vine@4.4.0)(luxon@3.7.2)(pg@8.23.1))
@@ -52,7 +52,7 @@ importers:
         version: 1.1.0
       '@adonisjs/vite':
         specifier: ^6.0.5
-        version: 6.0.5(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@adonisjs/core@7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@vinejs/vine@4.4.0)(edge.js@6.5.3)(pino-pretty@13.2.0)(youch@4.1.1))(@adonisjs/shield@9.0.1(7efe83569c485c9d507742cf80f6dbbe))(edge.js@6.5.3)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0))
+        version: 6.0.5(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@adonisjs/core@7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@vinejs/vine@4.4.0)(edge.js@6.5.3)(pino-pretty@13.2.0)(youch@4.1.1))(@adonisjs/shield@9.0.1(7efe83569c485c9d507742cf80f6dbbe))(edge.js@6.5.3)(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0))
       '@fontsource-variable/figtree':
         specifier: ^5.3.1
         version: 5.3.1
@@ -137,7 +137,7 @@ importers:
         version: 8.6.2(typescript@6.0.3)
       '@adonisjs/eslint-config':
         specifier: ^3.1.0
-        version: 3.1.0(eslint-plugin-vue@10.13.0(@stylistic/eslint-plugin@5.10.0(eslint@10.17.0(jiti@2.7.0)))(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(vue-eslint-parser@10.4.2(eslint@10.17.0(jiti@2.7.0))))(eslint@10.17.0(jiti@2.7.0))(prettier@3.10.3)(typescript@6.0.3)
+        version: 3.1.0(eslint-plugin-vue@10.14.0(@stylistic/eslint-plugin@5.10.0(eslint@10.17.0(jiti@2.7.0)))(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(vue-eslint-parser@10.4.2(eslint@10.17.0(jiti@2.7.0))))(eslint@10.17.0(jiti@2.7.0))(prettier@3.10.3)(typescript@6.0.3)
       '@adonisjs/prettier-config':
         specifier: ^1.5.0
         version: 1.5.0(prettier@3.10.3)
@@ -161,7 +161,7 @@ importers:
         version: 1.5.2(@swc/helpers@0.5.24)
       '@tailwindcss/vite':
         specifier: ^4.3.5
-        version: 4.3.5(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0))
+        version: 4.3.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0))
       '@types/luxon':
         specifier: ^3.7.5
         version: 3.7.6
@@ -176,13 +176,13 @@ importers:
         version: 2.0.3
       '@vitejs/plugin-vue':
         specifier: ^6.1.2
-        version: 6.1.2(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0))(vue@3.5.48(typescript@6.0.3))
+        version: 6.1.2(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0))(vue@3.5.48(typescript@6.0.3))
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
       eslint-plugin-vue:
-        specifier: ^10.13.0
-        version: 10.13.0(@stylistic/eslint-plugin@5.10.0(eslint@10.17.0(jiti@2.7.0)))(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(vue-eslint-parser@10.4.2(eslint@10.17.0(jiti@2.7.0)))
+        specifier: ^10.14.0
+        version: 10.14.0(@stylistic/eslint-plugin@5.10.0(eslint@10.17.0(jiti@2.7.0)))(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(vue-eslint-parser@10.4.2(eslint@10.17.0(jiti@2.7.0)))
       hot-hook:
         specifier: ^1.0.0
         version: 1.1.0
@@ -205,8 +205,8 @@ importers:
         specifier: ~6.0.3
         version: 6.0.3
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0)
       vue-tsc:
         specifier: ^3.4.4
         version: 3.4.4(typescript@6.0.3)
@@ -2876,14 +2876,14 @@ packages:
     peerDependencies:
       eslint: '>=9.38.0'
 
-  eslint-plugin-vue@10.13.0:
-    resolution: {integrity: sha512-6WJaRHDEhGw+aklA2byYXtlA4Nq6JpZXRfw9OZp8lSGDcNtWcQztNSmJk11/4WyoTj9qL2/gqNZMQPL9t1lbsA==}
+  eslint-plugin-vue@10.14.0:
+    resolution: {integrity: sha512-TrP66gJuQh9IBL0QN0xV7uL/joJJosPgwo4NV5unyL9cjIJObis65NB3uDy14R+jSdh+Eyz+BsConeJCyE3zjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       '@stylistic/eslint-plugin': ^2.0.0 || ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0
       '@typescript-eslint/parser': ^7.0.0 || ^8.0.0
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
-      vue-eslint-parser: ^10.4.2
+      vue-eslint-parser: ^10.5.1
     peerDependenciesMeta:
       '@stylistic/eslint-plugin':
         optional: true
@@ -4719,8 +4719,8 @@ packages:
     resolution: {integrity: sha512-BNGbWLfd0eUPabhkXUVm0j8uuvREyTh5ovRa/dyow/BqAbZJyC+5fU+IzQOzmAKzYqYRAISoRhdQr3eIZ/PXqg==}
     engines: {node: '>= 0.8'}
 
-  vite@8.4.4:
-    resolution: {integrity: sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ==}
+  vite@8.4.5:
+    resolution: {integrity: sha512-D1pBGmAqvuYEVw9z3VK+O6fJfBwr5/C8DFo7oTls79y0gf3lLyXI1zGn8T1mQMenZtdcSPtsB6ag0VsX3sLAhA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -5083,7 +5083,7 @@ snapshots:
       '@poppinss/validator-lite': 2.1.2
       split-lines: 3.0.0
 
-  '@adonisjs/eslint-config@3.1.0(eslint-plugin-vue@10.13.0(@stylistic/eslint-plugin@5.10.0(eslint@10.17.0(jiti@2.7.0)))(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(vue-eslint-parser@10.4.2(eslint@10.17.0(jiti@2.7.0))))(eslint@10.17.0(jiti@2.7.0))(prettier@3.10.3)(typescript@6.0.3)':
+  '@adonisjs/eslint-config@3.1.0(eslint-plugin-vue@10.14.0(@stylistic/eslint-plugin@5.10.0(eslint@10.17.0(jiti@2.7.0)))(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(vue-eslint-parser@10.4.2(eslint@10.17.0(jiti@2.7.0))))(eslint@10.17.0(jiti@2.7.0))(prettier@3.10.3)(typescript@6.0.3)':
     dependencies:
       '@adonisjs/eslint-plugin': 2.2.2(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
       '@stylistic/eslint-plugin': 5.10.0(eslint@10.17.0(jiti@2.7.0))
@@ -5094,7 +5094,7 @@ snapshots:
       prettier: 3.10.3
       typescript-eslint: 8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
     optionalDependencies:
-      eslint-plugin-vue: 10.13.0(@stylistic/eslint-plugin@5.10.0(eslint@10.17.0(jiti@2.7.0)))(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(vue-eslint-parser@10.4.2(eslint@10.17.0(jiti@2.7.0)))
+      eslint-plugin-vue: 10.14.0(@stylistic/eslint-plugin@5.10.0(eslint@10.17.0(jiti@2.7.0)))(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(vue-eslint-parser@10.4.2(eslint@10.17.0(jiti@2.7.0)))
     transitivePeerDependencies:
       - '@types/eslint'
       - '@typescript/native'
@@ -5184,11 +5184,11 @@ snapshots:
       '@vinejs/vine': 4.4.0
       edge.js: 6.5.3
 
-  '@adonisjs/inertia@5.0.6(fa8ffb4aef078808b7b2db614eb9e280)':
+  '@adonisjs/inertia@5.0.6(5def8b6fe54f75b39a0b0873aa6ac71e)':
     dependencies:
       '@adonisjs/core': 7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@vinejs/vine@4.4.0)(edge.js@6.5.3)(pino-pretty@13.2.0)(youch@4.1.1)
       '@adonisjs/session': 8.4.0(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@adonisjs/core@7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@vinejs/vine@4.4.0)(edge.js@6.5.3)(pino-pretty@13.2.0)(youch@4.1.1))(@adonisjs/lucid@22.5.1(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@adonisjs/core@7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@vinejs/vine@4.4.0)(edge.js@6.5.3)(pino-pretty@13.2.0)(youch@4.1.1))(@vinejs/vine@4.4.0)(luxon@3.7.2)(pg@8.23.1))(@japa/api-client@3.2.1(@japa/assert@4.2.0(@japa/runner@5.4.0))(@japa/runner@5.4.0))(@japa/plugin-adonisjs@5.2.0(@adonisjs/core@7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@vinejs/vine@4.4.0)(edge.js@6.5.3)(pino-pretty@13.2.0)(youch@4.1.1))(@japa/api-client@3.2.1(@japa/assert@4.2.0(@japa/runner@5.4.0))(@japa/runner@5.4.0))(@japa/runner@5.4.0))(edge.js@6.5.3)
-      '@adonisjs/vite': 6.0.5(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@adonisjs/core@7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@vinejs/vine@4.4.0)(edge.js@6.5.3)(pino-pretty@13.2.0)(youch@4.1.1))(@adonisjs/shield@9.0.1(7efe83569c485c9d507742cf80f6dbbe))(edge.js@6.5.3)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0))
+      '@adonisjs/vite': 6.0.5(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@adonisjs/core@7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@vinejs/vine@4.4.0)(edge.js@6.5.3)(pino-pretty@13.2.0)(youch@4.1.1))(@adonisjs/shield@9.0.1(7efe83569c485c9d507742cf80f6dbbe))(edge.js@6.5.3)(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0))
       '@poppinss/macroable': 1.1.2
       '@poppinss/utils': 7.1.2
       edge-error: 4.0.2
@@ -5339,13 +5339,13 @@ snapshots:
 
   '@adonisjs/tsconfig@2.0.0': {}
 
-  '@adonisjs/vite@6.0.5(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@adonisjs/core@7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@vinejs/vine@4.4.0)(edge.js@6.5.3)(pino-pretty@13.2.0)(youch@4.1.1))(@adonisjs/shield@9.0.1(7efe83569c485c9d507742cf80f6dbbe))(edge.js@6.5.3)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0))':
+  '@adonisjs/vite@6.0.5(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@adonisjs/core@7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@vinejs/vine@4.4.0)(edge.js@6.5.3)(pino-pretty@13.2.0)(youch@4.1.1))(@adonisjs/shield@9.0.1(7efe83569c485c9d507742cf80f6dbbe))(edge.js@6.5.3)(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0))':
     dependencies:
       '@adonisjs/core': 7.7.2(@adonisjs/assembler@8.6.2(typescript@6.0.3))(@vinejs/vine@4.4.0)(edge.js@6.5.3)(pino-pretty@13.2.0)(youch@4.1.1)
       '@poppinss/utils': 7.1.2
       edge-error: 4.0.2
       picomatch: 4.0.7
-      vite: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0)
+      vite: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0)
     optionalDependencies:
       '@adonisjs/assembler': 8.6.2(typescript@6.0.3)
       '@adonisjs/shield': 9.0.1(7efe83569c485c9d507742cf80f6dbbe)
@@ -6259,12 +6259,12 @@ snapshots:
       '@tailwindcss/oxide-win32-arm64-msvc': 4.3.5
       '@tailwindcss/oxide-win32-x64-msvc': 4.3.5
 
-  '@tailwindcss/vite@4.3.5(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0))':
+  '@tailwindcss/vite@4.3.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0))':
     dependencies:
       '@tailwindcss/node': 4.3.5
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
-      vite: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0)
+      vite: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0)
 
   '@tanstack/virtual-core@3.19.13': {}
 
@@ -6652,10 +6652,10 @@ snapshots:
       normalize-url: 8.1.1
       validator: 13.15.35
 
-  '@vitejs/plugin-vue@6.1.2(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0))(vue@3.5.48(typescript@6.0.3))':
+  '@vitejs/plugin-vue@6.1.2(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0))(vue@3.5.48(typescript@6.0.3))':
     dependencies:
       '@rolldown/pluginutils': 1.1.2
-      vite: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0)
+      vite: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0)
       vue: 3.5.48(typescript@6.0.3)
 
   '@volar/language-core@2.4.35':
@@ -7438,7 +7438,7 @@ snapshots:
       semver: 7.8.6
       strip-indent: 4.1.1
 
-  eslint-plugin-vue@10.13.0(@stylistic/eslint-plugin@5.10.0(eslint@10.17.0(jiti@2.7.0)))(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(vue-eslint-parser@10.4.2(eslint@10.17.0(jiti@2.7.0))):
+  eslint-plugin-vue@10.14.0(@stylistic/eslint-plugin@5.10.0(eslint@10.17.0(jiti@2.7.0)))(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(vue-eslint-parser@10.4.2(eslint@10.17.0(jiti@2.7.0))):
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(jiti@2.7.0))
       eslint: 10.17.0(jiti@2.7.0)
@@ -9273,7 +9273,7 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0):
+  vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(stylus@0.57.0):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
