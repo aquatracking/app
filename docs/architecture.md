@@ -96,8 +96,10 @@ app/
   helpers/window_props.ts        # données des fenêtres « Ajouter », « Prévoir » et « Fait », chargées à leur ouverture
   helpers/routine_labels.ts      # titre d'un modèle et récapitulatif d'une récurrence dans la langue de l'utilisateur
   helpers/window_return.ts       # page où revenir après l'écriture d'une fenêtre, d'après `from`
-  helpers/completion.ts          # présélection du champ « Réalise », calculée par la page pendant la saisie ; importé par les pages, comme `framing.ts` et `navigation.ts`, et eux seuls (option `allowed` de la règle ESLint)
+  helpers/completion.ts          # présélection du champ « Réalise », calculée par la page pendant la saisie ; importé par les pages, comme `entry_photos.ts`, `framing.ts`, `navigation.ts` et `photo_batch.ts`, et eux seuls (option `allowed` de la règle ESLint)
+  helpers/entry_photos.ts        # photos d'une entrée : limite, vignettes montrées, photo de `?photo=`, ancre de l'entrée, texte de la confirmation de suppression
   helpers/framing.ts             # cadre affiché d'une photo : bornes, cadre par défaut, place dans la cuve et la mini-cuve
+  helpers/photo_batch.ts         # envoi des photos une par une : refus, arrêt, réessai
   helpers/navigation.ts          # sections d'un vivarium, onglets des Réglages accessibles, page ouverte par le sélecteur de bac
   events/                        # events métier émis par les services après commit (ReadingRecorded, LogEntryCorrected…)
   listeners/                     # live_update : event → signal Transmit sur le canal de chaque utilisateur qui voit le bac
