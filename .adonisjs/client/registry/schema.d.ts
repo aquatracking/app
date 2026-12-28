@@ -593,6 +593,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/vivarium_images_controller').default['show']>>>
     }
   }
+  'vivarium_framings.update': {
+    methods: ["PUT"]
+    pattern: '/vivariums/:id/image/:filename/framing'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/vivarium').updateVivariumFramingValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; filename: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/vivarium').updateVivariumFramingValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/vivarium_framings_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/vivarium_framings_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/vivarium_framings_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'tracked_measures.index': {
     methods: ["GET","HEAD"]
     pattern: '/vivariums/:id/tracked-measures'

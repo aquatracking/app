@@ -74,6 +74,7 @@ app/
     admin/…                      # users, invitations
     vivariums_controller.ts
     vivarium_images_controller.ts
+    vivarium_framings_controller.ts # cadrage de la photo
     tracked_measures_controller.ts
     measures_controller.ts       # relevé, correction
     log_entries_controller.ts    # journal : création, modification, suppression

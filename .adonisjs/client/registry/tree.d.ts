@@ -83,6 +83,9 @@ export interface ApiDefinition {
     destroy: typeof routes['vivarium_images.destroy']
     show: typeof routes['vivarium_images.show']
   }
+  vivariumFramings: {
+    update: typeof routes['vivarium_framings.update']
+  }
   trackedMeasures: {
     index: typeof routes['tracked_measures.index']
     store: typeof routes['tracked_measures.store']

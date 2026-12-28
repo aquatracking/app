@@ -135,3 +135,28 @@ export const updateVivariumValidator = vine
 export const updateVivariumImageValidator = vine.create({
   image: vine.file({ size: '15mb', extnames: ['jpg', 'jpeg', 'png', 'webp'] }).use(imageFormat()),
 })
+
+/**
+ * Requires a value of the framing as soon as another one is given: only
+ * all of them, or none, make sense ("vivariums_framing_check").
+ */
+const requiredWithFraming = vine.createRule(
+  (value, _, field) => {
+    const { x, y, height } = field.parent
+    if (value === null && [x, y, height].some((other) => other !== null && other !== undefined)) {
+      field.report('The {{ field }} field must be defined', 'required', field)
+    }
+  },
+  { implicit: true }
+)
+
+/**
+ * Framing of the image (docs/features/21-tank-shape-and-framing.md): the
+ * center of the frame and its height, in fractions of the image, or null
+ * for all three to clear it.
+ */
+export const updateVivariumFramingValidator = vine.create({
+  x: vine.number().range([0, 1]).use(requiredWithFraming()).nullable(),
+  y: vine.number().range([0, 1]).use(requiredWithFraming()).nullable(),
+  height: vine.number().positive().max(1).use(requiredWithFraming()).nullable(),
+})

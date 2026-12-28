@@ -1,14 +1,28 @@
 import sharp from 'sharp'
+import { basename } from 'node:path'
 import { v7 as uuidv7 } from 'uuid'
 import Vivarium from '#models/vivarium'
 import db from '@adonisjs/lucid/services/db'
 import drive from '@adonisjs/drive/services/main'
 import InvalidImageException from '#exceptions/invalid_image_exception'
+import ImageChangedException from '#exceptions/image_changed_exception'
+import UnreadableImageException from '#exceptions/unreadable_image_exception'
+import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 
 /**
  * Longest side of a stored image, in pixels.
  */
 const MAX_IMAGE_SIZE = 1600
+
+/**
+ * Without framing, an image is shown at its default one.
+ */
+const NO_FRAMING = {
+  framingX: null,
+  framingY: null,
+  framingHeight: null,
+  framingPhotoRatio: null,
+}
 
 /**
  * Images of the vivariums, on the "vivariums" Drive disk under
@@ -76,22 +90,78 @@ export class VivariumImageService {
   }
 
   /**
-   * Saves the path of the image with the vivarium locked, and returns the
-   * previous one, read under the lock rather than from the given instance,
-   * which another request may have made stale. Refused when the vivarium
-   * was archived after the request was authorized
-   * (Vivarium.lockUnarchived).
+   * Saves the framing of the image, or clears it with null
+   * (docs/features/21-tank-shape-and-framing.md). The file name is that of
+   * the image framed by the user: it is compared, with the vivarium
+   * locked, before the file is read, as a replaced image has no file any
+   * more. The file gives the ratio of the image; clearing does not need it.
+   *
+   * @throws ArchivedVivariumException when the vivarium was archived meanwhile
+   * @throws ImageChangedException when the image was replaced or removed
+   * @throws UnreadableImageException when its file is missing or unreadable
+   * @throws E_ROW_NOT_FOUND when the vivarium was deleted meanwhile
+   */
+  async frame(
+    vivarium: Vivarium,
+    filename: string,
+    frame: { x: number; y: number; height: number } | null
+  ) {
+    await db.transaction(async (trx) => {
+      const locked = await this.lock(vivarium, trx)
+      if (!locked.imagePath || basename(locked.imagePath) !== filename) {
+        throw new ImageChangedException()
+      }
+      const framing = frame && {
+        framingX: frame.x,
+        framingY: frame.y,
+        framingHeight: frame.height,
+        framingPhotoRatio: await this.ratioOf(locked.imagePath),
+      }
+      await locked.merge(framing ?? NO_FRAMING).save()
+    })
+  }
+
+  /**
+   * Width ÷ height of a stored image, whose orientation is already
+   * applied.
+   *
+   * @throws UnreadableImageException when its file is missing or unreadable
+   */
+  private async ratioOf(imagePath: string) {
+    try {
+      const { width, height } = await sharp(await this.disk().getBytes(imagePath)).metadata()
+      return width / height
+    } catch {
+      throw new UnreadableImageException()
+    }
+  }
+
+  /**
+   * Locks the vivarium for writing and returns it as read under the lock,
+   * rather than the given instance, which another request may have made
+   * stale. Refused when the vivarium was archived after the request was
+   * authorized (Vivarium.lockUnarchived).
+   *
+   * @throws ArchivedVivariumException when it was archived meanwhile
+   * @throws E_ROW_NOT_FOUND when it was deleted meanwhile
+   */
+  private async lock(vivarium: Vivarium, trx: TransactionClientContract) {
+    await vivarium.lockUnarchived(trx, 'update')
+    return Vivarium.query({ client: trx }).where('id', vivarium.id).firstOrFail()
+  }
+
+  /**
+   * Saves the path of the image with the vivarium locked, without the
+   * framing of the previous one, and returns the previous path.
    *
    * @throws ArchivedVivariumException when it was archived meanwhile
    * @throws E_ROW_NOT_FOUND when it was deleted meanwhile
    */
   private async setImagePath(vivarium: Vivarium, imagePath: string | null) {
     const previousPath = await db.transaction(async (trx) => {
-      await vivarium.lockUnarchived(trx, 'update')
-      const locked = await Vivarium.query({ client: trx }).where('id', vivarium.id).firstOrFail()
+      const locked = await this.lock(vivarium, trx)
       const previous = locked.imagePath
-      locked.imagePath = imagePath
-      await locked.save()
+      await locked.merge({ imagePath, ...NO_FRAMING }).save()
       return previous
     })
     vivarium.imagePath = imagePath

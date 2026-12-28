@@ -78,6 +78,8 @@ const vivarium: Data.AgendaItem['vivarium'] = {
   climate: null,
   volumeLiters: 120,
   isOwner: true,
+  tankShape: 2,
+  framing: null,
   ...TANKS[0],
 }
 

@@ -47,6 +47,15 @@ export interface VivariumProfile {
   climate: Climate | null
 }
 
+/**
+ * Shape of a tank, seen from the front: length ÷ height, within bounds
+ * beyond which its drawing would be too narrow or too long, and without
+ * one of the two dimensions (docs/features/21-tank-shape-and-framing.md).
+ */
+const MIN_TANK_SHAPE = 0.6
+const MAX_TANK_SHAPE = 3.3
+const DEFAULT_TANK_SHAPE = 9 / 4
+
 export default class Vivarium extends compose(VivariumSchema, withUuidV7) {
   declare kind: VivariumKind
   declare waterType: WaterType | null
@@ -154,6 +163,17 @@ export default class Vivarium extends compose(VivariumSchema, withUuidV7) {
 
   get profile(): VivariumProfile {
     return { kind: this.kind, waterType: this.waterType, climate: this.climate }
+  }
+
+  /**
+   * The shape of its tank, given by its dimensions. The pages receive it
+   * and never compute it.
+   */
+  get tankShape() {
+    if (this.lengthCm === null || this.heightCm === null) {
+      return DEFAULT_TANK_SHAPE
+    }
+    return Math.min(Math.max(this.lengthCm / this.heightCm, MIN_TANK_SHAPE), MAX_TANK_SHAPE)
   }
 
   /**
