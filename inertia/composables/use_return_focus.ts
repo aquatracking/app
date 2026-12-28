@@ -1,4 +1,4 @@
-import { nextTick } from 'vue'
+import { nextTick, onBeforeUnmount } from 'vue'
 
 /**
  * The element that has focus, or, from a menu, whose item is gone once it
@@ -69,9 +69,10 @@ interface FocusReturn {
   place: ReturnType<typeof placeOf>
   /** That of the window it was opened from, which may close before it. */
   outer: FocusReturn | null
+  closed: boolean
 }
 
-/** That of the last window opened. Written in the browser only. */
+/** That of the last window opened, among those still open. Written in the browser only. */
 let latest: FocusReturn | null = null
 
 /** What is still there to take focus, from the window to the outer ones. */
@@ -104,12 +105,21 @@ export function useReturnFocus() {
       opener,
       place: opener && placeOf(opener),
       outer: onPage ? null : latest,
+      closed: false,
     }
     latest = own
   }
 
+  function forget() {
+    if (own) own.closed = true
+    while (latest?.closed) latest = latest.outer
+  }
+
+  // A page left with its window open does not close it
+  onBeforeUnmount(forget)
+
   function restore(event: Event) {
-    if (latest === own) latest = own?.outer ?? null
+    forget()
     // Unless something else took focus meanwhile, other than a confirmation
     // that closes with the window
     const active = document.activeElement
