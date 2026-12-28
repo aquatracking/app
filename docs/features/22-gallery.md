@@ -236,7 +236,7 @@ Pages modifiées : `vivariums/show` (cuve en lien), `vivariums/edit` (section «
 
 ### Accès
 - **GAL-28** Un utilisateur qui n'est ni propriétaire ni membre reçoit 404 sur toutes les routes des photos, fichiers compris. Une photo d'un autre bac, désignée dans l'URL ou comme couverture, répond 404 (cadrage : refusé avec sa notification) et n'est ni modifiée ni supprimée, même si les deux bacs ont le même propriétaire.
-- **GAL-29** Un membre modifie, masque et supprime la photo d'un autre. Choisir une couverture, revenir au dessin, cadrer, et masquer ou supprimer la couverture lui sont refusés avec « Réservé au propriétaire du bac », sans rien changer.
+- **GAL-29** Un membre modifie, masque et supprime la photo d'un autre. Il modifie aussi la date et la légende de la couverture. Choisir une couverture, revenir au dessin, cadrer, et masquer ou supprimer la couverture lui sont refusés avec « Réservé au propriétaire du bac », sans rien changer.
 - **GAL-30** Une photo devenue couverture pendant qu'un membre la supprime ou la masque reste en place, et le membre est refusé.
 - **GAL-31** Sur un bac archivé, ou archivé pendant l'envoi, chaque écriture est refusée avec « bac archivé », en JSON pour l'ajout ; un membre qui choisit une couverture, la cadre ou revient au dessin est refusé avec « Réservé au propriétaire du bac ». La page et les fichiers restent lisibles.
 
