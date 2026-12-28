@@ -91,7 +91,7 @@ Un vivarium a autant de photos qu'on veut, sans quota. Chacune a :
 - Un fichier de plus de 15 Mo ou d'un autre format que JPEG, PNG ou WebP est signalé sur sa ligne dès le choix, et n'est jamais envoyé : on ne peut que le retirer. Le serveur refait ces contrôles.
 - « **Envoyer** » envoie les photos **une par une**, avec la progression de chacune et du lot. Chaque photo est indépendante : une photo refusée n'arrête pas les suivantes.
 - À la fin : les photos ajoutées quittent la liste et la grille se recharge. S'il ne reste rien, la fenêtre se ferme avec une seule notification, « 3 photos ajoutées ». Sinon, elle garde les autres, avec leur raison, et indique combien ont été ajoutées. Leurs date, légende et recoupage restent modifiables ; « Réessayer » remplace « Envoyer », et n'est présent que s'il reste une photo qui peut partir.
-- Fermer la fenêtre pendant l'envoi demande confirmation : ce qui est envoyé reste et la grille se recharge, le reste est abandonné. Quitter la page pendant l'envoi déclenche l'avertissement du navigateur.
+- Fermer la fenêtre pendant l'envoi demande confirmation : ce qui est envoyé reste et la grille se recharge, le reste est abandonné. Quitter, fermer ou recharger l'application pendant l'envoi déclenche l'avertissement du navigateur. Revenir à une autre page de l'application avec « Retour » arrête l'envoi sans avertissement : ce qui est envoyé reste, le reste est abandonné.
 - Les doublons sont permis : rien ne compare deux photos.
 
 ### Recouper
