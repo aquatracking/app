@@ -23,7 +23,8 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 | Action | Propriétaire | Membre |
 |---|---|---|
 | Consulter : tableau de bord, Activité, graphes, photos | oui | oui |
-| Ajouter, modifier, masquer et supprimer des photos, sauf la couverture ([22](22-gallery.md#qui-peut-faire-quoi-11)) | oui | oui |
+| Photos : ajout, modification de la date et de la légende, masquage et suppression ([22](22-gallery.md#qui-peut-faire-quoi-11)) | oui | oui |
+| Photo de couverture : choix, retrait, masquage et suppression ; sa date et sa légende suivent la ligne précédente | oui | non |
 | Relevés : saisie, correction, suppression ([06](06-measures.md)) | oui | oui |
 | Journal (dans Activité) : consultation, création, modification, suppression ([13](13-log.md)) | oui | oui |
 | Routine et entrées prévues : consultation, création, modification, réalisation, suppression, renoncement ([15](15-routine.md#qui-peut-faire-quoi)) | oui | oui |
@@ -31,7 +32,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 | Population : suppression d'un habitant | oui | non |
 | Habitants prévus : prévision, réalisation, renoncement, y compris celui qui supprime la fiche d'un habitant prévu ([18](18-planned-inhabitants.md#qui-peut-faire-quoi)) | oui | oui |
 | Voir la page « Partage » | oui | oui |
-| Modifier le vivarium (formulaire, photo de couverture, cadrage) | oui | non |
+| Modifier le vivarium (formulaire, cadrage) | oui | non |
 | Mesures suivies : page, ajout, retrait, ordre ([05](05-tracked-measures.md)), plage cible et limites d'alerte ([10](10-target-ranges.md)), rythme et péremption ([14](14-measure-schedule.md)) | oui | non |
 | Archiver, désarchiver | oui | non |
 | Ajouter ou retirer un membre | oui | non |
@@ -41,7 +42,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 - Toute route passe par `VivariumPolicy` ([architecture](../architecture.md)) :
   - un utilisateur qui n'est ni propriétaire ni membre reçoit **404**, comme pour un vivarium qui n'existe pas : son existence n'est pas révélée ;
   - un membre qui tente une action du propriétaire est **refusé** (refus 403 de la policy) avec la notification « Réservé au propriétaire du bac » sur la page précédente, comme un changement sur un bac archivé : envoi de formulaire comme ouverture d'une page (modification, mesures suivies, leurs plages cibles, leur rythme et leur péremption). Rien n'est modifié. Les boutons et les liens de ces actions sont masqués pour un membre ;
-  - sur un vivarium archivé, le refus d'une action est celui du bac archivé ([04](04-vivariums.md)), sauf pour une action réservée au propriétaire tentée par un membre : le refus « réservé au propriétaire » passe avant.
+  - sur un vivarium archivé, le refus d'une action est celui du bac archivé ([04](04-vivariums.md)), sauf pour une action réservée au propriétaire tentée par un membre : le refus « réservé au propriétaire » passe avant. Masquer ou supprimer une photo, ouvert aux membres, est refusé comme bac archivé, même pour la couverture.
 - L'action de la policy qui autorise les relevés est distincte de celle qui autorise la modification du vivarium : la première est ouverte aux membres, la seconde réservée au propriétaire.
 - L'appartenance est vérifiée à chaque requête, par une requête sur `vivarium_members` (jamais une par vivarium d'une liste). Une requête autorisée avant le retrait d'un membre peut aboutir pendant ce retrait : le retrait ne vaut que pour les requêtes suivantes.
 

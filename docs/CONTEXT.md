@@ -52,7 +52,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Propriétaire** (`Vivarium.userId`) — Utilisateur qui a créé un vivarium. Un vivarium a toujours un et un seul propriétaire ; lui seul en modifie les informations, la photo de couverture, son cadrage et les mesures suivies, l'archive, le désarchive et en gère le partage. Le vivarium est supprimé avec son compte, y compris pour ses membres. Libellés : « propriétaire » (fr), « owner » (en).
 
-**Membre** (`VivariumMember`) — Utilisateur, autre que le propriétaire, avec qui un vivarium est partagé. Il le consulte et en saisit, corrige et supprime les relevés et les entrées du journal, et en gère la routine, les entrées prévues et les photos, sauf la photo de couverture, comme le propriétaire ; il ne touche pas au reste du vivarium. Le vivarium apparaît sur son accueil parmi les siens, avec le nom du propriétaire. Un membre peut quitter le vivarium à tout moment. Libellés : « membre » (fr), « member » (en).
+**Membre** (`VivariumMember`) — Utilisateur, autre que le propriétaire, avec qui un vivarium est partagé. Il le consulte et en saisit, corrige et supprime les relevés et les entrées du journal, et en gère la routine, les entrées prévues et les photos, comme le propriétaire, sauf choisir, cadrer, retirer, masquer ou supprimer la photo de couverture ; il ne touche pas au reste du vivarium. Le vivarium apparaît sur son accueil parmi les siens, avec le nom du propriétaire. Un membre peut quitter le vivarium à tout moment. Libellés : « membre » (fr), « member » (en).
 
 **Partage** — Fait de donner à d'autres utilisateurs l'accès à un vivarium, et l'ensemble de ses membres. Le propriétaire ajoute un membre par l'email de son compte sur l'instance ; l'accès est immédiat, sans acceptation. Libellés : « partager », « partagé avec », « partagé par » (fr) ; « share », « shared with », « shared by » (en).
 
@@ -144,7 +144,7 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Galerie** (`gallery`) — Photos d'un vivarium choisies pour être regardées, et non toutes ses photos. Être dans la galerie est un choix, photo par photo, modifiable à tout moment : oui pour une photo qu'on vient d'ajouter. Libellés : « galerie » (fr), « gallery » (en). La section du vivarium s'appelle « Photos ».
 
-**Masquée** (`hidden`) — Se dit d'une photo retirée de la galerie sans être supprimée. Tous ceux qui voient le vivarium la retrouvent dans l'onglet « Masquées ». Libellés : « masquer », « remettre dans la galerie » (fr) ; « hide », « put back in gallery » (en). Ce n'est pas « archiver », réservé au vivarium.
+**Masquée** (`hidden`) — Se dit d'une photo retirée de la galerie sans être supprimée. Tous ceux qui voient le vivarium la retrouvent dans l'onglet « Masquées ». Libellés : « masquée », « masquer », « remettre dans la galerie » (fr) ; « hidden », « hide », « put back in gallery » (en). Ce n'est pas « archiver », réservé au vivarium.
 
 **Photo de couverture** (`cover`) — Photo de la galerie qui représente le vivarium dans sa cuve et sa mini-cuve, choisie par le propriétaire. Un vivarium en a une au plus ; en changer ne supprime pas la précédente. Libellés : « photo de couverture », « couverture » (fr) ; « cover photo », « cover » (en).
 
