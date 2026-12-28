@@ -134,6 +134,11 @@ Table standard des access tokens d'`@adonisjs/auth`, utilisée avec `ConnectedAp
 | `started_on` | date | requis, pas dans le futur |
 | `archived_at` | timestamptz | nullable |
 | `image_path` | text | nullable, chemin dans le disque Drive |
+| `framing_x`, `framing_y` | double precision | nullables, `CHECK` de 0 à 1. Centre du cadrage de la photo ([21](features/21-tank-shape-and-framing.md#données)), en fractions de sa largeur et de sa hauteur |
+| `framing_height` | double precision | nullable, `CHECK` > 0 et ≤ 1. Hauteur du cadre, en fraction de celle de la photo ; sa largeur se déduit de la forme de la cuve |
+| `framing_photo_ratio` | double precision | nullable, `CHECK` > 0. Largeur ÷ hauteur de la photo, lue dans le fichier |
+
+Contrainte `CHECK` du cadrage : les quatre colonnes `framing_*` sont nulles ensemble ou renseignées ensemble, et nulles si `image_path` est nul.
 
 Contrainte `CHECK` de cohérence du profil :
 - `aquarium` : `water_type` non nul, `climate` nul ;
