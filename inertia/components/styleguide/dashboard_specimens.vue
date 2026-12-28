@@ -6,6 +6,8 @@ import AgendaSheet, { type AgendaGroup } from '~/components/routine/agenda_sheet
 import StepCurve from '~/components/charts/step_curve.vue'
 import StepSparkline from '~/components/charts/step_sparkline.vue'
 import MeasureTile from '~/components/charts/measure_tile.vue'
+import { Badge } from '~/components/ui/badge'
+import PhotoThumbnail from '~/components/photos/photo_thumbnail.vue'
 import VivariumMini from '~/components/vivariums/vivarium_mini.vue'
 import VivariumTank from '~/components/vivariums/vivarium_tank.vue'
 import SpecimenRow from '~/components/styleguide/specimen_row.vue'
@@ -269,6 +271,15 @@ const curves = [
           <div class="cabinet h-8" />
         </div>
         <VivariumMini :vivarium="FRAMED" class="size-20" />
+      </div>
+    </SpecimenRow>
+    <SpecimenRow title="Vignettes de la galerie : couverture, photo, fichier absent">
+      <div class="grid max-w-md grid-cols-3 gap-2" data-thumbnails>
+        <PhotoThumbnail :src="reef">
+          <Badge variant="solid" class="absolute bottom-1.5 left-1.5">Couverture</Badge>
+        </PhotoThumbnail>
+        <PhotoThumbnail :src="reef" />
+        <PhotoThumbnail :src="null" />
       </div>
     </SpecimenRow>
     <SpecimenRow title="Rangées d’agenda">

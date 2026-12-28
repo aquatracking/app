@@ -204,12 +204,12 @@ test.group('Population: pages', (group) => {
     assert.deepEqual(owner.slice(owner.indexOf('Activity'), owner.indexOf('Activity') + 3), [
       'Activity',
       'Population active',
-      'Settings',
+      'Photos',
     ])
     const ofMember = await sections(member, populationUrl(vivarium))
     assert.deepEqual(
       ofMember.slice(ofMember.indexOf('Activity'), ofMember.indexOf('Activity') + 3),
-      ['Activity', 'Population active', 'Settings']
+      ['Activity', 'Population active', 'Photos']
     )
 
     vivarium.archivedAt = DateTime.now()

@@ -27,6 +27,7 @@ export default class AgendaController {
     const vivariums = await Vivarium.query()
       .withScopes((scopes) => scopes.accessibleBy(user))
       .withScopes((scopes) => scopes.active())
+      .preload('cover')
       .orderBy('name', 'asc')
 
     /**

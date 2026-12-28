@@ -19,6 +19,17 @@ export function todoTab(value: unknown): TodoTab {
   return TODO_TABS.find((tab) => tab === value) ?? 'agenda'
 }
 
+/**
+ * Tabs of the photos of a vivarium in the query string
+ * (docs/features/22-gallery.md): the gallery without one, or for an
+ * unknown one.
+ */
+export type PhotosTab = 'gallery' | 'hidden'
+
+export function photosTab(value: unknown): PhotosTab {
+  return value === 'hidden' ? 'hidden' : 'gallery'
+}
+
 type Context = Pick<HttpContext, 'request' | 'response'>
 
 /**
@@ -31,7 +42,7 @@ interface WindowReturn {
   /**
    * The page of the vivarium to go to when "from" designates none.
    */
-  otherwise: 'dashboard' | 'todo' | 'activity'
+  otherwise: 'dashboard' | 'todo' | 'activity' | 'photos'
   created?: Created
   /**
    * The inhabitant deleted with the change, whose page no longer exists
@@ -46,9 +57,10 @@ interface WindowReturn {
  * designates it by a value of a fixed list, never by a URL, with what the
  * page shows: "dashboard"; "chart" ("chart", the code of its parameter,
  * and "range"); "todo" ("tab"); "activity" ("activity", its encoded
- * context); "population"; "inhabitant" ("inhabitant", its id, and
- * "page"); "settings" ("tab"); "agenda", the global one. The address is
- * built here, on the vivarium of the change.
+ * context); "population"; "photos" ("tab", and "photo", the id of the one
+ * in full screen); "inhabitant" ("inhabitant", its id, and "page");
+ * "settings" ("tab"); "agenda", the global one. The address is built here,
+ * on the vivarium of the change.
  */
 export function redirectFromWindow(
   ctx: Context,
@@ -93,7 +105,7 @@ export function redirectFromWindow(
     }
   }
 
-  const page = (['dashboard', 'todo', 'activity'] as const).find((name) => name === from)
+  const page = (['dashboard', 'todo', 'activity', 'photos'] as const).find((name) => name === from)
   switch (page ?? otherwise) {
     case 'dashboard':
       return redirect(ctx).toRoute('vivariums.show', params)
@@ -104,7 +116,27 @@ export function redirectFromWindow(
     }
     case 'activity':
       return redirectToActivity(ctx, vivarium, created)
+    case 'photos': {
+      const photo = request.input('photo')
+      return redirectToPhotos(ctx, vivarium, {
+        tab: photosTab(request.input('tab')),
+        photo: typeof photo === 'string' && UUID.test(photo) ? photo : undefined,
+      })
+    }
   }
+}
+
+/**
+ * Redirects to the photos of a vivarium, on a tab, the gallery by default,
+ * with the photo in full screen, if any.
+ */
+export function redirectToPhotos(
+  ctx: Pick<Context, 'response'>,
+  vivarium: Vivarium,
+  { tab, photo }: { tab?: PhotosTab; photo?: string }
+) {
+  const qs = { ...(tab === 'hidden' && { tab }), ...(photo && { photo }) }
+  return redirect(ctx).toRoute('photos.index', { id: vivarium.id }, { qs })
 }
 
 /**
@@ -138,6 +170,6 @@ function shows({ tab, type, category }: ActivityContext, created: Created) {
  * "withQs(false)": the raw query string of the change, which
  * "forwardQueryString" (config/app.ts) would forward, stays out.
  */
-function redirect({ response }: Context) {
+function redirect({ response }: Pick<Context, 'response'>) {
   return response.redirect().withQs(false)
 }

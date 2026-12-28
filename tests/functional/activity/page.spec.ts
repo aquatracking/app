@@ -152,7 +152,7 @@ test.group('Activity: page', (group) => {
     }
 
     const ofOwner = await sections(user)
-    assert.equal(ofOwner[4], 'Settings')
+    assert.deepEqual(ofOwner.slice(4), ['Photos', 'Settings'])
 
     await vivarium.merge({ archivedAt: DateTime.now() }).save()
     const links = await sections(user)

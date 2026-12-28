@@ -100,6 +100,7 @@
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "edge.js": "^6.5.3",
+    "exifreader": "4.58.0",
     "intl-messageformat": "^12.2.1",
     "luxon": "^3.7.2",
     "pg": "^8.23.1",

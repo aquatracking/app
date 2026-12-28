@@ -15,10 +15,8 @@ import {
   type Box,
   type Frame,
 } from '#helpers/framing'
+import { FRAMING, storeCover } from '#tests/helpers/photos'
 import { renderedButtons, renderedPage, textOf } from '#tests/helpers/responses'
-
-/** Of a photo half as wide again as high. */
-const FRAMING = { framingX: 0.4, framingY: 0.6, framingHeight: 0.5, framingPhotoRatio: 1.5 }
 
 /** Between the glass panes of a miniature, in its drawing of 36 × 36. */
 const MINI = { left: 3, top: 5, width: 30, height: 26 }
@@ -89,15 +87,22 @@ test.group('Tank', (group) => {
     .run(async ({ client, assert }, picture) => {
       const user = await UserFactory.create()
       const tank = { userId: user.id, lengthCm: 30, heightCm: 40 }
-      const imagePath = picture === 'with a photo' ? 'missing/photo.webp' : null
-      const vivarium = await VivariumFactory.merge({ ...tank, imagePath }).create()
-      await VivariumFactory.merge({ ...tank, imagePath, archivedAt: DateTime.now() }).create()
+      const withPhoto = picture === 'with a photo'
+      const vivarium = await VivariumFactory.merge(tank).create()
+      const archived = await VivariumFactory.merge({
+        ...tank,
+        archivedAt: DateTime.now(),
+      }).create()
+      if (withPhoto) {
+        await storeCover(vivarium)
+        await storeCover(archived)
+      }
 
       for (const url of ['/', '/vivariums/archived', `/vivariums/${vivarium.id}`]) {
         const html = from(renderedPage(await pageOf(client, user, url)), 'data-tank')
         assert.equal(shapeOf(html), 0.75, url)
         assert.include(html, 'aspect-(--tank-shape)', url)
-        assert.equal(pictureOf(html).includes('photo.webp'), imagePath !== null, url)
+        assert.equal(pictureOf(html).includes('/photos/'), withPhoto, url)
       }
     })
 
@@ -120,14 +125,12 @@ test.group('Tank', (group) => {
     assert,
   }) => {
     const user = await UserFactory.create()
-    const vivarium = await VivariumFactory.merge({
-      userId: user.id,
-      imagePath: 'missing/photo.webp',
-    }).create()
+    const vivarium = await VivariumFactory.merge({ userId: user.id }).create()
+    const cover = await storeCover(vivarium)
 
     for (const url of ['/', `/vivariums/${vivarium.id}`]) {
       const picture = pictureOf(from(renderedPage(await pageOf(client, user, url)), 'data-tank'))
-      assert.include(picture, 'photo.webp', url)
+      assert.include(picture, `/photos/${cover.id}/image`, url)
       // "object-bottom" is centered in width
       assert.match(picture, /inset-0 size-full object-cover object-bottom/, url)
       assert.notMatch(picture, /style="[^"]/, url)
@@ -141,11 +144,10 @@ test.group('Tank', (group) => {
     const user = await UserFactory.create()
     const vivarium = await VivariumFactory.merge({
       userId: user.id,
-      imagePath: 'missing/photo.webp',
       lengthCm: 60,
       heightCm: 30,
-      ...FRAMING,
     }).create()
+    await storeCover(vivarium, FRAMING)
 
     // The frame is 2/3 of the photo wide and half of it high, from 1/15 and 0.35
     for (const url of ['/', `/vivariums/${vivarium.id}`]) {
@@ -162,11 +164,10 @@ test.group('Tank', (group) => {
     const user = await UserFactory.create()
     const vivarium = await VivariumFactory.merge({
       userId: user.id,
-      imagePath: 'missing/photo.webp',
       lengthCm: 60,
       heightCm: 30,
-      ...FRAMING,
     }).create()
+    const cover = await storeCover(vivarium, FRAMING)
 
     const response = await client
       .put(`/vivariums/${vivarium.id}`)
@@ -195,8 +196,8 @@ test.group('Tank', (group) => {
       width: 300,
       height: 200,
     })
-    await vivarium.refresh()
-    assert.containSubset(vivarium.serialize(), FRAMING)
+    await cover.refresh()
+    assert.containSubset(cover.serialize(), FRAMING)
   })
 
   test('TNK-9 the miniature shows the center of the tank, with or without a framing', async ({
@@ -206,12 +207,12 @@ test.group('Tank', (group) => {
     const user = await UserFactory.create()
     const tank = {
       userId: user.id,
-      imagePath: 'missing/photo.webp',
       lengthCm: 60,
       heightCm: 30,
     }
-    const unframed = await VivariumFactory.merge(tank).create()
-    const framed = await VivariumFactory.merge({ ...tank, ...FRAMING }).create()
+    const [unframed, framed] = await VivariumFactory.merge(tank).createMany(2)
+    await storeCover(unframed)
+    await storeCover(framed, FRAMING)
 
     // The tank twice as wide as high covers the miniature: 52 × 26 from -8, 5
     const without = miniatureOf(
@@ -234,14 +235,13 @@ test.group('Tank', (group) => {
     const user = await UserFactory.create()
     const vivarium = await VivariumFactory.merge({
       userId: user.id,
-      imagePath: 'missing/photo.webp',
       lengthCm: 60,
       heightCm: 30,
-      ...FRAMING,
     }).create()
+    await storeCover(vivarium, FRAMING)
 
     const response = await pageOf(client, user, `/vivariums/${vivarium.id}/edit`)
-    const html = from(renderedPage(response), 'data-photo')
+    const html = from(renderedPage(response), 'data-cover')
     assert.include(renderedButtons(response), 'Adjust framing')
     assert.include(renderedPage(response), '--tank-shape:2')
     assertClose(assert, placementOf(pictureOf(html)), {
@@ -257,9 +257,8 @@ test.group('Tank', (group) => {
     const vivarium = await VivariumFactory.merge({ userId: user.id }).create()
 
     const response = await pageOf(client, user, `/vivariums/${vivarium.id}/edit`)
-    assert.include(renderedButtons(response), 'Upload')
     assert.notInclude(renderedButtons(response), 'Adjust framing')
-    assert.notInclude(renderedPage(response), 'data-photo')
+    assert.include(pictureOf(from(renderedPage(response), 'data-cover')), '.svg')
   })
 })
 

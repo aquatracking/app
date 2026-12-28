@@ -40,6 +40,7 @@ export default class DevicesController {
   async index({ params, auth, bouncer, request, inertia, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
+    await vivarium.load('cover')
     const user = auth.getUserOrFail()
     const owner = await bouncer.with(VivariumPolicy).allows('manage', vivarium)
 

@@ -1,6 +1,7 @@
 import type { Component } from 'vue'
 import {
   History,
+  Images,
   House,
   CalendarDays,
   LayoutDashboard,
@@ -18,6 +19,7 @@ const ICONS: Record<Section, Component> = {
   todo: SquareCheckBig,
   activity: History,
   population: Shrimp,
+  photos: Images,
   settings: Settings,
 }
 
@@ -37,6 +39,7 @@ export function useSections() {
   function sectionLabel(section: Section) {
     if (section === 'activity') return t('activity.title')
     if (section === 'population') return t('population.title')
+    if (section === 'photos') return t('photos.title')
     return t(`navigation.sections.${section}`)
   }
 

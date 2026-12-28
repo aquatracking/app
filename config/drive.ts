@@ -8,7 +8,7 @@ const driveConfig = defineConfig({
 
   services: {
     /**
-     * Vivarium images. Files are never served directly: a controller
+     * Photos of the vivariums. Files are never served directly: a controller
      * protected by VivariumPolicy streams them.
      */
     vivariums: services.fs({

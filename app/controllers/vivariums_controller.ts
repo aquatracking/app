@@ -108,6 +108,7 @@ export default class VivariumsController {
     const vivarium = await Vivarium.query()
       .where('id', params.id)
       .withScopes((scopes) => scopes.withSharing())
+      .preload('cover')
       .firstOrFail()
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
     const user = auth.getUserOrFail()
@@ -144,6 +145,7 @@ export default class VivariumsController {
   async edit({ params, auth, bouncer, inertia, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('update', vivarium)
+    await vivarium.load('cover')
     const user = auth.getUserOrFail()
 
     return inertia.render('vivariums/edit', {
@@ -212,6 +214,7 @@ export default class VivariumsController {
     return Vivarium.query()
       .withScopes((scopes) => scopes.accessibleBy(user))
       .withScopes((scopes) => scopes.withSharing())
+      .preload('cover')
       .withScopes((scopes) => scopes.withLastReading())
       .withScopes((scopes) => scopes.withLastDeviceMeasure())
       .orderBy('name', 'asc')

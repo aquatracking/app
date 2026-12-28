@@ -35,6 +35,7 @@ import type MeasureSeriesTransformer from '#transformers/measure_series_transfor
 import type MeasureTransformer from '#transformers/measure_transformer'
 import type MeasureTypeDefinitionTransformer from '#transformers/measure_type_definition_transformer'
 import type MeasureTypeTransformer from '#transformers/measure_type_transformer'
+import type PhotoTransformer from '#transformers/photo_transformer'
 import type PlannedEntryTransformer from '#transformers/planned_entry_transformer'
 import type ReadingTransformer from '#transformers/reading_transformer'
 import type RecurringTaskTransformer from '#transformers/recurring_task_transformer'
@@ -163,6 +164,10 @@ export namespace Data {
   export type MeasureType = InferData<MeasureTypeTransformer>
   export namespace MeasureType {
     export type Variants = InferVariants<MeasureTypeTransformer>
+  }
+  export type Photo = InferData<PhotoTransformer>
+  export namespace Photo {
+    export type Variants = InferVariants<PhotoTransformer>
   }
   export type PlannedEntry = InferData<PlannedEntryTransformer>
   export namespace PlannedEntry {

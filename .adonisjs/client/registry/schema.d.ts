@@ -554,56 +554,134 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/vivariums_controller').default['unarchive']>>>
     }
   }
-  'vivarium_images.update': {
-    methods: ["PUT"]
-    pattern: '/vivariums/:id/image'
-    types: {
-      body: ExtractBody<InferInput<(typeof import('#validators/vivarium').updateVivariumImageValidator)>>
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: ExtractQuery<InferInput<(typeof import('#validators/vivarium').updateVivariumImageValidator)>>
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/vivarium_images_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/vivarium_images_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/vivarium_images_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
-    }
-  }
-  'vivarium_images.destroy': {
-    methods: ["DELETE"]
-    pattern: '/vivariums/:id/image'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/vivarium_images_controller').default['destroy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/vivarium_images_controller').default['destroy']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/vivarium_images_controller').default['destroy']>>>
-    }
-  }
-  'vivarium_images.show': {
+  'photos.index': {
     methods: ["GET","HEAD"]
-    pattern: '/vivariums/:id/image/:filename'
+    pattern: '/vivariums/:id/photos'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/photos_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/photos_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/photos_controller').default['index']>>>
+    }
+  }
+  'photos.store': {
+    methods: ["POST"]
+    pattern: '/vivariums/:id/photos'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/photo').createPhotoValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/photo').createPhotoValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/photos_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/photos_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/photos_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'photos.update': {
+    methods: ["PUT"]
+    pattern: '/vivariums/:id/photos/:photoId'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/photo').updatePhotoValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; photoId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/photo').updatePhotoValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/photos_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/photos_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/photos_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'photos.destroy': {
+    methods: ["DELETE"]
+    pattern: '/vivariums/:id/photos/:photoId'
     types: {
       body: {}
       paramsTuple: [ParamValue, ParamValue]
-      params: { id: ParamValue; filename: ParamValue }
+      params: { id: ParamValue; photoId: ParamValue }
       query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/vivarium_images_controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/vivarium_images_controller').default['show']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/vivarium_images_controller').default['show']>>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/photos_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/photos_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/photos_controller').default['destroy']>>>
     }
   }
-  'vivarium_framings.update': {
+  'photo_galleries.update': {
     methods: ["PUT"]
-    pattern: '/vivariums/:id/image/:filename/framing'
+    pattern: '/vivariums/:id/photos/:photoId/gallery'
     types: {
-      body: ExtractBody<InferInput<(typeof import('#validators/vivarium').updateVivariumFramingValidator)>>
+      body: ExtractBody<InferInput<(typeof import('#validators/photo').updatePhotoGalleryValidator)>>
       paramsTuple: [ParamValue, ParamValue]
-      params: { id: ParamValue; filename: ParamValue }
-      query: ExtractQuery<InferInput<(typeof import('#validators/vivarium').updateVivariumFramingValidator)>>
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/vivarium_framings_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/vivarium_framings_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/vivarium_framings_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      params: { id: ParamValue; photoId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/photo').updatePhotoGalleryValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/photo_galleries_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/photo_galleries_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/photo_galleries_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'photo_framings.update': {
+    methods: ["PUT"]
+    pattern: '/vivariums/:id/photos/:photoId/framing'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/photo').updatePhotoFramingValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; photoId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/photo').updatePhotoFramingValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/photo_framings_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/photo_framings_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/photo_framings_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'photo_files.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/vivariums/:id/photos/:photoId/image'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; photoId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/photo_files_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/photo_files_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/photo_files_controller').default['show']>>>
+    }
+  }
+  'photo_files.thumbnail': {
+    methods: ["GET","HEAD"]
+    pattern: '/vivariums/:id/photos/:photoId/thumbnail'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; photoId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/photo_files_controller').default['thumbnail']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/photo_files_controller').default['thumbnail']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/photo_files_controller').default['thumbnail']>>>
+    }
+  }
+  'vivarium_covers.update': {
+    methods: ["PUT"]
+    pattern: '/vivariums/:id/cover'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/photo').updateVivariumCoverValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/photo').updateVivariumCoverValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/vivarium_covers_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/vivarium_covers_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/vivarium_covers_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'vivarium_covers.destroy': {
+    methods: ["DELETE"]
+    pattern: '/vivariums/:id/cover'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/vivarium_covers_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/vivarium_covers_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/vivarium_covers_controller').default['destroy']>>>
     }
   }
   'tracked_measures.index': {

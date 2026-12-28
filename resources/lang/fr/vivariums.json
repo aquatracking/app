@@ -66,14 +66,7 @@
   "archived_notice": "{name} a été archivé.",
   "unarchived_notice": "{name} est de nouveau en service.",
   "image": {
-    "title": "Photo",
-    "change": "Changer la photo",
-    "add": "Ajouter une photo",
-    "remove": "Retirer la photo",
-    "hint": "JPEG, PNG ou WebP, 15 Mo maximum.",
-    "submit": "Envoyer",
-    "saved": "La photo a été enregistrée.",
-    "removed": "La photo a été retirée."
+    "title": "Photo"
   },
   "framing": {
     "action": "Cadrer",
@@ -105,6 +98,6 @@
       "title": "Archiver le bac",
       "description": "Il passe en lecture seule et quitte « Mes bacs ». Ses données sont conservées et vous pourrez le désarchiver."
     },
-    "create_description": "Décrivez votre bac. Vous pourrez ajouter une photo et choisir les paramètres suivis ensuite."
+    "create_description": "Décrivez votre bac. Vous pourrez ajouter des photos et choisir les paramètres suivis ensuite."
   }
 }

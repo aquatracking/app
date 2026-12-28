@@ -6,7 +6,7 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
 
 /**
  * Tells whether a file starts with the signature of an accepted format
- * (docs/features/04-vivariums.md): JPEG, PNG or WebP. Only the first
+ * (docs/features/22-gallery.md): JPEG, PNG or WebP. Only the first
  * bytes are read, nothing is decoded. sharp only decodes these formats
  * (start/image_decoders.ts).
  */

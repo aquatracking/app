@@ -28,6 +28,7 @@ export default class VivariumMembersController {
     const vivarium = await Vivarium.query()
       .where('id', params.id)
       .withScopes((scopes) => scopes.withSharing())
+      .preload('cover')
       .firstOrFail()
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
     const members = await this.vivariumMemberService.list(vivarium)

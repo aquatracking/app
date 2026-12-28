@@ -216,6 +216,37 @@ export class PasswordResetTokenSchema extends BaseModel {
   declare userId: string
 }
 
+export class PhotoSchema extends BaseModel {
+  static $columns = ['authorId', 'caption', 'createdAt', 'framingHeight', 'framingPhotoRatio', 'framingX', 'framingY', 'id', 'inGallery', 'isCover', 'takenOn', 'updatedAt', 'vivariumId'] as const
+  $columns = PhotoSchema.$columns
+  @column()
+  declare authorId: string | null
+  @column()
+  declare caption: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare framingHeight: number | null
+  @column()
+  declare framingPhotoRatio: number | null
+  @column()
+  declare framingX: number | null
+  @column()
+  declare framingY: number | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare inGallery: boolean
+  @column()
+  declare isCover: boolean
+  @column.date()
+  declare takenOn: DateTime
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare vivariumId: string
+}
+
 export class PlannedEntrySchema extends BaseModel {
   static $columns = ['category', 'comment', 'createdAt', 'dose', 'doseUnit', 'dueOn', 'id', 'inhabitantId', 'instructions', 'movement', 'productName', 'quantity', 'task', 'updatedAt', 'vivariumId', 'volumeLiters'] as const
   $columns = PlannedEntrySchema.$columns
@@ -393,7 +424,7 @@ export class VivariumMemberSchema extends BaseModel {
 }
 
 export class VivariumSchema extends BaseModel {
-  static $columns = ['archivedAt', 'climate', 'createdAt', 'description', 'framingHeight', 'framingPhotoRatio', 'framingX', 'framingY', 'heightCm', 'id', 'imagePath', 'kind', 'lengthCm', 'name', 'startedOn', 'updatedAt', 'userId', 'volumeLiters', 'waterType', 'widthCm'] as const
+  static $columns = ['archivedAt', 'climate', 'createdAt', 'description', 'heightCm', 'id', 'kind', 'lengthCm', 'name', 'startedOn', 'updatedAt', 'userId', 'volumeLiters', 'waterType', 'widthCm'] as const
   $columns = VivariumSchema.$columns
   @column.dateTime()
   declare archivedAt: DateTime | null
@@ -404,19 +435,9 @@ export class VivariumSchema extends BaseModel {
   @column()
   declare description: string | null
   @column()
-  declare framingHeight: number | null
-  @column()
-  declare framingPhotoRatio: number | null
-  @column()
-  declare framingX: number | null
-  @column()
-  declare framingY: number | null
-  @column()
   declare heightCm: number | null
   @column({ isPrimary: true })
   declare id: string
-  @column()
-  declare imagePath: string | null
   @column()
   declare kind: string
   @column()

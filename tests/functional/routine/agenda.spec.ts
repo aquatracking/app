@@ -251,6 +251,6 @@ test.group('Routine: global agenda', (group) => {
     const home = pageText(await client.get('/').loginAs(user))
     assert.include(home, 'Choisir un bac')
     const todo = pageText(await client.get(`/vivariums/${vivarium.id}/todo`).loginAs(user))
-    assert.include(todo, 'Tableau de bord À faire Activité Population Réglages')
+    assert.include(todo, 'Tableau de bord À faire Activité Population Photos Réglages')
   })
 })

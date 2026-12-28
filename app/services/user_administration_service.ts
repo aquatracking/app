@@ -2,7 +2,7 @@ import User from '#models/user'
 import { inject } from '@adonisjs/core'
 import db from '@adonisjs/lucid/services/db'
 import { AuthorizationResponse, errors as bouncerErrors } from '@adonisjs/bouncer'
-import { VivariumImageService } from '#services/vivarium_image_service'
+import { PhotoService } from '#services/photo_service'
 import LastAdminException from '#exceptions/last_admin_exception'
 import OwnAdminRightsException from '#exceptions/own_admin_rights_exception'
 import OwnAccountDeletionException from '#exceptions/own_account_deletion_exception'
@@ -14,7 +14,7 @@ import OwnAccountDeletionException from '#exceptions/own_account_deletion_except
  */
 @inject()
 export class UserAdministrationService {
-  constructor(private vivariumImageService: VivariumImageService) {}
+  constructor(private photoService: PhotoService) {}
 
   /**
    * Names or removes an administrator. There always remains one: an
@@ -65,8 +65,8 @@ export class UserAdministrationService {
    * Deletes an account. The database deletes in cascade what belongs to
    * it (vivariums and their data, remember me and password reset tokens)
    * and empties the "invited_by_id" of the users and invitations it sent.
-   * The image files of its vivariums are deleted after the database: a
-   * failure leaves orphan files, never a vivarium without its image.
+   * The files of the photos of its vivariums are deleted after the database: a
+   * failure leaves orphan files, never a photo without its file.
    *
    * Deleting one's own account is refused, and the actor must still be an
    * administrator when the account is deleted: an administrator remains,
@@ -101,6 +101,6 @@ export class UserAdministrationService {
       await target.delete()
       return deleted
     })
-    await this.vivariumImageService.deleteFilesOf(vivariums.map((vivarium) => vivarium.id))
+    await this.photoService.deleteFilesOf(vivariums.map((vivarium) => vivarium.id))
   }
 }

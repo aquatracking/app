@@ -14,7 +14,14 @@ export type SettingsTab = keyof typeof SETTINGS_ROUTES
 /**
  * The sections of a vivarium, in the order of the navigation.
  */
-export const SECTIONS = ['dashboard', 'todo', 'activity', 'population', 'settings'] as const
+export const SECTIONS = [
+  'dashboard',
+  'todo',
+  'activity',
+  'population',
+  'photos',
+  'settings',
+] as const
 export type Section = (typeof SECTIONS)[number]
 
 const SECTION_ROUTES = {
@@ -22,6 +29,7 @@ const SECTION_ROUTES = {
   todo: 'todo.index',
   activity: 'activity.index',
   population: 'inhabitants.index',
+  photos: 'photos.index',
 } as const
 
 const SETTINGS_PAGES: Record<string, SettingsTab> = {
@@ -38,6 +46,7 @@ const SECTION_PAGES: Record<string, Section> = {
   'activity/index': 'activity',
   'inhabitants/index': 'population',
   'inhabitants/show': 'population',
+  'photos/index': 'photos',
 }
 
 interface Viewed {

@@ -4,6 +4,7 @@ import drive from '@adonisjs/drive/services/main'
 import db from '@adonisjs/lucid/services/db'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
+import { filesOf, photosOf, storeCover, storePhoto, writeFiles } from '#tests/helpers/photos'
 import { VivariumFactory } from '#database/factories/vivarium_factory'
 
 test.group('Vivariums in the administration', (group) => {
@@ -13,20 +14,18 @@ test.group('Vivariums in the administration', (group) => {
     return () => drive.restore('vivariums')
   })
 
-  test('VIV-13 deleting a user deletes their vivariums and image files', async ({
+  test('VIV-13 GAL-34 deleting a user deletes their vivariums, their photos and the files of these', async ({
     client,
     assert,
   }) => {
     const admin = await UserFactory.merge({ isAdmin: true }).create()
     const user = await UserFactory.create()
     const other = await UserFactory.create()
-    const disk = drive.use('vivariums')
     const [first, second] = await VivariumFactory.merge({ userId: user.id }).createMany(2)
     const kept = await VivariumFactory.merge({ userId: other.id }).create()
     for (const vivarium of [first, second, kept]) {
-      vivarium.imagePath = `${vivarium.id}/image.webp`
-      await disk.put(vivarium.imagePath, 'image')
-      await vivarium.save()
+      await writeFiles(await storeCover(vivarium, { authorId: user.id }))
+      await writeFiles(await storePhoto(vivarium, { inGallery: false }))
     }
 
     const response = await client
@@ -41,10 +40,23 @@ test.group('Vivariums in the administration', (group) => {
     response.assertHeader('location', '/admin/users')
     assert.isNull(await Vivarium.find(first.id))
     assert.isNull(await Vivarium.find(second.id))
-    assert.isFalse(await disk.exists(first.imagePath!))
-    assert.isFalse(await disk.exists(second.imagePath!))
+    for (const vivarium of [first, second]) {
+      assert.isEmpty(await photosOf(vivarium))
+      assert.isEmpty(await filesOf(vivarium))
+    }
     assert.isNotNull(await Vivarium.find(kept.id))
-    assert.isTrue(await disk.exists(kept.imagePath!))
+    /**
+     * In the vivarium of another user, a photo stays without its author.
+     */
+    const photos = await photosOf(kept)
+    assert.deepEqual(
+      photos.map(({ authorId, isCover }) => ({ authorId, isCover })),
+      [
+        { authorId: null, isCover: true },
+        { authorId: null, isCover: false },
+      ]
+    )
+    assert.lengthOf(await filesOf(kept), 4)
   })
 
   test('VIV-13 the list of users shows the number of vivariums of each, without a query per user', async ({

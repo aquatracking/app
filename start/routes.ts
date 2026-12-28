@@ -133,13 +133,28 @@ router
         router.put('/', [controllers.Vivariums, 'update'])
         router.post('/archive', [controllers.Vivariums, 'archive'])
         router.post('/unarchive', [controllers.Vivariums, 'unarchive'])
-        router.put('/image', [controllers.VivariumImages, 'update'])
-        router.delete('/image', [controllers.VivariumImages, 'destroy'])
-        router.get('/image/:filename', [controllers.VivariumImages, 'show'])
+
         /**
-         * Framing of the image (docs/features/21-tank-shape-and-framing.md).
+         * Photos and cover (docs/features/22-gallery.md).
          */
-        router.put('/image/:filename/framing', [controllers.VivariumFramings, 'update'])
+        router.get('/photos', [controllers.Photos, 'index'])
+        router.post('/photos', [controllers.Photos, 'store'])
+        router
+          .group(() => {
+            router.put('/', [controllers.Photos, 'update'])
+            router.delete('/', [controllers.Photos, 'destroy'])
+            router.put('/gallery', [controllers.PhotoGalleries, 'update'])
+            /**
+             * Framing (docs/features/21-tank-shape-and-framing.md).
+             */
+            router.put('/framing', [controllers.PhotoFramings, 'update'])
+            router.get('/image', [controllers.PhotoFiles, 'show'])
+            router.get('/thumbnail', [controllers.PhotoFiles, 'thumbnail'])
+          })
+          .prefix('/photos/:photoId')
+          .where('photoId', router.matchers.uuid())
+        router.put('/cover', [controllers.VivariumCovers, 'update'])
+        router.delete('/cover', [controllers.VivariumCovers, 'destroy'])
 
         /**
          * Tracked measures (docs/features/05-tracked-measures.md).

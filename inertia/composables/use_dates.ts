@@ -74,5 +74,36 @@ export function useDates() {
     }).format(length === 0 ? 0 : Math.round(seconds / length), unit)
   }
 
-  return { formatDate, formatDateTime, formatShortDate, formatTime, formatRelative }
+  /**
+   * "12 décembre 2026", for a day without time ("YYYY-MM-DD"): the same
+   * one in every time zone.
+   */
+  function formatDay(day: string): string {
+    return new Intl.DateTimeFormat(page.props.locale, {
+      dateStyle: 'long',
+      timeZone: 'UTC',
+    }).format(new Date(day))
+  }
+
+  /**
+   * "Décembre 2026", the month of a day, as a title.
+   */
+  function formatMonth(day: string): string {
+    const month = new Intl.DateTimeFormat(page.props.locale, {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(day))
+    return month.charAt(0).toLocaleUpperCase(page.props.locale) + month.slice(1)
+  }
+
+  return {
+    formatDate,
+    formatDateTime,
+    formatShortDate,
+    formatTime,
+    formatRelative,
+    formatDay,
+    formatMonth,
+  }
 }

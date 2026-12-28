@@ -5,6 +5,7 @@ import { Minus, Plus, RotateCcw } from '@lucide/vue'
 import type { Data } from '@generated/data'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
+import { returnQs, type WindowReturn } from '~/composables/use_window_return'
 import { DialogFooter } from '~/components/ui/dialog'
 import FramedPhoto from '~/components/vivariums/framed_photo.vue'
 import VivariumMini from '~/components/vivariums/vivarium_mini.vue'
@@ -28,8 +29,14 @@ import {
  */
 const props = defineProps<{
   vivarium: Pick<Data.Vivarium, 'id' | 'kind' | 'waterType' | 'tankShape' | 'framing'> & {
+    coverId: string
     imageUrl: string
   }
+  returnTo: WindowReturn
+  /**
+   * The only props to reload after saving, on a page that keeps the others.
+   */
+  only?: string[]
 }>()
 const emit = defineEmits<{ close: [] }>()
 
@@ -182,17 +189,19 @@ const processing = ref(false)
 function save() {
   if (!frame.value || photoRatio.value === null) return
   const { x, y, height } = frame.value
-  const { id, imageUrl } = props.vivarium
+  const { id, coverId } = props.vivarium
   router.put(
     {
-      route: 'vivarium_framings.update',
-      routeParams: { id, filename: imageUrl.split('/').at(-1)! },
+      route: 'photo_framings.update',
+      routeParams: { id, photoId: coverId },
+      qs: returnQs(props.returnTo),
     },
     isDefaultFrame(frame.value, shape, photoRatio.value)
       ? { x: null, y: null, height: null }
       : { x, y, height },
     {
       preserveScroll: true,
+      only: props.only ?? [],
       onStart: () => (processing.value = true),
       onSuccess: () => emit('close'),
       onFinish: () => (processing.value = false),

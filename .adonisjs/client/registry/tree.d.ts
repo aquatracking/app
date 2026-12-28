@@ -78,13 +78,25 @@ export interface ApiDefinition {
   agenda: {
     index: typeof routes['agenda.index']
   }
-  vivariumImages: {
-    update: typeof routes['vivarium_images.update']
-    destroy: typeof routes['vivarium_images.destroy']
-    show: typeof routes['vivarium_images.show']
+  photos: {
+    index: typeof routes['photos.index']
+    store: typeof routes['photos.store']
+    update: typeof routes['photos.update']
+    destroy: typeof routes['photos.destroy']
   }
-  vivariumFramings: {
-    update: typeof routes['vivarium_framings.update']
+  photoGalleries: {
+    update: typeof routes['photo_galleries.update']
+  }
+  photoFramings: {
+    update: typeof routes['photo_framings.update']
+  }
+  photoFiles: {
+    show: typeof routes['photo_files.show']
+    thumbnail: typeof routes['photo_files.thumbnail']
+  }
+  vivariumCovers: {
+    update: typeof routes['vivarium_covers.update']
+    destroy: typeof routes['vivarium_covers.destroy']
   }
   trackedMeasures: {
     index: typeof routes['tracked_measures.index']

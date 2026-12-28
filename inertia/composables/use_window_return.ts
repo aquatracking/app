@@ -12,6 +12,7 @@ export type WindowReturn =
   | { from: 'chart'; chart: string; range: string }
   | { from: 'todo'; tab?: string }
   | { from: 'activity'; activity: string }
+  | { from: 'photos'; tab?: string; photo?: string }
   | { from: 'inhabitant'; inhabitant: string; page?: number }
   | { from: 'settings'; tab: SettingsTab }
 
@@ -23,6 +24,10 @@ export function returnQs(returnTo: WindowReturn): Record<string, string | number
   if (returnTo.from === 'todo') {
     const { tab } = returnTo
     return tab && tab !== 'agenda' ? { from: 'todo', tab } : { from: 'todo' }
+  }
+  if (returnTo.from === 'photos') {
+    const { from, tab, photo } = returnTo
+    return { from, ...(tab === 'hidden' && { tab }), ...(photo && { photo }) }
   }
   if (returnTo.from === 'inhabitant') {
     const { from, inhabitant, page = 1 } = returnTo
@@ -65,6 +70,8 @@ export function usePageReturn() {
         return { from: 'activity', activity: props.activity }
       case 'population':
         return { from: 'population' }
+      case 'photos':
+        return { from: 'photos', tab: props.tab }
       default:
         return { from: 'dashboard' }
     }

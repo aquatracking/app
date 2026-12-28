@@ -80,9 +80,13 @@ export function useReturnFocus() {
   }
 
   function restore(event: Event) {
-    // Unless something else took focus meanwhile
+    // Unless something else took focus meanwhile, other than a confirmation
+    // that closes with the window
     const active = document.activeElement
-    const moved = active !== document.body && !(event.target as HTMLElement).contains(active)
+    const moved =
+      active !== document.body &&
+      !(event.target as HTMLElement).contains(active) &&
+      !active?.closest('[role="alertdialog"][data-state="closed"]')
     if (moved || (!opener?.isConnected && !place)) return
     event.preventDefault()
     nextTick(() => {

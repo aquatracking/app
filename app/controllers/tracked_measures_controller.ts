@@ -31,6 +31,7 @@ export default class TrackedMeasuresController {
   async index({ params, auth, bouncer, inertia, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('manage', vivarium)
+    await vivarium.load('cover')
 
     const trackedMeasures = await this.trackedMeasureService.list(vivarium)
     const addableTypes = vivarium.isArchived

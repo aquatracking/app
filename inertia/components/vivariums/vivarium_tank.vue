@@ -1,11 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import type { Data } from '@generated/data'
-import reef from '~/assets/scenes/reef.svg'
-import aquarium from '~/assets/scenes/aquarium.svg'
-import terrarium from '~/assets/scenes/terrarium.svg'
-import paludarium from '~/assets/scenes/paludarium.svg'
 import { usePhoto } from '~/composables/use_photo'
+import { useScene } from '~/composables/use_scene'
 import FramedPhoto from '~/components/vivariums/framed_photo.vue'
 
 /**
@@ -33,14 +29,7 @@ const props = defineProps<{
 
 const photo = usePhoto(() => props.vivarium.imageUrl)
 
-const scene = computed(
-  () =>
-    ({
-      aquarium: props.vivarium.waterType === 'salt' ? reef : aquarium,
-      terrarium,
-      paludarium,
-    })[props.vivarium.kind]
-)
+const scene = useScene(() => props.vivarium)
 </script>
 
 <template>
