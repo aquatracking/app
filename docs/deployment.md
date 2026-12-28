@@ -30,7 +30,7 @@ Ce que fait l'image :
 - elle écoute sur le port `3333` (`HOST=0.0.0.0`, `PORT=3333`) ;
 - à **chaque démarrage**, elle applique les migrations (`node ace migration:run --force`), synchronise le catalogue des types de mesure (`node ace db:seed --files database/seeders/catalog_seeder.js`), puis lance le serveur. Les deux premières étapes sont idempotentes : elles ne font rien si la base est déjà à jour. Si l'une échoue (base injoignable, par exemple), le serveur ne démarre pas et le conteneur s'arrête, puis redémarre selon sa politique `restart` ;
 - elle déclare un `HEALTHCHECK` sur `GET /health/live`, qui répond 200 dès que le serveur HTTP répond ;
-- elle range les images des vivariums dans `/app/storage` (`DRIVE_ROOT=storage`, relatif à `/app`), à monter en volume ;
+- elle range les photos des vivariums dans `/app/storage` (`DRIVE_ROOT=storage`, relatif à `/app`), à monter en volume ;
 - elle écrit ses logs en JSON sur la sortie standard (`docker compose logs app`).
 
 ## Exemple avec Docker Compose
@@ -206,7 +206,7 @@ Avec SMTP, ces liens sont aussi envoyés par email, et « mot de passe oublié �
 
 En production, le cookie de session est marqué `Secure` et l'en-tête HSTS est envoyé : **servie en HTTP, l'application ne garde pas la session** et la connexion ne fonctionne pas. Elle doit donc être servie en HTTPS, derrière un reverse proxy qui termine le TLS et transmet les requêtes au port `3333` du conteneur.
 
-Les images de vivarium peuvent peser jusqu'à 15 Mo (la limite du serveur pour un envoi est de 16 Mo). Caddy et Traefik n'imposent pas de limite par défaut ; avec Nginx, ajoutez `client_max_body_size 16m;`.
+Les photos envoyées peuvent peser jusqu'à 15 Mo (la limite du serveur pour un envoi est de 16 Mo). Caddy et Traefik n'imposent pas de limite par défaut ; avec Nginx, ajoutez `client_max_body_size 16m;`.
 
 Avec Traefik plutôt que Caddy, retirez le service `caddy` et ajoutez à `app` (en supposant un Traefik déjà configuré avec un point d'entrée `websecure` et un résolveur de certificats `letsencrypt`, dans le même réseau Docker) :
 
@@ -307,11 +307,13 @@ La session est gardée dans un cookie chiffré, sans trace côté serveur : elle
 
 Il n'y a ni corbeille ni suppression réversible : une suppression est définitive. Les sauvegardes sont le seul moyen de revenir en arrière. Il faut sauvegarder **ensemble** :
 
-- la **base** PostgreSQL (comptes, vivariums, relevés) ;
-- le **dossier des images** (volume monté sur `/app/storage`) ;
+- la **base** PostgreSQL (comptes, vivariums, relevés, dates et légendes des photos) ;
+- le **dossier des photos** (volume monté sur `/app/storage`) ;
 - le fichier `.env`, et surtout `APP_KEY`.
 
-La base référence les images par leur chemin (`vivariums.image_path`). Pour que les deux restent cohérents, sauvegardez-les **au même moment, application arrêtée**. Application en marche, une image remplacée entre les deux copies laisserait un vivarium pointer vers un fichier absent de la sauvegarde.
+Chaque photo a ses fichiers dans ce dossier, nommés d'après son identifiant dans la base. Pour que les deux restent cohérents, sauvegardez-les **au même moment, application arrêtée**. Application en marche, une photo ajoutée ou supprimée entre les deux copies laisserait dans la sauvegarde une photo sans fichier, ou un fichier sans photo.
+
+**Place à prévoir** : une photo pèse le plus souvent de 0,3 à 0,8 Mo sur le serveur, vignette comprise, quel que soit le poids du fichier envoyé. Comptez 1 Mo par photo pour être large, soit environ 1 Go pour 1000 photos, et autant **par sauvegarde** : les photos sont déjà compressées, l'archive ne les réduit pas. Il n'y a pas de quota : surveillez l'espace disque et supprimez les anciennes sauvegardes.
 
 Depuis le dossier du `compose.yml` :
 
@@ -331,7 +333,7 @@ trap 'docker compose start app' EXIT
 # Base : format custom de pg_dump, compressé, restaurable avec pg_restore
 docker compose exec -T postgres pg_dump -U aquatracking -Fc aquatracking > "$backup/aquatracking.dump"
 
-# Images : archive du volume, lue avec l'utilisateur de l'image
+# Photos : archive du volume, lue avec l'utilisateur de l'image
 docker compose run --rm --no-deps -T app tar -C /app/storage -czf - . > "$backup/storage.tar.gz"
 
 cp .env "$backup/env"
@@ -339,7 +341,7 @@ cp .env "$backup/env"
 
 Si une étape échoue, le script s'arrête avec une erreur et l'application redémarre quand même ; la sauvegarde incomplète reste dans son dossier, à supprimer.
 
-L'arrêt dure quelques secondes. Planifiez ce script (cron, timer systemd), copiez les sauvegardes **hors du serveur** et testez régulièrement une restauration.
+L'arrêt dure quelques secondes, davantage avec plusieurs Go de photos. Planifiez ce script (cron, timer systemd), copiez les sauvegardes **hors du serveur** et testez régulièrement une restauration.
 
 ## Restauration
 
@@ -362,7 +364,7 @@ Pour revenir à une sauvegarde (même serveur ou nouveau serveur avec les mêmes
    docker compose exec -T postgres pg_restore -U aquatracking -d aquatracking --no-owner < backups/2026-11-28_0300/aquatracking.dump
    ```
 
-5. Remplacez le contenu du dossier des images :
+5. Remplacez le contenu du dossier des photos :
 
    ```bash
    docker compose run --rm --no-deps -T app sh -c 'find /app/storage -mindepth 1 -delete && tar -C /app/storage -xzf -' < backups/2026-11-28_0300/storage.tar.gz

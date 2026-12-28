@@ -12,17 +12,17 @@ Règles de mise en page des pages Inertia. Elles s'appliquent à toute nouvelle 
 
 ## Ossature
 
-Les pages d'un utilisateur connecté utilisent le layout `app`. Un vivarium a cinq **sections** : Tableau de bord, À faire, Activité, Population, Réglages. Une page de détail sans entrée propre garde active celle d'où elle dépend : Population pour un habitant, Tableau de bord pour un graphe. Une page de configuration devient un onglet des Réglages ; une page consultée régulièrement (matériel) s'insère après Population.
+Les pages d'un utilisateur connecté utilisent le layout `app`. Un vivarium a six **sections** : Tableau de bord, À faire, Activité, Population, Photos, Réglages. Une page de détail sans entrée propre garde active celle d'où elle dépend : Population pour un habitant, Tableau de bord pour un graphe. Une page de configuration devient un onglet des Réglages ; une page consultée régulièrement (matériel) s'insère entre Population et Photos.
 
 ### Desktop (à partir de 768 px)
 **Barre latérale** (`Sidebar`, 256 px), repliable en icônes (bouton en bas de la barre, ou Ctrl/⌘+B), sans barre supérieure :
 - **sélecteur de bac** : mini-cuve et nom du vivarium ouvert, ou « Choisir un bac » ;
 - **groupe global** : Accueil, Agenda, avec le total dû hors d'un vivarium ;
-- **sections du contexte** : dans un vivarium, ses cinq sections, « À faire » avec le nombre dû ; dans l'administration, Utilisateurs et Invitations ; ailleurs, aucune ;
+- **sections du contexte** : dans un vivarium, ses six sections, « À faire » avec le nombre dû ; dans l'administration, Utilisateurs et Invitations ; ailleurs, aucune ;
 - en bas : Administration (administrateurs) et le menu de l'utilisateur (nom, profil, déconnexion).
 
 ### Mobile
-- **Dans un vivarium** : en haut, une barre avec ⌂ (accueil) et le sélecteur de bac ; en bas, une barre d'onglets Bac, À faire, Ajouter, Activité, Plus. « Plus » ouvre une feuille : Population et Réglages, puis Agenda, Administration (administrateurs) et le compte.
+- **Dans un vivarium** : en haut, une barre avec ⌂ (accueil) et le sélecteur de bac ; en bas, une barre d'onglets Bac, À faire, Ajouter, Activité, Plus. « Plus » ouvre une feuille : Population, Photos et Réglages, puis Agenda, Administration (administrateurs) et le compte.
 - **Hors d'un vivarium** : pas de barre du bas. L'accueil a son titre et son menu `⋯` (agenda, archivés, administration, compte) ; les autres pages, une barre avec ⌂ et leur titre. Les pages de l'administration ont des onglets Utilisateurs et Invitations.
 - La barre du bas respecte la zone de sécurité de l'appareil et s'efface quand le clavier est ouvert.
 
@@ -34,7 +34,7 @@ Les pages isolées (connexion, inscription, mot de passe oublié, réinitialisat
 
 ## Gabarits de page
 
-1. **Page de données** (tableau de bord, à faire, agenda, activité, population, habitant, graphe, accueil, archivés, listes de l'administration) : une colonne principale et, si besoin, une colonne de droite qui passe au-dessus ou au-dessous sur mobile, selon la spec.
+1. **Page de données** (tableau de bord, à faire, agenda, activité, population, habitant, photos, graphe, accueil, archivés, listes de l'administration) : une colonne principale et, si besoin, une colonne de droite qui passe au-dessus ou au-dessous sur mobile, selon la spec.
 2. **Page de réglages** (onglets des Réglages, profil, création d'un vivarium) : une suite de **sections** séparées par un filet, chacune en deux colonnes sur desktop (titre et description 1/3, contenu 2/3), en une sur mobile. Le contenu d'une section est dans un tiroir ; une liste est elle-même le tiroir. Une section a son propre bouton d'enregistrement, principal ; ses autres actions (« Nouveau capteur », « Partager ») sont sous le tiroir, neutres, de largeur naturelle et alignées à gauche. Les actions qui retirent quelque chose (archiver, quitter) sont dans une dernière section, au titre ordinaire.
 3. **Page isolée** : une carte étroite centrée. C'est le seul gabarit en colonne étroite.
 
@@ -52,10 +52,11 @@ Le HTML du serveur contient les deux ossatures, mobile et desktop, et le CSS cho
 
 ## Actions
 
-- **Navigation** : passer d'une page à une autre se fait par la navigation, jamais par un bouton dans la page. Une page peut avoir des **onglets** quand ce sont des vues de ses propres données, avec l'onglet dans l'URL (`?tab=`) : Agenda, Routine et Prévu de la page « À faire », Tout, Relevés, Journal et Capteurs d'Activité. Les onglets des Réglages sont des liens entre des pages distinctes, de même apparence, comme les plages d'un graphe (`?range=`). Un lien lié au contexte reste permis : action d'un état vide, entrée d'un menu `⋯`, « Tout voir » d'un bloc.
+- **Navigation** : passer d'une page à une autre se fait par la navigation, jamais par un bouton dans la page. Une page peut avoir des **onglets** quand ce sont des vues de ses propres données, avec l'onglet dans l'URL (`?tab=`) : Agenda, Routine et Prévu de la page « À faire », Tout, Relevés, Journal et Capteurs d'Activité, Galerie et Masquées de Photos. Les onglets des Réglages sont des liens entre des pages distinctes, de même apparence, comme les plages d'un graphe (`?range=`). Un lien lié au contexte reste permis : action d'un état vide, entrée d'un menu `⋯`, « Tout voir » d'un bloc.
 - **En-tête** : au plus **une** action principale visible. Les autres actions de la page sont dans un menu `⋯`. Les pages des Réglages n'en ont pas : leurs actions sont dans leur section.
 - **Ajouter** (relevé, entrée du journal, prévision) : action principale de toutes les pages d'un vivarium qui montrent ce qu'elle crée. Desktop : bouton de l'en-tête et `Dialog` ; mobile : barre du bas et `Drawer`. La fenêtre propose Relevé, Entrée du journal ou Prévoir ([19](features/19-interface-redesign.md#fenêtre--ajouter--13-15)). `?add=reading` ouvre le tableau de bord avec cette fenêtre.
-- **Action propre à une page** (« Nouvel habitant », « Nouvelle entrée » d'un habitant) : bouton de l'en-tête sur desktop, bouton flottant sur mobile, au-dessus de la barre du bas s'il y en a une.
+- **Action propre à une page** (« Nouvel habitant », « Nouvelle entrée » d'un habitant, « Ajouter des photos ») : bouton de l'en-tête sur desktop, bouton flottant sur mobile, au-dessus de la barre du bas s'il y en a une.
+- **Photo en plein écran** : couvre toute la page, sur mobile comme sur desktop, avec son adresse (`?photo=`) ; le retour du navigateur la ferme. Ses actions sont dans un menu `⋯` ([22](features/22-gallery.md#plein-écran)).
 - **Fenêtre** : titre, contenu qui défile, pied fixe « Annuler » et action.
 - **Lignes d'une liste ou d'un tableau** : un menu `⋯` par ligne plutôt qu'une suite de boutons. Une seule action peut rester visible si la ligne n'en a pas d'autre, ou si c'est celle pour laquelle la liste existe : le rond « Fait » ou le « + » d'une ligne « À faire ». Une ligne qui n'a qu'une destination est un lien tout entière.
 - **Actions destructives** (supprimer, retirer, quitter, révoquer) : dans un menu, une dernière section ou seules sur leur ligne, confirmées par un `AlertDialog`. Exceptions écrites dans les specs : la suppression d'un compte se confirme en saisissant son email ([03](features/03-admin.md)), et ne plus suivre un paramètre sans plage ni durée modifiée est immédiat car rien n'est perdu ([10](features/10-target-ranges.md), [14](features/14-measure-schedule.md)).
@@ -65,7 +66,7 @@ Le HTML du serveur contient les deux ossatures, mobile et desktop, et le CSS cho
 
 ## Identité visuelle
 
-- **Cuve** : la photo du bac ou, sans photo, le dessin de son type, sous sa lampe et posée sur un **plateau** sombre. Elle a la forme du bac, longueur ÷ hauteur, et la photo y suit son cadrage ([21](features/21-tank-shape-and-framing.md)). Le plateau n'existe que sous une cuve : grand sur le tableau de bord, petit sur l'accueil. Un vivarium n'est jamais représenté par des initiales.
+- **Cuve** : la photo de couverture du bac ou, sans elle, le dessin de son type, sous sa lampe et posée sur un **plateau** sombre. Elle a la forme du bac, longueur ÷ hauteur, et la photo y suit son cadrage ([21](features/21-tank-shape-and-framing.md)). Le plateau n'existe que sous une cuve : grand sur le tableau de bord, petit sur l'accueil. Celle du tableau de bord mène à Photos. Un vivarium n'est jamais représenté par des initiales.
 - **Scènes** : les quatre dessins (aquarium, eau de mer, terrarium, paludarium) sont des SVG statiques dans `inertia/assets/scenes/`, publiés par Vite sous `/assets/` et mis en cache par le navigateur, jamais écrits dans le HTML. Chacun contient ses deux thèmes (`prefers-color-scheme`) : ses couleurs sont les seules hors des jetons. L'essentiel du dessin est en bas et au centre, car la cuve, dont la forme varie, garde le bas et le centre du dessin.
 - **Mini-cuve** : le vivarium en petit, dans le sélecteur et partout où une liste mêle plusieurs bacs, où elle prend la place de l'icône de catégorie. Sa forme est la même pour tous les bacs ; elle montre le centre du cadrage.
 - **Tiroir** : le bloc de contenu, blanc, droit en haut et arrondi en bas, ses lignes séparées par des filets. Pas de carte dans une carte.
@@ -112,6 +113,7 @@ Composants propres à l'application, un seul de chaque :
 | Mini-courbe (`Sparkline`) | Courbe d'une tuile, avec la bande de sa plage cible |
 | État de mesure (`MeasureState`) | Icône, libellé et couleur d'un état ou d'un niveau : **seul** composant qui connaît les couleurs d'état, avec les limites d'alerte tracées sur un graphe |
 | Rangée d'agenda (`AgendaRow`) | Une ligne de tâche, de prévision, de projection ou de mesure due, partagée par À faire, l'agenda global, le tableau de bord et « Prévu » de la population ; groupée par date dans une feuille (`AgendaSheet`) sur les deux premiers, avec sa date dans la ligne sur la dernière |
+| Vignette de photo (`PhotoThumbnail`) | Photo carrée de la grille et de la fenêtre « Ajouter des photos », case neutre si son fichier ne se charge pas |
 | Barre du bas (`BottomBar`), sélecteur de bac (`VivariumSwitcher`) | Navigation |
 | Courbe en escalier (`StepCurve`), et la petite (`StepSparkline`) | Nombre d'un habitant entre ses entrées, sur un axe temporel réel et depuis 0, en pointillés s'il n'est pas compté. Une différence qui en toucherait une autre n'est pas écrite |
 

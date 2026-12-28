@@ -1,6 +1,6 @@
 # 0017 — Barre du bas sur mobile et cinq sections
 
-- **Statut** : acceptée (2026-12)
+- **Statut** : acceptée (2026-12). Une sixième section, Photos, s'est ajoutée selon la règle ci-dessous ([22](../features/22-gallery.md))
 - **Amende** : [ADR 0009](0009-navigation-sidebar.md), sur la navigation mobile et sur « une page = une section »
 
 ## Contexte

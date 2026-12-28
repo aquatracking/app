@@ -44,6 +44,7 @@ AquaTracking permet de **noter ses relevés en quelques secondes et de visualise
 | 18 | Habitants prévus | [18-planned-inhabitants](features/18-planned-inhabitants.md) | 2.7.0 |
 | 19 | Refonte de l'interface | [19-interface-redesign](features/19-interface-redesign.md) | 2.8.0 |
 | 20 | Activité et note de relevé (première étape de la refonte) | [20-activity](features/20-activity.md) | 2.8.0 |
+| 21 | Forme de la cuve et cadrage de la photo | [21-tank-shape-and-framing](features/21-tank-shape-and-framing.md) | |
 
 Les features 1 à 7 forment le périmètre 2.0, implémenté dans cet ordre : chaque feature est livrable et testable seule.
 
@@ -65,13 +66,13 @@ Chaque bac a sa population : ses habitants, faune et flore, un groupe d'une esp�
 
 Un habitant attendu se prévoit avant son arrivée, ou sa naissance : sa fiche existe dès la prévision, il rejoint la population quand son arrivée est notée, et une arrivée moins nombreuse que prévu laisse le reste prévu.
 
-La page « Activité » d'un bac réunit, jour par jour, ce qui a été mesuré et ce qui a été fait, et résume les mesures de capteur par jour ; un relevé peut porter une note. L'interface montre chaque bac par sa cuve, réserve la couleur aux problèmes et met les gestes courants dans une barre en bas de l'écran du téléphone.
+La page « Activité » d'un bac réunit, jour par jour, ce qui a été mesuré et ce qui a été fait, et résume les mesures de capteur par jour ; un relevé peut porter une note. L'interface montre chaque bac par sa cuve, réserve la couleur aux problèmes et met les gestes courants dans une barre en bas de l'écran du téléphone. La cuve a la forme du bac, et le propriétaire choisit la partie de la photo qu'on y voit.
 
 ## Feuille de route
 
 Features prévues, rangées par thème. **Pas d'ordre d'implémentation ni de version** : une feature reçoit le prochain numéro libre quand sa spec est écrite (`features/NN-*.md`), puis passe dans le tableau des features livrées. « Dépend de » indique seulement ce qui doit exister avant. Le modèle actuel ne doit bloquer aucune d'elles.
 
-Chaque feature livre aussi ses outils MCP ([08](features/08-mcp.md)), au même titre que ses routes : un assistant qui a suivi un bac avec l'utilisateur doit pouvoir en tenir le journal, la population et la routine. La règle reste qu'un assistant ne supprime jamais rien.
+Chaque feature livre aussi ses outils MCP ([08](features/08-mcp.md)), au même titre que ses routes, sauf si sa spec dit pourquoi elle les reporte : un assistant qui a suivi un bac avec l'utilisateur doit pouvoir en tenir le journal, la population et la routine. La règle reste qu'un assistant ne supprime jamais rien.
 
 ### Vie du bac
 
@@ -82,22 +83,15 @@ Chaque feature livre aussi ses outils MCP ([08](features/08-mcp.md)), au même t
 - **Transfert entre bacs** : déplacer des individus d'un bac à un autre en un geste (des alevins sortis d'un bac de maternité), au lieu d'un retrait dans l'un et d'une arrivée dans l'autre. Dépend de : [Population](features/17-population.md).
 - **Catalogue d'espèces** : autocompléter l'espèce d'un habitant depuis une base de référence, avec ses noms courants en français et en anglais et son nom scientifique. Étude faite avec la [17](features/17-population.md) : aucune API n'est à la fois ouverte, sans clé et faite pour être appelée à chaque saisie. Piste retenue, un **import local** dans PostgreSQL du Catalogue of Life (taxonomie, CC BY, identifiants instables d'une version mensuelle à l'autre : garder le nom scientifique) restreint aux groupes utiles, enrichi des noms courants de Wikidata (CC0) ; iNaturalist (quotas, blocage possible) en appoint en ligne facultatif seulement. L'attribution CC BY s'affiche dans l'instance. Dépend de : [Population](features/17-population.md).
 - **Matériel** : l'équipement du bac (filtre, éclairage, chauffage…), avec son modèle. Ses entretiens (préfiltre, rotor) sont des entrées du journal qui le désignent. Son installation se prévoit comme une **entrée prévue** ([15](features/15-routine.md)), comme une arrivée d'habitants ([18](features/18-planned-inhabitants.md)) ; reste à trancher si sa fiche existe dès la prévision, comme pour un habitant ([ADR 0016](adr/0016-habitant-prevu-fiche-des-la-prevision.md)), ou seulement à son installation. Une tâche récurrente pourra désigner un matériel. Rien qui relève de l'achat : ni prix, ni magasin, ni statut « commandé ». Dépend de : [Journal](features/13-log.md), [Routine et entrées prévues](features/15-routine.md).
-- **Forme de la cuve et cadrage de la photo** : la cuve prend la forme du bac, et le propriétaire choisit la partie de la photo qu'on y voit. Spec écrite : [21](features/21-tank-shape-and-framing.md).
-- **Galerie de photos** : plusieurs photos par bac, dans une sixième section « Photos », après Population, où mène aussi la cuve du tableau de bord. Décidé :
-  - la **galerie** ne montre que les photos choisies pour être regardées, réglage propre à chaque photo ; grille par mois, plein écran, légende, date de prise de vue (préremplie depuis l'EXIF, effacé ensuite), jamais future, possible avant la mise en service ;
-  - la **photo de couverture** est une photo de la galerie ; en changer ne supprime rien. L'image actuelle devient la première photo, avec son cadrage. Seul le propriétaire choisit la couverture, la cadre, la supprime ou la retire de la galerie (il est averti, et le bac retrouve son dessin) ; les membres font tout le reste ;
-  - à l'envoi, on peut recouper librement une photo, pour de bon, ce qui est distinct du cadrage. Envoi une par une avec progression, 15 Mo par fichier, JPEG, PNG ou WebP ; 2560 px au plus et une miniature, original non gardé. Pas de quota : le [déploiement](deployment.md) dira le poids à prévoir ;
-  - une photo de galerie n'apparaît pas dans Activité ; un bac archivé reste en lecture seule.
-
-  Dépend de : Forme de la cuve et cadrage de la photo.
+- **Galerie de photos** : plusieurs photos par bac, dans une sixième section « Photos », avec leur date et leur légende, et une photo de couverture choisie parmi elles pour la cuve. Spec écrite : [22](features/22-gallery.md). Dépend de : [Forme de la cuve et cadrage](features/21-tank-shape-and-framing.md).
 - **Photos du journal** : joindre jusqu'à 10 photos à une entrée, de toute catégorie, pour documenter une blessure, des algues ou une guérison, dont chaque étape est une nouvelle entrée. Décidé :
   - une photo jointe est **hors de la galerie** par défaut, on peut l'y ajouter ; elle a la date de son entrée et la suit ; depuis la galerie, un lien mène à l'entrée ;
   - supprimer une entrée garde ses photos de galerie et supprime les autres, avec leur nombre dans la confirmation ;
   - un **assistant** peut voir les photos, pas en ajouter : son droit de lecture les couvre, et l'écran de consentement le dira.
 
-  Dépend de : Galerie de photos, [Journal](features/13-log.md).
+  Dépend de : [Galerie de photos](features/22-gallery.md), [Journal](features/13-log.md).
 - **Habitant sur toute entrée** : désigner un habitant sur une entrée de toute catégorie, et non seulement « habitants », pour retrouver sur sa page son histoire (blessure, traitement, guérison) et ses photos. Dépend de : [Population](features/17-population.md) ; Photos du journal pour les photos.
-- **Comparaison avant / après** : deux photos d'un bac côte à côte, pour voir son évolution. Dépend de : Galerie de photos.
+- **Comparaison avant / après** : deux photos d'un bac côte à côte, pour voir son évolution. Dépend de : [Galerie de photos](features/22-gallery.md).
 - **Photos d'un relevé** (piste) : joindre à un relevé la photo d'une bandelette ou d'un test. Dépend de : Photos du journal.
 - **Conception** : préparer un bac avant sa mise en place. Un vivarium **en projet** n'a pas encore de date de mise en service et n'accepte ni relevé ni entrée du journal ; on y renseigne le bac (dimensions, volume), les habitants et le matériel prévus, les mesures suivies et leurs plages cibles. La mise en service ne convertit rien : les habitants et le matériel arrivent ensuite comme sur n'importe quel bac en service. Demandera une ADR : `started_on` devient facultatif pour un bac en projet, et « en service » ne veut plus dire seulement « non archivé ». Dépend de : [Habitants prévus](features/18-planned-inhabitants.md), Matériel, [Plages cibles](features/10-target-ranges.md).
 

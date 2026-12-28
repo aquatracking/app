@@ -315,7 +315,7 @@ Mêmes validators, policy et services que l'interface. Les dates d'échéance so
 - **RTN-46** L'agenda global, rendu par le serveur (SSR), contient les tâches, prévisions, projections et paramètres des vivariums en service de l'utilisateur, dont ceux dont il est membre, chacun avec son vivarium ; aucun élément d'un vivarium archivé, ni d'un vivarium d'un autre utilisateur dont il n'est pas membre.
 - **RTN-47** Dans un jour de l'agenda global, les lignes sont regroupées par vivarium, par nom ; les paramètres à mesurer d'un vivarium sont sur une ligne.
 - **RTN-48** Modifier ou réaliser une tâche, ou faire un relevé depuis l'agenda global revient à l'agenda global ; un relevé depuis la page « À faire » revient à cette page, et sans `from` au tableau de bord.
-- **RTN-50** Toute page connectée, rendue par le serveur (SSR), a dans sa barre latérale le groupe global (Accueil, Agenda), avec l'entrée active sur l'accueil et l'agenda, puis, dans un vivarium, ses cinq sections ; le sélecteur n'a pas d'entrée « Tous les bacs ».
+- **RTN-50** Toute page connectée, rendue par le serveur (SSR), a dans sa barre latérale le groupe global (Accueil, Agenda), avec l'entrée active sur l'accueil et l'agenda, puis, dans un vivarium, ses six sections ; le sélecteur n'a pas d'entrée « Tous les bacs ».
 
 ### Assistants
 - **RTN-33** `create_recurring_task` puis `list_recurring_tasks` renvoient la tâche avec sa récurrence, son récapitulatif, son échéance et sa marque ; `create_planned_entry` sans `dueOn` crée une prévision sans date.
