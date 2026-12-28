@@ -7,6 +7,8 @@ import { errors as limiterErrors } from '@adonisjs/limiter'
 import { errors as shieldErrors } from '@adonisjs/shield'
 import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
 import InvalidImageException from '#exceptions/invalid_image_exception'
+import FullLogEntryException from '#exceptions/full_log_entry_exception'
+import LogEntryNotFoundException from '#exceptions/log_entry_not_found_exception'
 import ArchivedVivariumException from '#exceptions/archived_vivarium_exception'
 import type { StatusPageRange, StatusPageRenderer } from '@adonisjs/core/types/http'
 
@@ -147,6 +149,13 @@ export default class HttpExceptionHandler extends ExceptionHandler {
     if (error instanceof InvalidImageException) {
       const message = i18n.t('errors.E_INVALID_IMAGE')
       return { status: 422, message, errors: [{ field: 'image', message }] }
+    }
+    if (error instanceof FullLogEntryException) {
+      const message = i18n.t(`errors.${error.code}`)
+      return { status: 422, message, errors: [{ field: 'logEntryId', message }] }
+    }
+    if (error instanceof LogEntryNotFoundException) {
+      return { status: 404, message: i18n.t(`errors.${error.code}`) }
     }
     if ((error as { status?: unknown }).status === 413) {
       const size = '15mb'

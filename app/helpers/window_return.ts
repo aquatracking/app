@@ -49,6 +49,11 @@ interface WindowReturn {
    * (docs/features/18-planned-inhabitants.md, "Renoncer").
    */
   deletedInhabitantId?: string | null
+  /**
+   * The photo deleted by the change, which is not opened again
+   * (docs/features/23-log-photos.md).
+   */
+  deletedPhotoId?: string
 }
 
 /**
@@ -59,17 +64,20 @@ interface WindowReturn {
  * and "range"); "todo" ("tab"); "activity" ("activity", its encoded
  * context); "population"; "photos" ("tab", and "photo", the id of the one
  * in full screen); "inhabitant" ("inhabitant", its id, and "page");
- * "settings" ("tab"); "agenda", the global one. The address is built here,
- * on the vivarium of the change.
+ * "settings" ("tab"); "agenda", the global one. "activity" and
+ * "inhabitant" also take "photo", when the change was made on a photo of an
+ * entry in full screen (docs/features/23-log-photos.md). The address is
+ * built here, on the vivarium of the change.
  */
 export function redirectFromWindow(
   ctx: Context,
   vivarium: Vivarium,
-  { otherwise, created, deletedInhabitantId }: WindowReturn
+  { otherwise, created, deletedInhabitantId, deletedPhotoId }: WindowReturn
 ) {
   const { request } = ctx
   const params = { id: vivarium.id }
   const from = request.input('from')
+  const photo = requestedPhoto(request, deletedPhotoId)
 
   if (from === 'agenda') {
     return redirect(ctx).toRoute('agenda.index')
@@ -86,7 +94,10 @@ export function redirectFromWindow(
       /**
        * What was just created is at the start of the entries.
        */
-      const qs = created ? {} : pageQs({ page: request.input('page') })
+      const qs = {
+        ...(!created && pageQs({ page: request.input('page') })),
+        ...(photo && { photo }),
+      }
       return redirect(ctx).toRoute('inhabitants.show', { ...params, inhabitantId }, { qs })
     }
   }
@@ -115,14 +126,9 @@ export function redirectFromWindow(
       return redirect(ctx).toRoute('todo.index', params, { qs })
     }
     case 'activity':
-      return redirectToActivity(ctx, vivarium, created)
-    case 'photos': {
-      const photo = request.input('photo')
-      return redirectToPhotos(ctx, vivarium, {
-        tab: photosTab(request.input('tab')),
-        photo: typeof photo === 'string' && UUID.test(photo) ? photo : undefined,
-      })
-    }
+      return redirectToActivity(ctx, vivarium, { created, photo })
+    case 'photos':
+      return redirectToPhotos(ctx, vivarium, { tab: photosTab(request.input('tab')), photo })
   }
 }
 
@@ -140,20 +146,47 @@ export function redirectToPhotos(
 }
 
 /**
+ * After a change made on a photo, goes back to the activity or to the
+ * inhabitant it was opened on ("from"; docs/features/23-log-photos.md),
+ * otherwise to the photos.
+ */
+export function redirectFromPhoto(
+  ctx: Context,
+  vivarium: Vivarium,
+  { deletedPhotoId, ...photos }: { deletedPhotoId?: string; tab: PhotosTab; photo?: string }
+) {
+  return ['activity', 'inhabitant'].includes(ctx.request.input('from'))
+    ? redirectFromWindow(ctx, vivarium, { otherwise: 'activity', deletedPhotoId })
+    : redirectToPhotos(ctx, vivarium, photos)
+}
+
+/**
  * Redirects to the activity page, in the context the change was made
  * from ("activity"): same tab, filters and date, or the whole activity
  * without one. After a creation, to the start of the list, with the tab
- * and the filter only when they show what was created.
+ * and the filter only when they show what was created. With the photo to
+ * keep open, if any.
  */
-export function redirectToActivity(ctx: Context, vivarium: Vivarium, created?: Created) {
+export function redirectToActivity(
+  ctx: Context,
+  vivarium: Vivarium,
+  { created, photo }: { created?: Created; photo?: string } = {}
+) {
   const context = requestedActivity(ctx.request)
   const shown =
     context && (created ? shows(context, created) && { ...context, date: null } : context)
   return redirect(ctx).toRoute(
     'activity.index',
     { id: vivarium.id },
-    { qs: shown ? activityQs(shown) : {} }
+    { qs: { ...(shown && activityQs(shown)), ...(photo && { photo }) } }
   )
+}
+
+function requestedPhoto(request: Context['request'], deletedPhotoId?: string) {
+  const photo = request.input('photo')
+  return typeof photo === 'string' && UUID.test(photo) && photo !== deletedPhotoId
+    ? photo
+    : undefined
 }
 
 function shows({ tab, type, category }: ActivityContext, created: Created) {

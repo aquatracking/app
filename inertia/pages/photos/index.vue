@@ -38,7 +38,7 @@ const props = defineProps<{
   hasHidden: boolean
   coverHint: boolean
   photos: Scroll<Data.Photo>
-  photo: Data.Photo | null
+  photo: Data.Photo.Variants['withLogEntry'] | null
   neighbours: { previousId: string | null; nextId: string | null } | null
 }>()
 

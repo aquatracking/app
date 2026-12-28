@@ -85,7 +85,8 @@ export function photosOf(vivarium: Vivarium) {
 
 /**
  * Sends a photo as the "Add photos" window does, dated of 2026-01-15 by
- * default.
+ * default, or as the windows of the log do with a "logEntryId": without
+ * date, its entry gives it.
  */
 export function sendPhoto(
   client: ApiClient,
@@ -100,7 +101,7 @@ export function sendPhoto(
   return client
     .post(`/vivariums/${vivarium.id}/photos`)
     .accept('json')
-    .fields({ takenOn: '2026-01-15', ...fields })
+    .fields({ ...(!('logEntryId' in fields) && { takenOn: '2026-01-15' }), ...fields })
     .file('image', contents, { filename })
     .withCsrfToken()
     .loginAs(user)

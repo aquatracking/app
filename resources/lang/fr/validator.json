@@ -31,6 +31,8 @@
       "file.extname": "Choisissez une image JPEG, PNG ou WebP",
       "imageFormat": "Choisissez une image JPEG, PNG ou WebP",
       "withinPhoto": "Le recoupage sort de la photo",
+      "withoutLogEntry": "La date suit celle de l'entrée",
+      "withLogEntry": "Une photo sans entrée du journal est toujours dans la galerie",
       "atLeastOneValue": "Saisissez au moins une valeur",
       "measureType": "Ce paramètre ne fait pas partie de ce relevé",
       "measureDecimals": "{decimals, plural, =0 {Saisissez un nombre entier} one {Saisissez au plus # décimale} other {Saisissez au plus # décimales}}",

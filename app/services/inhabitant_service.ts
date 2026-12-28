@@ -233,6 +233,7 @@ export class InhabitantService {
       .orderBy('log_entries.occurred_at', 'desc')
       .orderBy('log_entries.id', 'desc')
       .preload('author')
+      .preload('photos', (query) => query.preload('author'))
       .paginate(page, ENTRIES_PER_PAGE)
   }
 

@@ -1,15 +1,19 @@
 import sharp from 'sharp'
 import Photo from '#models/photo'
 import { v7 as uuidv7 } from 'uuid'
-import { type DateTime } from 'luxon'
+import { DateTime } from 'luxon'
 import type User from '#models/user'
 import db from '@adonisjs/lucid/services/db'
+import LogEntry from '#models/log_entry'
 import type Vivarium from '#models/vivarium'
 import drive from '@adonisjs/drive/services/main'
 import HiddenPhotoException from '#exceptions/hidden_photo_exception'
 import InvalidImageException from '#exceptions/invalid_image_exception'
+import FullLogEntryException from '#exceptions/full_log_entry_exception'
+import AttachedPhotoException from '#exceptions/attached_photo_exception'
 import ImageChangedException from '#exceptions/image_changed_exception'
 import ReservedCoverException from '#exceptions/reserved_cover_exception'
+import LogEntryNotFoundException from '#exceptions/log_entry_not_found_exception'
 import UnreadableImageException from '#exceptions/unreadable_image_exception'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 
@@ -23,6 +27,19 @@ const THUMBNAIL_SIZE = 480
  * Photos of one batch of the grid.
  */
 export const PHOTOS_PER_BATCH = 60
+
+/**
+ * Photos an entry of the log has at most
+ * (docs/features/23-log-photos.md).
+ */
+export const MAX_LOG_ENTRY_PHOTOS = 10
+
+/**
+ * For the assistants (docs/features/23-log-photos.md): photos per page,
+ * and longest side of the image of one, in pixels.
+ */
+const PHOTOS_PER_PAGE = 50
+const ASSISTANT_PHOTO_SIZE = 1024
 
 /**
  * Without framing, a photo is shown at its default one.
@@ -43,6 +60,12 @@ export interface Crop {
   width: number
   height: number
 }
+
+/**
+ * Where a photo is added: in the gallery at a date, or to an entry of the
+ * log, whose day it takes, and in the gallery too when asked.
+ */
+type Placement = { takenOn: DateTime } | { logEntryId: string; inGallery: boolean }
 
 /**
  * The place of a photo in the order of the grid.
@@ -105,6 +128,28 @@ export class PhotoService {
   }
 
   /**
+   * A page of the photos of the vivarium, those of the gallery and the
+   * hidden ones together unless "inGallery" tells which, in the order of
+   * the grid, between two days included, with their authors and their
+   * entries of the log.
+   */
+  page(
+    vivarium: Vivarium,
+    { inGallery, from, to, page }: { inGallery?: boolean; from?: string; to?: string; page: number }
+  ) {
+    return Photo.query()
+      .where('vivarium_id', vivarium.id)
+      .if(inGallery !== undefined, (query) => query.where('in_gallery', inGallery!))
+      .if(from, (query) => query.where('taken_on', '>=', from!))
+      .if(to, (query) => query.where('taken_on', '<=', to!))
+      .orderBy('taken_on', 'desc')
+      .orderBy('id', 'desc')
+      .preload('author')
+      .preload('logEntry')
+      .paginate(page, PHOTOS_PER_PAGE)
+  }
+
+  /**
    * Whether the vivarium has a photo in its gallery, or a hidden one.
    */
   async has(vivarium: Vivarium, inGallery: boolean) {
@@ -112,7 +157,11 @@ export class PhotoService {
   }
 
   /**
-   * Adds a photo to the gallery, never as the cover. The file is stored as
+   * Adds a photo to the gallery or to an entry of the log, never as the
+   * cover. The photos of an entry share one date, that of the first one:
+   * the day of the entry in the time zone of its author. The entry is
+   * locked, so that they are counted and dated one after the other
+   * (docs/features/23-log-photos.md). The file is stored as
    * WebP, cropped when asked, its longest side at most 2560 px, without
    * metadata (sharp drops EXIF unless asked to keep it; the orientation is
    * applied before), with its thumbnail. The files are written first, and
@@ -122,6 +171,9 @@ export class PhotoService {
    *
    * @throws InvalidImageException when the file cannot be decoded, which
    * includes any format other than JPEG, PNG or WebP
+   * @throws LogEntryNotFoundException when the entry is not one of the
+   * vivarium, or no more
+   * @throws FullLogEntryException when the entry already has 10 photos
    * @throws ArchivedVivariumException when the vivarium was archived meanwhile
    * @throws E_ROW_NOT_FOUND when the vivarium was deleted meanwhile
    */
@@ -131,16 +183,16 @@ export class PhotoService {
     {
       sourcePath,
       crop,
-      ...data
-    }: { sourcePath: string; crop: Crop | null; takenOn: DateTime; caption: string | null }
+      caption,
+      ...placement
+    }: { sourcePath: string; crop: Crop | null; caption: string | null } & Placement
   ) {
     const { image, thumbnail } = await this.encode(sourcePath, crop)
     const photo = new Photo().fill({
-      ...data,
+      caption,
       id: uuidv7(),
       vivariumId: vivarium.id,
       authorId: author.id,
-      inGallery: true,
       isCover: false,
     })
 
@@ -149,6 +201,11 @@ export class PhotoService {
       await this.disk().put(photo.thumbnailPath, thumbnail)
       await db.transaction(async (trx) => {
         await vivarium.lockUnarchived(trx, 'share')
+        photo.merge(
+          'logEntryId' in placement
+            ? { ...placement, takenOn: await this.dateIn(trx, vivarium, author, placement) }
+            : { ...placement, inGallery: true }
+        )
         await photo.useTransaction(trx).save()
       })
     } catch (error) {
@@ -156,6 +213,30 @@ export class PhotoService {
       throw error
     }
     return photo
+  }
+
+  /**
+   * The date of a photo added to an entry, which stays locked.
+   */
+  private async dateIn(
+    trx: TransactionClientContract,
+    vivarium: Vivarium,
+    author: User,
+    { logEntryId }: { logEntryId: string }
+  ) {
+    const entry = await LogEntry.query({ client: trx })
+      .where('vivarium_id', vivarium.id)
+      .where('id', logEntryId)
+      .forUpdate()
+      .first()
+    if (!entry) {
+      throw new LogEntryNotFoundException()
+    }
+    const photos = await entry.related('photos').query()
+    if (photos.length >= MAX_LOG_ENTRY_PHOTOS) {
+      throw new FullLogEntryException()
+    }
+    return photos.at(0)?.takenOn ?? entry.occurredAt.setZone(author.timezone)
   }
 
   private async encode(sourcePath: string, crop: Crop | null) {
@@ -183,26 +264,34 @@ export class PhotoService {
   }
 
   /**
-   * Saves the date and the caption. The author never changes.
+   * Saves the date and the caption. The author never changes. Without a
+   * date, it stays as it is: that of a photo attached to an entry of the
+   * log follows the entry, judged with the photo locked, as its entry may
+   * be deleted meanwhile.
    *
+   * @throws AttachedPhotoException when a date is given to an attached photo
    * @throws ArchivedVivariumException when the vivarium was archived meanwhile
    * @throws E_ROW_NOT_FOUND when the photo is not one of the vivarium, or no more
    */
   async update(
     vivarium: Vivarium,
     photoId: string,
-    data: { takenOn: DateTime; caption: string | null }
+    { takenOn, caption }: { takenOn?: DateTime; caption: string | null }
   ) {
     await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx, 'share')
-      const photo = await this.find(vivarium, photoId, trx)
-      await photo.merge(data).save()
+      const photo = await this.find(vivarium, photoId, trx, { lock: true })
+      if (takenOn && photo.logEntryId) {
+        throw new AttachedPhotoException()
+      }
+      await photo.merge({ caption, ...(takenOn && { takenOn }) }).save()
     })
   }
 
   /**
    * Hides a photo, or puts it back in the gallery. Hiding the cover leaves
-   * the vivarium without one, and putting it back does not restore it.
+   * the vivarium without one, and putting it back does not restore it. A
+   * photo attached to an entry of the log stays attached. Returns the photo.
    *
    * @param mayRemoveCover Whether the user may change the cover
    * (VivariumPolicy.update): the photo may have become the cover meanwhile.
@@ -216,17 +305,16 @@ export class PhotoService {
     inGallery: boolean,
     { mayRemoveCover }: { mayRemoveCover: boolean }
   ) {
-    await db.transaction(async (trx) => {
+    return db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx, 'update')
       const photo = await this.find(vivarium, photoId, trx)
       if (inGallery) {
-        await photo.merge({ inGallery }).save()
-        return
+        return photo.merge({ inGallery }).save()
       }
       if (photo.isCover && !mayRemoveCover) {
         throw new ReservedCoverException()
       }
-      await photo.merge({ inGallery, isCover: false }).save()
+      return photo.merge({ inGallery, isCover: false }).save()
     })
   }
 
@@ -255,6 +343,39 @@ export class PhotoService {
     })
     await this.deleteFiles(deleted)
     return deleted
+  }
+
+  /**
+   * Gives the photos of an entry of the log the day of its new instant, in
+   * the transaction that saves it.
+   */
+  async moveTo(trx: TransactionClientContract, entry: LogEntry, timezone: string) {
+    await Photo.query({ client: trx })
+      .where('log_entry_id', entry.id)
+      .update({
+        taken_on: entry.occurredAt.setZone(timezone).toISODate()!,
+        updated_at: DateTime.utc().toISO(),
+      })
+  }
+
+  /**
+   * Deletes the photos of an entry of the log that are not in the gallery,
+   * in the transaction that deletes it, with the vivarium locked: none is
+   * put back in the gallery meanwhile. Returns them: their files are
+   * deleted ("deleteFiles") once the transaction is committed.
+   */
+  async deleteHiddenOf(trx: TransactionClientContract, entry: LogEntry) {
+    const hidden = await Photo.query({ client: trx })
+      .where('log_entry_id', entry.id)
+      .where('in_gallery', false)
+      .forUpdate()
+    await Photo.query({ client: trx })
+      .whereIn(
+        'id',
+        hidden.map(({ id }) => id)
+      )
+      .delete()
+    return hidden
   }
 
   /**
@@ -347,10 +468,37 @@ export class PhotoService {
     }
   }
 
-  private find(vivarium: Vivarium, photoId: string, trx: TransactionClientContract) {
+  /**
+   * The image of a photo for an assistant: a JPEG file, reduced, without
+   * transparency. Made when asked for, never stored.
+   *
+   * @throws UnreadableImageException when its file is missing or unreadable
+   */
+  async jpeg(photo: Photo) {
+    try {
+      return await sharp(await this.disk().getBytes(photo.imagePath))
+        .flatten({ background: '#ffffff' })
+        .resize(ASSISTANT_PHOTO_SIZE, ASSISTANT_PHOTO_SIZE, {
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
+        .jpeg()
+        .toBuffer()
+    } catch {
+      throw new UnreadableImageException()
+    }
+  }
+
+  private find(
+    vivarium: Vivarium,
+    photoId: string,
+    trx: TransactionClientContract,
+    { lock = false } = {}
+  ) {
     return Photo.query({ client: trx })
       .where('vivarium_id', vivarium.id)
       .where('id', photoId)
+      .if(lock, (query) => query.forUpdate())
       .firstOrFail()
   }
 
@@ -376,7 +524,7 @@ export class PhotoService {
     return null
   }
 
-  private async deleteFiles(photo: Photo) {
+  async deleteFiles(photo: Photo) {
     await this.disk().delete(photo.imagePath)
     await this.disk().delete(photo.thumbnailPath)
   }

@@ -31,6 +31,8 @@
       "file.extname": "Choose a JPEG, PNG or WebP image",
       "imageFormat": "Choose a JPEG, PNG or WebP image",
       "withinPhoto": "The crop goes out of the photo",
+      "withoutLogEntry": "The date follows that of the entry",
+      "withLogEntry": "A photo without a log entry is always in the gallery",
       "atLeastOneValue": "Enter at least one value",
       "measureType": "This parameter is not part of this reading",
       "measureDecimals": "{decimals, plural, =0 {Enter a whole number} one {Enter at most # decimal} other {Enter at most # decimals}}",

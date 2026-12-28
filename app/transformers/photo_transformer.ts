@@ -42,4 +42,22 @@ export default class PhotoTransformer extends BaseTransformer<Photo> {
           : null,
     }
   }
+
+  /**
+   * The photo open in Photos, with the entry of the log it is attached to,
+   * null without any (docs/features/23-log-photos.md): its category and its
+   * day in the time zone of the viewer. "logEntry" must be preloaded.
+   */
+  withLogEntry() {
+    const { logEntry } = this.resource
+    return {
+      ...this.toObject(),
+      logEntry: logEntry
+        ? {
+            ...this.pick(logEntry, ['id', 'category']),
+            date: logEntry.occurredAt.setZone(this.viewer.timezone).toISODate()!,
+          }
+        : null,
+    }
+  }
 }

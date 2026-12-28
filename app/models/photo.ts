@@ -1,4 +1,5 @@
 import User from '#models/user'
+import LogEntry from '#models/log_entry'
 import { PhotoSchema } from '#database/schema'
 import { compose } from '@adonisjs/core/helpers'
 import { belongsTo } from '@adonisjs/lucid/orm'
@@ -8,7 +9,8 @@ import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 /**
  * A photo of a vivarium (docs/CONTEXT.md, "Photo",
  * docs/features/22-gallery.md), in its gallery or hidden. One at most is
- * its cover.
+ * its cover. It may be attached to an entry of the log
+ * (docs/features/23-log-photos.md).
  */
 export default class Photo extends compose(PhotoSchema, withUuidV7) {
   /**
@@ -17,6 +19,9 @@ export default class Photo extends compose(PhotoSchema, withUuidV7) {
    */
   @belongsTo(() => User, { foreignKey: 'authorId' })
   declare author: BelongsTo<typeof User>
+
+  @belongsTo(() => LogEntry)
+  declare logEntry: BelongsTo<typeof LogEntry>
 
   /**
    * Its files on the "vivariums" Drive disk, named after it.

@@ -65,7 +65,26 @@
     "delete": "Delete",
     "delete_title": "Delete this entry?",
     "delete_description": "{category} of {date}. It will be deleted permanently.",
+    "delete_hidden_photos": "{count, plural, one {Its photo will be deleted.} other {Its # photos will be deleted.}}",
+    "delete_some_photos": "{deleted, plural, one {# photo will be deleted} other {# photos will be deleted}}, {kept, plural, one {# will stay} other {# will stay}} in the gallery.",
+    "delete_gallery_photos": "{count, plural, one {Its photo will stay in the gallery.} other {Its # photos will stay in the gallery.}}",
     "delete_submit": "Delete",
     "actions": "Actions of the “{category}” entry of {date}"
+  },
+  "photos": {
+    "label": "Photos",
+    "add": "Add photos",
+    "remove": "Remove",
+    "remove_named": "Remove {name}",
+    "add_to_gallery": "Add to the gallery",
+    "too_many": "10 photos at most per entry: {count, plural, one {# was not added} other {# were not added}}",
+    "sending": "Sending photos",
+    "added": "{count, plural, one {# photo added} other {# photos added}}",
+    "retry": "Try again",
+    "finish": "Finish",
+    "not_sent": "The photos were not sent. Check that the entry is saved, then edit it to add them.",
+    "position": "Photo {current} of {total}",
+    "more": "+{count}",
+    "more_label": "{label} and {count, plural, one {# other photo} other {# other photos}}"
   }
 }

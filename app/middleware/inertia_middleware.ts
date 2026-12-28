@@ -133,7 +133,14 @@ export default class InertiaMiddleware extends BaseInertiaMiddleware {
     const generatedLink: GeneratedLink | undefined = session?.flashMessages.get('generatedLink')
     const deviceToken: DeviceToken | undefined = session?.flashMessages.get('deviceToken')
 
-    return { notification, generatedLink, deviceToken }
+    /**
+     * The entry of the log just saved: its photos are sent only then
+     * (docs/features/23-log-photos.md). A refused one has none, even when
+     * it is redirected as a saved one, with a notification.
+     */
+    const logEntryId: string | undefined = session?.flashMessages.get('logEntryId')
+
+    return { notification, generatedLink, deviceToken, logEntryId }
   }
 
   async handle(ctx: HttpContext, next: NextFn) {

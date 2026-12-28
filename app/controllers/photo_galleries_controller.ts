@@ -3,7 +3,7 @@ import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
 import { PhotoService } from '#services/photo_service'
 import VivariumPolicy from '#policies/vivarium_policy'
-import { redirectToPhotos } from '#helpers/window_return'
+import { redirectFromPhoto } from '#helpers/window_return'
 import { updatePhotoGalleryValidator } from '#validators/photo'
 
 /**
@@ -12,7 +12,9 @@ import { updatePhotoGalleryValidator } from '#validators/photo'
 export default class PhotoGalleriesController {
   /**
    * Hides a photo or puts it back in the gallery, then goes back to the
-   * tab it left.
+   * tab it left, or to the photo on the page it was opened on. A photo of
+   * an entry of the log is added to the gallery rather than put back: it
+   * may never have been there.
    */
   @inject()
   async update(
@@ -23,11 +25,14 @@ export default class PhotoGalleriesController {
     await bouncer.with(VivariumPolicy).authorize('record', vivarium)
     const { inGallery } = await request.validateUsing(updatePhotoGalleryValidator)
 
-    await photoService.setInGallery(vivarium, params.photoId, inGallery, {
+    const { logEntryId } = await photoService.setInGallery(vivarium, params.photoId, inGallery, {
       mayRemoveCover: await bouncer.with(VivariumPolicy).allows('update', vivarium),
     })
 
-    session.notify('success', i18n.t(`photos.notifications.${inGallery ? 'restored' : 'hidden'}`))
-    return redirectToPhotos({ response }, vivarium, { tab: inGallery ? 'hidden' : 'gallery' })
+    const shown = logEntryId ? 'added_to_gallery' : 'restored'
+    session.notify('success', i18n.t(`photos.notifications.${inGallery ? shown : 'hidden'}`))
+    return redirectFromPhoto({ request, response }, vivarium, {
+      tab: inGallery ? 'hidden' : 'gallery',
+    })
   }
 }

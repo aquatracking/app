@@ -1,6 +1,7 @@
 import { iso } from '#helpers/instants'
 import type User from '#models/user'
 import type LogEntry from '#models/log_entry'
+import PhotoTransformer from '#transformers/photo_transformer'
 import type Vivarium from '#models/vivarium'
 import { BaseTransformer } from '@adonisjs/core/transformers'
 
@@ -27,8 +28,8 @@ export function populationOf(entry: LogEntry) {
 
 /**
  * An entry of the log on the activity page (docs/features/13-log.md) and on
- * the page of an inhabitant (docs/features/17-population.md). "author"
- * and "inhabitant" must be preloaded.
+ * the page of an inhabitant (docs/features/17-population.md). "author",
+ * "inhabitant" and "photos", with their authors, must be preloaded.
  */
 export default class LogEntryTransformer extends BaseTransformer<LogEntry> {
   /**
@@ -56,7 +57,8 @@ export default class LogEntryTransformer extends BaseTransformer<LogEntry> {
    * when it is not shown: on a vivarium without member, the entries of the
    * viewer. Its name is null once the account is deleted.
    * "inhabitant", "countAfter" and "difference": those of an
-   * "inhabitants" entry, null otherwise (populationOf).
+   * "inhabitants" entry, null otherwise (populationOf). "photos": in the
+   * order they were sent (docs/features/23-log-photos.md).
    */
   toObject() {
     const { authorId, occurredAt } = this.resource
@@ -87,6 +89,9 @@ export default class LogEntryTransformer extends BaseTransformer<LogEntry> {
         shared || authorId !== this.viewer.id
           ? { name: this.resource.author?.displayName ?? null }
           : null,
+      photos: this.resource.photos.map((photo) =>
+        new PhotoTransformer(photo, this.viewer, this.vivarium).toObject()
+      ),
     }
   }
 }
