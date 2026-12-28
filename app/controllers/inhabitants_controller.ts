@@ -225,6 +225,7 @@ export default class InhabitantsController {
     return Vivarium.query()
       .where('id', id)
       .withScopes((scopes) => scopes.withSharing())
+      .preload('cover')
       .firstOrFail()
   }
 

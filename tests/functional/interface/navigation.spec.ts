@@ -12,7 +12,7 @@ import { storeInhabitant } from '#tests/helpers/population'
 import { renderedPage, textOf } from '#tests/helpers/responses'
 import { sectionRoute, settingsTabs, switchRoute } from '#helpers/navigation'
 
-const SECTIONS = ['Dashboard', 'To do', 'Activity', 'Population', 'Settings']
+const SECTIONS = ['Dashboard', 'To do', 'Activity', 'Population', 'Photos', 'Settings']
 
 /**
  * Pages of a vivarium, by the section they belong to.
@@ -24,6 +24,7 @@ const PAGES: [path: string, section: string][] = [
   ['/activity', 'Activity'],
   ['/population', 'Population'],
   ['/population/:inhabitant', 'Population'],
+  ['/photos', 'Photos'],
   ['/edit', 'Settings'],
   ['/tracked-measures', 'Settings'],
   ['/devices', 'Settings'],
@@ -92,7 +93,7 @@ const current = (links: { label: string; current: boolean }[]) =>
 test.group('Navigation: pages', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
 
-  test('UIX-4 every page of a vivarium has Home, Agenda and the five sections in its sidebar, in order, with the section of the page active', async ({
+  test('UIX-4 every page of a vivarium has Home, Agenda and the six sections in its sidebar, in order, with the section of the page active', async ({
     client,
     assert,
   }) => {
@@ -107,7 +108,7 @@ test.group('Navigation: pages', (group) => {
         [
           '/',
           '/agenda',
-          ...['', '/todo', '/activity', '/population', '/edit'].map(
+          ...['', '/todo', '/activity', '/population', '/photos', '/edit'].map(
             (target) => `/vivariums/${vivarium.id}${target}`
           ),
         ],
@@ -302,6 +303,7 @@ test.group('Navigation: rule of the selector', () => {
       ['activity/index', 'activity.index', 'activity.index'],
       ['inhabitants/index', 'inhabitants.index', 'inhabitants.index'],
       ['inhabitants/show', 'inhabitants.index', 'inhabitants.index'],
+      ['photos/index', 'photos.index', 'photos.index'],
       ['vivariums/edit', 'vivariums.edit', 'devices.index'],
       ['tracked_measures/index', 'tracked_measures.index', 'devices.index'],
       ['devices/index', 'devices.index', 'devices.index'],

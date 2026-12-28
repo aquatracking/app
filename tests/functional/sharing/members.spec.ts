@@ -11,6 +11,7 @@ import limiter from '@adonisjs/limiter/services/main'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { VivariumFactory } from '#database/factories/vivarium_factory'
+import { storeCover, writeFiles } from '#tests/helpers/photos'
 import { waitForLockWaiters } from '#tests/helpers/locks'
 import { callTool, connectApp, expectStatus } from '#tests/helpers/assistants'
 import { sendDuringArchiving } from '#tests/helpers/vivariums'
@@ -109,9 +110,7 @@ test.group('Sharing', (group) => {
     const { vivarium } = await vivariumTracking(['ph'], owner)
     const member = await UserFactory.merge({ email: 'pierre@example.com' }).create()
     await storeMeasures(vivarium, '2026-01-15T17:00:00Z', { ph: 7 })
-    vivarium.imagePath = `${vivarium.id}/photo.webp`
-    await vivarium.save()
-    await drive.use('vivariums').put(vivarium.imagePath, 'image')
+    const photo = await writeFiles(await storeCover(vivarium))
 
     const response = await addMember(client, owner, vivarium, ' Pierre@Example.COM ')
 
@@ -130,7 +129,9 @@ test.group('Sharing', (group) => {
       `/vivariums/${vivarium.id}/activity`,
       `/vivariums/${vivarium.id}/charts/ph`,
       `/vivariums/${vivarium.id}/members`,
-      `/vivariums/${vivarium.id}/image/photo.webp`,
+      `/vivariums/${vivarium.id}/photos`,
+      `/vivariums/${vivarium.id}/photos/${photo.id}/image`,
+      `/vivariums/${vivarium.id}/photos/${photo.id}/thumbnail`,
     ]) {
       const page = await client.get(path).loginAs(member)
       assert.equal(page.status(), 200, path)
@@ -238,6 +239,7 @@ test.group('Sharing', (group) => {
       userId: other.id,
     })
     const tracked = await TrackedMeasure.findByOrFail('vivarium_id', vivarium.id)
+    const cover = await storeCover(vivarium)
     const base = `/vivariums/${vivarium.id}`
     const send = (request: ReturnType<ApiClient['get']>) =>
       request.withInertia().header('referer', base).withCsrfToken().loginAs(member).redirects(0)
@@ -245,8 +247,9 @@ test.group('Sharing', (group) => {
     const requests = {
       edit: () => send(client.get(`${base}/edit`)),
       update: () => send(client.put(base).json({ name: 'Renamed', waterType: 'fresh' })),
-      changeImage: () => send(client.put(`${base}/image`)),
-      removeImage: () => send(client.delete(`${base}/image`)),
+      chooseCover: () => send(client.put(`${base}/cover`).json({ photoId: cover.id })),
+      removeCover: () => send(client.delete(`${base}/cover`)),
+      frame: () => send(client.put(`${base}/photos/${cover.id}/framing`)),
       trackedMeasures: () => send(client.get(`${base}/tracked-measures`)),
       track: () => send(client.post(`${base}/tracked-measures`).json({ code: 'kh' })),
       reorder: () => send(client.put(`${base}/tracked-measures/order`).json({ ids: [tracked.id] })),
@@ -282,6 +285,8 @@ test.group('Sharing', (group) => {
     assert.isNull(tracked.alertMin)
     assert.deepEqual(tracked.schedule, schedule)
     assert.deepEqual(await memberIdsOf(vivarium), [member.id, other.id].sort())
+    await cover.refresh()
+    assert.isTrue(cover.isCover)
 
     /**
      * The dashboard shows none of these actions to a member.

@@ -1,11 +1,12 @@
 import { compose } from '@adonisjs/core/helpers'
-import { belongsTo, hasMany, scope } from '@adonisjs/lucid/orm'
+import { belongsTo, hasMany, hasOne, scope } from '@adonisjs/lucid/orm'
 import User from '#models/user'
+import Photo from '#models/photo'
 import Device from '#models/device'
 import Measure from '#models/measure'
 import TrackedMeasure from '#models/tracked_measure'
 import VivariumMember from '#models/vivarium_member'
-import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
+import type { BelongsTo, HasMany, HasOne } from '@adonisjs/lucid/types/relations'
 import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import { VivariumSchema } from '#database/schema'
 import { withUuidV7 } from '#models/mixins/with_uuid_v7'
@@ -85,6 +86,20 @@ export default class Vivarium extends compose(VivariumSchema, withUuidV7) {
    */
   @hasMany(() => Device)
   declare devices: HasMany<typeof Device>
+
+  /**
+   * Its photos, hidden ones included (docs/features/22-gallery.md).
+   */
+  @hasMany(() => Photo)
+  declare photos: HasMany<typeof Photo>
+
+  /**
+   * The photo its tank shows, null without any: the drawing of its kind
+   * is shown instead. To preload for every page that shows a tank
+   * (VivariumTransformer).
+   */
+  @hasOne(() => Photo, { onQuery: (query) => query.where('is_cover', true) })
+  declare cover: HasOne<typeof Photo>
 
   /**
    * Vivariums the user owns or is a member of
@@ -189,10 +204,11 @@ export default class Vivarium extends compose(VivariumSchema, withUuidV7) {
    * writes the row, waits for these transactions; a change that waited
    * for an archiving is refused (docs/features/04-vivariums.md).
    *
-   * In shared mode for a change of its content (log, tracked measures),
-   * which does not write the row; for writing when the change writes it
-   * (form, image), so that two of them cannot deadlock, and for the
-   * readings, whose notes are joined one change at a time
+   * In shared mode for a change of its content (log, tracked measures,
+   * date and caption of a photo), which does not write the row; for
+   * writing when the change writes it (form), so that two of them cannot
+   * deadlock, when it depends on which photo is the cover
+   * (docs/features/22-gallery.md), and for the readings, whose notes are joined one change at a time
    * (docs/adr/0018-note-de-releve-hors-du-journal.md).
    *
    * @throws ArchivedVivariumException when it was archived meanwhile

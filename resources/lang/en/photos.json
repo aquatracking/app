@@ -1,0 +1,43 @@
+{
+  "title": "Photos",
+  "add": "Add photos",
+  "not_found": "This photo no longer exists.",
+  "tabs": {
+    "label": "Photos shown",
+    "gallery": "Gallery",
+    "hidden": "Hidden"
+  },
+  "cover": "Cover",
+  "photo_of": "Photo of {date}",
+  "cover_hint": "To show a photo in the tank, open it and choose “Use as cover”.",
+  "empty": {
+    "none": "No photo of this tank",
+    "gallery": "No photo in the gallery",
+    "hidden": "No hidden photo"
+  },
+  "author": "Added by {name}",
+  "deleted_author": "Added by: deleted account",
+  "actions": {
+    "edit": "Edit",
+    "use_as_cover": "Use as cover",
+    "remove_cover": "Back to the drawing",
+    "hide": "Hide",
+    "restore": "Put back in the gallery",
+    "delete": "Delete"
+  },
+  "notifications": {
+    "added": "{count, plural, one {# photo added.} other {# photos added.}}",
+    "updated": "Photo saved.",
+    "cover_chosen": "Cover photo chosen.",
+    "cover_removed": "The tank shows its drawing again.",
+    "hidden": "Photo hidden.",
+    "restored": "Photo put back in the gallery.",
+    "deleted": "Photo deleted."
+  },
+  "upload_errors": {
+    "signed_out": "Your session has expired: sign in again.",
+    "csrf": "The page has expired: reload it and try again.",
+    "vivarium_not_found": "This tank does not exist, or you no longer have access to it.",
+    "server": "Something went wrong. Please try again."
+  }
+}

@@ -1,7 +1,7 @@
 import NotifiedException from '#exceptions/notified_exception'
 
 /**
- * Raised when the stored image of a vivarium, to be framed, is missing
+ * Raised when the file of the cover, to be framed, is missing
  * from the disk or cannot be read (docs/features/21-tank-shape-and-framing.md).
  */
 export default class UnreadableImageException extends NotifiedException {

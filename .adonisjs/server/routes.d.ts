@@ -46,10 +46,16 @@ export type ScannedRoutes = {
     'vivariums.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vivariums.archive': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vivariums.unarchive': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'vivarium_images.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'vivarium_images.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'vivarium_images.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'filename': ParamValue} }
-    'vivarium_framings.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'filename': ParamValue} }
+    'photos.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'photos.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'photos.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'photos.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'photo_galleries.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'photo_framings.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'photo_files.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'photo_files.thumbnail': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'vivarium_covers.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'vivarium_covers.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tracked_measures.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tracked_measures.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tracked_measures.reorder': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -123,7 +129,9 @@ export type ScannedRoutes = {
     'vivariums.create': { paramsTuple?: []; params?: {} }
     'vivariums.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vivariums.edit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'vivarium_images.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'filename': ParamValue} }
+    'photos.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'photo_files.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'photo_files.thumbnail': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'tracked_measures.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'activity.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'activity.readings': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -161,7 +169,9 @@ export type ScannedRoutes = {
     'vivariums.create': { paramsTuple?: []; params?: {} }
     'vivariums.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vivariums.edit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'vivarium_images.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'filename': ParamValue} }
+    'photos.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'photo_files.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'photo_files.thumbnail': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'tracked_measures.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'activity.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'activity.readings': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -192,6 +202,7 @@ export type ScannedRoutes = {
     'vivariums.store': { paramsTuple?: []; params?: {} }
     'vivariums.archive': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vivariums.unarchive': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'photos.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tracked_measures.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'measures.store_reading': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'log_entries.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -210,7 +221,8 @@ export type ScannedRoutes = {
   DELETE: {
     'mcp.delete': { paramsTuple?: []; params?: {} }
     'connected_apps.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'vivarium_images.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'photos.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'vivarium_covers.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tracked_measures.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'trackedMeasureId': ParamValue} }
     'measures.destroy_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }
     'log_entries.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'entryId': ParamValue} }
@@ -229,8 +241,10 @@ export type ScannedRoutes = {
     'profile.update': { paramsTuple?: []; params?: {} }
     'profile.update_password': { paramsTuple?: []; params?: {} }
     'vivariums.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'vivarium_images.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'vivarium_framings.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'filename': ParamValue} }
+    'photos.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'photo_galleries.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'photo_framings.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'vivarium_covers.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tracked_measures.reorder': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tracked_measures.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'trackedMeasureId': ParamValue} }
     'measures.update_reading': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'measuredAt': ParamValue} }

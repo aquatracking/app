@@ -1,0 +1,43 @@
+{
+  "title": "Photos",
+  "add": "Ajouter des photos",
+  "not_found": "Cette photo n'existe plus.",
+  "tabs": {
+    "label": "Photos affichées",
+    "gallery": "Galerie",
+    "hidden": "Masquées"
+  },
+  "cover": "Couverture",
+  "photo_of": "Photo du {date}",
+  "cover_hint": "Pour montrer une photo dans la cuve, ouvrez-la et choisissez « Utiliser comme couverture ».",
+  "empty": {
+    "none": "Aucune photo de ce bac",
+    "gallery": "Aucune photo dans la galerie",
+    "hidden": "Aucune photo masquée"
+  },
+  "author": "Ajoutée par {name}",
+  "deleted_author": "Ajoutée par : compte supprimé",
+  "actions": {
+    "edit": "Modifier",
+    "use_as_cover": "Utiliser comme couverture",
+    "remove_cover": "Revenir au dessin",
+    "hide": "Masquer",
+    "restore": "Remettre dans la galerie",
+    "delete": "Supprimer"
+  },
+  "notifications": {
+    "added": "{count, plural, one {# photo ajoutée.} other {# photos ajoutées.}}",
+    "updated": "Photo modifiée.",
+    "cover_chosen": "Photo de couverture choisie.",
+    "cover_removed": "La cuve montre de nouveau son dessin.",
+    "hidden": "Photo masquée.",
+    "restored": "Photo remise dans la galerie.",
+    "deleted": "Photo supprimée."
+  },
+  "upload_errors": {
+    "signed_out": "Votre session a expiré : reconnectez-vous.",
+    "csrf": "La page a expiré : rechargez-la et réessayez.",
+    "vivarium_not_found": "Ce bac n'existe pas, ou vous n'y avez plus accès.",
+    "server": "Une erreur est survenue. Réessayez."
+  }
+}

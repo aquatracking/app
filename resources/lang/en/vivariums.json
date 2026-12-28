@@ -66,14 +66,7 @@
   "archived_notice": "{name} has been archived.",
   "unarchived_notice": "{name} is back in service.",
   "image": {
-    "title": "Photo",
-    "change": "Change the photo",
-    "add": "Add a photo",
-    "remove": "Remove the photo",
-    "hint": "JPEG, PNG or WebP, 15 MB at most.",
-    "submit": "Upload",
-    "saved": "The photo has been saved.",
-    "removed": "The photo has been removed."
+    "title": "Photo"
   },
   "framing": {
     "action": "Adjust framing",
@@ -105,6 +98,6 @@
       "title": "Archive the tank",
       "description": "It becomes read-only and leaves “My tanks”. Its data is kept and you can unarchive it."
     },
-    "create_description": "Describe your tank. You can add a photo and choose the tracked parameters afterwards."
+    "create_description": "Describe your tank. You can add photos and choose the tracked parameters afterwards."
   }
 }

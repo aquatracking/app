@@ -99,7 +99,6 @@ test.group('Vivariums', (group) => {
     const vivarium = await VivariumFactory.merge({
       userId: owner.id,
       name: 'Private',
-      imagePath: 'some/image.webp',
     }).create()
     const base = `/vivariums/${vivarium.id}`
 
@@ -109,8 +108,6 @@ test.group('Vivariums', (group) => {
       await updateVivarium(client, user, vivarium, vivariumForm({ name: 'Taken' })),
       await post(client, user, `${base}/archive`),
       await post(client, user, `${base}/unarchive`),
-      await client.get(`${base}/image/image.webp`).loginAs(user),
-      await client.delete(`${base}/image`).withInertia().withCsrfToken().loginAs(user),
     ]
 
     for (const response of responses) {
@@ -119,7 +116,6 @@ test.group('Vivariums', (group) => {
     await vivarium.refresh()
     assert.equal(vivarium.name, 'Private')
     assert.isNull(vivarium.archivedAt)
-    assert.equal(vivarium.imagePath, 'some/image.webp')
   })
 
   test('VIV-2 the owner sees the dashboard of the vivarium', async ({ client }) => {
@@ -544,7 +540,8 @@ test.group('Vivariums', (group) => {
       .map((route) => route.pattern)
       .filter((pattern) => pattern.startsWith('/vivariums'))
     assert.deepEqual(deletions, [
-      '/vivariums/:id/image',
+      '/vivariums/:id/photos/:photoId',
+      '/vivariums/:id/cover',
       '/vivariums/:id/tracked-measures/:trackedMeasureId',
       '/vivariums/:id/readings/:measuredAt',
       '/vivariums/:id/log/:entryId',

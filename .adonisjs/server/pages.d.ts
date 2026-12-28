@@ -27,6 +27,7 @@ declare module '@adonisjs/inertia/types' {
     'inhabitants/show': ExtractProps<(typeof import('../../inertia/pages/inhabitants/show.vue'))['default']>
     'oauth/authorize': ExtractProps<(typeof import('../../inertia/pages/oauth/authorize.vue'))['default']>
     'oauth/error': ExtractProps<(typeof import('../../inertia/pages/oauth/error.vue'))['default']>
+    'photos/index': ExtractProps<(typeof import('../../inertia/pages/photos/index.vue'))['default']>
     'profile/edit': ExtractProps<(typeof import('../../inertia/pages/profile/edit.vue'))['default']>
     'setup/show': ExtractProps<(typeof import('../../inertia/pages/setup/show.vue'))['default']>
     'todo/index': ExtractProps<(typeof import('../../inertia/pages/todo/index.vue'))['default']>

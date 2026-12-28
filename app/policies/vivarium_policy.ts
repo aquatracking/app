@@ -4,8 +4,8 @@ import VivariumMember from '#models/vivarium_member'
 import { AuthorizationResponse, BasePolicy } from '@adonisjs/bouncer'
 
 /**
- * Access to a vivarium: its owner and its members see it and record its
- * readings; only its owner changes the rest of it (docs/features/11-sharing.md).
+ * Access to a vivarium: its owner and its members see it, record its
+ * readings and manage its photos; only its owner changes the rest of it (docs/features/11-sharing.md).
  * Anyone else gets a 404, as if it did not exist: its existence is not
  * revealed (docs/features/04-vivariums.md). A member trying an action of
  * the owner is refused with a notification. An archived vivarium is
@@ -14,7 +14,7 @@ import { AuthorizationResponse, BasePolicy } from '@adonisjs/bouncer'
  */
 export default class VivariumPolicy extends BasePolicy {
   /**
-   * Dashboard, activity, charts, image, the members and the sensors pages.
+   * Dashboard, activity, charts, photos, the members and the sensors pages.
    */
   async view(user: User, vivarium: Vivarium) {
     return this.access(user, vivarium)
@@ -22,7 +22,10 @@ export default class VivariumPolicy extends BasePolicy {
 
   /**
    * Creating, correcting or deleting a reading, or deleting measures of
-   * the sensors, for the owner and the members.
+   * the sensors, for the owner and the members. The same for adding,
+   * editing, hiding or deleting a photo (docs/features/22-gallery.md),
+   * except hiding or deleting the cover: "update", checked by
+   * PhotoService with the vivarium locked.
    */
   async record(user: User, vivarium: Vivarium) {
     const access = await this.access(user, vivarium)
@@ -33,7 +36,7 @@ export default class VivariumPolicy extends BasePolicy {
   }
 
   /**
-   * Changing the vivarium (form, image, tracked measures) or archiving it.
+   * Changing the vivarium (form, cover and its framing, tracked measures) or archiving it.
    */
   async update(user: User, vivarium: Vivarium) {
     const owner = await this.owner(user, vivarium)

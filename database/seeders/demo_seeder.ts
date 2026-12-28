@@ -1,4 +1,8 @@
+import sharp from 'sharp'
 import env from '#start/env'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { DateTime } from 'luxon'
 import User from '#models/user'
 import Measure from '#models/measure'
@@ -11,8 +15,10 @@ import PlannedEntry from '#models/planned_entry'
 import type Vivarium from '#models/vivarium'
 import RecurringTask from '#models/recurring_task'
 import app from '@adonisjs/core/services/app'
+import db from '@adonisjs/lucid/services/db'
 import { BaseSeeder } from '@adonisjs/lucid/seeders'
 import { DeviceService } from '#services/device_service'
+import { PhotoService } from '#services/photo_service'
 import { VivariumService } from '#services/vivarium_service'
 import { VivariumMemberService } from '#services/vivarium_member_service'
 
@@ -20,6 +26,16 @@ const ZONE = 'Europe/Paris'
 export const DEMO_EMAIL = env.get('DEMO_EMAIL', 'demo@aquatracking.test').toLowerCase()
 export const DEMO_PASSWORD = env.get('DEMO_PASSWORD')?.release() ?? 'demo-password'
 export const DEMO_MEMBER_EMAIL = 'member@aquatracking.test'
+
+/**
+ * Width and height of the photos, in pixels.
+ */
+const PHOTO_SHAPES = {
+  landscape: [1200, 900],
+  portrait: [900, 1200],
+  square: [900, 900],
+  panorama: [1600, 700],
+} as const
 
 /**
  * Demo data of the development databases: an administrator, a second user
@@ -53,11 +69,22 @@ export default class extends BaseSeeder {
     try {
       await this.fill()
     } catch (error) {
-      await User.query()
-        .delete()
-        .catch(() => {})
+      await this.empty().catch(() => {})
       throw error
     }
+  }
+
+  /**
+   * Deletes the files of the photos too, which no row would lead to. The
+   * vivariums go first: deleting them with several users at once would
+   * update photos whose vivarium is already gone.
+   */
+  private async empty() {
+    const vivariums = await db.from('vivariums').select('id')
+    await db.from('vivariums').delete()
+    await User.query().delete()
+    const photos = await app.container.make(PhotoService)
+    await photos.deleteFilesOf(vivariums.map(({ id }) => id))
   }
 
   private async fill() {
@@ -68,7 +95,7 @@ export default class extends BaseSeeder {
     const member = await this.user(DEMO_MEMBER_EMAIL, 'Sacha', { invitedById: owner.id })
 
     const planted = await this.plantedAquarium(owner)
-    await this.reef(owner)
+    const reef = await this.reef(owner)
     await this.terrarium(owner)
     const shared = await this.paludarium(member)
     const archived = await this.archivedAquarium(owner)
@@ -76,11 +103,98 @@ export default class extends BaseSeeder {
     await Measure.createMany(this.measures)
     await ReadingNote.createMany(this.notes)
     await LogEntry.createMany(this.entries)
+    await this.photos({ planted, reef, shared, archived }, owner, member)
     await archived.merge({ archivedAt: this.daysAgo(140).toUTC() }).save()
 
     const members = await app.container.make(VivariumMemberService)
     await members.add(planted, member.email)
     await members.add(shared, owner.email)
+  }
+
+  /**
+   * Four months of photos of the planted aquarium, by both users, with a
+   * framed cover and a hidden photo; the reef has photos but no cover, and
+   * the terrarium has none.
+   */
+  private async photos(
+    {
+      planted,
+      reef,
+      shared,
+      archived,
+    }: Record<'planted' | 'reef' | 'shared' | 'archived', Vivarium>,
+    owner: User,
+    member: User
+  ) {
+    const service = await app.container.make(PhotoService)
+    const directory = await mkdtemp(join(tmpdir(), 'aquatracking-demo-'))
+    const add = async (
+      vivarium: Vivarium,
+      author: User,
+      daysAgo: number,
+      caption: string | null = null,
+      shape: keyof typeof PHOTO_SHAPES = 'landscape'
+    ) => {
+      const sourcePath = join(directory, 'photo.png')
+      await this.picture(sourcePath, shape)
+      return service.add(vivarium, author, {
+        sourcePath,
+        crop: null,
+        takenOn: this.date(this.daysAgo(daysAgo)),
+        caption,
+      })
+    }
+
+    try {
+      await add(planted, owner, 120, 'Mise en eau, encore trouble.')
+      await add(planted, owner, 118, 'Le sol avant les plantes', 'portrait')
+      await add(planted, owner, 104)
+      await add(planted, member, 97, 'Premières pousses de Rotala', 'portrait')
+      await add(planted, owner, 80, 'Arrivée des néons')
+      await add(planted, owner, 80, null, 'square')
+      await add(planted, owner, 66)
+      const blurred = await add(planted, member, 65, 'Floue, à refaire')
+      await add(planted, member, 51, 'Corydoras au repos sous la racine', 'panorama')
+      await add(planted, owner, 38, null, 'portrait')
+      await add(planted, owner, 24, 'Après la taille.\nLes tiges coupées sont replantées devant.')
+      const cover = await add(planted, owner, 10, 'Vue de face')
+      await add(planted, member, 3, 'Algues sur la vitre de gauche', 'portrait')
+      await add(planted, owner, 0)
+      await service.setInGallery(planted, blurred.id, false, { mayRemoveCover: true })
+      await service.chooseCover(planted, cover.id)
+      await service.frame(planted, cover.id, { x: 0.45, y: 0.6, height: 0.6 })
+
+      await add(reef, owner, 88, 'Pierres vivantes en place')
+      await add(reef, owner, 52, 'Première acropora', 'portrait')
+      await add(reef, owner, 20)
+
+      const front = await add(shared, member, 44, 'Premier jour')
+      await add(shared, owner, 12, 'Vu chez Sacha', 'portrait')
+      await service.chooseCover(shared, front.id)
+
+      await add(archived, owner, 400)
+      const last = await add(archived, owner, 160, 'Avant le démontage')
+      await service.chooseCover(archived, last.id)
+    } finally {
+      await rm(directory, { recursive: true })
+    }
+  }
+
+  /**
+   * Draws a picture of its own colors: a few random pixels, enlarged until
+   * they blend into each other.
+   */
+  private async picture(path: string, shape: keyof typeof PHOTO_SHAPES) {
+    const [width, height] = PHOTO_SHAPES[shape]
+    const tint = [this.random(), this.random(), this.random()]
+    const pixels = Array.from({ length: 4 * 4 }, () => {
+      const light = 60 + 195 * this.random()
+      return tint.map((part) => Math.round(light * (0.3 + 0.7 * part)))
+    })
+    await sharp(Buffer.from(pixels.flat()), { raw: { width: 4, height: 4, channels: 3 } })
+      .resize(width, height, { fit: 'fill', kernel: 'cubic' })
+      .png({ compressionLevel: 1 })
+      .toFile(path)
   }
 
   private user(email: string, firstName: string, data: Partial<User>) {
@@ -336,6 +450,7 @@ export default class extends BaseSeeder {
       startsOn: this.date(this.today),
     })
     this.entry(vivarium, 20, 18, { category: 'water_change', volumeLiters: 3 })
+    return vivarium
   }
 
   /**

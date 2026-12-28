@@ -8,14 +8,14 @@ import SettingsSection from '~/components/settings_section.vue'
 import { Card, CardContent } from '~/components/ui/card'
 import { Separator } from '~/components/ui/separator'
 import VivariumForm from '~/components/vivariums/vivarium_form.vue'
-import VivariumImageForm from '~/components/vivariums/vivarium_image_form.vue'
+import VivariumCover from '~/components/vivariums/vivarium_cover.vue'
 import ArchiveVivariumDialog from '~/components/vivariums/archive_vivarium_dialog.vue'
 
 defineOptions({ layout: AppLayout })
 
 /**
  * Settings of a vivarium, for its owner (docs/features/04-vivariums.md):
- * its information, its photo, then archiving.
+ * its information, its cover, then archiving.
  */
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forViewer']
@@ -50,16 +50,17 @@ const { t } = useI18n()
     </SettingsSection>
     <Separator />
     <SettingsSection
+      v-if="props.vivarium.coverId"
       :title="t('vivariums.image.title')"
       :description="t('vivariums.settings.image.description')"
     >
       <Card class="text-base">
         <CardContent>
-          <VivariumImageForm :vivarium="props.vivarium" />
+          <VivariumCover :vivarium="props.vivarium" />
         </CardContent>
       </Card>
     </SettingsSection>
-    <Separator />
+    <Separator v-if="props.vivarium.coverId" />
     <SettingsSection
       :title="t('vivariums.settings.archive.title')"
       :description="t('vivariums.settings.archive.description')"

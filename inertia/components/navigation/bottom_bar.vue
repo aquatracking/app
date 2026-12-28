@@ -94,7 +94,13 @@ const currentPage = (section: Section) => (props.section === section ? 'page' : 
         <MoreSheet
           :vivarium="props.vivarium"
           :section="props.section"
-          :class="entryClass(props.section === 'population' || props.section === 'settings')"
+          :class="
+            entryClass(
+              props.section === 'population' ||
+                props.section === 'photos' ||
+                props.section === 'settings'
+            )
+          "
         />
       </li>
     </ul>

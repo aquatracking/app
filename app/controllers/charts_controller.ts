@@ -25,6 +25,7 @@ export default class ChartsController {
   async show({ params, auth, bouncer, request, inertia, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('view', vivarium)
+    await vivarium.load('cover')
     const user = auth.getUserOrFail()
     const now = DateTime.now()
     const types = await this.measureSeriesService.chartTypes(vivarium, params.code)

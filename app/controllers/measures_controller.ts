@@ -57,6 +57,7 @@ export default class MeasuresController {
     const vivarium = await Vivarium.query()
       .where('id', params.id)
       .withScopes((scopes) => scopes.withSharing())
+      .preload('cover')
       .firstOrFail()
     await bouncer.with(VivariumPolicy).authorize('record', vivarium)
     const reading = await this.findReadingOrFail(vivarium, params.measuredAt)

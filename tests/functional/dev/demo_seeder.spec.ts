@@ -2,11 +2,13 @@ import { test } from '@japa/runner'
 import { DateTime, Settings } from 'luxon'
 import User from '#models/user'
 import Device from '#models/device'
-import LogEntry from '#models/log_entry'
 import Measure from '#models/measure'
 import PlannedEntry from '#models/planned_entry'
+import Photo from '#models/photo'
 import Vivarium from '#models/vivarium'
 import db from '@adonisjs/lucid/services/db'
+import drive from '@adonisjs/drive/services/main'
+import { VivariumMemberService } from '#services/vivarium_member_service'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { activityProps, itemsOf } from '#tests/helpers/activity'
 import DemoSeeder, {
@@ -21,6 +23,10 @@ import DemoSeeder, {
  */
 test.group('Demo data', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
+  group.each.setup(() => {
+    drive.fake('vivariums')
+    return () => drive.restore('vivariums')
+  })
 
   test('the demo accounts sign in and open their pages', async ({ client, assert }) => {
     await new DemoSeeder(db.connection()).run()
@@ -34,7 +40,7 @@ test.group('Demo data', (group) => {
       const vivariums = await Vivarium.query().withScopes((scopes) => scopes.accessibleBy(user))
       assert.lengthOf(vivariums, user.isAdmin ? 5 : 2)
       const paths = vivariums.flatMap(({ id }) =>
-        ['', '/activity', '/todo', '/charts/temperature', '/devices', '/members'].map(
+        ['', '/activity', '/todo', '/photos', '/charts/temperature', '/devices', '/members'].map(
           (page) => `/vivariums/${id}${page}`
         )
       )
@@ -63,17 +69,22 @@ test.group('Demo data', (group) => {
     assert,
     cleanup,
   }) => {
-    const createMany = LogEntry.createMany
+    /**
+     * The members are the last thing added: the photos have their files.
+     */
+    const { add } = VivariumMemberService.prototype
     cleanup(() => {
-      LogEntry.createMany = createMany
+      VivariumMemberService.prototype.add = add
     })
-    LogEntry.createMany = () => Promise.reject(new Error('Interrupted'))
+    VivariumMemberService.prototype.add = () => Promise.reject(new Error('Interrupted'))
 
     await assert.rejects(() => new DemoSeeder(db.connection()).run(), 'Interrupted')
     assert.isEmpty(await User.all())
     assert.isEmpty(await db.from('vivariums'))
+    const { objects } = await drive.use('vivariums').listAll()
+    assert.isEmpty([...objects])
 
-    LogEntry.createMany = createMany
+    VivariumMemberService.prototype.add = add
     await new DemoSeeder(db.connection()).run()
     assert.lengthOf(await db.from('vivariums'), 5)
   })
@@ -130,6 +141,28 @@ test.group('Demo data', (group) => {
     assert.isTrue(lines.some(({ count }) => count <= 60))
     assert.isTrue(lines.some(({ count }) => count > 60))
     assert.isTrue(lines.some(({ status, bound }) => status === 'alert' && bound === 'max'))
+  })
+
+  test('the photos have their files, several months, both authors, a hidden one, a framed cover and a vivarium without any cover', async ({
+    assert,
+  }) => {
+    await new DemoSeeder(db.connection()).run()
+
+    const photos = await Photo.query().orderBy('id')
+    for (const photo of photos) {
+      assert.isTrue(await drive.use('vivariums').exists(photo.imagePath))
+      assert.isTrue(await drive.use('vivariums').exists(photo.thumbnailPath))
+    }
+    const cover = photos.find(({ isCover, framing }) => isCover && framing)!
+    const planted = photos.filter(({ vivariumId }) => vivariumId === cover.vivariumId)
+    assert.isAtLeast(new Set(planted.map(({ takenOn }) => takenOn.toFormat('yyyy-MM'))).size, 4)
+    assert.equal(new Set(planted.map(({ authorId }) => authorId)).size, 2)
+    assert.lengthOf(
+      planted.filter(({ inGallery }) => !inGallery),
+      1
+    )
+    const covered = new Set(photos.filter(({ isCover }) => isCover).map((p) => p.vivariumId))
+    assert.equal(new Set(photos.map(({ vivariumId }) => vivariumId)).size, covered.size + 1)
   })
 
   test('a database with a user is left untouched', async ({ assert }) => {

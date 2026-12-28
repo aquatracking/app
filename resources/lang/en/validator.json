@@ -30,6 +30,7 @@
       "file.size": "The file must not exceed {size}",
       "file.extname": "Choose a JPEG, PNG or WebP image",
       "imageFormat": "Choose a JPEG, PNG or WebP image",
+      "withinPhoto": "The crop goes out of the photo",
       "atLeastOneValue": "Enter at least one value",
       "measureType": "This parameter is not part of this reading",
       "measureDecimals": "{decimals, plural, =0 {Enter a whole number} one {Enter at most # decimal} other {Enter at most # decimals}}",

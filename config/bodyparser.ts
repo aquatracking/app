@@ -53,13 +53,13 @@ const bodyParserConfig = defineConfig({
    */
   multipart: {
     /**
-     * Only the image of a vivarium receives a file (route pattern, not a
-     * URL, whatever the method: PUT expects a file, DELETE does not). It is written in the system tmp directory, then deleted once
-     * the request is handled (delete_uploaded_files_middleware). On other
-     * routes, a multipart body is not read: no file is written and the
-     * body is empty (docs/architecture.md, "Envois de fichiers").
+     * Only the photos of a vivarium receive a file (route pattern, not a
+     * URL, whatever the method: only POST has a body). It is written in
+     * the system tmp directory, then deleted once the request is handled
+     * (delete_uploaded_files_middleware). On other routes, a multipart
+     * body is not read: no file is written and the body is empty (docs/architecture.md, "Envois de fichiers").
      */
-    autoProcess: ['/vivariums/:id/image'],
+    autoProcess: ['/vivariums/:id/photos'],
 
     /**
      * Trim the values, then normalize empty strings to null: a field
@@ -75,7 +75,7 @@ const bodyParserConfig = defineConfig({
 
     /**
      * Maximum size of all the files of a multipart request (text fields
-     * are not counted: multiparty caps them at 2 MB): an image of 15 MB at
+     * are not counted: multiparty caps them at 2 MB): a photo of 15 MB at
      * most (docs/features/04-vivariums.md), with a margin.
      */
     limit: '16mb',

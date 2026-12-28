@@ -1,9 +1,7 @@
-import sharp from 'sharp'
-import { basename } from 'node:path'
 import { test } from '@japa/runner'
 import { DateTime } from 'luxon'
 import type User from '#models/user'
-import type Vivarium from '#models/vivarium'
+import type Photo from '#models/photo'
 import VivariumMember from '#models/vivarium_member'
 import db from '@adonisjs/lucid/services/db'
 import drive from '@adonisjs/drive/services/main'
@@ -11,11 +9,18 @@ import type { ApiClient, ApiResponse } from '@japa/api-client'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { VivariumFactory } from '#database/factories/vivarium_factory'
+import {
+  changePhoto,
+  FRAMING,
+  photosOf,
+  storeCover,
+  storePhoto,
+  writeFiles,
+} from '#tests/helpers/photos'
 import { storePlanned } from '#tests/helpers/routine'
 import { countQueries } from '#tests/helpers/schedule'
 import { fieldErrors } from '#tests/helpers/responses'
 import { waitForLockWaiters } from '#tests/helpers/locks'
-import { useUploadDirectory } from '#tests/helpers/uploads'
 import { sendDuringArchiving } from '#tests/helpers/vivariums'
 
 const FRAME = { x: 0.4, y: 0.6, height: 0.5 }
@@ -32,73 +37,38 @@ const ARCHIVED = {
   message: 'This tank is archived: unarchive it to change it.',
 }
 
-function photo(width = 300, height = 200) {
-  return sharp({ create: { width, height, channels: 3, background: '#2a9df4' } })
-    .webp()
-    .toBuffer()
-}
-
 /**
- * A vivarium of the user with a photo of 300 × 200 px on the disk, framed
- * or not.
+ * A vivarium of the user whose cover is a photo of 300 × 200 px on the
+ * disk, framed or not.
  */
-async function withPhoto(user: User, framed = false) {
+async function withCover(user: User, framed = false) {
   const vivarium = await VivariumFactory.merge({ userId: user.id }).create()
-  vivarium.imagePath = `${vivarium.id}/first.webp`
-  if (framed) {
-    vivarium.merge(storedFraming(1.5))
-  }
-  await vivarium.save()
-  await drive.use('vivariums').put(vivarium.imagePath, await photo())
-  return vivarium
-}
-
-function storedFraming(photoRatio: number) {
-  return { framingX: 0.4, framingY: 0.6, framingHeight: 0.5, framingPhotoRatio: photoRatio }
+  const cover = await writeFiles(await storeCover(vivarium, framed ? FRAMING : {}))
+  return { vivarium, cover }
 }
 
 /**
- * The framing of a vivarium as in the database.
+ * The framing of a photo as in the database.
  */
-async function framingOf(vivarium: Vivarium) {
-  await vivarium.refresh()
-  const { framingX, framingY, framingHeight, framingPhotoRatio } = vivarium
+async function framingOf(photo: Photo) {
+  await photo.refresh()
+  const { framingX, framingY, framingHeight, framingPhotoRatio } = photo
   return { framingX, framingY, framingHeight, framingPhotoRatio }
 }
 
 function sendFraming(
   client: ApiClient,
   user: User,
-  vivarium: Vivarium,
+  photo: Photo,
   frame: Record<string, unknown>,
-  filename = 'first.webp'
+  from: Record<string, string> = { from: 'settings', tab: 'general' }
 ) {
   return client
-    .put(`/vivariums/${vivarium.id}/image/${filename}/framing`)
+    .put(`/vivariums/${photo.vivariumId}/photos/${photo.id}/framing`)
     .withInertia()
-    .header('referer', `/vivariums/${vivarium.id}/edit`)
+    .header('referer', `/vivariums/${photo.vivariumId}/edit`)
+    .qs(from)
     .json(frame)
-    .withCsrfToken()
-    .loginAs(user)
-    .redirects(0)
-}
-
-async function replaceImage(client: ApiClient, user: User, vivarium: Vivarium) {
-  return client
-    .put(`/vivariums/${vivarium.id}/image`)
-    .withInertia()
-    .header('referer', `/vivariums/${vivarium.id}/edit`)
-    .file('image', await photo(200, 300), { filename: 'photo.webp' })
-    .withCsrfToken()
-    .loginAs(user)
-    .redirects(0)
-}
-
-function removeImage(client: ApiClient, user: User, vivarium: Vivarium) {
-  return client
-    .delete(`/vivariums/${vivarium.id}/image`)
-    .withInertia()
-    .header('referer', `/vivariums/${vivarium.id}/edit`)
     .withCsrfToken()
     .loginAs(user)
     .redirects(0)
@@ -192,7 +162,6 @@ test.group('Photo framing', (group) => {
     drive.fake('vivariums')
     return () => drive.restore('vivariums')
   })
-  group.each.setup(() => useUploadDirectory())
 
   test('TNK-10 the selector, the "To do" list and the agenda receive the shape and the framing of each vivarium, without a query per vivarium', async ({
     client,
@@ -201,7 +170,7 @@ test.group('Photo framing', (group) => {
     const user = await UserFactory.create()
     const today = DateTime.now().setZone(user.timezone).toISODate()!
     const add = async (dimensions: { lengthCm: number; heightCm: number }, framed: boolean) => {
-      const vivarium = await withPhoto(user, framed)
+      const { vivarium } = await withCover(user, framed)
       await vivarium.merge(dimensions).save()
       await storePlanned(vivarium, { category: 'pruning' }, today)
       return vivarium
@@ -250,16 +219,15 @@ test.group('Photo framing', (group) => {
     assert,
   }) => {
     const user = await UserFactory.create()
-    const vivarium = await withPhoto(user)
-    const before = await drive.use('vivariums').getBytes(vivarium.imagePath!)
+    const { vivarium, cover } = await withCover(user)
+    const before = await drive.use('vivariums').getBytes(cover.imagePath)
 
-    const response = await sendFraming(client, user, vivarium, FRAME)
+    const response = await sendFraming(client, user, cover, FRAME)
 
     response.assertHeader('location', `/vivariums/${vivarium.id}/edit`)
     response.assertFlashMessage('notification', { type: 'success', message: 'Framing saved.' })
-    assert.deepEqual(await framingOf(vivarium), storedFraming(1.5))
-    assert.equal(vivarium.imagePath, `${vivarium.id}/first.webp`)
-    const after = await drive.use('vivariums').getBytes(vivarium.imagePath!)
+    assert.deepEqual(await framingOf(cover), FRAMING)
+    const after = await drive.use('vivariums').getBytes(cover.imagePath)
     assert.isTrue(Buffer.from(after).equals(Buffer.from(before)))
     const { vivarium: shown } = await propsOf(client, user, `/vivariums/${vivarium.id}/edit`)
     assert.deepEqual(shown.framing, { ...FRAME, photoRatio: 1.5 })
@@ -267,12 +235,12 @@ test.group('Photo framing', (group) => {
 
   test('TNK-11 the notification is in the language of the user', async ({ client }) => {
     const user = await UserFactory.merge({ locale: 'fr' }).create()
-    const vivarium = await withPhoto(user)
+    const { vivarium, cover } = await withCover(user)
 
-    const saved = await sendFraming(client, user, vivarium, FRAME)
-    const changed = await sendFraming(client, user, vivarium, FRAME, 'old.webp')
-    await drive.use('vivariums').delete(vivarium.imagePath!)
-    const unreadable = await sendFraming(client, user, vivarium, FRAME)
+    const saved = await sendFraming(client, user, cover, FRAME)
+    const changed = await sendFraming(client, user, await storePhoto(vivarium), FRAME)
+    await drive.use('vivariums').delete(cover.imagePath)
+    const unreadable = await sendFraming(client, user, cover, FRAME)
 
     saved.assertFlashMessage('notification', { type: 'success', message: 'Cadrage enregistré.' })
     changed.assertFlashMessage('notification', {
@@ -287,16 +255,16 @@ test.group('Photo framing', (group) => {
 
   test('TNK-12 a photo ratio sent in the request is ignored', async ({ client, assert }) => {
     const user = await UserFactory.create()
-    const vivarium = await withPhoto(user)
+    const { cover } = await withCover(user)
 
-    await sendFraming(client, user, vivarium, {
+    await sendFraming(client, user, cover, {
       ...FRAME,
       ratio: 9,
       photoRatio: 9,
       framingPhotoRatio: 9,
     })
 
-    assert.deepEqual(await framingOf(vivarium), storedFraming(1.5))
+    assert.deepEqual(await framingOf(cover), FRAMING)
   })
 
   test('TNK-13 three null values clear the framing, even without the file of the photo', async ({
@@ -305,17 +273,17 @@ test.group('Photo framing', (group) => {
   }) => {
     const user = await UserFactory.create()
     const cleared = { x: null, y: null, height: null }
-    const vivarium = await withPhoto(user, true)
-    const withoutFile = await withPhoto(user, true)
-    await drive.use('vivariums').delete(withoutFile.imagePath!)
+    const { cover } = await withCover(user, true)
+    const { cover: withoutFile } = await withCover(user, true)
+    await drive.use('vivariums').delete(withoutFile.imagePath)
 
-    for (const framed of [vivarium, withoutFile]) {
+    for (const framed of [cover, withoutFile]) {
       const response = await sendFraming(client, user, framed, cleared)
 
-      response.assertHeader('location', `/vivariums/${framed.id}/edit`)
+      response.assertHeader('location', `/vivariums/${framed.vivariumId}/edit`)
       response.assertFlashMessage('notification', { type: 'success', message: 'Framing saved.' })
       assert.deepEqual(await framingOf(framed), NO_FRAMING)
-      assert.isNotNull(framed.imagePath)
+      assert.isTrue(framed.isCover)
     }
   })
 
@@ -338,25 +306,25 @@ test.group('Photo framing', (group) => {
     ])
     .run(async ({ client, assert }, { frame, fields }) => {
       const user = await UserFactory.create()
-      const vivarium = await withPhoto(user)
+      const { cover } = await withCover(user)
       const kept = { framingX: 0.1, framingY: 0.2, framingHeight: 0.3, framingPhotoRatio: 1.5 }
-      await vivarium.merge(kept).save()
+      await cover.merge(kept).save()
 
-      const response = await sendFraming(client, user, vivarium, frame)
+      const response = await sendFraming(client, user, cover, frame)
 
       for (const field of ['x', 'y', 'height']) {
         assert.lengthOf(fieldErrors(response, field) ?? [], fields.includes(field) ? 1 : 0, field)
       }
-      assert.deepEqual(await framingOf(vivarium), kept)
+      assert.deepEqual(await framingOf(cover), kept)
     })
 
   test('TNK-14 the bounds themselves are accepted', async ({ client, assert }) => {
     const user = await UserFactory.create()
-    const vivarium = await withPhoto(user)
+    const { cover } = await withCover(user)
 
-    await sendFraming(client, user, vivarium, { x: 0, y: 1, height: 1 })
+    await sendFraming(client, user, cover, { x: 0, y: 1, height: 1 })
 
-    assert.deepEqual(await framingOf(vivarium), {
+    assert.deepEqual(await framingOf(cover), {
       framingX: 0,
       framingY: 1,
       framingHeight: 1,
@@ -364,51 +332,32 @@ test.group('Photo framing', (group) => {
     })
   })
 
-  test('TNK-15 replacing or removing the photo clears its framing', async ({ client, assert }) => {
-    const user = await UserFactory.create()
-    const replaced = await withPhoto(user, true)
-    const removed = await withPhoto(user, true)
-
-    await replaceImage(client, user, replaced)
-    await removeImage(client, user, removed)
-
-    assert.deepEqual(await framingOf(replaced), NO_FRAMING)
-    assert.isNotNull(replaced.imagePath)
-    assert.notEqual(replaced.imagePath, `${replaced.id}/first.webp`)
-    assert.deepEqual(await framingOf(removed), NO_FRAMING)
-    assert.isNull(removed.imagePath)
-  })
-
-  test('TNK-16 a framing sent for a photo replaced or removed meanwhile is refused, and that of the current photo does not change', async ({
+  test('TNK-16 a framing sent for a photo that is not the cover any more is refused, and that of the cover does not change', async ({
     client,
     assert,
   }) => {
     const user = await UserFactory.create()
-    const replaced = await withPhoto(user, true)
-    const removed = await withPhoto(user, true)
-    await replaceImage(client, user, replaced)
-    await replaced.refresh()
-    await sendFraming(
-      client,
-      user,
-      replaced,
-      { x: 0.5, y: 0.5, height: 0.8 },
-      basename(replaced.imagePath!)
-    )
-    const current = await framingOf(replaced)
-    assert.equal(current.framingHeight, 0.8)
-    await removeImage(client, user, removed)
+    const { vivarium, cover } = await withCover(user, true)
+    const replaced = await writeFiles(await storePhoto(vivarium, FRAMING))
+    const deleted = await writeFiles(await storePhoto(vivarium))
+    await changePhoto(client, user, vivarium, 'delete', `/photos/${deleted.id}`)
+    const { vivarium: drawn, cover: removed } = await withCover(user, true)
+    await changePhoto(client, user, drawn, 'delete', '/cover')
 
-    for (const vivarium of [replaced, removed]) {
-      for (const frame of [FRAME, { x: null, y: null, height: null }]) {
-        const response = await sendFraming(client, user, vivarium, frame)
+    for (const photo of [replaced, deleted, removed]) {
+      for (const frame of [
+        { x: 0.5, y: 0.5, height: 0.8 },
+        { x: null, y: null, height: null },
+      ]) {
+        const response = await sendFraming(client, user, photo, frame)
 
-        response.assertHeader('location', `/vivariums/${vivarium.id}/edit`)
+        response.assertHeader('location', `/vivariums/${photo.vivariumId}/edit`)
         response.assertFlashMessage('notification', PHOTO_CHANGED)
       }
     }
-    assert.deepEqual(await framingOf(replaced), current)
-    assert.deepEqual(await framingOf(removed), NO_FRAMING)
+    for (const photo of [cover, replaced, removed]) {
+      assert.deepEqual(await framingOf(photo), FRAMING)
+    }
   })
 
   test('TNK-17 a photo whose file is missing or is not a readable image cannot be framed', async ({
@@ -416,20 +365,20 @@ test.group('Photo framing', (group) => {
     assert,
   }) => {
     const user = await UserFactory.create()
-    const missing = await withPhoto(user, true)
-    const corrupt = await withPhoto(user, true)
-    await drive.use('vivariums').delete(missing.imagePath!)
-    await drive.use('vivariums').put(corrupt.imagePath!, 'not an image')
+    const { cover: missing } = await withCover(user, true)
+    const { cover: corrupt } = await withCover(user, true)
+    await drive.use('vivariums').delete(missing.imagePath)
+    await drive.use('vivariums').put(corrupt.imagePath, 'not an image')
 
-    for (const vivarium of [missing, corrupt]) {
-      const response = await sendFraming(client, user, vivarium, { x: 0.5, y: 0.5, height: 0.8 })
+    for (const cover of [missing, corrupt]) {
+      const response = await sendFraming(client, user, cover, { x: 0.5, y: 0.5, height: 0.8 })
 
-      response.assertHeader('location', `/vivariums/${vivarium.id}/edit`)
+      response.assertHeader('location', `/vivariums/${cover.vivariumId}/edit`)
       response.assertFlashMessage('notification', {
         type: 'error',
         message: 'This photo cannot be read.',
       })
-      assert.deepEqual(await framingOf(vivarium), storedFraming(1.5))
+      assert.deepEqual(await framingOf(cover), FRAMING)
     }
   })
 
@@ -440,12 +389,12 @@ test.group('Photo framing', (group) => {
     const owner = await UserFactory.create()
     const stranger = await UserFactory.create()
     const member = await UserFactory.create()
-    const vivarium = await withPhoto(owner, true)
+    const { vivarium, cover } = await withCover(owner, true)
     await VivariumMember.create({ vivariumId: vivarium.id, userId: member.id })
     const frame = { x: 0.5, y: 0.5, height: 0.8 }
 
-    const byStranger = await sendFraming(client, stranger, vivarium, frame)
-    const byMember = await sendFraming(client, member, vivarium, frame)
+    const byStranger = await sendFraming(client, stranger, cover, frame)
+    const byMember = await sendFraming(client, member, cover, frame)
 
     byStranger.assertStatus(404)
     byMember.assertStatus(303)
@@ -454,7 +403,7 @@ test.group('Photo framing', (group) => {
       type: 'error',
       message: 'Reserved to the owner of the tank.',
     })
-    assert.deepEqual(await framingOf(vivarium), storedFraming(1.5))
+    assert.deepEqual(await framingOf(cover), FRAMING)
   })
 
   test('TNK-19 a member receives the shape and the framing of the shared vivarium', async ({
@@ -463,7 +412,7 @@ test.group('Photo framing', (group) => {
   }) => {
     const owner = await UserFactory.create()
     const member = await UserFactory.create()
-    const vivarium = await withPhoto(owner, true)
+    const { vivarium } = await withCover(owner, true)
     await vivarium.merge({ lengthCm: 60, heightCm: 30 }).save()
     await VivariumMember.create({ vivariumId: vivarium.id, userId: member.id })
 
@@ -481,18 +430,18 @@ test.group('Photo framing', (group) => {
 
   test('TNK-20 the photo of an archived vivarium cannot be framed', async ({ client, assert }) => {
     const user = await UserFactory.create()
-    const vivarium = await withPhoto(user, true)
+    const { vivarium, cover } = await withCover(user, true)
     await vivarium.merge({ archivedAt: DateTime.now() }).save()
 
     for (const frame of [
       { x: 0.5, y: 0.5, height: 0.8 },
       { x: null, y: null, height: null },
     ]) {
-      const response = await sendFraming(client, user, vivarium, frame)
+      const response = await sendFraming(client, user, cover, frame)
 
       response.assertFlashMessage('notification', ARCHIVED)
     }
-    assert.deepEqual(await framingOf(vivarium), storedFraming(1.5))
+    assert.deepEqual(await framingOf(cover), FRAMING)
   })
 })
 
@@ -509,29 +458,37 @@ test.group('Photo framing on several connections', (group) => {
     drive.fake('vivariums')
     return () => drive.restore('vivariums')
   })
-  group.each.setup(() => useUploadDirectory())
 
-  test('TNK-16 a framing sent while the photo is being {change} is refused')
+  test('TNK-16 a framing sent while the cover is being {change} is refused')
     .with([
-      { change: 'replaced', send: replaceImage },
-      { change: 'removed', send: removeImage },
+      { change: 'replaced' as const },
+      { change: 'removed' as const },
+      { change: 'deleted' as const },
     ])
-    .run(async ({ client, assert }, { change, send }) => {
+    .run(async ({ client, assert }, { change }) => {
       const user = await UserFactory.create()
-      const vivarium = await withPhoto(user, true)
+      const { vivarium, cover } = await withCover(user, true)
+      const other = await storePhoto(vivarium)
+      const changes = {
+        replaced: ['put', '/cover', { photoId: other.id }],
+        removed: ['delete', '/cover'],
+        deleted: ['delete', `/photos/${cover.id}`],
+      } as const
+      const [method, path, body] = changes[change]
 
       /**
        * The change waits for the vivarium, which the blocker holds, then
-       * the framing waits behind it: both were authorized on the first
-       * photo.
+       * the framing waits behind it.
        */
       const blocker = await db.transaction()
       let framing: ApiResponse
       try {
         await blocker.rawQuery('select id from vivariums where id = ? for update', [vivarium.id])
-        const changing = Promise.resolve(send(client, user, vivarium))
+        const changing = Promise.resolve(changePhoto(client, user, vivarium, method, path, body))
         await waitForLockWaiters(1)
-        const sent = Promise.resolve(sendFraming(client, user, vivarium, FRAME))
+        const sent = Promise.resolve(
+          sendFraming(client, user, cover, { x: 0.5, y: 0.5, height: 0.8 })
+        )
         await waitForLockWaiters(2)
         await blocker.commit()
         await changing
@@ -543,9 +500,16 @@ test.group('Photo framing on several connections', (group) => {
       }
 
       framing.assertFlashMessage('notification', PHOTO_CHANGED)
-      assert.deepEqual(await framingOf(vivarium), NO_FRAMING)
-      assert.equal(vivarium.imagePath === null, change === 'removed')
-      assert.notEqual(vivarium.imagePath, `${vivarium.id}/first.webp`)
+      const photos = await photosOf(vivarium)
+      assert.lengthOf(photos, change === 'deleted' ? 1 : 2)
+      assert.deepEqual(
+        photos.filter(({ isCover }) => isCover).map(({ id }) => id),
+        change === 'replaced' ? [other.id] : []
+      )
+      assert.deepEqual(await framingOf(other), NO_FRAMING)
+      if (change !== 'deleted') {
+        assert.deepEqual(await framingOf(cover), FRAMING)
+      }
     })
 
   test('TNK-20 a framing sent while the vivarium is archived is refused once the archiving is done', async ({
@@ -553,15 +517,15 @@ test.group('Photo framing on several connections', (group) => {
     assert,
   }) => {
     const user = await UserFactory.create()
-    const vivarium = await withPhoto(user, true)
+    const { vivarium, cover } = await withCover(user, true)
 
     const response = await sendDuringArchiving(vivarium, () =>
-      sendFraming(client, user, vivarium, { x: 0.5, y: 0.5, height: 0.8 })
+      sendFraming(client, user, cover, { x: 0.5, y: 0.5, height: 0.8 })
     )
 
     response.assertHeader('location', `/vivariums/${vivarium.id}/edit`)
     response.assertFlashMessage('notification', ARCHIVED)
-    assert.deepEqual(await framingOf(vivarium), storedFraming(1.5))
+    assert.deepEqual(await framingOf(cover), FRAMING)
     assert.isTrue(vivarium.isArchived)
   })
 })

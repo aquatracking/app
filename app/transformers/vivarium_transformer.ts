@@ -1,4 +1,3 @@
-import { basename } from 'node:path'
 import type User from '#models/user'
 import type Vivarium from '#models/vivarium'
 import type { MeasureOverview } from '#services/tracked_measure_service'
@@ -19,11 +18,13 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
   }
 
   /**
-   * A vivarium as shown on its cards, its dashboard and its form. The
-   * image is served by a route protected by VivariumPolicy.
+   * A vivarium as shown on its cards, its dashboard and its form,
+   * with its cover, which must be preloaded: its id, the address of its
+   * image, served by a route protected by VivariumPolicy, and its framing,
+   * all null without any (docs/features/22-gallery.md).
    */
   toObject() {
-    const { imagePath } = this.resource
+    const { id, cover } = this.resource
     return {
       ...this.pick(this.resource, [
         'id',
@@ -40,30 +41,10 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
         'tankShape',
       ]),
       startedOn: this.resource.startedOn.toISODate()!,
-      imageUrl: imagePath
-        ? urlFor('vivarium_images.show', { id: this.resource.id, filename: basename(imagePath) })
-        : null,
-      framing: this.framing,
+      coverId: cover?.id ?? null,
+      imageUrl: cover ? urlFor('photo_files.show', { id, photoId: cover.id }) : null,
+      framing: cover?.framing ?? null,
     }
-  }
-
-  /**
-   * The framing of its image as saved, null without any: the center of
-   * the frame and its height, in fractions of the image, and the ratio of
-   * the image (width ÷ height). The page computes the frame it shows
-   * (docs/features/21-tank-shape-and-framing.md).
-   */
-  private get framing() {
-    const { framingX, framingY, framingHeight, framingPhotoRatio } = this.resource
-    if (
-      framingX === null ||
-      framingY === null ||
-      framingHeight === null ||
-      framingPhotoRatio === null
-    ) {
-      return null
-    }
-    return { x: framingX, y: framingY, height: framingHeight, photoRatio: framingPhotoRatio }
   }
 
   /**

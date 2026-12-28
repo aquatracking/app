@@ -33,15 +33,18 @@ const { sectionItems, globalItems } = useSections()
 
 const open = ref(false)
 
-const isCurrent = computed(() => props.section === 'population' || props.section === 'settings')
+const isCurrent = computed(
+  () => props.section === 'population' || props.section === 'photos' || props.section === 'settings'
+)
 
 const groups = computed(() => {
-  const { population, settings } = sectionItems(props.vivarium)
+  const { population, photos, settings } = sectionItems(props.vivarium)
   return [
     {
       title: props.vivarium.name,
       items: [
         { ...population, current: props.section === 'population' },
+        { ...photos, current: props.section === 'photos' },
         { ...settings, current: props.section === 'settings' },
       ],
     },

@@ -1,7 +1,7 @@
 import NotifiedException from '#exceptions/notified_exception'
 
 /**
- * Raised when the image being framed was replaced or removed meanwhile
+ * Raised when the photo being framed is no longer the cover of the vivarium
  * (docs/features/21-tank-shape-and-framing.md).
  */
 export default class ImageChangedException extends NotifiedException {

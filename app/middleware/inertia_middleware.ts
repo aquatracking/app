@@ -95,6 +95,7 @@ export default class InertiaMiddleware extends BaseInertiaMiddleware {
     return Vivarium.query()
       .withScopes((scopes) => scopes.accessibleBy(user))
       .withScopes((scopes) => scopes.active())
+      .preload('cover')
       .orderBy('name', 'asc')
   }
 

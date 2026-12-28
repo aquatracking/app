@@ -1,9 +1,13 @@
+import { errors as vineErrors } from '@vinejs/vine'
 import app from '@adonisjs/core/services/app'
 import { errors as authErrors } from '@adonisjs/auth'
 import { errors as bouncerErrors } from '@adonisjs/bouncer'
+import { errors as lucidErrors } from '@adonisjs/lucid'
 import { errors as limiterErrors } from '@adonisjs/limiter'
 import { errors as shieldErrors } from '@adonisjs/shield'
 import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
+import InvalidImageException from '#exceptions/invalid_image_exception'
+import ArchivedVivariumException from '#exceptions/archived_vivarium_exception'
 import type { StatusPageRange, StatusPageRenderer } from '@adonisjs/core/types/http'
 
 export default class HttpExceptionHandler extends ExceptionHandler {
@@ -34,6 +38,16 @@ export default class HttpExceptionHandler extends ExceptionHandler {
    * response to the client
    */
   async handle(error: unknown, ctx: HttpContext) {
+    /**
+     * Adding a photo (docs/features/22-gallery.md) always answers in JSON,
+     * refusals included: the window sends the photos one by one without
+     * leaving the page.
+     */
+    if (ctx.route?.pattern === '/vivariums/:id/photos' && ctx.request.method() === 'POST') {
+      const { status, ...body } = this.photoRefusal(error, ctx)
+      return ctx.response.status(status).json(body)
+    }
+
     /**
      * An Inertia form would show the plain-text 429 response in a modal:
      * the limit is reported as a notification on the page instead.
@@ -111,6 +125,54 @@ export default class HttpExceptionHandler extends ExceptionHandler {
     }
 
     return super.handle(error, ctx)
+  }
+
+  /**
+   * The status and the message, in the language of the user, of a photo
+   * that is not added. A missing CSRF token without session is an expired
+   * session too. The parser refuses more than 16 MB (config/bodyparser.ts)
+   * with the message of the validator for more than 15 MB. "errors": the
+   * messages of the invalid fields.
+   */
+  private photoRefusal(
+    error: unknown,
+    { auth, i18n }: HttpContext
+  ): { status: number; message: string; errors?: { field: string; message: string }[] } {
+    if (error instanceof vineErrors.E_VALIDATION_ERROR) {
+      const errors = (error.messages as { field: string; message: string }[]).map(
+        ({ field, message }) => ({ field, message })
+      )
+      return { status: 422, message: errors[0].message, errors }
+    }
+    if (error instanceof InvalidImageException) {
+      return { status: 422, message: i18n.t('errors.E_INVALID_IMAGE') }
+    }
+    if ((error as { status?: unknown }).status === 413) {
+      const size = '15mb'
+      return { status: 413, message: i18n.t('validator.shared.messages.file.size', { size }) }
+    }
+    if (
+      error instanceof authErrors.E_UNAUTHORIZED_ACCESS ||
+      (error instanceof shieldErrors.E_BAD_CSRF_TOKEN && !auth.user)
+    ) {
+      return { status: 401, message: i18n.t('photos.upload_errors.signed_out') }
+    }
+    if (error instanceof shieldErrors.E_BAD_CSRF_TOKEN) {
+      return { status: 403, message: i18n.t('photos.upload_errors.csrf') }
+    }
+    if (
+      error instanceof lucidErrors.E_ROW_NOT_FOUND ||
+      (error instanceof bouncerErrors.E_AUTHORIZATION_FAILURE && error.response.status === 404)
+    ) {
+      return { status: 404, message: i18n.t('photos.upload_errors.vivarium_not_found') }
+    }
+    if (
+      error instanceof ArchivedVivariumException ||
+      error instanceof bouncerErrors.E_AUTHORIZATION_FAILURE
+    ) {
+      return { status: 403, message: i18n.t('errors.E_VIVARIUM_ARCHIVED') }
+    }
+    return { status: 500, message: i18n.t('photos.upload_errors.server') }
   }
 
   /**

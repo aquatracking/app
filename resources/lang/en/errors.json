@@ -23,6 +23,7 @@
   "E_INVALID_IMAGE": "This image cannot be read. Try a JPEG, PNG or WebP file.",
   "E_IMAGE_CHANGED": "The photo has changed: adjust the framing again.",
   "E_UNREADABLE_IMAGE": "This photo cannot be read.",
+  "E_HIDDEN_PHOTO": "This photo is hidden: put it back in the gallery first.",
   "E_TRACKED_MEASURE_ALREADY_EXISTS": "This parameter is already tracked on this tank.",
   "E_INVALID_TRACKED_MEASURE_ORDER": "The list changed in the meantime: reload the page and try again.",
   "E_READING_CONFLICT": "This reading already has a value of {types} at this date and time. Edit the existing reading from Activity.",
