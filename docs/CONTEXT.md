@@ -48,9 +48,9 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Mise en service** (`Vivarium.startedOn`) — Date de mise en eau (aquarium, paludarium) ou d'installation (terrarium). Sert à afficher l'âge du bac. Ne peut pas être après la date du jour dans le fuseau de l'utilisateur. Aucun relevé ni aucune entrée du journal ne peut lui être antérieur.
 
-**Archivage** (`Vivarium.archivedAt`) — Un vivarium archivé est un bac démonté ou vendu. Il reste consultable avec tout son historique, mais il est en **lecture seule** : ni modification du vivarium (informations, image), ni relevé ni entrée du journal (création, modification, suppression), ni tâche récurrente ni entrée prévue (création, modification, réalisation, suppression, renoncement), ni changement des mesures suivies. Seule action possible : le désarchiver. Un vivarium non archivé est **en service** (`Vivarium.active` dans le code) : c'est lui qu'affiche la page d'accueil. C'est le seul moyen pour un utilisateur de retirer un vivarium : il n'y a pas de suppression (voir [data-model](data-model.md)).
+**Archivage** (`Vivarium.archivedAt`) — Un vivarium archivé est un bac démonté ou vendu. Il reste consultable avec tout son historique, mais il est en **lecture seule** : ni modification du vivarium (informations, image, cadrage), ni relevé ni entrée du journal (création, modification, suppression), ni tâche récurrente ni entrée prévue (création, modification, réalisation, suppression, renoncement), ni changement des mesures suivies. Seule action possible : le désarchiver. Un vivarium non archivé est **en service** (`Vivarium.active` dans le code) : c'est lui qu'affiche la page d'accueil. C'est le seul moyen pour un utilisateur de retirer un vivarium : il n'y a pas de suppression (voir [data-model](data-model.md)).
 
-**Propriétaire** (`Vivarium.userId`) — Utilisateur qui a créé un vivarium. Un vivarium a toujours un et un seul propriétaire ; lui seul en modifie les informations, l'image et les mesures suivies, l'archive, le désarchive et en gère le partage. Le vivarium est supprimé avec son compte, y compris pour ses membres. Libellés : « propriétaire » (fr), « owner » (en).
+**Propriétaire** (`Vivarium.userId`) — Utilisateur qui a créé un vivarium. Un vivarium a toujours un et un seul propriétaire ; lui seul en modifie les informations, l'image, son cadrage et les mesures suivies, l'archive, le désarchive et en gère le partage. Le vivarium est supprimé avec son compte, y compris pour ses membres. Libellés : « propriétaire » (fr), « owner » (en).
 
 **Membre** (`VivariumMember`) — Utilisateur, autre que le propriétaire, avec qui un vivarium est partagé. Il le consulte et en saisit, corrige et supprime les relevés et les entrées du journal, et en gère la routine et les entrées prévues, comme le propriétaire ; il ne touche pas au reste du vivarium. Le vivarium apparaît sur son accueil parmi les siens, avec le nom du propriétaire. Un membre peut quitter le vivarium à tout moment. Libellés : « membre » (fr), « member » (en).
 
@@ -63,6 +63,8 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 **Tuile** (`Tile`) — Carré du tableau de bord pour une mesure suivie : dernière valeur, ancienneté, variation, plage cible, mini-courbe et, si la mesure suivie en a, état et marque du niveau (à mesurer, périmée), sur une même ligne. Quand la grille n'a qu'une colonne, la tuile est compacte : nom et marques à gauche, mini-courbe au milieu (à partir de 2 mesures), valeur à droite.
 
 **Mini-courbe** (`Tile.sparkline`) — Petite courbe sans axes d'une tuile : les mesures des 30 derniers jours, sur un axe temporel qui couvre toute la plage `30d`, affichée à partir de 2 mesures. Au-delà de 100 mesures (capteur), des moyennes de 12 heures.
+
+**Cuve** (`VivariumTank`) — Le vivarium vu de face, sur l'accueil et le tableau de bord : sa photo ou, sans photo, le dessin de son type. Sa **forme** est le rapport longueur ÷ hauteur du vivarium, bornée ([21](features/21-tank-shape-and-framing.md#forme-de-la-cuve-context)). C'est un dessin de l'interface : le vivarium lui-même se dit « bac ».
 
 **Mini-cuve** (`VivariumMini`) — Petite représentation d'un vivarium dans une liste ou un menu : sa photo ou, sans photo, le dessin de son type. Jamais des initiales.
 
@@ -135,6 +137,12 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 **Commentaire** (`LogEntry.comment`) — Texte libre d'une entrée du journal. Facultatif, sauf pour une note, dont il est le contenu. Libellés : « commentaire » (fr), « comment » (en).
 
 **Produit** (`LogEntry.productName`) — Nom libre de ce qui est ajouté au bac dans une entrée « ajout de produit » (engrais, conditionneur, médicament…), avec une **dose** et une **unité** facultatives, tirée d'une liste fixe. Ce n'est pas une entité : les noms déjà saisis sont seulement proposés à la saisie. Libellés : « produit », « dose » (fr) ; « product », « dose » (en).
+
+## Photos
+
+**Photo** (`image`) — Image d'un vivarium envoyée par un utilisateur. Un vivarium en a une au plus, son image ([04](features/04-vivariums.md#image)) ; avec la galerie et les photos du journal ([feuille de route](vision.md#vie-du-bac)), il en aura plusieurs, dans la galerie, jointes à une entrée du journal qu'elles documentent, ou les deux. Libellés : « photo » (fr), « photo » (en). Pas « illustration », qui désigne le dessin du type affiché quand un vivarium n'a pas de photo.
+
+**Cadrage** (`framing`) — Partie de la photo d'un vivarium visible dans sa cuve et sa mini-cuve, choisie par le propriétaire ([21](features/21-tank-shape-and-framing.md)). C'est un réglage d'affichage, modifiable : la photo reste entière. Pas « recadrage », qui coupe la photo pour de bon. Libellés : « cadrage », « cadrer » (fr) ; « framing », « adjust framing » (en).
 
 ## Routine
 
@@ -211,6 +219,10 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 ## Feuille de route
 
 Termes réservés aux features prévues dans la [feuille de route](vision.md#feuille-de-route), à ne pas utiliser dans le code avant la feature qui les introduit :
+
+**Galerie** (`gallery`) — Photos d'un vivarium choisies pour être regardées, et non toutes ses photos : une photo de suivi (une blessure, des algues) reste avec son entrée. Être dans la galerie est un choix, photo par photo, modifiable à tout moment : oui par défaut pour une photo ajoutée depuis la galerie, non pour une photo jointe à une entrée. Libellés : « galerie » (fr), « gallery » (en).
+
+**Photo de couverture** (`cover`) — Photo de la galerie qui représente le vivarium dans sa cuve et sa mini-cuve. En changer ne supprime pas la précédente. Libellés : « photo de couverture » (fr), « cover photo » (en).
 
 **En projet** — État d'un vivarium en cours de conception, avant sa mise en service : pas encore de date de mise en service, aucun relevé possible. Il devient **en service** quand on renseigne cette date. Cycle de vie : en projet → en service → archivé. Libellés : « en projet » (fr), « in design » (en). Contredit pour l'instant la règle « un vivarium non archivé est en service » et la date de mise en service obligatoire : à revoir avec la feature qui l'introduit.
 

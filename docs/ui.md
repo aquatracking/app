@@ -43,7 +43,7 @@ Chaque page commence par un **en-tête** (`PageHeader`) : titre, description fac
 Le HTML du serveur contient les deux ossatures, mobile et desktop, et le CSS choisit : rien ne saute au chargement. `useIsMobile` ne sert qu'aux fenêtres, qui s'ouvrent dans le navigateur.
 
 ### Alignements
-- **Mêmes bords gauche et droit** pour tout le contenu et sur toutes les pages : la largeur maximale est celle du layout, jamais celle d'une page. Une cuve a la largeur de son meuble, filets compris.
+- **Mêmes bords gauche et droit** pour tout le contenu et sur toutes les pages : la largeur maximale est celle du layout, jamais celle d'une page. Un plateau a la largeur de son meuble, filets compris ; la cuve posée dessus aussi, ou elle est plus étroite et centrée si sa forme la rendrait trop haute ([21](features/21-tank-shape-and-framing.md#taille-de-la-cuve)).
 - L'**action principale** est la dernière à droite de l'en-tête, à la même hauteur sur toutes les pages, le menu `⋯` juste avant.
 - **Contrôles de 44 px** de haut, contour compris. Le `⋯` n'a pas de fond : sa cible fait 44 px, ses points s'alignent sur la marge intérieure.
 - Dans une liste, les **colonnes de droite** (bac, date, retard, nombre, actions) ont une largeur fixe et gardent leur place quand elles sont vides. Un nom trop long est coupé par « … », jamais la valeur.
@@ -65,9 +65,9 @@ Le HTML du serveur contient les deux ossatures, mobile et desktop, et le CSS cho
 
 ## Identité visuelle
 
-- **Cuve** : la photo du bac ou, sans photo, le dessin de son type, sous sa lampe et posée sur un **plateau** sombre. Le plateau n'existe que sous une cuve : grand sur le tableau de bord, petit sur l'accueil. Un vivarium n'est jamais représenté par des initiales.
-- **Scènes** : les quatre dessins (aquarium, eau de mer, terrarium, paludarium) sont des SVG statiques dans `inertia/assets/scenes/`, publiés par Vite sous `/assets/` et mis en cache par le navigateur, jamais écrits dans le HTML. Chacun contient ses deux thèmes (`prefers-color-scheme`) : ses couleurs sont les seules hors des jetons. L'essentiel du dessin est en bas et au centre, car le recadrage garde le bas.
-- **Mini-cuve** : le vivarium en petit, dans le sélecteur et partout où une liste mêle plusieurs bacs, où elle prend la place de l'icône de catégorie.
+- **Cuve** : la photo du bac ou, sans photo, le dessin de son type, sous sa lampe et posée sur un **plateau** sombre. Elle a la forme du bac, longueur ÷ hauteur, et la photo y suit son cadrage ([21](features/21-tank-shape-and-framing.md)). Le plateau n'existe que sous une cuve : grand sur le tableau de bord, petit sur l'accueil. Un vivarium n'est jamais représenté par des initiales.
+- **Scènes** : les quatre dessins (aquarium, eau de mer, terrarium, paludarium) sont des SVG statiques dans `inertia/assets/scenes/`, publiés par Vite sous `/assets/` et mis en cache par le navigateur, jamais écrits dans le HTML. Chacun contient ses deux thèmes (`prefers-color-scheme`) : ses couleurs sont les seules hors des jetons. L'essentiel du dessin est en bas et au centre, car la cuve, dont la forme varie, garde le bas et le centre du dessin.
+- **Mini-cuve** : le vivarium en petit, dans le sélecteur et partout où une liste mêle plusieurs bacs, où elle prend la place de l'icône de catégorie. Sa forme est la même pour tous les bacs ; elle montre le centre du cadrage.
 - **Tiroir** : le bloc de contenu, blanc, droit en haut et arrondi en bas, ses lignes séparées par des filets. Pas de carte dans une carte.
 - **Accent unique** (`--primary`, bleu-vert) dans les deux thèmes, pour les actions, la sélection et les courbes.
 - **Couleurs d'état** réservées aux plages cibles ([10](features/10-target-ranges.md)) : orange à surveiller, rouge hors limites. « Dans la cible » est **gris**, avec sa coche. Un état a toujours une icône et un libellé, jamais la couleur seule. Un retard, une mesure périmée ou à mesurer sont **neutres** : une étiquette grise, pleine et sombre au-delà de 7 jours de retard. Le rouge sert aussi aux actions destructives.
