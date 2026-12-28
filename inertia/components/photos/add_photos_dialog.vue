@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { toast } from 'vue-sonner'
-import { useEventListener } from '@vueuse/core'
 import { Crop as CropIcon, X } from '@lucide/vue'
-import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import type { Crop } from '~/photos/crop'
+import type { BatchPhoto } from '#helpers/photo_batch'
+import { PHOTO_TYPES, wrongFile } from '~/photos/photo_file'
 import { sendPhoto } from '~/photos/photo_upload'
 import { filePreview } from '~/photos/photo_preview'
 import { Input } from '~/components/ui/input'
@@ -14,20 +15,14 @@ import { useI18n } from '~/composables/use_i18n'
 import { Textarea } from '~/components/ui/textarea'
 import { DialogFooter } from '~/components/ui/dialog'
 import { dateIn } from '~/composables/use_vivarium'
+import { usePhotoBatch } from '~/composables/use_photo_batch'
 import CropForm from '~/components/photos/crop_form.vue'
+import BatchProgress from '~/components/photos/batch_progress.vue'
+import StopSendingDialog from '~/components/photos/stop_sending_dialog.vue'
 import { Alert, AlertDescription } from '~/components/ui/alert'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
 import PhotoThumbnail from '~/components/photos/photo_thumbnail.vue'
 import { Field, FieldError, FieldLabel } from '~/components/ui/field'
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '~/components/ui/alert-dialog'
 
 /**
  * The window "Add photos" (docs/features/22-gallery.md): "choose" opens
@@ -38,7 +33,7 @@ import {
 const props = defineProps<{ vivariumId: string }>()
 const emit = defineEmits<{ added: [] }>()
 
-interface Draft {
+interface Draft extends BatchPhoto {
   key: number
   file: File
   /** Undefined while the file is read, null when it cannot be. */
@@ -48,15 +43,8 @@ interface Draft {
   dateToCheck: boolean
   caption: string
   crop: Crop | null
-  status: 'ready' | 'sending' | 'added'
-  progress: number
-  /** Why the file itself can never be sent. */
-  blocked: string | null
-  errors: Record<string, string>
 }
 
-const MAX_BYTES = 15 * 1024 * 1024
-const TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const CROP_FIELDS = ['cropX', 'cropY', 'cropWidth', 'cropHeight']
 
 const { t } = useI18n()
@@ -65,40 +53,33 @@ const now = useNow()
 const today = computed(() => dateIn(now.value, page.props.timezone))
 
 const picker = useTemplateRef<HTMLInputElement>('picker')
-const isOpen = ref(false)
 const drafts = ref<Draft[]>([])
 const reading = ref(false)
 
-/** The photos added since the window opened. */
-const addedCount = ref(0)
-/** Whether "Try again" takes the place of "Send". */
-const attempted = ref(false)
-/** Why the batch stopped, if it did. */
-const stopReason = ref<string | null>(null)
-/** The photo being sent and the number of those of the batch. */
-const batch = ref<{ current: number; total: number; progress: number } | null>(null)
-const confirmingStop = ref(false)
+const {
+  open,
+  addedCount,
+  attempted,
+  stopReason,
+  batch,
+  confirmingStop,
+  sendable,
+  start,
+  send: sendPhotos,
+  stop,
+} = usePhotoBatch(drafts, {
+  send: (draft, options) => sendPhoto(props.vivariumId, draft, options),
+  correctable: true,
+})
 
-let sending: AbortController | null = null
 let lastKey = 0
 /** The first photo of those last chosen. */
 let firstKey = 0
-
-const sendable = computed(() => drafts.value.filter(({ blocked }) => !blocked))
 
 function choose() {
   picker.value?.click()
 }
 defineExpose({ choose })
-
-/**
- * Some devices give no type: the server recognizes the content anyway.
- */
-function reasonToBlock({ name, type, size }: File) {
-  const accepted = type ? TYPES.includes(type) : /\.(jpe?g|png|webp)$/i.test(name)
-  if (!accepted) return t('photos.upload.wrong_format')
-  return size > MAX_BYTES ? t('photos.upload.too_large') : null
-}
 
 function onChosen() {
   const files = [...(picker.value!.files ?? [])]
@@ -107,7 +88,8 @@ function onChosen() {
   if (files.length === 0) return
 
   drafts.value = files.map((file) => {
-    const blocked = reasonToBlock(file)
+    const reason = wrongFile(file)
+    const blocked = reason && t(reason)
     return {
       key: ++lastKey,
       file,
@@ -123,10 +105,7 @@ function onChosen() {
     }
   })
   firstKey = drafts.value[0].key
-  addedCount.value = 0
-  attempted.value = false
-  stopReason.value = null
-  isOpen.value = true
+  start()
   void read(drafts.value)
 }
 
@@ -151,7 +130,7 @@ async function read(chosen: Draft[]) {
 
   for (const draft of readable) {
     // Closed, or taken off the list
-    if (!isOpen.value || !drafts.value.includes(draft)) continue
+    if (!open.value || !drafts.value.includes(draft)) continue
     const thumbnail = await filePreview(draft.file)
     // Cropped meanwhile, it has the preview of what is kept
     if (draft.thumbnail === undefined) draft.thumbnail = thumbnail
@@ -160,89 +139,22 @@ async function read(chosen: Draft[]) {
 
 function remove(draft: Draft) {
   drafts.value = drafts.value.filter((one) => one !== draft)
-  if (drafts.value.length === 0) isOpen.value = false
+  if (drafts.value.length === 0) open.value = false
 }
 
-/**
- * Sends the photos one by one. One that is refused stays with its reason
- * and the next ones leave; a reason that holds for all of them stops the
- * batch (docs/features/22-gallery.md, "Erreurs").
- */
 async function send() {
-  if (sending || reading.value) return
-  const { signal } = (sending = new AbortController())
-  const photos = [...sendable.value]
-  const countBefore = addedCount.value
-  attempted.value = true
-  stopReason.value = null
-  for (const draft of photos) draft.errors = {}
+  if (reading.value) return
+  const result = await sendPhotos()
+  if (!result) return
 
-  for (const [index, draft] of photos.entries()) {
-    const total = photos.length
-    batch.value = { current: index + 1, total, progress: index / total }
-    draft.status = 'sending'
-    draft.progress = 0
-    const outcome = await sendPhoto(props.vivariumId, draft, {
-      signal,
-      onProgress: (part) => {
-        draft.progress = part
-        batch.value = { current: index + 1, total, progress: (index + part) / total }
-      },
-    })
-    draft.status = outcome.kind === 'added' ? 'added' : 'ready'
-
-    if (outcome.kind === 'added') {
-      addedCount.value++
-    } else if (outcome.kind === 'refused') {
-      draft.errors = outcome.errors
-      if (outcome.tooLarge || outcome.errors.image) {
-        draft.blocked =
-          outcome.errors.image ??
-          outcome.message ??
-          t(outcome.tooLarge ? 'photos.upload.too_large' : 'photos.upload_errors.server')
-      } else if (Object.keys(outcome.errors).length === 0) {
-        draft.errors = { image: outcome.message ?? t('photos.upload_errors.server') }
-      }
-    } else {
-      stopReason.value =
-        outcome.message ??
-        t(outcome.offline ? 'photos.upload_errors.network' : 'photos.upload_errors.server')
-      break
-    }
-  }
-
-  sending = null
-  batch.value = null
-  confirmingStop.value = false
-  drafts.value = drafts.value.filter(({ status }) => status !== 'added')
-
-  // Stopped by the user, the photo on its way may have been saved
-  if (addedCount.value > countBefore || signal.aborted) emit('added')
-  if (drafts.value.length === 0 || signal.aborted) {
-    isOpen.value = false
+  if (result.added > 0 || result.aborted) emit('added')
+  if (drafts.value.length === 0 || result.aborted) {
+    open.value = false
     if (addedCount.value > 0) {
       toast.success(t('photos.notifications.added', { count: addedCount.value }))
     }
   }
 }
-
-const stop = () => sending?.abort()
-
-/**
- * Closing the window while photos leave is confirmed first.
- */
-const open = computed({
-  get: () => isOpen.value,
-  set: (value) => {
-    if (!value && batch.value) confirmingStop.value = true
-    else isOpen.value = value
-  },
-})
-
-useEventListener('beforeunload', (event) => {
-  if (batch.value) event.preventDefault()
-})
-onBeforeUnmount(stop)
 
 const cropped = ref<Draft | null>(null)
 
@@ -270,7 +182,7 @@ function lineErrors({ blocked, errors }: Draft) {
     type="file"
     multiple
     hidden
-    :accept="TYPES.join(',')"
+    :accept="PHOTO_TYPES"
     data-photo-picker
     @change="onChosen"
   />
@@ -373,16 +285,7 @@ function lineErrors({ blocked, errors }: Draft) {
       </ul>
 
       <DialogFooter>
-        <div v-if="batch" class="flex w-full flex-col gap-2">
-          <p aria-live="polite">
-            {{ t('photos.upload.progress', { current: batch.current, total: batch.total }) }}
-          </p>
-          <progress
-            class="h-2 w-full accent-primary"
-            :value="batch.progress"
-            :aria-label="t('photos.upload.batch_progress')"
-          />
-        </div>
+        <BatchProgress v-if="batch" :batch="batch" />
         <Button v-else-if="sendable.length > 0" type="submit" :disabled="reading">
           {{ t(attempted ? 'photos.upload.retry' : 'photos.upload.submit') }}
         </Button>
@@ -392,21 +295,7 @@ function lineErrors({ blocked, errors }: Draft) {
       </DialogFooter>
     </form>
 
-    <!-- In the window: outside, the panel of a mobile, mounted later, would cover it -->
-    <AlertDialog v-model:open="confirmingStop">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{{ t('photos.upload.stop_title') }}</AlertDialogTitle>
-          <AlertDialogDescription>{{ t('photos.upload.stop_description') }}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel type="button">{{ t('photos.upload.stop_cancel') }}</AlertDialogCancel>
-          <Button type="button" variant="destructive" @click="stop">
-            {{ t('photos.upload.stop_submit') }}
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <StopSendingDialog v-model:open="confirmingStop" @stop="stop" />
   </ResponsiveDialog>
 
   <ResponsiveDialog
