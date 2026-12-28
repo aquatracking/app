@@ -223,6 +223,7 @@ test.group('Tank', (group) => {
     const withFraming = miniatureOf(
       renderedPage(await pageOf(client, user, `/vivariums/${framed.id}`))
     )
+    assert.include(withFraming.image, 'preserveAspectRatio="none"')
     assertClose(assert, withFraming.box, { left: -13.2, top: -13.2, width: 78, height: 52 })
   })
 

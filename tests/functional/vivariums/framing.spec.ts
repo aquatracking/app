@@ -448,6 +448,8 @@ test.group('Photo framing', (group) => {
     const byMember = await sendFraming(client, member, vivarium, frame)
 
     byStranger.assertStatus(404)
+    byMember.assertStatus(303)
+    byMember.assertHeader('location', `/vivariums/${vivarium.id}/edit`)
     byMember.assertFlashMessage('notification', {
       type: 'error',
       message: 'Reserved to the owner of the tank.',
