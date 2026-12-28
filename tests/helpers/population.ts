@@ -197,6 +197,7 @@ export interface PopulationEntryProps {
   countAfter: number | null
   difference: number | null
   occurredAt: string
+  photos: { id: string }[]
 }
 
 /**

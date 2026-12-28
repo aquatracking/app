@@ -1,15 +1,13 @@
 import { v7 as uuidv7 } from 'uuid'
 import { test } from '@japa/runner'
 import { DateTime } from 'luxon'
-import { readdir } from 'node:fs/promises'
 import Photo from '#models/photo'
 import db from '@adonisjs/lucid/services/db'
-import ace from '@adonisjs/core/services/ace'
-import app from '@adonisjs/core/services/app'
 import drive from '@adonisjs/drive/services/main'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 import { VivariumFactory } from '#database/factories/vivarium_factory'
+import { migration, rollbackFrom } from '#tests/helpers/migrations'
 import {
   filesOf,
   FRAMING,
@@ -27,29 +25,6 @@ import {
  */
 
 const MIGRATION = '1798488985293_create_photos_table'
-
-/**
- * Runs a migration command without regenerating "database/schema.ts".
- */
-async function migration(command: 'run' | 'rollback', args: string[] = []) {
-  const { exitCode, error } = await ace.exec(`migration:${command}`, [
-    '--compact-output',
-    '--no-schema-generate',
-    ...args,
-  ])
-  if (exitCode) {
-    throw error ?? new Error(`migration:${command} failed`)
-  }
-}
-
-/**
- * Number of migrations from this one to the last one.
- */
-async function migrationsSince() {
-  const files = await readdir(app.migrationsPath())
-  const names = files.map((file) => file.replace(/\.ts$/, '')).sort()
-  return names.length - names.indexOf(MIGRATION)
-}
 
 /**
  * The images and the framings of the vivariums before the migration, by
@@ -112,7 +87,7 @@ test.group('Photos: migration', (group) => {
     await storePhoto(uncovered)
     const files = [await filesOf(framed), await filesOf(unframed)]
 
-    await migration('rollback', [`--step=${await migrationsSince()}`])
+    await rollbackFrom(MIGRATION)
 
     const before = await images()
     assert.deepEqual(before.get(framed.id), {
