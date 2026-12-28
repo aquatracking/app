@@ -22,7 +22,8 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 ### Ce que chacun peut faire
 | Action | Propriétaire | Membre |
 |---|---|---|
-| Consulter : tableau de bord, Activité, graphes, image | oui | oui |
+| Consulter : tableau de bord, Activité, graphes, photos | oui | oui |
+| Ajouter, modifier, masquer et supprimer des photos, sauf la couverture ([22](22-gallery.md#qui-peut-faire-quoi-11)) | oui | oui |
 | Relevés : saisie, correction, suppression ([06](06-measures.md)) | oui | oui |
 | Journal (dans Activité) : consultation, création, modification, suppression ([13](13-log.md)) | oui | oui |
 | Routine et entrées prévues : consultation, création, modification, réalisation, suppression, renoncement ([15](15-routine.md#qui-peut-faire-quoi)) | oui | oui |
@@ -30,7 +31,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 | Population : suppression d'un habitant | oui | non |
 | Habitants prévus : prévision, réalisation, renoncement, y compris celui qui supprime la fiche d'un habitant prévu ([18](18-planned-inhabitants.md#qui-peut-faire-quoi)) | oui | oui |
 | Voir la page « Partage » | oui | oui |
-| Modifier le vivarium (formulaire, image, cadrage) | oui | non |
+| Modifier le vivarium (formulaire, photo de couverture, cadrage) | oui | non |
 | Mesures suivies : page, ajout, retrait, ordre ([05](05-tracked-measures.md)), plage cible et limites d'alerte ([10](10-target-ranges.md)), rythme et péremption ([14](14-measure-schedule.md)) | oui | non |
 | Archiver, désarchiver | oui | non |
 | Ajouter ou retirer un membre | oui | non |
@@ -81,7 +82,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 - Aucun outil ne gère le partage : ajouter ou retirer un membre ne se fait que dans l'interface.
 
 ### Ajouts à la feature 03
-- Supprimer le compte d'un membre supprime ses adhésions : les vivariums restent à leur propriétaire.
+- Supprimer le compte d'un membre supprime ses adhésions : les vivariums restent à leur propriétaire. Les photos qu'il y a ajoutées restent aussi, sans auteur ([22](22-gallery.md)).
 - Supprimer le compte d'un propriétaire supprime ses vivariums, pour leurs membres aussi. La confirmation de suppression l'indique quand des vivariums du compte sont partagés : « N bacs de ce compte sont partagés avec d'autres utilisateurs et seront supprimés pour eux aussi ». Ce nombre est calculé dans la requête de la liste des utilisateurs, sans aucune autre donnée de vivarium (ADM-11).
 - Le nombre de vivariums de la liste des utilisateurs reste celui des vivariums dont il est propriétaire.
 
@@ -99,12 +100,12 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 `:memberId` est l'identifiant de la ligne de `vivarium_members`, contraint au format UUID. Un `:memberId` qui n'est pas un membre de ce vivarium répond 404.
 
 ## Critères d'acceptation
-- **SHR-1** Le propriétaire qui ajoute l'email d'un compte (en majuscules ou minuscules) en fait un membre : le vivarium apparaît sur l'accueil du membre avec « Partagé par » et le nom du propriétaire, et le membre consulte son tableau de bord, son Activité, ses graphes et son image.
+- **SHR-1** Le propriétaire qui ajoute l'email d'un compte (en majuscules ou minuscules) en fait un membre : le vivarium apparaît sur l'accueil du membre avec « Partagé par » et le nom du propriétaire, et le membre consulte son tableau de bord, son Activité, ses graphes et ses photos.
 - **SHR-2** Ajouter un email sans compte, l'email du propriétaire ou celui d'un membre déjà présent est refusé avec un message sur le champ, dans la langue de l'utilisateur, et ne crée aucun membre.
 - **SHR-3** Deux ajouts simultanés du même email créent un seul membre ; l'autre ajout est refusé avec la notification « membre déjà présent ».
 - **SHR-4** Un utilisateur qui n'est ni propriétaire ni membre, administrateur compris, reçoit 404 sur toutes les routes du vivarium, page « Partage » et routes des membres comprises.
 - **SHR-5** Un membre crée, modifie et supprime un relevé du vivarium.
-- **SHR-6** Un membre qui envoie une modification du vivarium, un changement ou un retrait d'image, un changement des mesures suivies (ajout, retrait, ordre, plage cible, rythme, péremption), un archivage, un désarchivage, un ajout ou un retrait de membre, ou qui ouvre la page de modification ou celle des mesures suivies, est renvoyé sur la page précédente avec la notification « Réservé au propriétaire du bac », et rien n'est modifié. Le tableau de bord ne lui montre ni « Modifier », ni « Archiver », ni « Paramètres suivis », et la page graphe ne lui montre pas « Plages et rythme ».
+- **SHR-6** Un membre qui envoie une modification du vivarium, un choix de couverture, un retour au dessin, un changement des mesures suivies (ajout, retrait, ordre, plage cible, rythme, péremption), un archivage, un désarchivage, un ajout ou un retrait de membre, ou qui ouvre la page de modification ou celle des mesures suivies, est renvoyé sur la page précédente avec la notification « Réservé au propriétaire du bac », et rien n'est modifié. Le tableau de bord ne lui montre ni « Modifier », ni « Archiver », ni « Paramètres suivis », et la page graphe ne lui montre pas « Plages et rythme ».
 - **SHR-7** La page « Partage » rendue par le serveur (SSR) liste le propriétaire et les membres avec leur nom et leur date d'entrée ; elle contient les emails des membres pour le propriétaire, et aucun email pour un membre.
 - **SHR-8** Le propriétaire qui retire un membre lui coupe l'accès : ses requêtes suivantes sur le vivarium répondent 404, et les relevés qu'il a saisis restent. Retirer un identifiant qui n'est pas un membre de ce vivarium répond 404 et ne supprime rien.
 - **SHR-9** Un membre qui quitte le vivarium est renvoyé sur l'accueil, où le vivarium n'apparaît plus, et n'y a plus accès. Le propriétaire qui tente de quitter son vivarium est refusé avec une notification, et reste propriétaire.

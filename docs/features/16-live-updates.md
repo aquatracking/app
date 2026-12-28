@@ -20,7 +20,7 @@ Une page ouverte se met à jour toute seule quand un bac change ailleurs : une m
   - **routine** (`routine`) : une tâche récurrente créée, modifiée ou supprimée ; une entrée prévue créée, modifiée ou abandonnée ([15](15-routine.md)).
 - Un changement compte quelle que soit son origine : l'interface, un assistant ([08](08-mcp.md)) ou un capteur. Il compte aussi pour son auteur, dont les autres onglets et appareils se mettent à jour.
 - Une écriture qui ne change rien n'est pas un changement. C'est le cas d'un envoi de capteur dont aucune mesure n'est enregistrée (toutes refusées ou ignorées, ou envoi refusé en entier), et d'une suppression qui ne trouve plus rien à supprimer (déjà supprimé par une requête simultanée, période vide).
-- La **configuration** d'un bac n'entre pas dans cette feature : mesures suivies, plages cibles, rythmes et péremptions, informations du bac, image et cadrage, archivage, partage, et les capteurs eux-mêmes (création, nom, état, jeton). Une page ouverte ne voit ces modifications qu'à son prochain chargement.
+- La **configuration** d'un bac n'entre pas dans cette feature : mesures suivies, plages cibles, rythmes et péremptions, informations du bac, photos, couverture et cadrage ([22](22-gallery.md)), archivage, partage, et les capteurs eux-mêmes (création, nom, état, jeton). Une page ouverte ne voit ces modifications qu'à son prochain chargement.
 
 ### Events
 - Chaque changement est un **event métier** de l'emitter d'Adonis. Le service qui l'écrit l'émet **après la validation de sa transaction**. Ainsi, une page qui recharge voit forcément le changement, et une écriture annulée (erreur, conflit, bac archivé entre-temps) n'émet rien.
@@ -63,7 +63,7 @@ Une page ouverte se met à jour toute seule quand un bac change ailleurs : une m
 - Sur ces pages, le nombre dû de la navigation est rechargé à chaque signal.
 - « À faire » et l'agenda global rechargent aussi la date d'aujourd'hui, dans tous les onglets : elle place les lignes (« Aujourd'hui », « demain »). Une page restée ouverte après minuit passe donc au nouveau jour à son premier rechargement.
 - Les pages d'un bac **archivé** n'ouvrent pas de flux : le bac est en lecture seule et ses données ne changent plus.
-- Les autres pages n'ouvrent pas de flux : Activité (avec ses corrections en place), population et page d'un habitant, réglages, mesures suivies, partage, capteurs. Recharger ces pages pendant qu'on corrige une ligne gênerait plus qu'il n'aiderait.
+- Les autres pages n'ouvrent pas de flux : Activité (avec ses corrections en place), population et page d'un habitant, photos, réglages, mesures suivies, partage, capteurs. Recharger ces pages pendant qu'on corrige une ligne gênerait plus qu'il n'aiderait.
 - Seules les props listées sont rechargées. Un graphe ne recalcule pas sa série quand on coche une tâche, et le tableau de bord ne recalcule pas ses tuiles pour une entrée du journal. Les options des fenêtres et les suggestions du journal ne sont rechargées que si une fenêtre les a déjà chargées.
 - **Agenda** : ce qui est dû, les 7 prochains jours, « Plus tard » et « Sans date » sont relus en une seule réponse, qui **remplace** les lignes affichées : un jour vidé disparaît, aucun jour n'est en double, et le défilement est conservé ([15](15-routine.md#onglet--agenda-)).
 - La période d'un graphe et l'onglet de « À faire » sont conservés.

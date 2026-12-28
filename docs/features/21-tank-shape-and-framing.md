@@ -43,17 +43,17 @@ La cuve est **centrée** au-dessus de son meuble. Elle en prend toute la largeur
 
 ### Cadrage ([CONTEXT](../CONTEXT.md#photos))
 - Le cadrage est la partie de la photo visible dans la cuve. Il a toujours la forme de la cuve ; on en choisit la **position** et la **taille** (le zoom).
-- Il n'y en a **qu'un par bac**, qui vaut pour la cuve et la mini-cuve sur tous les écrans.
+- Chaque photo a **le sien** ([22](22-gallery.md)) ; celui de la photo de couverture vaut pour la cuve et la mini-cuve sur tous les écrans.
 - C'est un réglage d'affichage : le fichier n'est pas modifié. On peut le changer sans limite et retrouver toute la photo.
 - **Sans cadrage choisi**, on voit la plus grande partie de la photo qui a la forme de la cuve, centrée en largeur et calée en bas, comme avant. C'est le cas des photos déjà envoyées.
 - Le cadre ne sort jamais de la photo : pas de bande vide. Il va de la plus grande taille possible à **six fois moins**.
 - **Quand la forme change** (dimensions modifiées), le cadre garde son centre et sa hauteur, sauf si la photo ou le zoom ne le permettent pas. Le cadre affiché se calcule dans cet ordre : la hauteur est d'abord ramenée entre la plus grande possible pour la nouvelle forme et six fois moins, sans tenir compte du centre ; puis le centre est décalé, juste assez pour que le cadre tienne dans la photo. Un cadre près d'un bord est donc décalé, jamais réduit pour garder son centre. Le réglage enregistré ne change pas : revenir aux dimensions d'avant rend le cadrage d'avant.
-- Remplacer ou retirer la photo efface son cadrage, dans la même transaction.
+- Changer de couverture ou revenir au dessin n'efface pas le cadrage : la photo le garde, et le retrouve si elle redevient la couverture.
 - Si le fichier de la photo ne se charge pas, la cuve montre le dessin du type ([04](04-vivariums.md#image)), sans cadrage, à la forme du bac.
 
 ### Fenêtre « Cadrer la photo »
-- S'ouvre par « **Cadrer** », à côté de la photo dans Réglages, onglet Général, et **d'elle-même après l'envoi d'une photo** acceptée. La photo est alors déjà enregistrée : « Annuler » la garde, sans cadrage.
-- « Cadrer » est absent sans photo, ou si son fichier ne se charge pas.
+- S'ouvre par « **Cadrer** », à côté de la couverture dans Réglages, onglet Général, ou dans le menu de la couverture en plein écran, et **d'elle-même quand on choisit une couverture** qui n'a pas de cadrage enregistré ([22](22-gallery.md#photo-de-couverture)). La couverture est alors déjà enregistrée : « Annuler » la garde, sans cadrage.
+- « Cadrer » est absent sans couverture, ou si son fichier ne se charge pas.
 - La fenêtre montre la photo sous un cadre fixe, à la forme de la cuve ; ce qui est hors du cadre reste visible, assombri. On déplace et on agrandit la photo sous le cadre.
 - Elle s'ouvre sur ce que montre la cuve : le cadrage enregistré, ou le cadrage par défaut.
 
@@ -68,20 +68,20 @@ La cuve est **centrée** au-dessus de son meuble. Elle en prend toute la largeur
 - Le curseur, les boutons et la photo ont un nom pour les lecteurs d'écran, celui de la photo disant quelles touches utiliser.
 - Un aperçu montre la mini-cuve, qui coupe davantage que la cuve.
 - Pied : « Annuler » et « Enregistrer ». Enregistrer le cadrage par défaut, sans y avoir touché ou après « Réinitialiser », n'enregistre **aucun cadrage** et efface celui qui existait : la photo reste calée en bas si la forme change.
-- Après enregistrement : retour sur Général, avec la notification « Cadrage enregistré ». Le focus revient à « Cadrer ».
+- Après enregistrement : retour sur la page d'où la fenêtre a été ouverte, Général ou la photo en plein écran, avec la notification « Cadrage enregistré ». Le focus revient à « Cadrer ».
 - Dans Général, la photo est montrée avec son cadrage, à la forme de la cuve, sans lampe ni plateau.
 
 ### Qui peut faire quoi
-- Seul le **propriétaire** cadre, avec la règle de la photo (`VivariumPolicy.update`). Un membre voit le bac cadré ; sa requête est refusée avec la notification « Réservé au propriétaire du bac » ([11](11-sharing.md)).
-- Sur un bac **archivé**, le cadrage est refusé comme le changement de photo ([04](04-vivariums.md#archivage)), y compris s'il est archivé pendant l'envoi : le bac est verrouillé et relu avant d'écrire.
+- Seul le **propriétaire** cadre, avec la règle de la couverture (`VivariumPolicy.update`). Un membre voit le bac cadré ; sa requête est refusée avec la notification « Réservé au propriétaire du bac » ([11](11-sharing.md)).
+- Sur un bac **archivé**, le cadrage est refusé comme le choix d'une couverture ([04](04-vivariums.md#archivage)), y compris s'il est archivé pendant l'envoi : le bac est verrouillé et relu avant d'écrire.
 
 ### Erreurs
-- **Photo remplacée ou retirée entre-temps** (autre onglet, autre appareil) : rien n'est enregistré, retour sur Général avec la notification « La photo a changé : recommencez le cadrage ». La requête désigne la photo cadrée par son nom de fichier, comparé sous verrou, avant de conclure à un fichier illisible.
+- **Photo qui n'est plus la couverture, ou supprimée, entre-temps** (autre onglet, autre appareil) : rien n'est enregistré, retour sur la page précédente avec la notification « La photo a changé : recommencez le cadrage ». La requête désigne la photo cadrée par son identifiant, comparé sous verrou à celui de la couverture, avant de conclure à un fichier illisible.
 - **Valeurs invalides** (hors bornes, incomplètes) : refusées par la validation, rien n'est enregistré.
 - **Fichier absent ou illisible sur le disque** : rien n'est enregistré, notification « Cette photo ne peut pas être lue ». Effacer le cadrage n'a pas besoin du rapport : le fichier n'est pas lu, et l'effacement réussit même s'il manque.
 
 ### Hors périmètre
-- Recouper la photo pour de bon à l'envoi, la galerie et le choix de la photo de couverture : feature suivante ([vision](../vision.md#vie-du-bac)).
+- Recouper la photo pour de bon à l'envoi, la galerie et le choix de la photo de couverture : [22](22-gallery.md).
 - Un cadrage par écran ou par emplacement.
 - Tourner, redresser ou retoucher la photo.
 - Une cuve à l'échelle, où un grand bac serait dessiné plus grand qu'un petit.
@@ -89,7 +89,7 @@ La cuve est **centrée** au-dessus de son meuble. Elle en prend toute la largeur
 - Les assistants : aucun outil ne montre ni ne cadre la photo. La mise à jour en direct : la configuration d'un bac n'en fait pas partie ([16](16-live-updates.md)).
 
 ## Données
-Quatre colonnes sur `vivariums` ([modèle de données](../data-model.md#vivariums)), nulles ensemble : `framing_x` et `framing_y` (centre du cadre), `framing_height` (sa hauteur), en fractions de la photo, et `framing_photo_ratio` (largeur ÷ hauteur de la photo).
+Quatre colonnes sur `photos` ([modèle de données](../data-model.md#photos)), créées sur `vivariums` et déplacées par la [22](22-gallery.md), nulles ensemble : `framing_x` et `framing_y` (centre du cadre), `framing_height` (sa hauteur), en fractions de la photo, et `framing_photo_ratio` (largeur ÷ hauteur de la photo).
 
 - La **hauteur** est enregistrée, et non la largeur : la largeur se déduit de la forme du moment, ce qui donne la règle du changement de forme sans rien réécrire.
 - Le rapport de la photo est nécessaire pour garder le cadre dans la photo dès le HTML du serveur. Le serveur le lit dans le fichier à l'enregistrement du cadrage ; il n'est jamais repris de la requête. Sans cadrage, il est inutile : les photos existantes ne demandent aucune reprise.
@@ -98,7 +98,7 @@ Quatre colonnes sur `vivariums` ([modèle de données](../data-model.md#vivarium
 ## Routes et pages
 | Méthode | Route | Action | Page |
 |---|---|---|---|
-| PUT | `/vivariums/:id/image/:filename/framing` | `vivarium_framings.update` | — |
+| PUT | `/vivariums/:id/photos/:photoId/framing` | `photo_framings.update` | — |
 
 Corps : `x`, `y` (de 0 à 1) et `height` (plus de 0, au plus 1), ou les trois nuls pour effacer le cadrage. La validation ne connaît pas la photo : des valeurs acceptées qui feraient sortir le cadre, ou dépasser le zoom maximal, sont ramenées dans les bornes à l'affichage.
 
@@ -125,8 +125,8 @@ Pages modifiées : `vivariums/index`, `vivariums/archived`, `vivariums/show`, `v
 - **TNK-12** Un rapport de photo envoyé dans la requête est ignoré.
 - **TNK-13** Envoyer les trois valeurs nulles efface le cadrage.
 - **TNK-14** Un centre hors de 0 à 1, une hauteur nulle, négative ou supérieure à 1, ou une partie seulement des valeurs, est refusé sans rien enregistrer.
-- **TNK-15** Remplacer la photo efface son cadrage ; la retirer aussi.
-- **TNK-16** Un cadrage envoyé pour une photo remplacée ou retirée entre-temps est refusé avec sa notification, et le cadrage de la photo actuelle ne change pas, y compris quand le remplacement est en cours au moment de l'envoi.
+- **TNK-15** *Remplacé par la [22](22-gallery.md), testé par GAL-22 et GAL-23 : la photo garde son cadrage.*
+- **TNK-16** Un cadrage envoyé pour une photo qui n'est plus la couverture, ou supprimée entre-temps, est refusé avec sa notification ; ni son cadrage ni celui de la couverture actuelle ne changent, y compris quand le changement est en cours au moment de l'envoi.
 - **TNK-17** Si le fichier manque sur le disque, ou n'est pas une image lisible, le cadrage est refusé avec sa notification, sans erreur serveur.
 
 ### Accès
@@ -135,7 +135,7 @@ Pages modifiées : `vivariums/index`, `vivariums/archived`, `vivariums/show`, `v
 - **TNK-20** Sur un bac archivé, ou archivé pendant l'envoi, le cadrage est refusé avec la notification « bac archivé ».
 
 ### Interface
-- **TNK-21** Général propose « Cadrer » si le bac a une photo, et ne le propose pas sinon ; la photo y est montrée avec son cadrage, à la forme de la cuve.
+- **TNK-21** Général propose « Cadrer » si le bac a une couverture, et ne le propose pas sinon ; la photo y est montrée avec son cadrage, à la forme de la cuve.
 - **TNK-22** `/dev/styleguide` montre la cuve dans ses formes limites et la mini-cuve d'une photo cadrée.
 
-À vérifier **à la main**, dans un navigateur, les tests fonctionnels ne le pouvant pas : les gestes de la fenêtre (souris, doigt, clavier), son ouverture après un envoi accepté et non après un envoi refusé, l'enregistrement du cadrage par défaut, le dessin du type et l'absence de « Cadrer » quand le fichier de la photo ne se charge pas, l'alignement des meubles d'une rangée de cartes, et les hauteurs maximales à 390, 1024 et 1440 px.
+À vérifier **à la main**, dans un navigateur, les tests fonctionnels ne le pouvant pas : les gestes de la fenêtre (souris, doigt, clavier), son ouverture après le choix d'une couverture jamais cadrée ([22](22-gallery.md)), l'enregistrement du cadrage par défaut, le dessin du type et l'absence de « Cadrer » quand le fichier de la photo ne se charge pas, l'alignement des meubles d'une rangée de cartes, et les hauteurs maximales à 390, 1024 et 1440 px.

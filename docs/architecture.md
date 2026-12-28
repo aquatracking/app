@@ -10,7 +10,7 @@
 | UI | Tailwind + shadcn-vue, graphes shadcn-vue (Unovis) | Composants copiés dans le repo, cohérents entre eux |
 | Listes triables | `vue-draggable-plus` (SortableJS) | Glisser-déposer aussi au toucher, pour l'ordre des mesures suivies |
 | Base | PostgreSQL ≥ 16 via Lucid | Séries temporelles, `date_trunc`, fonctions de fenêtrage ([ADR 0002](adr/0002-postgresql-uuidv7.md)) |
-| Fichiers | `@adonisjs/drive`, disque local | Images de vivarium hors base |
+| Fichiers | `@adonisjs/drive`, disque local | Photos des vivariums hors base |
 | Images | `sharp` | Redimensionnement et conversion WebP |
 | Emails | `@adonisjs/mail`, SMTP **optionnel** | Instances sans SMTP supportées ([ADR 0003](adr/0003-invitation-sans-verification-email.md)) |
 | Tests | Japa (`@japa/plugin-adonisjs`, client API, assertions Inertia) | Fourni par Adonis |
@@ -49,7 +49,7 @@ On n'écrit pas ce que le framework fournit. Avant d'ajouter une abstraction, v�
 
 ### Envois de fichiers
 
-- **Un seul motif de route lit les fichiers** : `/vivariums/:id/image` ([04](features/04-vivariums.md)), dont seul `PUT` attend un fichier. `multipart.autoProcess` de `config/bodyparser.ts` ne liste que ce motif ; il ne distingue pas les méthodes, donc un corps `multipart/form-data` envoyé en `DELETE` sur ce motif est lu aussi, et ses fichiers supprimés par le middleware ci-dessous. Sur tout autre motif, un corps `multipart/form-data` n'est pas lu : le corps de la requête est vide et aucun fichier n'est écrit. Une nouvelle route qui reçoit un fichier ajoute son motif à cette liste.
+- **Un seul motif de route lit les fichiers** : `/vivariums/:id/photos` ([22](features/22-gallery.md)), dont seul `POST` attend un fichier, un par requête. `multipart.autoProcess` de `config/bodyparser.ts` ne liste que ce motif ; il ne distingue pas les méthodes, donc un corps `multipart/form-data` envoyé avec une autre méthode sur ce motif serait lu aussi, et ses fichiers supprimés par le middleware ci-dessous. Sur tout autre motif, un corps `multipart/form-data` n'est pas lu : le corps de la requête est vide et aucun fichier n'est écrit. Une nouvelle route qui reçoit un fichier ajoute son motif à cette liste.
 - **Limite de 16 Mo** pour l'ensemble des fichiers d'un corps `multipart/form-data` (`multipart.limit`, qui ne compte que les fichiers) : une image de 15 Mo au plus, avec une marge. Au-delà, la requête répond 413. Les champs texte sont limités à part, à 2 Mo (valeur par défaut de `maxFieldsSize` de multiparty, `multipart.fieldsLimit` n'étant pas renseigné). Le reverse proxy doit laisser passer au moins cette taille ([déploiement](deployment.md#https-et-reverse-proxy)).
 - **Fichiers temporaires** : le bodyparser écrit le fichier dans le dossier temporaire du système (`os.tmpdir()`) avant shield (CSRF), l'authentification et la validation, et ne le supprime que si son écriture échoue. Le middleware `delete_uploaded_files_middleware`, placé juste avant le bodyparser dans `start/kernel.ts`, supprime les fichiers temporaires de la requête quand elle se termine, quelle qu'en soit l'issue (acceptée, refusée, en erreur, y compris un 413 levé par le bodyparser après un premier fichier reçu). Une suppression qui échoue est journalisée sans changer la réponse. Un service qui reçoit un fichier le lit sur place et ne le déplace pas.
 - **Tests** : les tests qui envoient des fichiers les font écrire dans un dossier temporaire propre à chaque test (`useUploadDirectory`, `tests/helpers/uploads.ts`), qu'ils vérifient vide après la requête, puis suppriment.
@@ -73,8 +73,11 @@ app/
     profile_controller.ts
     admin/…                      # users, invitations
     vivariums_controller.ts
-    vivarium_images_controller.ts
-    vivarium_framings_controller.ts # cadrage de la photo
+    photos_controller.ts         # galerie : page, ajout (réponse JSON), modification, suppression
+    photo_files_controller.ts    # photo et vignette, derrière la policy
+    photo_galleries_controller.ts # masquer, remettre dans la galerie
+    photo_framings_controller.ts # cadrage de la couverture
+    vivarium_covers_controller.ts # choix de la couverture, retour au dessin
     tracked_measures_controller.ts
     measures_controller.ts       # relevé, correction
     log_entries_controller.ts    # journal : création, modification, suppression
@@ -100,7 +103,8 @@ app/
   mails/                         # invitation_notification, password_reset_notification
   mcp/                           # construction du serveur MCP et un fichier par outil (tools/)
   models/                        # user, invitation, password_reset_token, vivarium, measure_type, tracked_measure, measure,
-                                 # connected_app, oauth_authorization_code, device, log_entry, reading_note, recurring_task, planned_entry
+                                 # connected_app, oauth_authorization_code, device, log_entry, reading_note, recurring_task, planned_entry,
+                                 # photo
     mixins/                      # with_uuid_v7, with_one_time_token
   policies/                      # vivarium_policy, user_policy, invitation_policy
   transformers/                  # une classe par forme de données exposée
@@ -108,7 +112,7 @@ app/
     rules/                       # règles Vine propres au projet (fuseau, valeur de mesure, format d'image…)
   services/                      # opérations métier appelables hors HTTP, une classe par domaine :
                                  # setup, login, registration, invitation, password_reset, profile,
-                                 # user_administration, vivarium, vivarium_image, tracked_measure,
+                                 # user_administration, vivarium, photo, tracked_measure,
                                  # reading, measure_series, measure_type_catalog, oauth, client_metadata, connected_app,
                                  # device, device_measure, log_entry, routine, agenda, activity
   middleware/                    # dont setup, admin, last_seen, delete_uploaded_files
@@ -179,7 +183,7 @@ tests/helpers/
 | `MAIL_FROM_ADDRESS` | si SMTP | Expéditeur. Le démarrage échoue si `SMTP_HOST` est renseigné sans elle |
 | `MAIL_FROM_NAME` | non | Nom de l'expéditeur (défaut `AquaTracking`) |
 | `TRUSTED_PROXIES` | si reverse proxy | Adresses des proxys de confiance (`trustProxy` d'Adonis), pour lire l'IP réelle du client dans `X-Forwarded-For`. Indispensable pour la limitation de débit derrière Traefik, Nginx, Caddy… |
-| `DRIVE_ROOT` | non | Dossier des images (défaut `storage/`), à monter en volume Docker |
+| `DRIVE_ROOT` | non | Dossier des photos (défaut `storage/`), à monter en volume Docker |
 | `SESSION_DRIVER` | non | Stockage des sessions : `cookie` (défaut) ou `memory` (tests) |
 | `LIMITER_STORE` | non | Store du limiter : `database` (défaut) ou `memory` (tests) |
 | `DEMO_EMAIL`, `DEMO_PASSWORD` | non | Compte de démo, en développement seulement ([Environnement de dev](#environnement-de-dev)) |
