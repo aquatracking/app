@@ -391,6 +391,22 @@ function lineErrors({ blocked, errors }: Draft) {
         </Button>
       </DialogFooter>
     </form>
+
+    <!-- In the window: outside, the panel of a mobile, mounted later, would cover it -->
+    <AlertDialog v-model:open="confirmingStop">
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{{ t('photos.upload.stop_title') }}</AlertDialogTitle>
+          <AlertDialogDescription>{{ t('photos.upload.stop_description') }}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel type="button">{{ t('photos.upload.stop_cancel') }}</AlertDialogCancel>
+          <Button type="button" variant="destructive" @click="stop">
+            {{ t('photos.upload.stop_submit') }}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </ResponsiveDialog>
 
   <ResponsiveDialog
@@ -406,19 +422,4 @@ function lineErrors({ blocked, errors }: Draft) {
       @close="cropped = null"
     />
   </ResponsiveDialog>
-
-  <AlertDialog v-model:open="confirmingStop">
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>{{ t('photos.upload.stop_title') }}</AlertDialogTitle>
-        <AlertDialogDescription>{{ t('photos.upload.stop_description') }}</AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel type="button">{{ t('photos.upload.stop_cancel') }}</AlertDialogCancel>
-        <Button type="button" variant="destructive" @click="stop">
-          {{ t('photos.upload.stop_submit') }}
-        </Button>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
 </template>

@@ -39,6 +39,11 @@ const stage = useTemplateRef('stage')
 const unreadableUrl = ref<string | null>(null)
 const readable = computed(() => props.photo.imageUrl !== unreadableUrl.value)
 
+/**
+ * Without caption, nothing describes the content.
+ */
+const describedBy = computed(() => (props.photo.caption ? {} : { 'aria-describedby': undefined }))
+
 const author = computed(() => {
   if (!props.photo.author) return null
   const { name } = props.photo.author
@@ -100,6 +105,7 @@ watch(
     <DialogPortal>
       <DialogContent
         ref="content"
+        v-bind="describedBy"
         aria-modal="true"
         class="fixed inset-0 z-50 flex flex-col bg-background pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-foreground outline-none"
         data-photo-viewer

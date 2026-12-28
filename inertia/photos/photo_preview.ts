@@ -39,10 +39,7 @@ export function squarePreview(
  */
 export async function filePreview(file: File): Promise<string | null> {
   try {
-    const bitmap = await createImageBitmap(file, {
-      imageOrientation: 'from-image',
-      resizeWidth: 2 * PREVIEW_SIDE,
-    })
+    const bitmap = await createImageBitmap(file, { resizeWidth: 2 * PREVIEW_SIDE })
     try {
       return squarePreview(bitmap, bitmap)
     } finally {

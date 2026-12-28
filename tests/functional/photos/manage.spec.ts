@@ -12,6 +12,7 @@ import { VivariumFactory } from '#database/factories/vivarium_factory'
 import { memberOf } from '#tests/helpers/activity'
 import { vivariumTracking } from '#tests/helpers/measures'
 import { countQueries } from '#tests/helpers/schedule'
+import { type ItemProps, storePlanned } from '#tests/helpers/routine'
 import { fieldErrors } from '#tests/helpers/responses'
 import { waitForLockWaiters } from '#tests/helpers/locks'
 import { sendDuringArchiving } from '#tests/helpers/vivariums'
@@ -324,6 +325,7 @@ test.group('Photos: cover', (group) => {
       await vivarium.merge({ archivedAt: archived ? DateTime.now() : null }).save()
       await storePhoto(vivarium)
       const cover = await storeCover(vivarium, FRAMING)
+      await storePlanned(vivarium, { category: 'pruning' }, '2020-01-01')
       return { vivarium, cover }
     }
     const inService = await add(false)
@@ -383,6 +385,12 @@ test.group('Photos: cover', (group) => {
         addressed(expected)
       )
     }
+    const agenda = await visit('/agenda')
+    const lines = (agenda.inertiaProps as unknown as { agendaDue: ItemProps[] }).agendaDue
+    const line = lines.find(({ kind, vivarium }) => {
+      return kind === 'planned' && vivarium.id === inService.vivarium.id
+    })
+    assert.deepInclude(line?.vivarium, addressed(inService))
   })
 })
 

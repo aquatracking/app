@@ -7,6 +7,7 @@ import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
 import MoreButton from '~/components/more_button.vue'
 import { ACTION_PROPS } from '~/composables/use_photos_page'
+import { useReturnFocus } from '~/composables/use_return_focus'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
 import EditPhotoDialog from '~/components/photos/edit_photo_dialog.vue'
 import FramingForm from '~/components/vivariums/framing_form.vue'
@@ -61,6 +62,7 @@ const returnTo = computed<WindowReturn>(() => ({
 const editing = ref(false)
 const framing = ref(false)
 const confirming = ref<'hide' | 'delete' | null>(null)
+const { remember, restore } = useReturnFocus()
 
 const VISIT = { only: ACTION_PROPS, replace: true, preserveState: true, preserveScroll: true }
 
@@ -121,6 +123,7 @@ function ask(action: 'hide' | 'delete') {
     ),
     submit: t(`${texts}.submit`),
   }
+  remember()
   confirming.value = action
 }
 </script>
@@ -188,7 +191,7 @@ function ask(action: 'hide' | 'delete') {
     :open="confirming !== null"
     @update:open="(isOpen: boolean) => !isOpen && (confirming = null)"
   >
-    <AlertDialogContent>
+    <AlertDialogContent @close-auto-focus="restore">
       <AlertDialogHeader>
         <AlertDialogTitle>{{ confirmation.title }}</AlertDialogTitle>
         <AlertDialogDescription>{{ confirmation.description }}</AlertDialogDescription>

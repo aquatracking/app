@@ -145,7 +145,8 @@ export default class HttpExceptionHandler extends ExceptionHandler {
       return { status: 422, message: errors[0].message, errors }
     }
     if (error instanceof InvalidImageException) {
-      return { status: 422, message: i18n.t('errors.E_INVALID_IMAGE') }
+      const message = i18n.t('errors.E_INVALID_IMAGE')
+      return { status: 422, message, errors: [{ field: 'image', message }] }
     }
     if ((error as { status?: unknown }).status === 413) {
       const size = '15mb'

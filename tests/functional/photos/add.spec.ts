@@ -193,6 +193,12 @@ test.group('Photos: add', (group) => {
       for (const [contents, filename, status, message] of cases) {
         const response = await sendPhoto(client, user, vivarium, contents, { filename })
         assertRefused(response, status, message)
+        /**
+         * The window never sends again a file refused by its field.
+         */
+        if (status === 422) {
+          assert.deepInclude(response.body().errors, { field: 'image', message }, filename)
+        }
       }
       assert.isEmpty(await photosOf(vivarium))
       assert.isEmpty(await filesOf(vivarium))
