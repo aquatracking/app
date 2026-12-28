@@ -12,6 +12,7 @@ import ReadingConflictException from '#exceptions/reading_conflict_exception'
 import ReadingNoteTooLongException from '#exceptions/reading_note_too_long_exception'
 import { READING_NOTE_MAX_LENGTH } from '#validators/reading'
 import RoutineLinkException from '#exceptions/routine_link_exception'
+import UnreadableImageException from '#exceptions/unreadable_image_exception'
 import PopulationException from '#exceptions/population_exception'
 import type { CallToolResult } from '@modelcontextprotocol/server'
 
@@ -26,6 +27,17 @@ export class ToolRefusal extends Error {
   ) {
     super(message)
   }
+}
+
+/**
+ * A result with an image, a JPEG file, sent as such to the assistant
+ * (docs/features/23-log-photos.md).
+ */
+export class ResultWithImage {
+  constructor(
+    readonly result: unknown,
+    readonly image: Buffer
+  ) {}
 }
 
 /**
@@ -135,7 +147,7 @@ function refusalOf(error: unknown, context: AssistantContext): ToolRefusal | nul
       error.details.notified ? message : `${error.field}: ${message}`
     )
   }
-  if (error instanceof ArchivedVivariumException) {
+  if (error instanceof ArchivedVivariumException || error instanceof UnreadableImageException) {
     return new ToolRefusal(error.code!, i18n.t(`errors.${error.code}`))
   }
   if (error instanceof bouncerErrors.E_AUTHORIZATION_FAILURE && error.response.translation) {
@@ -151,7 +163,7 @@ function refusalOf(error: unknown, context: AssistantContext): ToolRefusal | nul
 }
 
 /**
- * Runs a tool: its result as JSON text, a refusal as a result in error.
+ * Runs a tool: its result as JSON text, with its image if any, a refusal as a result in error.
  * Each call is logged, without the values sent nor the token.
  */
 export async function runTool(
@@ -167,12 +179,28 @@ export async function runTool(
     tool,
   }
   try {
-    const result = await serialize(await callback())
+    const returned = await callback()
+    const { result, image } =
+      returned instanceof ResultWithImage ? returned : { result: returned, image: null }
+    const text = JSON.stringify(await serialize(result))
     logger.info(
       { ...log, outcome: 'success', durationMs: DateTime.now().diff(startedAt).milliseconds },
       'MCP tool call'
     )
-    return { content: [{ type: 'text', text: JSON.stringify(result) }] }
+    return {
+      content: [
+        { type: 'text', text },
+        ...(image
+          ? [
+              {
+                type: 'image' as const,
+                data: image.toString('base64'),
+                mimeType: 'image/jpeg',
+              },
+            ]
+          : []),
+      ],
+    }
   } catch (error) {
     const refusal = refusalOf(error, context)
     const durationMs = DateTime.now().diff(startedAt).milliseconds

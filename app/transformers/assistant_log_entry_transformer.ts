@@ -14,7 +14,8 @@ import { populationOf } from '#transformers/log_entry_transformer'
  * is deleted. "author" must be preloaded. An "inhabitants" entry also has
  * the displayed name of its inhabitant, the number after it and the
  * difference of a count (docs/features/17-population.md): "inhabitant"
- * must be preloaded, and the counts read by InhabitantService.
+ * must be preloaded, and the counts read by InhabitantService. "photos",
+ * without their images (docs/features/23-log-photos.md), must be preloaded.
  */
 export default class AssistantLogEntryTransformer extends BaseTransformer<LogEntry> {
   constructor(
@@ -45,6 +46,11 @@ export default class AssistantLogEntryTransformer extends BaseTransformer<LogEnt
       }),
       comment: this.resource.comment,
       authorName: this.resource.author?.displayName ?? null,
+      photos: this.resource.photos.map(({ id, caption, inGallery }) => ({
+        id,
+        caption,
+        inGallery,
+      })),
     }
   }
 }

@@ -16,6 +16,15 @@ function localDay(context: AssistantContext, date: string) {
 }
 
 /**
+ * The local dates that bound a list of days rather than of instants, "from"
+ * and "to" included, with the refusals of "localDayRange".
+ */
+export function localDates(context: AssistantContext, from?: string, to?: string) {
+  localDayRange(context, from, to)
+  return { from, to }
+}
+
+/**
  * The instants that bound a list filtered by local dates of the user,
  * "from" and "to" included ("YYYY-MM-DD"; docs/features/08-mcp.md): the
  * start of the first day, and of the day after the last. The next day is
