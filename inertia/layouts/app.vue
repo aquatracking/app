@@ -7,6 +7,7 @@ import { Button } from '~/components/ui/button'
 import IsolatedLayout from '~/layouts/isolated.vue'
 import { useI18n } from '~/composables/use_i18n'
 import { provideAddWindow } from '~/composables/use_add_window'
+import { provideLogPhotos } from '~/composables/use_log_photos'
 import { useKeyboardOpen } from '~/composables/use_keyboard_open'
 import { useOpenVivarium } from '~/composables/use_open_vivarium'
 import { usePageReturn } from '~/composables/use_window_return'
@@ -16,6 +17,7 @@ import TopBar from '~/components/navigation/top_bar.vue'
 import BottomBar from '~/components/navigation/bottom_bar.vue'
 import AppSidebar from '~/components/navigation/app_sidebar.vue'
 import AddDialog from '~/components/log_entries/add_dialog.vue'
+import SendPhotosDialog from '~/components/log_entries/send_photos_dialog.vue'
 import FlashNotification from '~/components/flash_notification.vue'
 
 /**
@@ -23,8 +25,9 @@ import FlashNotification from '~/components/flash_notification.vue'
  * sidebar on desktop, a top and a bottom bar on the pages of a vivarium on
  * mobile. The HTML of the server has them all, and the CSS chooses. It
  * also holds the "Add" window of the open vivarium and, when archived, its
- * banner. The error pages also use it, without a session: they are then
- * shown as an isolated page.
+ * banner, and the window that sends the photos of an entry just saved. The
+ * error pages also use it, without a session: they are then shown as an
+ * isolated page.
  */
 const { t } = useI18n()
 const page = usePage()
@@ -32,6 +35,7 @@ const vivarium = useOpenVivarium()
 const keyboardOpen = useKeyboardOpen()
 const { state: addWindow, openAdd } = provideAddWindow()
 const pageReturn = usePageReturn()
+provideLogPhotos()
 
 /**
  * Height of what is fixed at the bottom of a mobile screen, that the
@@ -87,6 +91,7 @@ const bottomInset = computed(() => {
       :initial-category="addWindow.category"
       :return-to="pageReturn"
     />
+    <SendPhotosDialog />
     <FlashNotification />
   </SidebarProvider>
 </template>

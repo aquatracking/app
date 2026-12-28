@@ -1,3 +1,4 @@
+import { MAX_LOG_ENTRY_PHOTOS } from '#helpers/entry_photos'
 import sharp from 'sharp'
 import Photo from '#models/photo'
 import { v7 as uuidv7 } from 'uuid'
@@ -27,12 +28,6 @@ const THUMBNAIL_SIZE = 480
  * Photos of one batch of the grid.
  */
 export const PHOTOS_PER_BATCH = 60
-
-/**
- * Photos an entry of the log has at most
- * (docs/features/23-log-photos.md).
- */
-export const MAX_LOG_ENTRY_PHOTOS = 10
 
 /**
  * For the assistants (docs/features/23-log-photos.md): photos per page,

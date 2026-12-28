@@ -2,6 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
+import { useChosenPhotos } from '~/composables/use_log_photos'
 import { useMeasures } from '~/composables/use_measures'
 import { type LogEntryDraft, useLog } from '~/composables/use_log'
 import { returnQs, type WindowReturn } from '~/composables/use_window_return'
@@ -61,6 +62,7 @@ const { data, ready, failure, load } = provideWindowData(
 
 const occurredAt = ref<string>()
 const draft = ref<LogEntryDraft>()
+const photos = useChosenPhotos()
 
 /**
  * Filled when the window opens, not at each visit: a refused form sends
@@ -72,6 +74,7 @@ watch(
     const template = props.completing?.template
     occurredAt.value = localNow()
     draft.value = template ? reactive(entryDraft(template)) : undefined
+    photos.reset()
   },
   { immediate: true }
 )
@@ -98,6 +101,7 @@ const category = computed(() =>
         :completes="{ kind: props.completing.kind, id: props.completing.template.id }"
         :inhabitant-fixed="props.completing.template.inhabitantId !== null"
         :qs="returnQs(props.returnTo)"
+        :photos="photos"
         @success="emit('close')"
         @cancel="emit('close')"
       >
