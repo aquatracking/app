@@ -56,7 +56,7 @@ C'est la première étape de la [refonte de l'interface](19-interface-redesign.m
 ### Entrée du journal
 - Ce que montre la page Journal ([13](13-log.md), [15](15-routine.md), [17](17-population.md)) : icône, ce qui a été fait, catégorie, heure, champs propres, pourcentage d'un changement d'eau, commentaire en entier, auteur selon la règle de la 13, lien vers l'habitant et écart d'un comptage, tâche récurrente réalisée.
 - Ses **photos** jointes : 4 vignettes au plus, puis « +N », ouvertes en plein écran sur cette page (`?photo=`) et chargées en une requête pour toute la page ([23](23-log-photos.md#affichage-sur-une-entrée)).
-- Le lien d'une photo vers son entrée mène ici, onglet « Journal », au jour de l'entrée, et la met en évidence ([23](23-log-photos.md#plein-écran-depuis-photos)).
+- Le lien d'une photo vers son entrée mène ici, onglet « Journal », au jour de l'entrée, sur son ancre `#entry-<id>`, et la met en évidence ([23](23-log-photos.md#plein-écran-depuis-photos)).
 - Menu `⋯` : « Modifier » et « Supprimer », avec leurs règles actuelles.
 
 ### Mesures de capteur

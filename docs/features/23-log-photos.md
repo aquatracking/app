@@ -45,7 +45,9 @@ Une **photo jointe** est une photo du bac liée à une entrée de son journal. C
 - L'entrée est enregistrée **d'abord**, puis les photos partent **une par une**. Une entrée refusée n'envoie aucune photo : la fenêtre garde les photos choisies avec le reste de la saisie.
 - Une fois l'entrée enregistrée, sa notification s'affiche, la page de retour est celle d'aujourd'hui ([13](13-log.md#créer-une-entrée)), et la fenêtre « **Envoi des photos** » prend la suite par-dessus cette page, avec la progression de chaque photo et de l'ensemble. Sans photo à envoyer, rien ne change.
 - À la fin, si toutes sont parties, la fenêtre se ferme avec « 3 photos ajoutées », et la page se recharge à la même place.
-- Une photo refusée n'arrête pas les suivantes. La fenêtre reste ouverte sur celles qui ont échoué, avec leur raison, « **Réessayer** », présent s'il reste une photo qui peut partir, et « **Terminer** », qui les abandonne. **L'entrée et les photos déjà envoyées restent** dans tous les cas ; une photo abandonnée peut être ajoutée plus tard en modifiant l'entrée.
+- Une photo refusée n'arrête pas les suivantes. La fenêtre reste ouverte sur celles qui ont échoué, avec leur raison, « **Réessayer** » et « **Terminer** », qui les abandonne. « Réessayer » ne renvoie que les photos arrêtées par la connexion, la session ou une erreur du serveur, et n'est présent que s'il y en a : une photo refusée pour elle-même (format, taille, 11e de l'entrée) le serait encore. « Terminer », comme la fermeture pendant l'envoi, recharge la page dès qu'une photo est partie, avec « 4 photos ajoutées ». **L'entrée et les photos déjà envoyées restent** dans tous les cas ; une photo abandonnée peut être ajoutée plus tard en modifiant l'entrée.
+- Si la page de retour ne reçoit pas l'identifiant de l'entrée (cas rare : une autre requête a pris les données flash), la fenêtre s'ouvre quand même et le dit : « L'entrée est enregistrée, mais ses photos ne sont pas parties. Modifie l'entrée pour les ajouter. » Elle n'a alors que « Terminer ».
+- Après une coupure, une photo reçue dont la réponse s'est perdue part une seconde fois, comme dans la 22, et le doublon compte dans les 10 : la dernière photo d'une entrée pleine peut être refusée. C'est accepté ; il suffit de supprimer le doublon et de la rajouter.
 - Fermer la fenêtre pendant l'envoi, quitter l'application ou revenir en arrière suit les règles de la 22 ([fenêtre « Ajouter des photos »](22-gallery.md#fenêtre--ajouter-des-photos-)).
 
 ### Affichage sur une entrée
@@ -57,22 +59,22 @@ Une **photo jointe** est une photo du bac liée à une entrée de son journal. C
 ### Plein écran depuis une entrée
 - Toucher une vignette ouvre la photo en plein écran par-dessus la page, avec les gestes et le clavier de la 22. « Précédente » et « Suivante » parcourent **les photos de cette entrée** seulement, y compris celles que cache « +N ».
 - L'adresse prend `?photo=<id>` ; le retour du navigateur ou « Fermer » rend la page à la même place, le focus sur la vignette, ou sur celle qui porte « +N » si la photo n'a pas la sienne.
-- `?photo=` d'une photo qui n'est sur aucune entrée affichée par la page est ignoré, sans notification. Il ne fait pas partie du contexte de retour d'Activité ([20](20-activity.md#ajouter)).
+- `?photo=` d'une photo qui n'est sur aucune entrée affichée par la page est ignoré, sans notification. Il ne fait pas partie du contexte de retour des écritures sur l'entrée ([20](20-activity.md#ajouter)) ; seules les actions sur la photo le portent, voir plus bas.
 - La photo montre sa date, sa légende et son auteur, comme dans la 22. Le menu `⋯`, absent sur un bac archivé :
 
 | Action | Présente si | Effet |
 |---|---|---|
-| Modifier la légende | toujours | Fenêtre avec la légende seule. « Photo modifiée » |
+| Modifier la légende | toujours | Fenêtre avec la légende seule. La photo reste ouverte. « Photo modifiée » |
 | Ajouter à la galerie | photo masquée | La photo reste ouverte. « Photo ajoutée à la galerie » |
 | Masquer | photo de la galerie ; le propriétaire seul pour la couverture | La photo reste ouverte, et sur son entrée. « Photo masquée ». Confirmée pour la couverture, comme dans la 22 |
 | Supprimer | toujours ; le propriétaire seul pour la couverture | Confirmée ; ferme le plein écran. « Photo supprimée » |
 
 - La couverture se choisit et se cadre depuis Photos, pas depuis une entrée.
-- Ces actions reviennent sur la page d'où elles partent, avec son onglet, son filtre, sa date ou sa page.
+- Ces actions reviennent sur la page d'où elles partent, avec son onglet, son filtre, sa date ou sa page, et avec `?photo=<id>`, sauf « Supprimer ».
 
 ### Plein écran depuis Photos
 - Une photo jointe y a, sous sa légende, un lien vers son entrée : « Jointe à : Note, 12 décembre 2026 », avec la catégorie et le jour de l'entrée pour celui qui regarde.
-- Le lien mène à Activité, onglet « Journal », à partir de ce jour (`?tab=log&date=2026-12-12`), sur l'entrée elle-même : la page défile jusqu'à elle, lui donne le focus et la met en évidence un instant.
+- Le lien mène à Activité, onglet « Journal », à partir de ce jour (`?tab=log&date=2026-12-12#entry-<id>`), sur l'entrée elle-même : la page défile jusqu'à elle, lui donne le focus et la met en évidence un instant. Chaque entrée d'Activité porte cette ancre ; celle d'une entrée absente de la page est ignorée.
 - « Modifier » n'y propose que la légende, avec la phrase « La date suit celle de l'entrée. » Pour une photo jointe masquée, « Remettre dans la galerie » se lit « Ajouter à la galerie », avec la notification du tableau ci-dessus. Les autres actions sont celles de la 22.
 
 ### Supprimer une entrée
@@ -98,7 +100,7 @@ Une **photo jointe** est une photo du bac liée à une entrée de son journal. C
 - Joindre, modifier, masquer ou supprimer une photo n'est **pas un changement** au sens de la 16 et n'émet pas d'event : aucune page qui suit le journal en direct n'affiche ses entrées. Créer, modifier ou supprimer l'entrée reste un changement, comme aujourd'hui.
 
 ### Assistants ([08](08-mcp.md))
-Un assistant voit les photos que voit l'utilisateur, **masquées comprises**, avec le droit `read`. Il ne peut ni en ajouter, ni en modifier, ni en supprimer.
+Un assistant voit les photos que voit l'utilisateur, **masquées comprises**, avec le droit `read`. Il ne peut ni en ajouter, ni en modifier, ni en supprimer. Seul effet indirect : corriger la date d'une entrée avec `update_log_entry` change celle de ses photos, comme dans l'interface.
 
 | Outil | Droit | Arguments | Résultat |
 |---|---|---|---|
@@ -106,7 +108,7 @@ Un assistant voit les photos que voit l'utilisateur, **masquées comprises**, av
 | `get_photo` | `read` | `vivariumId`, `photoId` | Les mêmes informations pour une photo, et **l'image** |
 
 - `list_log_entries`, `create_log_entry` et `update_log_entry` renvoient, pour chaque entrée, `photos` : identifiant, légende et `inGallery` de chacune, dans l'ordre, ou une liste vide. Sans image.
-- `get_photo` renvoie **une photo par appel** : un contenu `image` du protocole, en JPEG, 1024 px au plus sur le côté le plus long, sans agrandir, et un contenu `text` avec les informations. L'image est produite à la demande depuis la photo stockée ; rien n'est gardé. C'est assez pour décrire une blessure ou des algues, et assez léger pour les assistants, dont la taille limite de réponse n'est pas documentée.
+- `get_photo` renvoie **une photo par appel** : un contenu `image` du protocole, en JPEG, 1024 px au plus sur le côté le plus long, sans agrandir, la transparence sur fond blanc, et un contenu `text` avec les informations. L'image est produite à la demande depuis la photo stockée ; rien n'est gardé. C'est assez pour décrire une blessure ou des algues, et assez léger pour les assistants, dont la taille limite de réponse n'est pas documentée.
 - Une photo inexistante ou d'un autre bac donne « photo introuvable » ; un fichier absent du disque, « Cette photo ne peut pas être lue », comme erreurs d'outil. Les dates de `list_photos` suivent les règles de `list_readings`, comparées à la date de la photo.
 - Les limites de débit sont inchangées. Les logs d'un appel ne contiennent ni légende ni image.
 - **Consentement** : la description du droit de lecture cite les photos, masquées comprises. La section « Applications connectées » du profil et les instructions du serveur les citent aussi.
@@ -133,7 +135,7 @@ La table `photos` reçoit `log_entry_id`, nullable ([modèle de données](../dat
 
 - La migration ajoute l'unique sur `log_entries`, la colonne, sa clé et son index. Elle ne modifie aucune photo : les existantes n'ont pas d'entrée. Son `down` les retire ; les photos jointes restent alors dans leur bac, dans la galerie ou masquées.
 - Supprimer l'entrée vide `log_entry_id` par la base ; le service supprime **avant** les photos masquées et retient leurs fichiers.
-- **Verrous** : ajouter une photo jointe verrouille le bac en partage, puis l'entrée en écriture, avant de compter ses photos et de lire leur date. Modifier ou supprimer l'entrée prend les mêmes, dans l'ordre de la 13. Mettre une photo dans la galerie, l'en retirer ou choisir la couverture verrouille déjà le bac en écriture : ces gestes ne croisent jamais la suppression de l'entrée.
+- **Verrous** : ajouter une photo jointe verrouille le bac en partage, puis l'entrée en écriture, avant de compter ses photos et de lire leur date. Modifier ou supprimer l'entrée garde l'ordre fixe de la [17](17-population.md#nombre) : le bac, la tâche ou la prévision, l'habitant, puis l'entrée, et ses photos en dernier. Mettre une photo dans la galerie, l'en retirer ou choisir la couverture verrouille déjà le bac en écriture : ces gestes ne croisent jamais la suppression de l'entrée.
 - Supprimer un vivarium supprime ses photos jointes et leurs fichiers comme les autres ([22](22-gallery.md#données)).
 
 ## Routes et pages
@@ -146,9 +148,9 @@ Aucune route nouvelle.
 | 422 | L'entrée a déjà 10 photos ; `takenOn` avec `logEntryId`, ou `inGallery` sans lui | continue |
 | 404 | L'entrée n'existe pas dans ce bac | s'arrête |
 
-- **`photos.update`** : pour une photo jointe, `takenOn` est refusé et absent du formulaire ; pour une autre, il reste requis. Le service en juge sous verrou.
+- **`photos.update`** : pour une photo jointe, `takenOn` est refusé et absent du formulaire. Pour une autre, il devient facultatif : absent, la date ne change pas, si bien que modifier la légende réussit même si l'entrée vient d'être supprimée. Le service en juge sous verrou.
 - **`log_entries.store`** redirige comme aujourd'hui et donne en plus l'identifiant de l'entrée créée dans les données flash de la page. Les photos choisies et la fenêtre d'envoi vivent **hors de la page** qui a ouvert le formulaire (état partagé, fenêtre dans le layout) : la redirection peut changer de page, ou retirer la ligne d'où venait « Fait ».
-- **Retours** : les actions sur une photo faites depuis Activité ou un habitant portent le même champ `from` et le même contexte que les actions sur l'entrée.
+- **Retours** : les actions sur une photo faites depuis Activité ou un habitant portent le même champ `from` et le même contexte que les actions sur l'entrée, plus `photo`, l'identifiant de la photo à garder ouverte, ajouté aux retours `activity` et `inhabitant` ([19](19-interface-redesign.md#routes-et-pages)).
 - **Pages modifiées** : `activity/index`, `inhabitants/show`, `photos/index` et la fenêtre d'entrée. Les entrées reçoivent leurs photos par `LogEntryTransformer`, la photo ouverte dans `photos/index` son entrée (identifiant, catégorie, jour local).
 
 Les données de démo reçoivent des entrées avec photos : une seule photo, plus de 4, et une dans la galerie.
@@ -163,18 +165,18 @@ Les données de démo reçoivent des entrées avec photos : une seule photo, plu
 - **LPH-5** Créer une entrée, depuis « Ajouter » comme par « Fait » sur une tâche ou une prévision, donne son identifiant dans les données flash de la page de retour, qui ne change pas. Une entrée refusée n'en donne pas.
 
 ### Date
-- **LPH-6** La photo a le jour de l'entrée dans le fuseau de celui qui l'envoie (entrée à 23 h 30 UTC, utilisateur en `Europe/Paris` : le lendemain). Une photo ajoutée ensuite par un membre d'un autre fuseau a la même date que les premières.
+- **LPH-6** La photo a le jour de l'entrée dans le fuseau de celui qui l'envoie (entrée à 23 h 30 UTC, utilisateur en `Europe/Paris` : le lendemain). Une photo ajoutée ensuite par un membre d'un autre fuseau a la même date que les premières, même si ce jour est encore demain pour lui.
 - **LPH-7** Changer l'instant d'une entrée donne le nouveau jour à toutes ses photos et change leur place dans la grille. La modifier sans changer son instant garde leur date, même depuis un autre fuseau. Changer sa catégorie garde ses photos.
-- **LPH-8** Modifier la légende d'une photo jointe réussit ; envoyer une date est refusé, sans rien changer. Une fois l'entrée supprimée, la photo gardée a la même date et accepte d'en changer.
+- **LPH-8** Modifier la légende d'une photo jointe réussit ; envoyer une date est refusé, sans rien changer. Une fois l'entrée supprimée, la photo gardée a la même date et accepte d'en changer ; sa légende se modifie aussi sans envoyer de date, qui reste la même.
 
 ### Affichage
 - **LPH-9** Activité (« Tout » et « Journal ») et la page d'un habitant, rendues par le serveur, donnent les photos de chaque entrée dans l'ordre d'envoi, et montrent 4 vignettes et « +6 » pour 10 photos, 4 sans « +N » pour 4.
 - **LPH-10** Le nombre de requêtes d'Activité et de la page d'un habitant est le même avec une entrée illustrée et avec vingt.
-- **LPH-11** Dans Photos, une photo jointe ouverte donne la catégorie et le jour de son entrée dans le fuseau de celui qui regarde, avec le lien vers Activité à cette date ; la page visée contient l'entrée. Une photo sans entrée n'a pas de lien.
+- **LPH-11** Dans Photos, une photo jointe ouverte donne la catégorie et le jour de son entrée dans le fuseau de celui qui regarde, avec le lien vers Activité à cette date et l'ancre de l'entrée ; la page visée contient l'entrée et cette ancre. Une photo sans entrée n'a pas de lien.
 - **LPH-12** L'auteur d'une photo jointe suit la règle GAL-10 sur une entrée.
 
 ### Galerie, couverture, suppression
-- **LPH-13** Mettre une photo jointe dans la galerie, puis la masquer, garde son lien et son entrée la montre toujours. Depuis Activité ou un habitant, l'action revient à la page d'origine, avec son onglet, son filtre et sa date.
+- **LPH-13** Mettre une photo jointe dans la galerie, puis la masquer, garde son lien et son entrée la montre toujours. Depuis Activité ou un habitant, l'action, comme la modification de la légende, revient à la page d'origine, avec son onglet, son filtre, sa date ou sa page, et la photo ouverte ; la suppression y revient sans photo ouverte.
 - **LPH-14** Supprimer une photo jointe garde l'entrée et ses autres photos.
 - **LPH-15** Supprimer une entrée qui a deux photos masquées et une dans la galerie supprime les deux premières et leurs fichiers, et garde la troisième, sans entrée. La confirmation donne les deux nombres, au singulier et au pluriel, en `fr` et en `en`.
 - **LPH-16** Un membre qui supprime une entrée dont une photo est la couverture : l'entrée disparaît, la couverture reste, avec son cadrage. Masquer ou supprimer cette photo lui est refusé avec « Réservé au propriétaire du bac ».
@@ -190,12 +192,12 @@ Les données de démo reçoivent des entrées avec photos : une seule photo, plu
 - **LPH-22** `list_photos` renvoie les photos de la galerie et masquées, avec leur entrée ; `inGallery`, `from`, `to` et `page` les limitent ; une date mal formée est refusée dans la langue de l'utilisateur.
 - **LPH-23** `get_photo` renvoie un JPEG de 1024 px au plus et ses informations, y compris pour une photo masquée ou d'un bac archivé ; une photo de 300 × 200 garde sa taille. Une photo d'un autre bac ou inconnue donne « photo introuvable » ; un fichier absent, son message.
 - **LPH-24** `list_log_entries`, `create_log_entry` et `update_log_entry` renvoient les photos de chaque entrée, sans image, et `list_log_entries` sans requête par entrée.
-- **LPH-25** `list_photos` et `get_photo` sont disponibles avec le seul droit `read`, y compris pour une application connectée avant cette feature ; ils donnent « bac introuvable » pour un bac que l'utilisateur ne voit pas. Aucun outil n'ajoute, ne modifie ni ne supprime une photo. Leurs logs n'ont ni légende ni image.
+- **LPH-25** `list_photos` et `get_photo` sont disponibles avec le seul droit `read`, y compris pour une application connectée avant cette feature ; ils donnent « bac introuvable » pour un bac que l'utilisateur ne voit pas. Aucun outil n'ajoute, ne modifie ni ne supprime une photo ; `update_log_entry` avec une nouvelle date ne change que la date des photos de l'entrée. Leurs logs n'ont ni légende ni image.
 - **LPH-26** L'écran de consentement, la section « Applications connectées » et les instructions du serveur MCP citent les photos, les deux premiers en `fr` et en `en`.
 
 À vérifier **à la main**, dans un navigateur et sur un téléphone, les tests fonctionnels ne le pouvant pas :
 - joindre des photos prises à l'instant, sur Android et iPhone, depuis « Ajouter », « Fait », un habitant et « Modifier » ;
-- la fenêtre d'envoi : progression, une photo refusée au milieu, réseau coupé puis « Réessayer », « Terminer », fermeture pendant l'envoi, et la ligne « Fait » qui disparaît de « À faire » pendant ce temps ;
+- la fenêtre d'envoi : progression, une photo refusée au milieu, réseau coupé puis « Réessayer », « Terminer » après un envoi partiel, fermeture pendant l'envoi, page de retour sans l'identifiant de l'entrée, et la ligne « Fait » qui disparaît de « À faire » pendant ce temps ;
 - choisir 12 photos ; choisir un fichier refusé et enregistrer quand même ; une entrée refusée qui garde les photos choisies ;
 - le plein écran depuis une entrée : gestes, limites aux photos de l'entrée, photos cachées par « +N », retour du téléphone, place et focus à la fermeture ;
 - le lien d'une photo vers son entrée : défilement, focus, mise en évidence ;

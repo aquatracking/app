@@ -124,7 +124,7 @@ La migration reprend la photo de chaque bac sans perte ni travail à la main :
 |---|---|---|
 | Voir les photos, masquées comprises | oui | oui |
 | Ajouter des photos | oui | oui |
-| Modifier la date et la légende de toute photo | oui | oui |
+| Modifier la date et la légende de toute photo (la légende seule pour une photo jointe, [23](23-log-photos.md#date)) | oui | oui |
 | Masquer, remettre dans la galerie, supprimer une photo, quel qu'en soit l'auteur, **sauf la couverture** | oui | oui |
 | Masquer ou supprimer la couverture | oui | non |
 | Choisir la couverture, la cadrer, revenir au dessin | oui | non |
@@ -216,13 +216,13 @@ Pages modifiées : `vivariums/show` (cuve en lien), `vivariums/edit` (section «
 - **GAL-11** Un membre comme le propriétaire ajoute une photo : elle est dans la galerie, avec sa date, sa légende et son auteur, et n'est pas la couverture, même si c'est la première.
 - **GAL-12** La photo stockée est en WebP, 2560 px au plus, orientée et sans EXIF ; sa vignette est un carré de 480 px. Rien n'est agrandi : une photo de 300 × 200 garde sa taille, avec une vignette de 200 px.
 - **GAL-13** Un fichier de plus de 15 Mo, y compris de plus de 16 Mo, d'un autre format (un SVG nommé `.png`, par exemple) ou qui ne se décode pas est refusé en JSON avec son message, dans la langue de l'utilisateur, sans rien stocker.
-- **GAL-14** Une date absente, invalide ou future dans le fuseau de l'utilisateur est refusée ; aujourd'hui et une date antérieure à la mise en service sont acceptées. Une légende de plus de 500 caractères est refusée ; vide, elle est enregistrée comme absente.
+- **GAL-14** Pour une photo sans entrée ([23](23-log-photos.md#date)), une date absente, invalide ou future dans le fuseau de l'utilisateur est refusée ; aujourd'hui et une date antérieure à la mise en service sont acceptées. Une légende de plus de 500 caractères est refusée ; vide, elle est enregistrée comme absente.
 - **GAL-15** Avec un recoupage, la photo stockée est la partie demandée de l'image **orientée**, y compris pour un fichier que son EXIF fait tourner.
 - **GAL-16** Un recoupage incomplet, de moins d'un dixième ou qui sort de la photo est refusé, sans rien stocker.
 - **GAL-17** Un ajout dont l'enregistrement échoue ou est refusé (bac archivé ou supprimé entre-temps) ne laisse ni photo, ni fichier sur le disque, ni fichier temporaire.
 
 ### Modifier, masquer, supprimer
-- **GAL-18** Modifier la date et la légende garde l'auteur, même par un autre utilisateur, et range la photo à sa nouvelle place. Une date enregistrée inchangée est acceptée même si elle est devenue future après un changement de fuseau.
+- **GAL-18** Modifier la date et la légende d'une photo sans entrée garde l'auteur, même par un autre utilisateur, et range la photo à sa nouvelle place. Une date enregistrée inchangée est acceptée même si elle est devenue future après un changement de fuseau.
 - **GAL-19** Masquer une photo la retire de la galerie sans la supprimer ; la remettre l'y range à sa date.
 - **GAL-20** Supprimer une photo supprime sa ligne et ses deux fichiers, et aucune autre photo.
 - **GAL-21** Masquer ou supprimer la couverture, par le propriétaire, laisse le bac sans couverture ; les pages reçoivent le dessin. Remettre la photo dans la galerie ne la rend pas couverture.
