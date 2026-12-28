@@ -180,7 +180,7 @@ Table `photos` ([modèle de données](../data-model.md#photos)). Les colonnes `i
 
 - **`photos.store`** reçoit **une** photo en `multipart/form-data` : `image`, `takenOn`, `caption` facultatif et, pour recouper, `cropX`, `cropY`, `cropWidth`, `cropHeight`, tous les quatre ou aucun, en fractions de la photo orientée (de 0 à 1, largeur et hauteur d'au moins 0,1, sans sortir de la photo). C'est la seule action qui répond en **JSON**, refus compris, et jamais par une redirection ni une page : la fenêtre envoie le lot sans changer de page, puis recharge la grille. Réponses ci-dessous. `/vivariums/:id/photos` remplace `/vivariums/:id/image` comme seul motif qui lit un fichier ([architecture](../architecture.md#envois-de-fichiers)).
 - **`photo_galleries.update`** reçoit `inGallery`, **`vivarium_covers.update`** `photoId`, qui répond 404 si la photo n'existe pas dans le vivarium de l'URL. Demander l'état déjà en place réussit sans rien changer, y compris revenir au dessin sans couverture.
-- La [23](23-log-photos.md#routes-et-pages) ajoute à `photos.store` les champs `logEntryId` et `inGallery`, et retire `takenOn` pour une photo jointe, à l'ajout comme dans `photos.update`.
+- La [23](23-log-photos.md#routes-et-pages) ajoute à `photos.store` les champs `logEntryId` et `inGallery`, et retire `takenOn` pour une photo jointe, à l'ajout comme dans `photos.update`, où il devient facultatif pour les autres : absent, la date ne change pas.
 - **`photo_framings.update`** a le corps de la [21](21-tank-shape-and-framing.md#routes-et-pages).
 
 | Réponse de `photos.store` | Cas | Suite du lot |
@@ -216,7 +216,7 @@ Pages modifiées : `vivariums/show` (cuve en lien), `vivariums/edit` (section «
 - **GAL-11** Un membre comme le propriétaire ajoute une photo : elle est dans la galerie, avec sa date, sa légende et son auteur, et n'est pas la couverture, même si c'est la première.
 - **GAL-12** La photo stockée est en WebP, 2560 px au plus, orientée et sans EXIF ; sa vignette est un carré de 480 px. Rien n'est agrandi : une photo de 300 × 200 garde sa taille, avec une vignette de 200 px.
 - **GAL-13** Un fichier de plus de 15 Mo, y compris de plus de 16 Mo, d'un autre format (un SVG nommé `.png`, par exemple) ou qui ne se décode pas est refusé en JSON avec son message, dans la langue de l'utilisateur, sans rien stocker.
-- **GAL-14** Pour une photo sans entrée ([23](23-log-photos.md#date)), une date absente, invalide ou future dans le fuseau de l'utilisateur est refusée ; aujourd'hui et une date antérieure à la mise en service sont acceptées. Une légende de plus de 500 caractères est refusée ; vide, elle est enregistrée comme absente.
+- **GAL-14** Pour une photo sans entrée ([23](23-log-photos.md#date)), une date absente à l'ajout, invalide ou future dans le fuseau de l'utilisateur est refusée ; aujourd'hui et une date antérieure à la mise en service sont acceptées. Une légende de plus de 500 caractères est refusée ; vide, elle est enregistrée comme absente.
 - **GAL-15** Avec un recoupage, la photo stockée est la partie demandée de l'image **orientée**, y compris pour un fichier que son EXIF fait tourner.
 - **GAL-16** Un recoupage incomplet, de moins d'un dixième ou qui sort de la photo est refusé, sans rien stocker.
 - **GAL-17** Un ajout dont l'enregistrement échoue ou est refusé (bac archivé ou supprimé entre-temps) ne laisse ni photo, ni fichier sur le disque, ni fichier temporaire.
