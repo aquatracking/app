@@ -17,7 +17,7 @@ Noter ce qui a été fait à un bac en dehors des mesures (changement d'eau, com
 ## Règles métier
 
 ### Entrée du journal ([CONTEXT](../CONTEXT.md#journal), [ADR 0011](../adr/0011-entree-journal-table-unique.md), [ADR 0012](../adr/0012-journal-distinct-des-mesures.md))
-- Une entrée appartient à un vivarium, a **une seule catégorie**, un instant, un auteur, les champs propres à sa catégorie et un commentaire.
+- Une entrée appartient à un vivarium, a **une seule catégorie**, un instant, un auteur, les champs propres à sa catégorie et un commentaire. On peut lui joindre jusqu'à 10 photos ([23](23-log-photos.md)).
 - Plusieurs entrées peuvent avoir le même instant, de même catégorie ou non : un dimanche d'entretien se note en plusieurs entrées (changement d'eau, entretien, ajout de produit). Il n'y a pas de contrainte d'unicité.
 - Une entrée n'est pas une mesure : elle n'a ni plage cible ni tuile, et n'apparaît ni dans l'historique des relevés, ni dans le dernier relevé, ni sur les graphes (repères prévus par « Journal sur les graphes »).
 
@@ -87,12 +87,12 @@ Liste fixe, définie dans le code (`app/catalog/log_categories.ts`) ; libellés 
 
 ### Le journal dans Activité ([20](20-activity.md))
 - Le journal n'a plus de page : ses entrées sont dans « Activité », onglets « Tout » et « Journal », avec le filtre par catégorie, les jours locaux et la pagination par jours ([20](20-activity.md#filtres)). L'ancienne adresse `/vivariums/:id/log` redirige vers l'onglet « Journal » ([20](20-activity.md#anciennes-adresses)).
-- Chaque entrée affiche : icône et libellé de sa catégorie, heure, champs propres (« 20 L · 33 % » ; « 1,5 L » pour une compensation ; « Easy-Life Profito · 5 mL » ; « Rinçage du préfiltre »), commentaire, auteur selon la règle ci-dessus, et un menu `⋯` avec « Modifier » et « Supprimer » (masqué sur un vivarium archivé).
+- Chaque entrée affiche : icône et libellé de sa catégorie, heure, champs propres (« 20 L · 33 % » ; « 1,5 L » pour une compensation ; « Easy-Life Profito · 5 mL » ; « Rinçage du préfiltre »), commentaire, photos jointes ([23](23-log-photos.md#affichage-sur-une-entrée)), auteur selon la règle ci-dessus, et un menu `⋯` avec « Modifier » et « Supprimer » (masqué sur un vivarium archivé).
 - La page reçoit du serveur les catégories valables pour le vivarium et les unités de dose : le formulaire et le filtre n'en proposent pas d'autres.
 
 ### Fenêtre « Ajouter »
 - « **Ajouter** » (en : « Add ») est l'action principale du tableau de bord, de la page d'un graphe, de « À faire » et d'Activité ([20](20-activity.md#ajouter)) : bouton de l'en-tête sur desktop. Sur mobile, c'est le bouton du milieu de la barre du bas, présent sur toutes les pages du bac ([ui.md](../ui.md#mobile)). Elle est absente d'un vivarium archivé. Elle ouvre une fenêtre titrée « Ajouter » sur desktop, un panneau qui monte du bas de l'écran sur mobile (`ResponsiveDialog`).
-- En haut de la fenêtre, trois choix : « **Relevé** », « **Entrée du journal** » et « **Prévoir** » ([15](15-routine.md#fenêtre--prévoir-)). « Relevé » affiche le formulaire de relevé et crée des mesures ; « Entrée du journal » demande la **catégorie** dans une liste déroulante, parmi celles valables pour ce type de vivarium, puis affiche ses champs, la date et l'heure et le commentaire, et crée une entrée. La saisie est commune, pas les données : un relevé n'est pas une entrée ([ADR 0012](../adr/0012-journal-distinct-des-mesures.md)).
+- En haut de la fenêtre, trois choix : « **Relevé** », « **Entrée du journal** » et « **Prévoir** » ([15](15-routine.md#fenêtre--prévoir-)). « Relevé » affiche le formulaire de relevé et crée des mesures ; « Entrée du journal » demande la **catégorie** dans une liste déroulante, parmi celles valables pour ce type de vivarium, puis affiche ses champs, la date et l'heure, le commentaire et les photos ([23](23-log-photos.md#fenêtre-dune-entrée)), et crée une entrée. La saisie est commune, pas les données : un relevé n'est pas une entrée ([ADR 0012](../adr/0012-journal-distinct-des-mesures.md)).
 - La fenêtre s'ouvre sur « Prévoir » depuis « À faire », sur « Relevé » ailleurs. **Sur Activité** filtrée sur le journal, elle s'ouvre sur « Entrée du journal », avec la catégorie du filtre s'il y en a une ([20](20-activity.md#ajouter)). Sur un vivarium qui ne suit aucun type, « Relevé » affiche l'invitation à ajouter des mesures suivies ([06](06-measures.md)) ; les autres choix restent accessibles.
 - Changer de choix garde ce que les choix ont en commun : la date et l'heure entre Relevé et Entrée du journal ; la catégorie, l'habitant et le commentaire entre Entrée du journal et Prévoir. Les autres champs et les erreurs affichées repartent de zéro.
 - Les données de la fenêtre (paramètres, catégories, unités de dose, tâches et prévisions, habitants) sont chargées à son ouverture, qui montre un chargement, puis « Pas de connexion » et « Réessayer » sans réseau ([19](19-interface-redesign.md#fenêtre--ajouter--13-15)).
@@ -104,21 +104,23 @@ Liste fixe, définie dans le code (`app/catalog/log_categories.ts`) ; libellés 
   - depuis une page du bac ou l'agenda global : retour sur **cette page**, comme un relevé ([06](06-measures.md), [19](19-interface-redesign.md#routes-et-pages)) ;
   - depuis Activité : au début de la liste, avec l'onglet et le filtre s'ils laissent voir l'entrée créée ([20](20-activity.md#ajouter)).
 - Deux envois du même formulaire créent deux entrées (pas d'unicité) : le bouton est désactivé pendant l'envoi.
+- Les photos choisies partent une fois l'entrée enregistrée ; un échec ne retire pas l'entrée ([23](23-log-photos.md#envoi)).
 
 ### Modifier une entrée
 - « Modifier » ouvre le même formulaire, prérempli depuis les données de la liste, qui portent pour chaque entrée sa date et son heure locales (`yyyy-MM-ddTHH:mm`) : il n'y a pas de route de lecture d'une entrée.
 - **La catégorie se change**, entre les catégories de cette spec : le formulaire affiche les champs de la nouvelle, et les colonnes que la nouvelle catégorie n'a pas sont vidées à l'enregistrement. Une colonne commune aux deux, le volume entre un changement d'eau et une compensation d'évaporation, garde la valeur envoyée. Ce qui a été saisi dans la fenêtre est gardé quand on change de catégorie, puis qu'on y revient : seules les erreurs affichées repartent de zéro. Toutes les règles de la nouvelle catégorie s'appliquent. Les features suivantes pourront interdire ce changement pour leurs catégories (une entrée qui désigne un habitant).
-- L'auteur est conservé.
+- L'auteur est conservé. Les photos aussi ; leur date suit celle de l'entrée ([23](23-log-photos.md#date)).
 - Une entrée qui n'existe plus au moment d'enregistrer (supprimée entre-temps) répond 404.
 - Après enregistrement, retour sur Activité avec le même onglet, le même filtre et la même date ([20](20-activity.md#ajouter)).
 
 ### Supprimer une entrée
 - « Supprimer » dans le menu de l'entrée, confirmé par un `AlertDialog` qui rappelle la catégorie et la date. Suppression physique.
+- Ses photos de la galerie restent, les autres sont supprimées ; la confirmation donne leur nombre ([23](23-log-photos.md#supprimer-une-entrée)).
 - Une entrée déjà supprimée répond 404.
 - Retour sur Activité avec le même onglet, le même filtre et la même date ([20](20-activity.md#ajouter)).
 
 ### Assistants ([08](08-mcp.md))
-Mêmes validators, policy et services que l'interface. Instants renvoyés en ISO 8601 UTC et en heure locale ; dates saisies en heure **locale sans décalage**, comme `create_reading`. Un assistant ne supprime aucune entrée.
+Mêmes validators, policy et services que l'interface. Instants renvoyés en ISO 8601 UTC et en heure locale ; dates saisies en heure **locale sans décalage**, comme `create_reading`. Un assistant ne supprime aucune entrée. Les entrées renvoyées portent la liste de leurs photos, sans image ([23](23-log-photos.md#assistants-08)).
 
 | Outil | Droit | Arguments | Résultat |
 |---|---|---|---|

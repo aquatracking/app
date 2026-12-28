@@ -26,7 +26,7 @@ Permettre à plusieurs utilisateurs de l'instance d'entretenir le même bac, par
 | Photos : ajout, modification de la date et de la légende, masquage et suppression ([22](22-gallery.md#qui-peut-faire-quoi-11)) | oui | oui |
 | Photo de couverture : choix, retrait, masquage et suppression ; sa date et sa légende suivent la ligne précédente | oui | non |
 | Relevés : saisie, correction, suppression ([06](06-measures.md)) | oui | oui |
-| Journal (dans Activité) : consultation, création, modification, suppression ([13](13-log.md)) | oui | oui |
+| Journal (dans Activité) : consultation, création, modification, suppression ([13](13-log.md)), photos jointes à une entrée ([23](23-log-photos.md#qui-peut-faire-quoi-11)) | oui | oui |
 | Routine et entrées prévues : consultation, création, modification, réalisation, suppression, renoncement ([15](15-routine.md#qui-peut-faire-quoi)) | oui | oui |
 | Population : consultation, création d'un habitant, modification de sa fiche, mouvements ([17](17-population.md#qui-peut-faire-quoi)) | oui | oui |
 | Population : suppression d'un habitant | oui | non |
