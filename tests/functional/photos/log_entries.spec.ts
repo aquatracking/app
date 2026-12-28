@@ -12,7 +12,8 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import { LOG_CATEGORIES, type LogCategory } from '#catalog/log_categories'
 import { UserFactory } from '#database/factories/user_factory'
 import { VivariumFactory } from '#database/factories/vivarium_factory'
-import { fieldErrors } from '#tests/helpers/responses'
+import { entryPlace, openedPhoto, photosOfDeletion } from '#helpers/entry_photos'
+import { fieldErrors, renderedPage, textOf } from '#tests/helpers/responses'
 import { freezeNow, unfreezeNow } from '#tests/helpers/devices'
 import { fakeEvents, restoreEvents } from '#tests/helpers/live_updates'
 import { storePlanned, storeTask } from '#tests/helpers/routine'
@@ -97,6 +98,28 @@ async function gridOf(
 
 function idsOf(items: { id: string }[]) {
   return items.map(({ id }) => id)
+}
+
+/**
+ * A page as rendered by the server.
+ */
+async function htmlOf(client: ApiClient, user: User, url: string) {
+  const response = await client.get(url).loginAs(user)
+  response.assertStatus(200)
+  return renderedPage(response)
+}
+
+/**
+ * The thumbnails of an entry as rendered by the server: the photo, its
+ * accessible name, and what is written over it.
+ */
+function thumbnailsOf(html: string, entry: LogEntry) {
+  const row = html.split(`data-entry-photos="${entry.id}"`)[1]?.split('</li>')[0] ?? ''
+  return [...row.matchAll(/<a([^>]*)>([\s\S]*?)<\/a>/g)].map(([, attributes, content]) => ({
+    id: attributes.match(/data-entry-photo="([^"]+)"/)![1],
+    name: textOf(attributes.match(/aria-label="([^"]*)"/)![1]),
+    text: textOf(content),
+  }))
 }
 
 async function daysOf(vivarium: Vivarium) {
@@ -490,6 +513,39 @@ test.group('Photos of the log: show', (group) => {
     assert.deepEqual(idsOf(entries[0].photos), sent)
   })
 
+  test('LPH-9 the server renders 4 thumbnails and "+6" for 10 photos, 4 alone for 4, none without photo', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const neons = await storeInhabitant(vivarium, { species: 'Neon tetra' })
+    const ten = await storeMovement(neons, '2026-01-10T18:00:00Z', 'arrival', 5)
+    const four = await storeMovement(neons, '2026-01-11T18:00:00Z', 'census', 5)
+    const none = await storeMovement(neons, '2026-01-12T18:00:00Z', 'census', 5)
+    const [captioned] = await attach(ten, 1, { caption: 'First day' })
+    const others = await attach(ten, 9)
+    const alone = await attach(four, 4)
+
+    for (const url of [
+      activityUrl(vivarium),
+      `${activityUrl(vivarium)}?tab=log`,
+      populationUrl(vivarium, neons),
+    ]) {
+      const html = await htmlOf(client, user, url)
+      assert.deepEqual(thumbnailsOf(html, ten), [
+        { id: captioned.id, name: 'First day', text: '' },
+        { id: others[0].id, name: 'Photo 2 of 10', text: '' },
+        { id: others[1].id, name: 'Photo 3 of 10', text: '' },
+        { id: others[2].id, name: 'Photo 4 of 10 and 6 other photos', text: '+6' },
+      ])
+      assert.deepEqual(
+        thumbnailsOf(html, four),
+        alone.map(({ id }, index) => ({ id, name: `Photo ${index + 1} of 4`, text: '' }))
+      )
+      assert.isEmpty(thumbnailsOf(html, none))
+    }
+  })
+
   test('LPH-10 the activity and the page of an inhabitant make as many queries for twenty entries with photos as for one', async ({
     client,
     assert,
@@ -554,6 +610,11 @@ test.group('Photos of the log: show', (group) => {
       })
       assert.deepEqual(photo!.logEntry, { id: entry.id, category: 'pruning', date })
       assert.include(idsOf(await logEntries(client, viewer, vivarium, { date })), entry.id)
+
+      const { qs, hash } = entryPlace(photo!.logEntry!)
+      assert.deepEqual([qs, hash], [{ tab: 'log', date }, `#entry-${entry.id}`])
+      const url = `${activityUrl(vivarium)}?${new URLSearchParams(qs)}`
+      assert.include(await htmlOf(client, viewer, url), `id="${hash.slice(1)}"`)
     }
     assert.notInclude(idsOf(await logEntries(client, user, vivarium)), entry.id)
 
@@ -662,6 +723,49 @@ test.group('Photos of the log: change and delete', (group) => {
     }
   })
 
+  test('LPH-13 "?photo=" opens a photo of an entry of the page, among those of its entry, and is ignored for another', async ({
+    client,
+    assert,
+  }) => {
+    const { user, vivarium } = await vivariumWithLog()
+    const neons = await storeInhabitant(vivarium, { species: 'Neon tetra' })
+    const entry = await storeMovement(neons, '2026-01-10T18:00:00Z', 'arrival', 5)
+    const other = await storeMovement(neons, '2026-01-11T18:00:00Z', 'census', 5)
+    const photos = await attach(entry, 6)
+    await attach(other, 1)
+    const loose = await storePhoto(vivarium)
+
+    for (const path of [activityUrl(vivarium), populationUrl(vivarium, neons)]) {
+      const open = async (id: string) => {
+        const url = `${path}?photo=${id}`
+        const response = await client.get(url).withInertia().loginAs(user)
+        response.assertStatus(200)
+        assert.notProperty(response.flashMessages(), 'notification')
+        const page = response.body() as {
+          url: string
+          props: {
+            days?: Parameters<typeof itemsOf>[0]
+            entries?: { id: string; photos: { id: string }[] }[]
+          }
+        }
+        const { days, entries } = page.props
+        return openedPhoto(page.url, entries ?? itemsOf(days!, 'entry'))
+      }
+
+      // Hidden behind "+N", it opens all the same
+      const opened = await open(photos[5].id)
+      assert.equal(opened?.entryId, entry.id)
+      assert.equal(opened?.photo.id, photos[5].id)
+      assert.deepEqual(opened?.neighbours, { previousId: photos[4].id, nextId: null })
+      const first = await open(photos[0].id)
+      assert.deepEqual(first?.neighbours, { previousId: null, nextId: photos[1].id })
+
+      for (const id of [loose.id, UNKNOWN_ID, 'unknown']) {
+        assert.isNull(await open(id))
+      }
+    }
+  })
+
   test('LPH-14 deleting an attached photo keeps the entry and its other photos', async ({
     client,
     assert,
@@ -708,13 +812,19 @@ test.group('Photos of the log: change and delete', (group) => {
     const texts = (locale: string) => {
       const i18n = i18nManager.locale(locale)
       return [
-        i18n.t('log.entry.delete_hidden_photos', { count: 1 }),
-        i18n.t('log.entry.delete_hidden_photos', { count: 2 }),
-        i18n.t('log.entry.delete_some_photos', { deleted: 1, kept: 1 }),
-        i18n.t('log.entry.delete_some_photos', { deleted: 2, kept: 3 }),
-        i18n.t('log.entry.delete_gallery_photos', { count: 1 }),
-        i18n.t('log.entry.delete_gallery_photos', { count: 2 }),
-      ]
+        [1, 0],
+        [2, 0],
+        [1, 1],
+        [2, 3],
+        [0, 1],
+        [0, 2],
+      ].map(([hidden, inGallery]) => {
+        const text = photosOfDeletion([
+          ...Array.from({ length: hidden }, () => ({ inGallery: false })),
+          ...Array.from({ length: inGallery }, () => ({ inGallery: true })),
+        ])!
+        return i18n.t(text.key, text.data)
+      })
     }
 
     assert.deepEqual(texts('fr'), [
@@ -733,6 +843,7 @@ test.group('Photos of the log: change and delete', (group) => {
       'Its photo will stay in the gallery.',
       'Its 2 photos will stay in the gallery.',
     ])
+    assert.isNull(photosOfDeletion([]))
   })
 
   test('LPH-16 a member deletes the entry of the cover, which stays with its framing and stays reserved to the owner', async ({

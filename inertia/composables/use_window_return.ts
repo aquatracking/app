@@ -11,9 +11,9 @@ export type WindowReturn =
   | { from: 'dashboard' | 'population' | 'agenda' }
   | { from: 'chart'; chart: string; range: string }
   | { from: 'todo'; tab?: string }
-  | { from: 'activity'; activity: string }
+  | { from: 'activity'; activity: string; photo?: string }
   | { from: 'photos'; tab?: string; photo?: string }
-  | { from: 'inhabitant'; inhabitant: string; page?: number }
+  | { from: 'inhabitant'; inhabitant: string; page?: number; photo?: string }
   | { from: 'settings'; tab: SettingsTab }
 
 /**
@@ -30,8 +30,8 @@ export function returnQs(returnTo: WindowReturn): Record<string, string | number
     return { from, ...(tab === 'hidden' && { tab }), ...(photo && { photo }) }
   }
   if (returnTo.from === 'inhabitant') {
-    const { from, inhabitant, page = 1 } = returnTo
-    return page > 1 ? { from, inhabitant, page } : { from, inhabitant }
+    const { from, inhabitant, page = 1, photo } = returnTo
+    return { from, inhabitant, ...(page > 1 && { page }), ...(photo && { photo }) }
   }
   return { ...returnTo }
 }

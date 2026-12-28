@@ -16,6 +16,9 @@ import ReadingRow from '~/components/activity/reading_row.vue'
 import { DropdownMenuItem } from '~/components/ui/dropdown-menu'
 import AddButton from '~/components/add_button.vue'
 import { useAddWindow } from '~/composables/use_add_window'
+import { useEntryAnchor } from '~/composables/use_entry_anchor'
+import { useEntryPhotos } from '~/composables/use_entry_photos'
+import PhotoViewer from '~/components/photos/photo_viewer.vue'
 import ReadingForm from '~/components/measures/reading_form.vue'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
 import DeviceDayRow from '~/components/activity/device_day_row.vue'
@@ -173,13 +176,21 @@ function goTo(event: Event) {
 }
 
 const editedId = ref<string | null>(null)
-const editedEntry = computed(
-  () =>
-    props.days
-      .flatMap(({ items }) => items)
-      .find((item): item is EntryItem => item.kind === 'entry' && item.id === editedId.value) ??
-    null
+const entries = computed(() =>
+  props.days
+    .flatMap(({ items }) => items)
+    .filter((item): item is EntryItem => item.kind === 'entry')
 )
+const editedEntry = computed(() => entries.value.find(({ id }) => id === editedId.value) ?? null)
+
+const { opened, photoReturnQs, open, show, close, setInGallery, remove, onEdited } = useEntryPhotos(
+  {
+    vivariumId: props.vivarium.id,
+    entries: () => entries.value,
+    returnTo: () => ({ from: 'activity', activity: props.activity }),
+  }
+)
+const highlighted = useEntryAnchor()
 
 /**
  * Leaves the address of the edited reading, for the same tab, filters and
@@ -350,6 +361,8 @@ function closeReading() {
             :vivarium="props.vivarium"
             :entry="item"
             :qs="writeQs"
+            :highlighted="highlighted === item.id"
+            @photo="open"
             @edit="editedId = item.id"
           />
           <DeviceDayRow
@@ -406,4 +419,17 @@ function closeReading() {
       </ResponsiveDialog>
     </template>
   </div>
+
+  <PhotoViewer
+    v-if="opened"
+    :vivarium="props.vivarium"
+    :photo="opened.photo"
+    :neighbours="opened.neighbours"
+    :entry-qs="photoReturnQs"
+    @close="close"
+    @show="show"
+    @gallery="setInGallery"
+    @delete="remove"
+    @edited="onEdited"
+  />
 </template>
