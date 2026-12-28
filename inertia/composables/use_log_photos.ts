@@ -76,7 +76,7 @@ export function useChosenPhotos() {
     remove(photo: ChosenPhoto) {
       chosen.photos = chosen.photos.filter(({ key }) => key !== photo.key)
       chosen.tooMany = 0
-      if (chosen.photos.length === 0) chosen.inGallery = false
+      if (sendablePhotos(chosen.photos).length === 0) chosen.inGallery = false
     },
 
     reset() {

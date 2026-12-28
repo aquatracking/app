@@ -180,7 +180,7 @@ Table `photos` ([modèle de données](../data-model.md#photos)). Les colonnes `i
 
 - **`photos.store`** reçoit **une** photo en `multipart/form-data` : `image`, `takenOn`, `caption` facultatif et, pour recouper, `cropX`, `cropY`, `cropWidth`, `cropHeight`, tous les quatre ou aucun, en fractions de la photo orientée (de 0 à 1, largeur et hauteur d'au moins 0,1, sans sortir de la photo). C'est la seule action qui répond en **JSON**, refus compris, et jamais par une redirection ni une page : la fenêtre envoie le lot sans changer de page, puis recharge la grille. Réponses ci-dessous. `/vivariums/:id/photos` remplace `/vivariums/:id/image` comme seul motif qui lit un fichier ([architecture](../architecture.md#envois-de-fichiers)).
 - **`photo_galleries.update`** reçoit `inGallery`, **`vivarium_covers.update`** `photoId`, qui répond 404 si la photo n'existe pas dans le vivarium de l'URL. Demander l'état déjà en place réussit sans rien changer, y compris revenir au dessin sans couverture.
-- La [23](23-log-photos.md#routes-et-pages) ajoute à `photos.store` les champs `logEntryId` et `inGallery`, et retire `takenOn` pour une photo jointe, à l'ajout comme dans `photos.update`, où il devient facultatif pour les autres : absent, la date ne change pas.
+- La [23](23-log-photos.md#routes-et-pages) ajoute à `photos.store` les champs `logEntryId` et `inGallery`, et retire `takenOn` pour une photo jointe, à l'ajout comme dans `photos.update`, où il devient facultatif pour les autres : absent, la date ne change pas. `caption`, elle, est toujours envoyée à `photos.update`.
 - **`photo_framings.update`** a le corps de la [21](21-tank-shape-and-framing.md#routes-et-pages).
 
 | Réponse de `photos.store` | Cas | Suite du lot |

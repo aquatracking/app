@@ -81,7 +81,7 @@ function finish(aborted = false) {
   photos.value = []
   if (addedCount.value > 0 || aborted) router.reload()
   if (addedCount.value > 0) {
-    toast.success(t('log.photos.added', { count: addedCount.value }))
+    toast.success(t('photos.notifications.added', { count: addedCount.value }))
   }
 }
 
@@ -118,7 +118,7 @@ onBeforeUnmount(() => stopListening?.())
           <AlertDescription>{{ stopReason }}</AlertDescription>
         </Alert>
         <p v-if="!batch && addedCount > 0" role="status">
-          {{ t('log.photos.added', { count: addedCount }) }}
+          {{ t('photos.notifications.added', { count: addedCount }) }}
         </p>
 
         <ul class="flex flex-col divide-y">

@@ -137,7 +137,7 @@ async function remove(photo: ChosenPhoto) {
       </Button>
     </Field>
 
-    <Field v-if="chosen.photos.length > 0" orientation="horizontal" class="mt-3">
+    <Field v-if="accepted.length > 0" orientation="horizontal" class="mt-3">
       <Checkbox
         id="log-photos-in-gallery"
         :model-value="chosen.inGallery"

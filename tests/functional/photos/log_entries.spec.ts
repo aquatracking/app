@@ -475,6 +475,10 @@ test.group('Photos of the log: dates', (group) => {
     assert.isNull(photo.logEntryId)
     const moved = await change({ caption: 'Kept', takenOn: '2026-01-02' })
     assert.deepEqual(moved.state, ['2026-01-02', 'Kept'])
+
+    const uncaptioned = await change({ takenOn: '2026-01-03' })
+    assert.lengthOf(fieldErrors(uncaptioned.response, 'caption'), 1)
+    assert.deepEqual(uncaptioned.state, ['2026-01-02', 'Kept'])
   })
 })
 

@@ -79,7 +79,6 @@
     "add_to_gallery": "Ajouter à la galerie",
     "too_many": "10 photos au plus par entrée : {count, plural, one {# n'a pas été ajoutée} other {# n'ont pas été ajoutées}}",
     "sending": "Envoi des photos",
-    "added": "{count, plural, one {# photo ajoutée} other {# photos ajoutées}}",
     "retry": "Réessayer",
     "finish": "Terminer",
     "not_sent": "Les photos ne sont pas parties. Vérifiez que l'entrée est enregistrée, puis modifiez-la pour les ajouter.",
