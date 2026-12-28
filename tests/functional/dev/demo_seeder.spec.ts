@@ -3,6 +3,7 @@ import { DateTime, Settings } from 'luxon'
 import User from '#models/user'
 import Device from '#models/device'
 import Measure from '#models/measure'
+import LogEntry from '#models/log_entry'
 import PlannedEntry from '#models/planned_entry'
 import Photo from '#models/photo'
 import Vivarium from '#models/vivarium'
@@ -158,11 +159,24 @@ test.group('Demo data', (group) => {
     assert.isAtLeast(new Set(planted.map(({ takenOn }) => takenOn.toFormat('yyyy-MM'))).size, 4)
     assert.equal(new Set(planted.map(({ authorId }) => authorId)).size, 2)
     assert.lengthOf(
-      planted.filter(({ inGallery }) => !inGallery),
+      planted.filter(({ inGallery, logEntryId }) => !inGallery && !logEntryId),
       1
     )
     const covered = new Set(photos.filter(({ isCover }) => isCover).map((p) => p.vivariumId))
     assert.equal(new Set(photos.map(({ vivariumId }) => vivariumId)).size, covered.size + 1)
+  })
+
+  test('entries of the log have one photo, more than four, and one in the gallery', async ({
+    assert,
+  }) => {
+    await new DemoSeeder(db.connection()).run()
+
+    const entries = await LogEntry.query().has('photos').preload('photos')
+    const counts = entries.map(({ photos }) => photos.length).sort()
+    assert.deepEqual(counts, [1, 1, 6])
+    const inGallery = entries.filter(({ photos }) => photos.some((photo) => photo.inGallery))
+    assert.lengthOf(inGallery, 1)
+    assert.lengthOf(inGallery[0].photos, 1)
   })
 
   test('a database with a user is left untouched', async ({ assert }) => {

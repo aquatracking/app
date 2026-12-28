@@ -1,5 +1,6 @@
 import sharp from 'sharp'
 import env from '#start/env'
+import type { LogCategory } from '#catalog/log_categories'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { mkdtemp, rm } from 'node:fs/promises'
@@ -114,7 +115,9 @@ export default class extends BaseSeeder {
   /**
    * Four months of photos of the planted aquarium, by both users, with a
    * framed cover and a hidden photo; the reef has photos but no cover, and
-   * the terrarium has none.
+   * the terrarium has none. Three entries of the log of the planted aquarium
+   * have photos: one, more than the four a line shows, and one in the
+   * gallery.
    */
   private async photos(
     {
@@ -144,6 +147,27 @@ export default class extends BaseSeeder {
         caption,
       })
     }
+    const attach = async (
+      category: LogCategory,
+      author: User,
+      caption: string | null = null,
+      { shape = 'landscape' as keyof typeof PHOTO_SHAPES, inGallery = false } = {}
+    ) => {
+      const entry = await LogEntry.query()
+        .where('vivarium_id', planted.id)
+        .where('category', category)
+        .orderBy('occurred_at', 'desc')
+        .firstOrFail()
+      const sourcePath = join(directory, 'photo.png')
+      await this.picture(sourcePath, shape)
+      return service.add(planted, author, {
+        sourcePath,
+        crop: null,
+        logEntryId: entry.id,
+        inGallery,
+        caption,
+      })
+    }
 
     try {
       await add(planted, owner, 120, 'Mise en eau, encore trouble.')
@@ -163,6 +187,15 @@ export default class extends BaseSeeder {
       await service.setInGallery(planted, blurred.id, false, { mayRemoveCover: true })
       await service.chooseCover(planted, cover.id)
       await service.frame(planted, cover.id, { x: 0.45, y: 0.6, height: 0.6 })
+
+      await attach('note', member, 'Vu ce matin, à surveiller')
+      await attach('inhabitants', owner, 'Les deux nouveaux', { inGallery: true })
+      await attach('pruning', owner, 'Avant la taille')
+      await attach('pruning', owner, null, { shape: 'portrait' })
+      await attach('pruning', owner)
+      await attach('pruning', member, 'Les tiges coupées', { shape: 'square' })
+      await attach('pruning', member, null, { shape: 'panorama' })
+      await attach('pruning', owner, 'Après la taille')
 
       await add(reef, owner, 88, 'Pierres vivantes en place')
       await add(reef, owner, 52, 'Première acropora', 'portrait')
