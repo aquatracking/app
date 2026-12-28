@@ -12,6 +12,7 @@
 | Base | PostgreSQL ≥ 16 via Lucid | Séries temporelles, `date_trunc`, fonctions de fenêtrage ([ADR 0002](adr/0002-postgresql-uuidv7.md)) |
 | Fichiers | `@adonisjs/drive`, disque local | Photos des vivariums hors base |
 | Images | `sharp` | Redimensionnement et conversion WebP |
+| Date de prise de vue | `exifreader` | Lue dans le fichier par le navigateur, chargée à l'ouverture de la fenêtre « Ajouter des photos » |
 | Emails | `@adonisjs/mail`, SMTP **optionnel** | Instances sans SMTP supportées ([ADR 0003](adr/0003-invitation-sans-verification-email.md)) |
 | Tests | Japa (`@japa/plugin-adonisjs`, client API, assertions Inertia) | Fourni par Adonis |
 

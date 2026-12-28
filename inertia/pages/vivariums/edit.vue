@@ -50,7 +50,6 @@ const { t } = useI18n()
     </SettingsSection>
     <Separator />
     <SettingsSection
-      v-if="props.vivarium.coverId"
       :title="t('vivariums.image.title')"
       :description="t('vivariums.settings.image.description')"
     >
@@ -60,7 +59,7 @@ const { t } = useI18n()
         </CardContent>
       </Card>
     </SettingsSection>
-    <Separator v-if="props.vivarium.coverId" />
+    <Separator />
     <SettingsSection
       :title="t('vivariums.settings.archive.title')"
       :description="t('vivariums.settings.archive.description')"

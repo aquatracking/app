@@ -33,6 +33,10 @@ const props = defineProps<{
     imageUrl: string
   }
   returnTo: WindowReturn
+  /**
+   * The only props to reload after saving, on a page that keeps the others.
+   */
+  only?: string[]
 }>()
 const emit = defineEmits<{ close: [] }>()
 
@@ -197,6 +201,7 @@ function save() {
       : { x, y, height },
     {
       preserveScroll: true,
+      only: props.only ?? [],
       onStart: () => (processing.value = true),
       onSuccess: () => emit('close'),
       onFinish: () => (processing.value = false),

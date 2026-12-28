@@ -38,6 +38,66 @@
     "signed_out": "Votre session a expiré : reconnectez-vous.",
     "csrf": "La page a expiré : rechargez-la et réessayez.",
     "vivarium_not_found": "Ce bac n'existe pas, ou vous n'y avez plus accès.",
-    "server": "Une erreur est survenue. Réessayez."
+    "server": "Une erreur est survenue. Réessayez.",
+    "network": "Pas de connexion. Réessayez quand le réseau sera revenu."
+  },
+  "unreadable": "Cette photo ne peut pas être lue",
+  "choose": "Choisir dans Photos",
+  "see_all": "Voir les photos du bac",
+  "more": {
+    "loading": "Chargement…",
+    "failed": "La suite n'a pas pu être chargée.",
+    "retry": "Réessayer"
+  },
+  "viewer": {
+    "previous": "Précédente",
+    "next": "Suivante"
+  },
+  "form": {
+    "taken_on": "Date de prise de vue",
+    "caption": "Légende",
+    "cancel": "Annuler"
+  },
+  "edit": {
+    "title": "Modifier la photo",
+    "submit": "Enregistrer"
+  },
+  "hide_cover": {
+    "title": "Masquer la photo de couverture ?",
+    "description": "La cuve montrera de nouveau son dessin. La photo reste dans les photos masquées.",
+    "submit": "Masquer"
+  },
+  "delete": {
+    "title": "Supprimer cette photo ?",
+    "description": "Elle sera supprimée définitivement.",
+    "cover_description": "Elle sera supprimée définitivement, et la cuve montrera de nouveau son dessin.",
+    "submit": "Supprimer"
+  },
+  "upload": {
+    "date_to_check": "Pas de date utilisable dans le fichier : à vérifier",
+    "crop": "Recouper",
+    "remove": "Retirer",
+    "submit": "Envoyer",
+    "retry": "Réessayer",
+    "too_large": "Cette photo dépasse 15 Mo : elle ne peut pas être envoyée.",
+    "wrong_format": "Choisissez une image JPEG, PNG ou WebP",
+    "progress": "Envoi de la photo {current} sur {total}",
+    "photo_progress": "Envoi de {name}",
+    "batch_progress": "Progression de l'envoi",
+    "sent": "Envoyée",
+    "stop_title": "Arrêter l'envoi ?",
+    "stop_description": "Les photos déjà envoyées restent. Les autres sont abandonnées.",
+    "stop_cancel": "Continuer l'envoi",
+    "stop_submit": "Arrêter"
+  },
+  "crop": {
+    "title": "Recouper la photo",
+    "description": "Ce qui est hors du rectangle ne sera pas gardé.",
+    "top_left": "Coin en haut à gauche. Flèches pour le déplacer.",
+    "top_right": "Coin en haut à droite. Flèches pour le déplacer.",
+    "bottom_left": "Coin en bas à gauche. Flèches pour le déplacer.",
+    "bottom_right": "Coin en bas à droite. Flèches pour le déplacer.",
+    "reset": "Réinitialiser",
+    "submit": "Recouper"
   }
 }

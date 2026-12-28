@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import { SlidersHorizontal } from '@lucide/vue'
+import { urlFor } from '~/client'
 import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
 import { Link } from '@adonisjs/inertia/vue'
@@ -109,7 +110,13 @@ function complete({ task, entry }: Data.AgendaItem) {
   </PageHeader>
   <div class="grid items-start gap-x-9 gap-y-6 xl:-mt-2 xl:grid-cols-[minmax(0,1fr)_18rem]">
     <div class="max-md:-mt-2">
-      <VivariumTank :vivarium="props.vivarium" size="large" />
+      <Link
+        :href="urlFor('photos.index', { id: props.vivarium.id })"
+        :aria-label="t('photos.see_all')"
+        class="block rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <VivariumTank :vivarium="props.vivarium" size="large" />
+      </Link>
       <div class="cabinet overflow-hidden">
         <!-- One pixel wider and higher than the cabinet, which hides the last rules -->
         <div

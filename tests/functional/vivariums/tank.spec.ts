@@ -241,7 +241,7 @@ test.group('Tank', (group) => {
     await storeCover(vivarium, FRAMING)
 
     const response = await pageOf(client, user, `/vivariums/${vivarium.id}/edit`)
-    const html = from(renderedPage(response), 'data-photo')
+    const html = from(renderedPage(response), 'data-cover')
     assert.include(renderedButtons(response), 'Adjust framing')
     assert.include(renderedPage(response), '--tank-shape:2')
     assertClose(assert, placementOf(pictureOf(html)), {
@@ -258,7 +258,7 @@ test.group('Tank', (group) => {
 
     const response = await pageOf(client, user, `/vivariums/${vivarium.id}/edit`)
     assert.notInclude(renderedButtons(response), 'Adjust framing')
-    assert.notInclude(renderedPage(response), 'data-photo')
+    assert.include(pictureOf(from(renderedPage(response), 'data-cover')), '.svg')
   })
 })
 
