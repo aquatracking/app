@@ -57,6 +57,8 @@ const vivariums = (
   heightCm: null,
   volumeLiters: null,
   imageUrl: null,
+  tankShape: 9 / 4,
+  framing: null,
   isArchived: false,
   isOwner: true,
   ...vivarium,

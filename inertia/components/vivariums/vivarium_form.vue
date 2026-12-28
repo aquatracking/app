@@ -212,6 +212,7 @@ const suggestedVolume = computed(() => {
             <FieldError :errors="[errors.heightCm]" />
           </Field>
         </div>
+        <FieldDescription>{{ t('vivariums.form.dimensions_hint') }}</FieldDescription>
       </FieldSet>
 
       <Field :data-invalid="!!errors.volumeLiters">

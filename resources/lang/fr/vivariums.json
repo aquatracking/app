@@ -41,6 +41,7 @@
     "length": "Longueur",
     "width": "Largeur",
     "height": "Hauteur",
+    "dimensions_hint": "La longueur et la hauteur donnent sa forme à la cuve.",
     "volume": "Volume net",
     "volume_hint": "Eau réellement contenue dans le bac : le volume brut moins le sol et le décor, souvent 10 à 25 % de moins. Le plus fiable est de compter l'eau versée au remplissage.",
     "volume_suggestion": "Volume brut d'après les dimensions : {volume, number} L",
@@ -75,6 +76,16 @@
     "removed": "La photo a été retirée."
   },
   "framing": {
+    "action": "Cadrer",
+    "title": "Cadrer la photo",
+    "photo": "Photo du bac. Flèches pour la déplacer, touches + et − pour zoomer.",
+    "zoom": "Zoom",
+    "zoom_in": "Agrandir la photo",
+    "zoom_out": "Réduire la photo",
+    "preview": "Aperçu dans les listes",
+    "reset": "Réinitialiser",
+    "cancel": "Annuler",
+    "submit": "Enregistrer",
     "saved": "Cadrage enregistré."
   },
   "last_reading": "Relevé {when}",

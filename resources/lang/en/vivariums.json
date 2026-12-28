@@ -41,6 +41,7 @@
     "length": "Length",
     "width": "Width",
     "height": "Height",
+    "dimensions_hint": "The length and the height give the tank its shape.",
     "volume": "Net volume",
     "volume_hint": "Water the tank actually holds: the gross volume minus substrate and decor, often 10 to 25% less. The most reliable way is to count the water you pour in when filling it.",
     "volume_suggestion": "Gross volume from the dimensions: {volume, number} L",
@@ -75,6 +76,16 @@
     "removed": "The photo has been removed."
   },
   "framing": {
+    "action": "Adjust framing",
+    "title": "Adjust the framing of the photo",
+    "photo": "Photo of the tank. Arrow keys to move it, + and − keys to zoom.",
+    "zoom": "Zoom",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "preview": "Preview in the lists",
+    "reset": "Reset",
+    "cancel": "Cancel",
+    "submit": "Save",
     "saved": "Framing saved."
   },
   "last_reading": "Reading {when}",

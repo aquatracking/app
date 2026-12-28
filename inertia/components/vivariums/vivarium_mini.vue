@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import type { Data } from '@generated/data'
+import { coveringBox, photoBox, shownFrame } from '#helpers/framing'
 import { usePhoto } from '~/composables/use_photo'
 
 /**
@@ -8,12 +9,34 @@ import { usePhoto } from '~/composables/use_photo'
  * or the drawing of its kind when it has none or its file cannot be
  * loaded (e.g. missing from the disk). Always beside the name of the
  * vivarium, it is hidden from screen readers.
+ *
+ * Its shape is the same for every vivarium: it shows the center of what
+ * the tank shows (docs/features/21-tank-shape-and-framing.md, "Mini-cuve").
  */
 const props = defineProps<{
-  vivarium: Pick<Data.Vivarium, 'kind' | 'waterType' | 'imageUrl'>
+  vivarium: Pick<Data.Vivarium, 'kind' | 'waterType' | 'imageUrl' | 'tankShape' | 'framing'>
 }>()
 
 const photo = usePhoto(() => props.vivarium.imageUrl)
+const clipId = useId()
+
+/** Between the glass panes. */
+const INSIDE = { left: 3, top: 5, width: 30, height: 26 }
+
+/**
+ * The whole photo when it is framed; else the tank, that the photo, whose
+ * ratio is unknown, covers from its bottom.
+ */
+const image = computed(() => {
+  const { tankShape, framing } = props.vivarium
+  const tank = coveringBox(tankShape, INSIDE)
+  return framing
+    ? {
+        ...photoBox(shownFrame(framing, tankShape, framing.photoRatio), tank),
+        preserveAspectRatio: 'none',
+      }
+    : { ...tank, preserveAspectRatio: 'xMidYMax slice' }
+})
 
 const FRESHWATER = [
   ['fill-kind-aquarium', 'M3 11H33V30H3Z'],
@@ -59,15 +82,19 @@ const shapes = computed(
 <template>
   <svg viewBox="0 0 36 36" class="shrink-0" aria-hidden="true" data-mini>
     <path class="fill-kind-glass" d="M3 5H33V31H3Z" />
-    <image
-      v-if="photo"
-      :href="photo"
-      x="3"
-      y="5"
-      width="30"
-      height="26"
-      preserveAspectRatio="xMidYMid slice"
-    />
+    <template v-if="photo">
+      <clipPath :id="clipId"><path d="M3 5H33V31H3Z" /></clipPath>
+      <g :clip-path="`url(#${clipId})`">
+        <image
+          :href="photo"
+          :x="image.left"
+          :y="image.top"
+          :width="image.width"
+          :height="image.height"
+          :preserveAspectRatio="image.preserveAspectRatio"
+        />
+      </g>
+    </template>
     <template v-else>
       <path v-for="[color, shape] in shapes" :key="shape" :class="color" :d="shape" />
     </template>
