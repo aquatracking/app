@@ -78,7 +78,7 @@ La cuve est **centrée** au-dessus de son meuble. Elle en prend toute la largeur
 ### Erreurs
 - **Photo remplacée ou retirée entre-temps** (autre onglet, autre appareil) : rien n'est enregistré, retour sur Général avec la notification « La photo a changé : recommencez le cadrage ». La requête désigne la photo cadrée par son nom de fichier, comparé sous verrou, avant de conclure à un fichier illisible.
 - **Valeurs invalides** (hors bornes, incomplètes) : refusées par la validation, rien n'est enregistré.
-- **Fichier absent ou illisible sur le disque** : rien n'est enregistré, notification « Cette photo ne peut pas être lue ».
+- **Fichier absent ou illisible sur le disque** : rien n'est enregistré, notification « Cette photo ne peut pas être lue ». Effacer le cadrage n'a pas besoin du rapport : le fichier n'est pas lu, et l'effacement réussit même s'il manque.
 
 ### Hors périmètre
 - Recouper la photo pour de bon à l'envoi, la galerie et le choix de la photo de couverture : feature suivante ([vision](../vision.md#vie-du-bac)).

@@ -278,6 +278,12 @@ const routes = {
     tokens: [[0,"vivariums"],[1,"id"],[0,"image"],[1,"filename"]],
     types: placeholder as Registry['vivarium_images.show']['types'],
   },
+  'vivarium_framings.update': {
+    methods: ["PUT"],
+    pattern: '/vivariums/:id/image/:filename/framing',
+    tokens: [[0,"vivariums"],[1,"id"],[0,"image"],[1,"filename"],[0,"framing"]],
+    types: placeholder as Registry['vivarium_framings.update']['types'],
+  },
   'tracked_measures.index': {
     methods: ["GET","HEAD"],
     pattern: '/vivariums/:id/tracked-measures',

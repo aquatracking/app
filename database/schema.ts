@@ -393,7 +393,7 @@ export class VivariumMemberSchema extends BaseModel {
 }
 
 export class VivariumSchema extends BaseModel {
-  static $columns = ['archivedAt', 'climate', 'createdAt', 'description', 'heightCm', 'id', 'imagePath', 'kind', 'lengthCm', 'name', 'startedOn', 'updatedAt', 'userId', 'volumeLiters', 'waterType', 'widthCm'] as const
+  static $columns = ['archivedAt', 'climate', 'createdAt', 'description', 'framingHeight', 'framingPhotoRatio', 'framingX', 'framingY', 'heightCm', 'id', 'imagePath', 'kind', 'lengthCm', 'name', 'startedOn', 'updatedAt', 'userId', 'volumeLiters', 'waterType', 'widthCm'] as const
   $columns = VivariumSchema.$columns
   @column.dateTime()
   declare archivedAt: DateTime | null
@@ -403,6 +403,14 @@ export class VivariumSchema extends BaseModel {
   declare createdAt: DateTime
   @column()
   declare description: string | null
+  @column()
+  declare framingHeight: number | null
+  @column()
+  declare framingPhotoRatio: number | null
+  @column()
+  declare framingX: number | null
+  @column()
+  declare framingY: number | null
   @column()
   declare heightCm: number | null
   @column({ isPrimary: true })

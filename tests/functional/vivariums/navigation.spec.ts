@@ -14,6 +14,8 @@ type NavigationVivarium = {
   climate: string | null
   volumeLiters: number | null
   isOwner: boolean
+  tankShape: number
+  framing: unknown
 }
 
 test.group('Navigation', (group) => {
@@ -62,6 +64,8 @@ test.group('Navigation', (group) => {
         climate: nano.climate,
         volumeLiters: null,
         isOwner: true,
+        tankShape: 2.25,
+        framing: null,
       })
     }
   })

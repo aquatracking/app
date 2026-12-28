@@ -1,6 +1,7 @@
 import { test } from '@japa/runner'
 import app from '@adonisjs/core/services/app'
 import { readdir, readFile } from 'node:fs/promises'
+import { renderedPage } from '#tests/helpers/responses'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 
@@ -59,6 +60,22 @@ test.group('Styleguide', (group) => {
       assert.isTrue(has(/ disabled(=""|>| )/), `${slot} disabled`)
       assert.isTrue(has(/ aria-invalid="true"/), `${slot} in error`)
     }
+  })
+
+  test('TNK-22 the styleguide shows the tank in its extreme shapes and a framed miniature', async ({
+    client,
+    assert,
+  }) => {
+    const html = renderedPage(await client.get('/dev/styleguide'))
+
+    const [, afterShapes] = html.split('data-shapes')
+    const [shapes, framed] = afterShapes.split('data-framed')
+    assert.deepEqual(
+      [...shapes.matchAll(/--tank-shape:([\d.]+)/g)].map(([, shape]) => Number(shape)),
+      [0.6, 1, 2, 3.3, 2.25]
+    )
+    const [, mini] = framed.split('data-mini')
+    assert.match(mini, /^[^>]*>.*?<image [^>]*preserveAspectRatio="none"/s)
   })
 
   test('UIX-3 the styleguide does not exist in production', async ({ client, cleanup }) => {

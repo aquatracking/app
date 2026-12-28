@@ -101,7 +101,13 @@ function hasRoutine(vivarium: Data.Vivarium.Variants['forTodo']) {
 
   <div v-if="props.vivariums.length === 0" class="mx-auto w-full max-w-155">
     <VivariumTank
-      :vivarium="{ kind: 'aquarium', waterType: 'fresh', imageUrl: null }"
+      :vivarium="{
+        kind: 'aquarium',
+        waterType: 'fresh',
+        imageUrl: null,
+        tankShape: 9 / 4,
+        framing: null,
+      }"
       size="large"
       unlit
     />

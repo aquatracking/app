@@ -23,9 +23,10 @@ export const DEMO_MEMBER_EMAIL = 'member@aquatracking.test'
 
 /**
  * Demo data of the development databases: an administrator, a second user
- * and vivariums of each kind, with three months of history up to today. Only
- * fills a database without any user; start again from an empty one with
- * "node ace migration:fresh --seed".
+ * and vivariums of each kind and of several shapes (twice as long as high,
+ * a cube, higher than long, without dimensions), with three months of
+ * history up to today. Only fills a database without any user; start again
+ * from an empty one with "node ace migration:fresh --seed".
  */
 export default class extends BaseSeeder {
   static environment = ['development']
@@ -104,8 +105,8 @@ export default class extends BaseSeeder {
       description: 'Bac planté, néons et corydoras.',
       waterType: 'fresh',
       lengthCm: 80,
-      widthCm: 35,
-      heightCm: 45,
+      widthCm: 40,
+      heightCm: 40,
       volumeLiters: 120,
       startedOn: this.date(this.daysAgo(120)),
     })
@@ -312,10 +313,10 @@ export default class extends BaseSeeder {
       kind: 'aquarium',
       name: 'Nano récifal',
       waterType: 'salt',
-      lengthCm: 40,
+      lengthCm: 30,
       widthCm: 30,
       heightCm: 30,
-      volumeLiters: 30,
+      volumeLiters: 25,
       startedOn: this.date(this.daysAgo(90)),
     })
     for (let days = 80; days >= 14; days -= 2) {
@@ -347,7 +348,7 @@ export default class extends BaseSeeder {
       kind: 'terrarium',
       name: 'Terrarium dendrobates',
       climate: 'tropical',
-      lengthCm: 60,
+      lengthCm: 45,
       widthCm: 45,
       heightCm: 60,
       startedOn: this.date(this.daysAgo(60)),

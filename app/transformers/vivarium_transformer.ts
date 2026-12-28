@@ -37,12 +37,33 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
         'heightCm',
         'volumeLiters',
         'isArchived',
+        'tankShape',
       ]),
       startedOn: this.resource.startedOn.toISODate()!,
       imageUrl: imagePath
         ? urlFor('vivarium_images.show', { id: this.resource.id, filename: basename(imagePath) })
         : null,
+      framing: this.framing,
     }
+  }
+
+  /**
+   * The framing of its image as saved, null without any: the center of
+   * the frame and its height, in fractions of the image, and the ratio of
+   * the image (width ÷ height). The page computes the frame it shows
+   * (docs/features/21-tank-shape-and-framing.md).
+   */
+  private get framing() {
+    const { framingX, framingY, framingHeight, framingPhotoRatio } = this.resource
+    if (
+      framingX === null ||
+      framingY === null ||
+      framingHeight === null ||
+      framingPhotoRatio === null
+    ) {
+      return null
+    }
+    return { x: framingX, y: framingY, height: framingHeight, photoRatio: framingPhotoRatio }
   }
 
   /**
@@ -79,7 +100,7 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
    * then of its stale parameters and of those to measure.
    */
   forTodo() {
-    const { id, kind, waterType, name, imageUrl } = this.toObject()
+    const { id, kind, waterType, name, imageUrl, tankShape, framing } = this.toObject()
     const { staleTypes, dueTypes } = this.overview!
     const { dueTasks } = this.routine!
     const overdueDays = dueTasks.flatMap(({ mark }) =>
@@ -91,6 +112,8 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
       waterType,
       name,
       imageUrl,
+      tankShape,
+      framing,
       overdueCount: overdueDays.length,
       overdueDays: overdueDays.length > 0 ? Math.max(...overdueDays) : null,
       todayCount: dueTasks.length - overdueDays.length,
@@ -119,8 +142,30 @@ export default class VivariumTransformer extends BaseTransformer<Vivarium> {
    * viewer owns it, as a vivarium shared with them is marked.
    */
   forNavigation() {
-    const { id, kind, name, imageUrl, waterType, climate, volumeLiters, isOwner } = this.forViewer()
-    return { id, kind, name, imageUrl, waterType, climate, volumeLiters, isOwner }
+    const {
+      id,
+      kind,
+      name,
+      imageUrl,
+      tankShape,
+      framing,
+      waterType,
+      climate,
+      volumeLiters,
+      isOwner,
+    } = this.forViewer()
+    return {
+      id,
+      kind,
+      name,
+      imageUrl,
+      tankShape,
+      framing,
+      waterType,
+      climate,
+      volumeLiters,
+      isOwner,
+    }
   }
 
   /**

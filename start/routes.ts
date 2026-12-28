@@ -136,6 +136,10 @@ router
         router.put('/image', [controllers.VivariumImages, 'update'])
         router.delete('/image', [controllers.VivariumImages, 'destroy'])
         router.get('/image/:filename', [controllers.VivariumImages, 'show'])
+        /**
+         * Framing of the image (docs/features/21-tank-shape-and-framing.md).
+         */
+        router.put('/image/:filename/framing', [controllers.VivariumFramings, 'update'])
 
         /**
          * Tracked measures (docs/features/05-tracked-measures.md).

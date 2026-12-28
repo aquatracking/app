@@ -1,20 +1,39 @@
 <script setup lang="ts">
 import type { Data } from '@generated/data'
+import reef from '~/assets/scenes/reef.svg'
 import AgendaRow from '~/components/routine/agenda_row.vue'
 import AgendaSheet, { type AgendaGroup } from '~/components/routine/agenda_sheet.vue'
 import StepCurve from '~/components/charts/step_curve.vue'
 import StepSparkline from '~/components/charts/step_sparkline.vue'
 import MeasureTile from '~/components/charts/measure_tile.vue'
+import VivariumMini from '~/components/vivariums/vivarium_mini.vue'
 import VivariumTank from '~/components/vivariums/vivarium_tank.vue'
 import SpecimenRow from '~/components/styleguide/specimen_row.vue'
 import SpecimenGroup from '~/components/styleguide/specimen_group.vue'
 
+const UNFRAMED = { imageUrl: null, tankShape: 9 / 4, framing: null }
 const TANKS = [
-  { kind: 'aquarium', waterType: 'fresh', imageUrl: null },
-  { kind: 'aquarium', waterType: 'salt', imageUrl: null },
-  { kind: 'terrarium', waterType: null, imageUrl: null },
-  { kind: 'paludarium', waterType: 'fresh', imageUrl: null },
+  { kind: 'aquarium', waterType: 'fresh', ...UNFRAMED },
+  { kind: 'aquarium', waterType: 'salt', ...UNFRAMED },
+  { kind: 'terrarium', waterType: null, ...UNFRAMED },
+  { kind: 'paludarium', waterType: 'fresh', ...UNFRAMED },
 ] as const
+
+const SHAPES = [
+  { label: 'La plus haute, 0,6', shape: 0.6 },
+  { label: 'Cube', shape: 1 },
+  { label: 'Deux fois plus longue que haute', shape: 2 },
+  { label: 'La plus longue, 3,3', shape: 3.3 },
+  { label: 'Sans dimensions, 9:4', shape: 9 / 4 },
+]
+
+/** A drawing of 800 × 244 as the photo, on its right part. */
+const FRAMED = {
+  ...TANKS[0],
+  imageUrl: reef,
+  tankShape: 1.5,
+  framing: { x: 0.7, y: 0.6, height: 0.7, photoRatio: 800 / 244 },
+}
 
 const DAY = 86_400_000
 /** Fixed, for the server rendering and the hydration to agree. */
@@ -234,6 +253,23 @@ const curves = [
           <div class="cabinet h-8" />
         </li>
       </ul>
+    </SpecimenRow>
+    <SpecimenRow title="Formes de la cuve, meubles alignés">
+      <ul class="grid grid-cols-2 gap-6 lg:grid-cols-3" data-shapes>
+        <li v-for="{ label, shape } in SHAPES" :key="label" class="flex flex-col justify-end">
+          <VivariumTank :vivarium="{ ...TANKS[0], tankShape: shape }" size="small" />
+          <div class="cabinet px-3 py-1.5 text-sm">{{ label }}</div>
+        </li>
+      </ul>
+    </SpecimenRow>
+    <SpecimenRow title="Photo cadrée, dans la cuve et la mini-cuve">
+      <div class="flex items-end gap-6" data-framed>
+        <div class="w-60">
+          <VivariumTank :vivarium="FRAMED" size="small" />
+          <div class="cabinet h-8" />
+        </div>
+        <VivariumMini :vivarium="FRAMED" class="size-20" />
+      </div>
     </SpecimenRow>
     <SpecimenRow title="Rangées d’agenda">
       <ul class="max-w-md divide-y">
