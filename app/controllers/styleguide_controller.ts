@@ -1,4 +1,5 @@
 import app from '@adonisjs/core/services/app'
+import { TANK_SHAPES } from '#models/vivarium'
 import { errors, type HttpContext } from '@adonisjs/core/http'
 
 /**
@@ -11,6 +12,6 @@ export default class StyleguideController {
     if (app.inProduction) {
       throw new errors.E_ROUTE_NOT_FOUND([request.method(), request.url()])
     }
-    return inertia.render('dev/styleguide', {})
+    return inertia.render('dev/styleguide', { tankShapes: TANK_SHAPES })
   }
 }

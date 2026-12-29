@@ -78,6 +78,19 @@ test.group('Styleguide', (group) => {
     assert.match(mini, /^[^>]*>.*?<image [^>]*preserveAspectRatio="none"/s)
   })
 
+  test('TNK-25 the styleguide shows the drawing of the dimensions, empty, usual and at its limits', async ({
+    client,
+    assert,
+  }) => {
+    const html = renderedPage(await client.get('/dev/styleguide'))
+
+    const sketches = html.split('data-dimensions-sketch').slice(1)
+    assert.deepEqual(
+      sketches.map((sketch) => sketch.split('</svg>')[0].match(/data-active="(\w+)"/)?.[1]),
+      [undefined, 'length', 'width', 'height']
+    )
+  })
+
   test('UIX-3 the styleguide does not exist in production', async ({ client, cleanup }) => {
     // An own property, over the getter of the class: deleting it restores the getter
     Object.defineProperty(app, 'inProduction', { value: true, configurable: true })

@@ -123,7 +123,7 @@ inertia/
   pages/                         # un dossier par ressource, miroir des contrôleurs
   components/ui/                 # shadcn-vue (généré)
   components/                    # composants métier
-  composables/                   # use_activity, use_add_window, use_dates, use_i18n, use_is_mobile, use_keyboard_open, use_live_updates, use_log, use_measures, use_now, use_open_vivarium, use_population, use_routine, use_schedule, use_sections, use_target_ranges, use_vivarium, use_window_data, use_window_return
+  composables/                   # use_activity, use_add_window, use_dates, use_dimensions_sketch, use_i18n, use_is_mobile, use_keyboard_open, use_live_updates, use_log, use_measures, use_now, use_open_vivarium, use_population, use_routine, use_schedule, use_sections, use_target_ranges, use_vivarium, use_window_data, use_window_return
   service_worker.ts              # enregistrement du service worker (production seulement)
   layouts/                       # app (barre latérale, barres du haut et du bas, fenêtre « Ajouter »), isolated (pages sans session)
 database/

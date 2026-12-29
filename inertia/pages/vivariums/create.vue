@@ -3,6 +3,7 @@ import { Head } from '@inertiajs/vue3'
 import AppLayout from '~/layouts/app.vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
+import type { TankShapes } from '~/composables/use_dimensions_sketch'
 import VivariumForm from '~/components/vivariums/vivarium_form.vue'
 import { Card, CardContent } from '~/components/ui/card'
 import PageHeader from '~/components/page_header.vue'
@@ -15,6 +16,7 @@ const props = defineProps<{
   kinds: Data.VivariumKind[]
   waterTypes: NonNullable<Data.Vivarium['waterType']>[]
   climates: NonNullable<Data.Vivarium['climate']>[]
+  tankShapes: TankShapes
 }>()
 
 const { t } = useI18n()
@@ -37,6 +39,7 @@ const { t } = useI18n()
           :kinds="props.kinds"
           :water-types="props.waterTypes"
           :climates="props.climates"
+          :tank-shapes="props.tankShapes"
         />
       </CardContent>
     </Card>

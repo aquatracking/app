@@ -7,6 +7,7 @@ C'est la première de trois features sur les photos ; la galerie et les photos d
 
 ## User stories
 - En tant qu'utilisateur, je veux que la cuve de mon cube, ou de mon terrarium vertical, ait la forme de mon bac.
+- En tant qu'utilisateur, je veux voir quel côté de mon bac est la longueur, la largeur ou la hauteur avant de les saisir.
 - En tant que propriétaire, je veux caler ma photo sur les vitres de mon bac, sans la recouper dans une autre application.
 - En tant que propriétaire, je veux régler ce cadrage une seule fois, pour tous les écrans.
 - En tant que propriétaire, je veux revenir sur ce cadrage sans envoyer la photo à nouveau.
@@ -19,7 +20,18 @@ C'est la première de trois features sur les photos ; la galerie et les photos d
 - Sans longueur ou sans hauteur, la forme est **9:4** (2,25), la même sur tous les écrans.
 - Elle vaut pour la photo comme pour le dessin du type, en service comme archivé. Le dessin remplit la cuve en gardant son bas et son centre.
 - Elle suit les dimensions : les modifier change la cuve partout au prochain chargement d'une page.
-- Sous les dimensions, les formulaires de création et de modification l'expliquent : « La longueur et la hauteur donnent sa forme à la cuve. »
+
+### Schéma des dimensions
+Rien ne dit, dans un formulaire, quel côté est la longueur : inverser la longueur et la largeur donne une cuve qui n'a pas la forme du bac. Un **schéma** le montre au-dessus des champs, à la création comme à la modification.
+
+- C'est le bac en perspective, sa face avant nommée « Face avant », avec le nom et la valeur de chaque dimension sur son arête. Il est à l'échelle des trois dimensions et suit la saisie.
+- L'arête et le texte du champ qui a le focus sont mis en valeur.
+- La face avant a la forme de la cuve, avec les mêmes bornes et la même forme par défaut. La profondeur est bornée elle aussi, de 0,3 à 3 fois le côté moyen de la face avant (racine carrée de longueur × hauteur) : les textes restent lisibles. Les valeurs écrites sont celles saisies.
+- Un champ vide, ou hors de 1 à 1000 cm, n'a que son nom sur le schéma, et la proportion manquante est celle par défaut. Une valeur refusée reste signalée par son champ.
+- Les proportions passent d'une forme à l'autre en 250 ms ; les textes changent tout de suite. Sans animation si le système demande de réduire les mouvements.
+- Il fait 132 px de haut, dès le HTML du serveur, et ne répond ni au toucher ni au clavier.
+- Il est ignoré des lecteurs d'écran : l'aide sous les champs, rattachée au groupe « Dimensions », dit la même chose. « La longueur et la hauteur sont celles de la face avant, la largeur est la profondeur. »
+- Pas d'avertissement quand la largeur dépasse la longueur, ni de bouton pour les inverser : un tel bac existe, et le schéma suffit à voir l'erreur.
 
 ### Taille de la cuve
 La cuve est **centrée** au-dessus de son meuble. Elle en prend toute la largeur, sauf si elle dépasse alors sa hauteur maximale : elle garde sa forme et devient plus étroite. Le plateau a toujours la largeur du meuble ; de chaque côté de la cuve, on voit le fond de la page. La lampe a la largeur de la cuve.
@@ -93,7 +105,7 @@ Quatre colonnes sur `photos` ([modèle de données](../data-model.md#photos)), c
 
 - La **hauteur** est enregistrée, et non la largeur : la largeur se déduit de la forme du moment, ce qui donne la règle du changement de forme sans rien réécrire.
 - Le rapport de la photo est nécessaire pour garder le cadre dans la photo dès le HTML du serveur. Le serveur le lit dans le fichier à l'enregistrement du cadrage ; il n'est jamais repris de la requête. Sans cadrage, il est inutile : les photos existantes ne demandent aucune reprise.
-- Les pages reçoivent la forme et le cadrage par `VivariumTransformer`, dans toutes les variantes qui servent une cuve ou une mini-cuve, sélecteur et liste « À faire » compris. Les bornes de la forme et le calcul du cadre affiché n'existent chacun qu'à un endroit.
+- Les pages reçoivent la forme et le cadrage par `VivariumTransformer`, dans toutes les variantes qui servent une cuve ou une mini-cuve, sélecteur et liste « À faire » compris. Les formulaires reçoivent les bornes de la forme et la forme par défaut, pour le schéma. Ces valeurs et le calcul du cadre affiché n'existent chacun qu'à un endroit.
 
 ## Routes et pages
 | Méthode | Route | Action | Page |
@@ -102,7 +114,7 @@ Quatre colonnes sur `photos` ([modèle de données](../data-model.md#photos)), c
 
 Corps : `x`, `y` (de 0 à 1) et `height` (plus de 0, au plus 1), ou les trois nuls pour effacer le cadrage. La validation ne connaît pas la photo : des valeurs acceptées qui feraient sortir le cadre, ou dépasser le zoom maximal, sont ramenées dans les bornes à l'affichage.
 
-Pages modifiées : `vivariums/index`, `vivariums/archived`, `vivariums/show`, `vivariums/create`, `vivariums/edit`, `agenda/index` et les pages qui portent le sélecteur de bac (mini-cuves), et `/dev/styleguide`, qui montre la cuve dans ses formes limites (0,6, cube, 2, 3,3, sans dimensions) et la mini-cuve d'une photo cadrée.
+Pages modifiées : `vivariums/index`, `vivariums/archived`, `vivariums/show`, `vivariums/create`, `vivariums/edit`, `agenda/index` et les pages qui portent le sélecteur de bac (mini-cuves), et `/dev/styleguide`, qui montre la cuve dans ses formes limites (0,6, cube, 2, 3,3, sans dimensions) et la mini-cuve d'une photo cadrée, ainsi que le schéma des dimensions.
 
 ## Critères d'acceptation
 
@@ -110,7 +122,12 @@ Pages modifiées : `vivariums/index`, `vivariums/archived`, `vivariums/show`, `v
 - **TNK-1** Les pages reçoivent la forme longueur ÷ hauteur : 1 pour 40 × 40, 2 pour 60 × 30, quelle que soit la largeur ; 0,6 pour 30 × 90 ; 3,3 pour 200 × 40 ; 2,25 s'il manque la longueur ou la hauteur.
 - **TNK-2** Le HTML du serveur donne cette forme à la cuve sur l'accueil, les archivés et le tableau de bord, avec une photo comme avec un dessin.
 - **TNK-3** Modifier la longueur ou la hauteur change la forme reçue par les pages.
-- **TNK-4** Les formulaires de création et de modification affichent, dans la langue de l'utilisateur, l'aide sur la forme de la cuve.
+- **TNK-4** Les formulaires de création et de modification affichent, dans la langue de l'utilisateur, l'aide sur les dimensions, rattachée à leur groupe pour les lecteurs d'écran.
+
+### Schéma des dimensions
+- **TNK-23** Le HTML du serveur des formulaires de création et de modification contient le schéma, dans la langue de l'utilisateur : sans valeur et à la forme 9:4 à la création, avec les dimensions enregistrées à la modification.
+- **TNK-24** Sa face avant a la forme de la cuve, bornes et forme par défaut comprises, quelle que soit la largeur.
+- **TNK-25** `/dev/styleguide` montre le schéma vide, courant et dans ses proportions limites, avec chaque arête mise en valeur.
 
 ### Cadre affiché
 - **TNK-5** Sans cadrage, le HTML du serveur montre la photo calée en bas et centrée en largeur.
@@ -138,4 +155,4 @@ Pages modifiées : `vivariums/index`, `vivariums/archived`, `vivariums/show`, `v
 - **TNK-21** Général propose « Cadrer » si le bac a une couverture, et ne le propose pas sinon ; la photo y est montrée avec son cadrage, à la forme de la cuve.
 - **TNK-22** `/dev/styleguide` montre la cuve dans ses formes limites et la mini-cuve d'une photo cadrée.
 
-À vérifier **à la main**, dans un navigateur, les tests fonctionnels ne le pouvant pas : les gestes de la fenêtre (souris, doigt, clavier), son ouverture après le choix d'une couverture jamais cadrée ([22](22-gallery.md)), l'enregistrement du cadrage par défaut, le dessin du type et l'absence de « Cadrer » quand le fichier de la photo ne se charge pas, l'alignement des meubles d'une rangée de cartes, et les hauteurs maximales à 390, 1024 et 1440 px.
+À vérifier **à la main**, dans un navigateur, les tests fonctionnels ne le pouvant pas : le schéma des dimensions pendant la saisie (échelle, arête du champ actif, animation, mouvements réduits, clavier du téléphone ouvert), les gestes de la fenêtre (souris, doigt, clavier), son ouverture après le choix d'une couverture jamais cadrée ([22](22-gallery.md)), l'enregistrement du cadrage par défaut, le dessin du type et l'absence de « Cadrer » quand le fichier de la photo ne se charge pas, l'alignement des meubles d'une rangée de cartes, et les hauteurs maximales à 390, 1024 et 1440 px.
