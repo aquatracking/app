@@ -7,6 +7,8 @@ import UnitInput from '~/components/unit_input.vue'
 import { Button } from '~/components/ui/button'
 import { Textarea } from '~/components/ui/textarea'
 import { useI18n } from '~/composables/use_i18n'
+import DimensionsSketch from '~/components/vivariums/dimensions_sketch.vue'
+import type { Dimension, TankShapes } from '~/composables/use_dimensions_sketch'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import {
   Field,
@@ -21,8 +23,8 @@ import {
 /**
  * Creation (no vivarium) or update form of a vivarium. Only the fields of
  * the chosen kind are shown; the kind is chosen on creation only. The
- * kinds, with the fields each one has, water types and climates are those
- * of the server (app/models/vivarium.ts).
+ * kinds, with the fields each one has, water types, climates and
+ * bounds of the shape of a tank are those of the server (app/models/vivarium.ts).
  */
 const props = defineProps<{
   vivarium?: Data.Vivarium
@@ -30,6 +32,7 @@ const props = defineProps<{
   kinds: readonly Data.VivariumKind[]
   waterTypes: readonly NonNullable<Data.Vivarium['waterType']>[]
   climates: readonly NonNullable<Data.Vivarium['climate']>[]
+  tankShapes: TankShapes
 }>()
 
 const { t } = useI18n()
@@ -54,6 +57,10 @@ function asText(value: number | null | undefined) {
 const lengthCm = ref(asText(props.vivarium?.lengthCm))
 const widthCm = ref(asText(props.vivarium?.widthCm))
 const heightCm = ref(asText(props.vivarium?.heightCm))
+
+/** The dimension being typed, shown by the sketch. */
+const activeDimension = ref<Dimension | null>(null)
+
 const volumeLiters = ref(asText(props.vivarium?.volumeLiters))
 
 /**
@@ -160,8 +167,15 @@ const suggestedVolume = computed(() => {
         <FieldError :errors="[errors.description]" />
       </Field>
 
-      <FieldSet>
+      <FieldSet aria-describedby="dimensions-hint">
         <FieldLegend variant="label">{{ t('vivariums.form.dimensions') }}</FieldLegend>
+        <DimensionsSketch
+          :length="lengthCm"
+          :width="widthCm"
+          :height="heightCm"
+          :shapes="props.tankShapes"
+          :active="activeDimension"
+        />
         <div class="grid grid-cols-3 gap-3">
           <Field :data-invalid="!!errors.lengthCm">
             <FieldLabel for="lengthCm">{{ t('vivariums.form.length') }}</FieldLabel>
@@ -176,6 +190,8 @@ const suggestedVolume = computed(() => {
               max="1000"
               step="1"
               :aria-invalid="!!errors.lengthCm"
+              @focus="activeDimension = 'length'"
+              @blur="activeDimension = null"
             />
             <FieldError :errors="[errors.lengthCm]" />
           </Field>
@@ -192,6 +208,8 @@ const suggestedVolume = computed(() => {
               max="1000"
               step="1"
               :aria-invalid="!!errors.widthCm"
+              @focus="activeDimension = 'width'"
+              @blur="activeDimension = null"
             />
             <FieldError :errors="[errors.widthCm]" />
           </Field>
@@ -208,11 +226,15 @@ const suggestedVolume = computed(() => {
               max="1000"
               step="1"
               :aria-invalid="!!errors.heightCm"
+              @focus="activeDimension = 'height'"
+              @blur="activeDimension = null"
             />
             <FieldError :errors="[errors.heightCm]" />
           </Field>
         </div>
-        <FieldDescription>{{ t('vivariums.form.dimensions_hint') }}</FieldDescription>
+        <FieldDescription id="dimensions-hint">{{
+          t('vivariums.form.dimensions_hint')
+        }}</FieldDescription>
       </FieldSet>
 
       <Field :data-invalid="!!errors.volumeLiters">

@@ -1,7 +1,7 @@
 import { test } from '@japa/runner'
 import app from '@adonisjs/core/services/app'
 import { readdir, readFile } from 'node:fs/promises'
-import { renderedPage } from '#tests/helpers/responses'
+import { renderedPage, textOf } from '#tests/helpers/responses'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
 
@@ -76,6 +76,31 @@ test.group('Styleguide', (group) => {
     )
     const [, mini] = framed.split('data-mini')
     assert.match(mini, /^[^>]*>.*?<image [^>]*preserveAspectRatio="none"/s)
+  })
+
+  test('TNK-25 the styleguide shows the drawing of the dimensions, empty, usual and at its limits', async ({
+    client,
+    assert,
+  }) => {
+    const html = renderedPage(await client.get('/dev/styleguide'))
+
+    const sketches = html.split('data-dimensions-sketch').slice(1)
+    const shown = sketches.map((sketch) => {
+      const [svg] = sketch.split('</svg>')
+      const front = svg.match(/<rect[^>]* data-front[^>]*>/)![0]
+      const size = (name: string) => Number(front.match(new RegExp(`\\s${name}="([\\d.]+)"`))?.[1])
+      return {
+        active: svg.match(/data-active="(\w+)"/)?.[1],
+        values: textOf(`<svg ${svg}`).match(/\d+(?= cm)/g),
+        shape: Number((size('width') / size('height')).toFixed(3)),
+      }
+    })
+    assert.deepEqual(shown, [
+      { active: undefined, values: null, shape: 2.25 },
+      { active: 'length', values: ['80', '40', '25'], shape: 3.2 },
+      { active: 'width', values: ['1000', '10', '10'], shape: 3.3 },
+      { active: 'height', values: ['10', '1000', '1000'], shape: 0.6 },
+    ])
   })
 
   test('UIX-3 the styleguide does not exist in production', async ({ client, cleanup }) => {

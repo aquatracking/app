@@ -1,7 +1,7 @@
 import { test } from '@japa/runner'
 import { DateTime } from 'luxon'
 import type { Assert } from '@japa/assert'
-import type { ApiClient } from '@japa/api-client'
+import type { ApiClient, ApiResponse } from '@japa/api-client'
 import type User from '#models/user'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
@@ -38,6 +38,16 @@ function from(html: string, attribute: string) {
 
 function shapeOf(html: string) {
   return Number(html.match(/--tank-shape:\s*([\d.]+)/)?.[1])
+}
+
+/**
+ * Texts of the drawing of the dimensions, and the shape of its front face.
+ */
+function sketchOf(response: ApiResponse) {
+  const [svg] = from(renderedPage(response), 'data-dimensions-sketch').split('</svg>')
+  const front = svg.match(/<rect[^>]* data-front[^>]*>/)![0]
+  const size = (name: string) => Number(front.match(new RegExp(`\\s${name}="([\\d.]+)"`))?.[1])
+  return { text: textOf(`<svg ${svg}`), shape: size('width') / size('height') }
 }
 
 /**
@@ -106,17 +116,73 @@ test.group('Tank', (group) => {
       }
     })
 
-  test('TNK-4 the forms explain the shape of the tank, in {locale}')
+  test('TNK-4 the forms explain the dimensions to the screen readers too, in {locale}')
     .with([
-      { locale: 'fr' as const, hint: 'La longueur et la hauteur donnent sa forme à la cuve.' },
-      { locale: 'en' as const, hint: 'The length and the height give the tank its shape.' },
+      {
+        locale: 'fr' as const,
+        hint: 'La longueur et la hauteur sont celles de la face avant, la largeur est la profondeur.',
+      },
+      {
+        locale: 'en' as const,
+        hint: 'The length and the height are those of the front, the width is the depth.',
+      },
     ])
     .run(async ({ client, assert }, { locale, hint }) => {
       const user = await UserFactory.merge({ locale }).create()
       const vivarium = await VivariumFactory.merge({ userId: user.id }).create()
 
       for (const url of ['/vivariums/create', `/vivariums/${vivarium.id}/edit`]) {
-        assert.include(textOf(renderedPage(await pageOf(client, user, url))), hint, url)
+        const html = renderedPage(await pageOf(client, user, url))
+        const id = html.match(/<fieldset[^>]* aria-describedby="([^"]+)"/)?.[1]
+        const [, help] = html.match(new RegExp(`(<p[^>]* id="${id}"[^>]*>.*?)</p>`, 's'))!
+        assert.equal(textOf(help), hint, url)
+      }
+    })
+
+  test('TNK-23 the forms draw the dimensions of the tank, in {locale}')
+    .with([
+      {
+        locale: 'fr' as const,
+        empty: 'Face avant Longueur Largeur Hauteur',
+        filled: 'Face avant Longueur 80 cm Largeur 40 cm Hauteur 25 cm',
+      },
+      {
+        locale: 'en' as const,
+        empty: 'Front Length Width Height',
+        filled: 'Front Length 80 cm Width 40 cm Height 25 cm',
+      },
+    ])
+    .run(async ({ client, assert }, { locale, empty, filled }) => {
+      const user = await UserFactory.merge({ locale }).create()
+      const size = { lengthCm: 80, widthCm: 40, heightCm: 25 }
+      const vivarium = await VivariumFactory.merge({ userId: user.id, ...size }).create()
+
+      const creation = sketchOf(await pageOf(client, user, '/vivariums/create'))
+      assert.equal(creation.text, empty)
+      assert.closeTo(creation.shape, 2.25, 0.001)
+
+      const edition = sketchOf(await pageOf(client, user, `/vivariums/${vivarium.id}/edit`))
+      assert.equal(edition.text, filled)
+      assert.closeTo(edition.shape, 3.2, 0.001)
+    })
+
+  test('TNK-24 the front face of the drawing has the shape of the tank for {lengthCm} × {heightCm}')
+    .with([
+      { lengthCm: 40, heightCm: 40, shape: 1 },
+      { lengthCm: 1000, heightCm: 10, shape: 3.3 },
+      { lengthCm: 10, heightCm: 1000, shape: 0.6 },
+      { lengthCm: 80, heightCm: null, shape: 2.25 },
+      { lengthCm: null, heightCm: 80, shape: 2.25 },
+    ])
+    .run(async ({ client, assert }, { lengthCm, heightCm, shape }) => {
+      const user = await UserFactory.create()
+
+      for (const widthCm of [null, 1, 1000]) {
+        const size = { lengthCm, widthCm, heightCm }
+        const vivarium = await VivariumFactory.merge({ userId: user.id, ...size }).create()
+        const response = await pageOf(client, user, `/vivariums/${vivarium.id}/edit`)
+        assert.closeTo(sketchOf(response).shape, shape, 0.001, `width ${widthCm}`)
+        assert.equal(vivarium.tankShape, shape)
       }
     })
 

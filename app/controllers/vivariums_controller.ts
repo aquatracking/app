@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon'
-import Vivarium, { CLIMATES, VIVARIUM_KINDS, WATER_TYPES } from '#models/vivarium'
+import Vivarium, { CLIMATES, TANK_SHAPES, VIVARIUM_KINDS, WATER_TYPES } from '#models/vivarium'
 import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
 import VivariumPolicy from '#policies/vivarium_policy'
@@ -79,6 +79,7 @@ export default class VivariumsController {
       kinds: VivariumKindTransformer.transform([...VIVARIUM_KINDS]),
       waterTypes: [...WATER_TYPES],
       climates: [...CLIMATES],
+      tankShapes: TANK_SHAPES,
     })
   }
 
@@ -154,6 +155,7 @@ export default class VivariumsController {
       kinds: VivariumKindTransformer.transform([...VIVARIUM_KINDS]),
       waterTypes: [...WATER_TYPES],
       climates: [...CLIMATES],
+      tankShapes: TANK_SHAPES,
       ...this.windowProps.props({ auth, inertia, i18n }, vivarium),
     })
   }

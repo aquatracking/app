@@ -108,6 +108,7 @@ Composants propres à l'application, un seul de chaque :
 |---|---|
 | Cuve (`VivariumTank`) | Le bac vu de face, grand (`large`, tableau de bord) ou petit (`small`, accueil et archivés). Suivie d'un bloc `cabinet`, dont le bord du haut est le plateau |
 | Mini-cuve (`VivariumMini`) | Le bac en petit, dans une liste ou un sélecteur |
+| Schéma des dimensions (`DimensionsSketch`) | Le bac en perspective au-dessus de ses champs de dimensions, dans le formulaire d'un bac : dit quel côté est lequel |
 | Carte de bac (`VivariumCard`) | Petite cuve et meuble à partir de 1024 px, ligne compacte en dessous |
 | Meuble (utilitaire `cabinet`) et tuile (`MeasureTile`) | Paramètres suivis du tableau de bord. Chaque tuile porte son filet de droite et du bas : la dernière rangée reste propre quel que soit leur nombre |
 | Mini-courbe (`Sparkline`) | Courbe d'une tuile, avec la bande de sa plage cible |

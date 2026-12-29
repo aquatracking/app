@@ -66,6 +66,8 @@ Termes utilisés dans les specs, le code et l'interface. Le code est en anglais 
 
 **Cuve** (`VivariumTank`) — Le vivarium vu de face, sur l'accueil et le tableau de bord : sa photo de couverture ou, sans elle, le dessin de son type. Sa **forme** est le rapport longueur ÷ hauteur du vivarium, bornée ([21](features/21-tank-shape-and-framing.md#forme-de-la-cuve-context)). C'est un dessin de l'interface : le vivarium lui-même se dit « bac ».
 
+**Schéma des dimensions** (`DimensionsSketch`) — Dessin du bac en perspective, à l'échelle, dans son formulaire : montre quel côté est la longueur, la largeur ou la hauteur ([21](features/21-tank-shape-and-framing.md#schéma-des-dimensions)). Sa **face avant** est le côté longueur × hauteur, celui que montre la cuve. Libellés de cette face : « face avant » (fr) ; « front » (en).
+
 **Mini-cuve** (`VivariumMini`) — Petite représentation d'un vivarium dans une liste ou un menu : sa photo de couverture ou, sans elle, le dessin de son type. Jamais des initiales.
 
 ## Mesures

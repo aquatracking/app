@@ -5,6 +5,7 @@ import TokenSpecimens from '~/components/styleguide/token_specimens.vue'
 import ActionSpecimens from '~/components/styleguide/action_specimens.vue'
 import ContentSpecimens from '~/components/styleguide/content_specimens.vue'
 import DashboardSpecimens from '~/components/styleguide/dashboard_specimens.vue'
+import type { TankShapes } from '~/composables/use_dimensions_sketch'
 import { TooltipProvider } from '~/components/ui/tooltip'
 import OverlaySpecimens from '~/components/styleguide/overlay_specimens.vue'
 import NavigationSpecimens from '~/components/styleguide/navigation_specimens.vue'
@@ -14,6 +15,8 @@ import NavigationSpecimens from '~/components/styleguide/navigation_specimens.vu
  * (docs/features/19-interface-redesign.md). A tool for the developers:
  * its own texts are in French, out of the language files.
  */
+const props = defineProps<{ tankShapes: TankShapes }>()
+
 const GROUPS = [
   { id: 'jetons', title: 'Jetons' },
   { id: 'actions', title: 'Actions' },
@@ -43,7 +46,7 @@ const GROUPS = [
     </header>
     <TokenSpecimens />
     <ActionSpecimens />
-    <FieldSpecimens />
+    <FieldSpecimens :tank-shapes="props.tankShapes" />
     <TooltipProvider>
       <DashboardSpecimens />
     </TooltipProvider>

@@ -9,11 +9,23 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from '~/components/ui/in
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
 import { Search } from '@lucide/vue'
 import UnitInput from '~/components/unit_input.vue'
+import DimensionsSketch from '~/components/vivariums/dimensions_sketch.vue'
+import type { Dimension, TankShapes } from '~/composables/use_dimensions_sketch'
 import CopyField from '~/components/devices/copy_field.vue'
 import TimezoneSelect from '~/components/timezone_select.vue'
 import SuggestionInput from '~/components/suggestion_input.vue'
 import SpecimenGroup from '~/components/styleguide/specimen_group.vue'
 import SpecimenRow from '~/components/styleguide/specimen_row.vue'
+
+const props = defineProps<{ tankShapes: TankShapes }>()
+
+/** Without dimensions, usual, then beyond the bounds of the drawing. */
+const SKETCHES: { size: [string, string, string]; active: Dimension | null }[] = [
+  { size: ['', '', ''], active: null },
+  { size: ['80', '40', '25'], active: 'length' },
+  { size: ['1000', '10', '10'], active: 'width' },
+  { size: ['10', '1000', '1000'], active: 'height' },
+]
 
 const timezone = ref('Europe/Paris')
 const product = ref('')
@@ -152,6 +164,17 @@ const yaml = `rest_command:
           />
           <FieldError :errors="['La note est trop longue.']" />
         </Field>
+      </SpecimenRow>
+      <SpecimenRow title="Schéma des dimensions : vide, courant, proportions limites">
+        <DimensionsSketch
+          v-for="{ size: [length, width, height], active } in SKETCHES"
+          :key="`${length} ${width} ${height}`"
+          :length="length"
+          :width="width"
+          :height="height"
+          :shapes="props.tankShapes"
+          :active="active"
+        />
       </SpecimenRow>
     </div>
   </SpecimenGroup>
