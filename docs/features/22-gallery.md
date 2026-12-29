@@ -3,7 +3,7 @@
 ## Objectif
 Garder l'histoire d'un bac en images : plusieurs photos par bac, rangées par mois dans une section « **Photos** », et une **photo de couverture** choisie parmi elles pour la cuve. Aujourd'hui, un bac n'a qu'une photo, et la remplacer efface la précédente.
 
-C'est la deuxième de trois features sur les photos, après la forme de la cuve et le cadrage ([21](21-tank-shape-and-framing.md)) et avant les photos du journal ([vision](../vision.md#vie-du-bac)).
+C'est la deuxième de trois features sur les photos, après la forme de la cuve et le cadrage ([21](21-tank-shape-and-framing.md)) et avant les photos du journal ([23](23-log-photos.md)), qui ajoute ses règles pour une **photo jointe** à une entrée.
 
 ## User stories
 - En tant qu'utilisateur, je veux ajouter plusieurs photos d'un coup depuis mon téléphone et les retrouver par mois.
@@ -20,10 +20,10 @@ Un vivarium a autant de photos qu'on veut, sans quota. Chacune a :
 
 | Donnée | Règle |
 |---|---|
-| **Date de prise de vue** | Un jour, sans heure. Obligatoire, jamais future dans le fuseau de l'utilisateur ; possible avant la mise en service |
+| **Date de prise de vue** | Un jour, sans heure. Obligatoire, jamais future dans le fuseau de l'utilisateur ; possible avant la mise en service. Celle d'une photo jointe suit son entrée ([23](23-log-photos.md#date)) |
 | **Légende** | Facultative, 500 caractères au plus |
 | **Auteur** | L'utilisateur qui l'a envoyée. Ne change jamais |
-| **Dans la galerie** | Oui à l'ajout, modifiable. Une photo hors de la galerie est **masquée** |
+| **Dans la galerie** | Oui à l'ajout depuis Photos, modifiable ; non par défaut pour une photo jointe à une entrée ([23](23-log-photos.md#photo-jointe-context-adr-0019)). Une photo hors de la galerie est **masquée** |
 | **Cadrage** | Celui de la [21](21-tank-shape-and-framing.md#cadrage-context), facultatif, propre à chaque photo |
 
 - En modification, la règle « jamais future » ne s'applique que si la date change, comme pour la mise en service ([04](04-vivariums.md#création-et-modification)).
@@ -66,15 +66,16 @@ Un vivarium a autant de photos qu'on veut, sans quota. Chacune a :
 
 | Action | Présente si | Effet |
 |---|---|---|
-| Modifier | toujours | Fenêtre avec la date et la légende. « Photo modifiée » |
+| Modifier | toujours | Fenêtre avec la date et la légende, la légende seule pour une photo jointe. « Photo modifiée » |
 | Utiliser comme couverture | propriétaire ; photo de la galerie, qui n'est pas la couverture | « Photo de couverture choisie » |
 | Cadrer | propriétaire ; couverture dont le fichier se charge | Fenêtre « Cadrer la photo » ([21](21-tank-shape-and-framing.md#fenêtre--cadrer-la-photo-)) |
 | Revenir au dessin | propriétaire ; couverture | La photo reste dans la galerie. « La cuve montre de nouveau son dessin » |
 | Masquer | photo de la galerie ; le propriétaire seul pour la couverture | Ferme le plein écran. « Photo masquée » |
-| Remettre dans la galerie | photo masquée | Ferme le plein écran. « Photo remise dans la galerie » |
+| Remettre dans la galerie (« Ajouter à la galerie » pour une photo jointe) | photo masquée | Ferme le plein écran. « Photo remise dans la galerie » (« Photo ajoutée à la galerie ») |
 | Supprimer | toujours ; le propriétaire seul pour la couverture | Confirmée ; ferme le plein écran. « Photo supprimée » |
 
 - Sur un bac archivé, il n'y a pas de menu.
+- Une photo jointe a un lien vers son entrée ([23](23-log-photos.md#plein-écran-depuis-photos)).
 
 ### Photo de couverture
 - La couverture est la photo de la galerie que montrent la **cuve** et la **mini-cuve**. Un bac en a une au plus ; sans couverture, on voit le dessin de son type.
@@ -123,7 +124,7 @@ La migration reprend la photo de chaque bac sans perte ni travail à la main :
 |---|---|---|
 | Voir les photos, masquées comprises | oui | oui |
 | Ajouter des photos | oui | oui |
-| Modifier la date et la légende de toute photo | oui | oui |
+| Modifier la date et la légende de toute photo (la légende seule pour une photo jointe, [23](23-log-photos.md#date)) | oui | oui |
 | Masquer, remettre dans la galerie, supprimer une photo, quel qu'en soit l'auteur, **sauf la couverture** | oui | oui |
 | Masquer ou supprimer la couverture | oui | non |
 | Choisir la couverture, la cadrer, revenir au dessin | oui | non |
@@ -145,8 +146,7 @@ La migration reprend la photo de chaque bac sans perte ni travail à la main :
 | Choisir comme couverture une photo masquée entre-temps | Refusé, notification « Cette photo est masquée : remettez-la d'abord dans la galerie » |
 
 ### Hors périmètre
-- **Joindre une photo à une entrée du journal** : feature suivante. Une photo n'apparaît pas dans Activité ([20](20-activity.md)).
-- **Assistants** ([08](08-mcp.md)) : aucun outil ne liste, ne montre ni ne modifie les photos. La lecture viendra avec les photos du journal, dont l'écran de consentement parlera.
+- **Joindre une photo à une entrée du journal**, et montrer les photos aux **assistants** : ajoutés par la [23](23-log-photos.md). Une photo sans entrée n'apparaît pas dans Activité ([20](20-activity.md)).
 - **Mise à jour en direct** ([16](16-live-updates.md)) : ajouter, modifier, masquer ou supprimer une photo n'est pas un changement au sens de la 16, et la page n'ouvre pas de flux.
 - Tourner, redresser ou retoucher ; recouper une photo déjà envoyée ; formats de recoupage tout faits.
 - Sélection multiple dans la grille, albums, recherche, étiquettes, commentaires.
@@ -180,6 +180,7 @@ Table `photos` ([modèle de données](../data-model.md#photos)). Les colonnes `i
 
 - **`photos.store`** reçoit **une** photo en `multipart/form-data` : `image`, `takenOn`, `caption` facultatif et, pour recouper, `cropX`, `cropY`, `cropWidth`, `cropHeight`, tous les quatre ou aucun, en fractions de la photo orientée (de 0 à 1, largeur et hauteur d'au moins 0,1, sans sortir de la photo). C'est la seule action qui répond en **JSON**, refus compris, et jamais par une redirection ni une page : la fenêtre envoie le lot sans changer de page, puis recharge la grille. Réponses ci-dessous. `/vivariums/:id/photos` remplace `/vivariums/:id/image` comme seul motif qui lit un fichier ([architecture](../architecture.md#envois-de-fichiers)).
 - **`photo_galleries.update`** reçoit `inGallery`, **`vivarium_covers.update`** `photoId`, qui répond 404 si la photo n'existe pas dans le vivarium de l'URL. Demander l'état déjà en place réussit sans rien changer, y compris revenir au dessin sans couverture.
+- La [23](23-log-photos.md#routes-et-pages) ajoute à `photos.store` les champs `logEntryId` et `inGallery`, et retire `takenOn` pour une photo jointe, à l'ajout comme dans `photos.update`, où il devient facultatif pour les autres : absent, la date ne change pas.
 - **`photo_framings.update`** a le corps de la [21](21-tank-shape-and-framing.md#routes-et-pages).
 
 | Réponse de `photos.store` | Cas | Suite du lot |
@@ -215,13 +216,13 @@ Pages modifiées : `vivariums/show` (cuve en lien), `vivariums/edit` (section «
 - **GAL-11** Un membre comme le propriétaire ajoute une photo : elle est dans la galerie, avec sa date, sa légende et son auteur, et n'est pas la couverture, même si c'est la première.
 - **GAL-12** La photo stockée est en WebP, 2560 px au plus, orientée et sans EXIF ; sa vignette est un carré de 480 px. Rien n'est agrandi : une photo de 300 × 200 garde sa taille, avec une vignette de 200 px.
 - **GAL-13** Un fichier de plus de 15 Mo, y compris de plus de 16 Mo, d'un autre format (un SVG nommé `.png`, par exemple) ou qui ne se décode pas est refusé en JSON avec son message, dans la langue de l'utilisateur, sans rien stocker.
-- **GAL-14** Une date absente, invalide ou future dans le fuseau de l'utilisateur est refusée ; aujourd'hui et une date antérieure à la mise en service sont acceptées. Une légende de plus de 500 caractères est refusée ; vide, elle est enregistrée comme absente.
+- **GAL-14** Pour une photo sans entrée ([23](23-log-photos.md#date)), une date absente à l'ajout, invalide ou future dans le fuseau de l'utilisateur est refusée ; aujourd'hui et une date antérieure à la mise en service sont acceptées. Une légende de plus de 500 caractères est refusée ; vide, elle est enregistrée comme absente.
 - **GAL-15** Avec un recoupage, la photo stockée est la partie demandée de l'image **orientée**, y compris pour un fichier que son EXIF fait tourner.
 - **GAL-16** Un recoupage incomplet, de moins d'un dixième ou qui sort de la photo est refusé, sans rien stocker.
 - **GAL-17** Un ajout dont l'enregistrement échoue ou est refusé (bac archivé ou supprimé entre-temps) ne laisse ni photo, ni fichier sur le disque, ni fichier temporaire.
 
 ### Modifier, masquer, supprimer
-- **GAL-18** Modifier la date et la légende garde l'auteur, même par un autre utilisateur, et range la photo à sa nouvelle place. Une date enregistrée inchangée est acceptée même si elle est devenue future après un changement de fuseau.
+- **GAL-18** Modifier la date et la légende d'une photo sans entrée garde l'auteur, même par un autre utilisateur, et range la photo à sa nouvelle place. Une date enregistrée inchangée est acceptée même si elle est devenue future après un changement de fuseau.
 - **GAL-19** Masquer une photo la retire de la galerie sans la supprimer ; la remettre l'y range à sa date.
 - **GAL-20** Supprimer une photo supprime sa ligne et ses deux fichiers, et aucune autre photo.
 - **GAL-21** Masquer ou supprimer la couverture, par le propriétaire, laisse le bac sans couverture ; les pages reçoivent le dessin. Remettre la photo dans la galerie ne la rend pas couverture.

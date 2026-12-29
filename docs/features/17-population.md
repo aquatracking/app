@@ -28,7 +28,7 @@ Savoir qui vit dans un bac, faune et flore, et combien : les **habitants** d'un 
   - **compté** (`counted`) : oui par défaut ; non pour un habitant dont on ne suit qu'une estimation (colonie de crevettes, guppys, plantes).
 - Son **nom affiché** est son nom s'il en a un, son espèce sinon. Deux habitants d'un même vivarium, anciens compris, ne peuvent pas avoir le même nom affiché, sans tenir compte de la casse : le second est refusé avec le message « Un autre habitant de ce bac s'appelle déjà ainsi : donnez-lui un nom pour les distinguer », sur le champ nom.
 - Un habitant n'a pas d'auteur : il appartient au bac, comme une tâche récurrente. Ses entrées ont le leur ([13](13-log.md#auteur)).
-- Il n'y a ni sexe, ni date de naissance, ni photo, ni lien entre parents et descendants.
+- Il n'y a ni sexe, ni date de naissance, ni photo de la fiche (ses entrées peuvent en avoir, [23](23-log-photos.md)), ni lien entre parents et descendants.
 
 ### Mouvements
 Les mouvements sont des entrées du journal d'une catégorie unique, **habitants** (`inhabitants`). Chaque entrée désigne **un seul habitant** et porte un **mouvement** :
@@ -120,7 +120,7 @@ Les mouvements sont des entrées du journal d'une catégorie unique, **habitants
 - Sous l'en-tête, le **nombre actuel** en grand, avec « individus · depuis le {date} », et la synthèse de ses entrées ([19](19-interface-redesign.md#page-dun-habitant-17-18)). Pour un ancien habitant, pas de nombre : « Ancien habitant · parti le {date} », ou « Ancien habitant · aucune entrée » s'il n'a plus d'entrée.
 - La section « **Prévu** » : les tâches récurrentes en cours et les entrées prévues qui désignent cet habitant. Dans une colonne à droite sur desktop, avant l'évolution sur mobile. Masquée quand il n'y en a aucune.
 - « **Évolution** », la courbe en escalier de son nombre ([19](19-interface-redesign.md#page-dun-habitant-17-18)).
-- Puis ses **entrées** (« Entrées N », leur nombre total), de la plus récente à la plus ancienne, 50 par page, chacune avec : la date et l'heure, le mouvement et son nombre (« Arrivée · 12 », « Mort · 1 », « Retrait · tout », « Comptage · 10 · écart −2 »), le **nombre après** l'entrée, le commentaire, l'auteur selon la règle du journal ([13](13-log.md#auteur)), l'icône de répétition si elle est liée à une tâche récurrente, et le menu `⋯` « Modifier » et « Supprimer » du journal (masqué sur un vivarium archivé). Une page au-delà de la dernière redirige vers la dernière.
+- Puis ses **entrées** (« Entrées N », leur nombre total), de la plus récente à la plus ancienne, 50 par page, chacune avec : la date et l'heure, le mouvement et son nombre (« Arrivée · 12 », « Mort · 1 », « Retrait · tout », « Comptage · 10 · écart −2 »), le **nombre après** l'entrée, le commentaire, les photos jointes ([23](23-log-photos.md#affichage-sur-une-entrée)), l'auteur selon la règle du journal ([13](13-log.md#auteur)), l'icône de répétition si elle est liée à une tâche récurrente, et le menu `⋯` « Modifier » et « Supprimer » du journal (masqué sur un vivarium archivé). Une page au-delà de la dernière redirige vers la dernière.
 - Les entrées s'y modifient et s'y suppriment avec les fenêtres du journal ; après enregistrement, retour sur la page de l'habitant (champ `from=inhabitant`), même page de la liste.
 
 ### Prévu d'un habitant

@@ -25,7 +25,7 @@ users 1───* vivariums 1───* tracked_measures *───1 measure_typ
   │              ├────────* reading_notes
   │              ├────────* devices 1───* device_access_tokens
   │              ├────────* vivarium_members
-  │              ├────────* photos (author_id vers users)
+  │              ├────────* photos (author_id vers users, log_entry_id vers log_entries)
   │              ├────────* log_entries *───┐ (author_id)
   │              │              *           │
   │              │              │ (recurring_task_id)
@@ -268,7 +268,7 @@ Qu'un nombre soit requis pour un habitant compté, qu'une naissance soit refusé
 
 Le nombre de décimales (deux pour le volume et la dose) est un contrôle applicatif : la base arrondirait en silence. Le refus d'un `water_change` ou d'un `top_off` sur un terrarium est aussi un contrôle applicatif (il dépend du vivarium). Pas de contrainte d'unicité : plusieurs entrées peuvent avoir le même instant.
 
-Index (`vivarium_id`, `occurred_at`) : journal d'Activité et plus ancienne entrée. Index (`vivarium_id`, `category`, `occurred_at`) : journal filtré. Index (`author_id`) : mise à `NULL` à la suppression d'un compte. Index (`recurring_task_id`, `occurred_at`) : dernière entrée liée d'une tâche récurrente, et mise à `NULL` à sa suppression. Index (`inhabitant_id`, `occurred_at`, `id`) : entrées d'un habitant dans l'ordre du calcul du nombre, et refus de la suppression d'un habitant désigné.
+Unique (`id`, `vivarium_id`) : cible de la clé étrangère composée de `photos`. Index (`vivarium_id`, `occurred_at`) : journal d'Activité et plus ancienne entrée. Index (`vivarium_id`, `category`, `occurred_at`) : journal filtré. Index (`author_id`) : mise à `NULL` à la suppression d'un compte. Index (`recurring_task_id`, `occurred_at`) : dernière entrée liée d'une tâche récurrente, et mise à `NULL` à sa suppression. Index (`inhabitant_id`, `occurred_at`, `id`) : entrées d'un habitant dans l'ordre du calcul du nombre, et refus de la suppression d'un habitant désigné.
 
 ### `recurring_tasks`
 Tâches récurrentes de la routine ([15](features/15-routine.md), [ADR 0013](adr/0013-routine-lien-explicite-recurrence-structuree.md)).
@@ -342,9 +342,10 @@ Photos d'un vivarium ([22](features/22-gallery.md), [ADR 0019](adr/0019-photos-t
 | `id` | uuid | PK. Donne aussi le nom des fichiers sur le disque Drive `vivariums` : `<vivarium_id>/<id>.webp` et `<vivarium_id>/<id>-thumbnail.webp` |
 | `vivarium_id` | uuid | FK `vivariums` cascade |
 | `author_id` | uuid | nullable, FK `users`, `on delete set null`. Qui l'a envoyée ; vide si son compte est supprimé. Jamais modifié |
-| `taken_on` | date | requis. Date de prise de vue, pas dans le futur |
+| `taken_on` | date | requis. Date de prise de vue, pas dans le futur ; pour une photo jointe, le jour de son entrée, écrit par l'application ([23](features/23-log-photos.md#date)) |
+| `log_entry_id` | uuid | nullable. Entrée du journal à laquelle la photo est jointe ([23](features/23-log-photos.md)). Clé étrangère composée (`log_entry_id`, `vivarium_id`) vers l'unique (`id`, `vivarium_id`) de `log_entries`, `on delete set null (log_entry_id)` : l'entrée est du vivarium de la photo |
 | `caption` | text | nullable, `CHECK` 1 à 500 caractères |
-| `in_gallery` | boolean | `not null default false` ; renseigné à vrai par l'ajout. Faux : photo masquée |
+| `in_gallery` | boolean | `not null default false` ; renseigné à vrai par l'ajout depuis Photos, selon le choix de l'utilisateur pour une photo jointe. Faux : photo masquée |
 | `is_cover` | boolean | `not null default false` |
 | `framing_x`, `framing_y` | double precision | nullables, `CHECK` de 0 à 1. Centre du cadrage ([21](features/21-tank-shape-and-framing.md#données)), en fractions de la largeur et de la hauteur de la photo |
 | `framing_height` | double precision | nullable, `CHECK` > 0 et ≤ 1. Hauteur du cadre, en fraction de celle de la photo ; sa largeur se déduit de la forme de la cuve |
@@ -354,6 +355,9 @@ Photos d'un vivarium ([22](features/22-gallery.md), [ADR 0019](adr/0019-photos-t
 - Contrainte `CHECK` de la couverture : `is_cover` implique `in_gallery`.
 - Index unique partiel (`vivarium_id`) `where is_cover` : une couverture au plus par vivarium.
 - Index (`vivarium_id`, `in_gallery`, `taken_on`, `id`) : la grille, ses lots et les photos voisines.
+- Index (`log_entry_id`, `id`) : photos des entrées d'une page, dans l'ordre d'envoi, et mise à `NULL` à la suppression d'une entrée.
+
+Contrôles applicatifs, sous verrou de l'entrée : 10 photos au plus par entrée, toutes à la même date. Supprimer une entrée supprime ses photos hors de la galerie dans la même transaction ; la clé étrangère ne fait que délier les autres.
 
 ## Requêtes clés
 
@@ -363,6 +367,8 @@ Photos d'un vivarium ([22](features/22-gallery.md), [ADR 0019](adr/0019-photos-t
 - **Types mesurés** d'un vivarium (filtres d'Activité), pour la source choisie (relevés, un capteur, tous les capteurs) : une semi-jointure de `measure_types` vers l'index unique, une recherche par type du catalogue. Exception acceptée : pour un seul capteur, un type que seuls d'autres capteurs envoient est relu en entier ; la page ne le fait qu'à l'ouverture, pas au dépliage d'une journée.
 - **Activité** ([20](features/20-activity.md)), qui sert l'historique des relevés, celui des capteurs et le journal : d'abord les 20 jours locaux de la page, à partir de sa date, puis tous leurs éléments par une plage d'instants. Les jours de capteur se trouvent en sautant d'un jour au précédent par l'index (dernière mesure avant le début du jour déjà trouvé), sans lire les mesures d'une journée pour savoir qu'elle existe, dans une seule requête récursive. Exception acceptée : filtrer à la fois sur un capteur et un paramètre qu'il n'envoie plus peut relire ses mesures plus récentes, faute d'un index sur les trois colonnes, trop coûteux pour ce seul cas. Minimum, maximum, moyenne et nombre sont agrégés par la base, par jour local, capteur et type ; les mesures brutes ne sont lues que pour la journée ou l'heure dépliée. Pas de nombre total de pages. Les relevés d'un jour sont leurs instants distincts, lus avec leurs mesures manuelles par les index partiels ; les entrées du journal sont triées par `occurred_at` puis `id` décroissants, avec leurs auteurs chargés en une requête, et le volume du vivarium est lu une fois pour les pourcentages. L'expression de jour local (`occurred_at AT TIME ZONE :tz`) n'est pas indexable : la recherche des jours parcourt les éléments du vivarium par l'index, ce qui reste petit.
 - **Grille des photos** ([22](features/22-gallery.md)) : les photos d'un vivarium, dans la galerie ou masquées, triées par `taken_on` puis `id` décroissants, 60 par lot. Un lot commence après la date et l'identifiant de la dernière photo reçue (`(taken_on, id) < (…)`), par l'index, sans `OFFSET`. Les auteurs sont chargés en une requête. Les voisines d'une photo en plein écran sont deux recherches sur le même index.
+- **Photos des entrées** d'une page ([23](features/23-log-photos.md)) : une requête sur `photos` pour toutes les entrées affichées (Activité, page d'un habitant, `list_log_entries`), par l'index (`log_entry_id`, `id`), et leurs auteurs en une autre.
+- **Photos de `list_photos`** : galerie et masquées ensemble, triées par `taken_on` puis `id`, 50 par page numérotée. Sans filtre de galerie, le tri n'est pas servi par l'index : accepté, un bac a au plus quelques milliers de photos.
 - **Couverture des vivariums** d'une page (cuves, mini-cuves, sélecteur de bac) : une requête sur `photos` pour tous les vivariums affichés, par l'index unique partiel.
 - **Plus ancienne entrée** du journal (`min(occurred_at)`, règle de la mise en service) : servie par l'index (`vivarium_id`, `occurred_at`).
 - **Suggestions de produits** : les entrées `product` des vivariums visibles de l'utilisateur (propriétaire ou membre, archivés compris), regroupées par `lower(product_name)` avec la plus récente de chaque groupe (`DISTINCT ON`, par `occurred_at` puis `id`), triées de la plus récente à la plus ancienne, 100 au plus, en une requête. Une seconde requête donne, pour ces produits, la plus récente entrée **qui a une dose** sur le vivarium ouvert (dose et unité) et, à défaut, sur les autres vivariums visibles (unité seule).

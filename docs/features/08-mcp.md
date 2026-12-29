@@ -64,7 +64,7 @@ Consulter ses bacs, saisir un relevé et tenir le journal ([13](13-log.md)) en p
   - le nom déclaré par le client (`client_name`, sinon le domaine) ;
   - le **domaine du `client_id`** (`claude.ai`, `chatgpt.com`), toujours, car le nom est choisi par le client ;
   - le domaine de l'URL de retour, s'il diffère ;
-  - que l'accès porte sur **tous** les bacs de l'utilisateur, archivés compris, que les données consultées sont transmises à l'éditeur de l'assistant, et que l'accès expire après 90 jours sans usage. La description de chaque droit cite le journal : `read` le lit, `write` en crée et corrige les entrées ([13](13-log.md#ajouts-à-la-feature-08)), règle les plages cibles, le rythme et la péremption ([14](14-measure-schedule.md#ajouts-à-la-feature-08)), crée et modifie les tâches récurrentes et les entrées prévues, que `read` lit ([15](15-routine.md#ajouts-à-la-feature-08)), et crée et modifie les habitants et leurs mouvements, que `read` lit avec la population ([17](17-population.md#ajouts-à-la-feature-08)) ;
+  - que l'accès porte sur **tous** les bacs de l'utilisateur, archivés compris, que les données consultées sont transmises à l'éditeur de l'assistant, et que l'accès expire après 90 jours sans usage. La description de chaque droit cite le journal : `read` le lit, `write` en crée et corrige les entrées ([13](13-log.md#ajouts-à-la-feature-08)), règle les plages cibles, le rythme et la péremption ([14](14-measure-schedule.md#ajouts-à-la-feature-08)), crée et modifie les tâches récurrentes et les entrées prévues, que `read` lit ([15](15-routine.md#ajouts-à-la-feature-08)), et crée et modifie les habitants et leurs mouvements, que `read` lit avec la population ([17](17-population.md#ajouts-à-la-feature-08)). `read` voit aussi les photos, masquées comprises, qu'aucun droit ne permet d'ajouter ni de modifier, sauf leur date, qui suit celle de l'entrée corrigée ([23](23-log-photos.md#assistants-08)) ;
   - les droits demandés : « Lecture seule » ou « Lecture et saisie ». Si le client demande `write`, l'utilisateur peut aussi n'accorder que la lecture ;
   - les boutons « Autoriser » et « Refuser ».
 - **Autoriser** crée un code d'autorisation à usage unique, valable 5 minutes. L'instance redirige ensuite vers l'URL de retour avec `code`, `state` et `iss` (RFC 9207).
@@ -92,6 +92,7 @@ Consulter ses bacs, saisir un relevé et tenir le journal ([13](13-log.md)) en p
 - Un jeton d'accès n'est valable que pour `/mcp`. Il est refusé par toutes les autres routes, et une session ne donne pas accès à `/mcp`.
 
 ### Application connectée ([CONTEXT](../CONTEXT.md#assistants))
+- Ses droits ne changent pas quand une version ajoute des données à ce que `read` couvre : elle les lit sans nouveau consentement, et les notes de version le disent ([23](23-log-photos.md#assistants-08)).
 - Une seule par utilisateur et par client (`client_id`).
 - Elle **expire après 90 jours sans usage** : ses jetons sont alors refusés et elle n'apparaît plus dans le profil. Elle est supprimée à la première tentative d'usage ou au premier affichage du profil qui la trouve expirée.
 - Sa **dernière utilisation** est mise à jour à chaque appel de `/mcp` authentifié, au plus une fois par heure.
@@ -103,7 +104,7 @@ Consulter ses bacs, saisir un relevé et tenir le journal ([13](13-log.md)) en p
 - Un administrateur ne voit pas les applications connectées des autres utilisateurs.
 
 ### Profil : section « Applications connectées »
-- Ajoutée à la page de profil ([02](02-auth-profile.md)). Sa description dit ce qu'un assistant peut faire : consulter les bacs, saisir des relevés, tenir le journal ([13](13-log.md#ajouts-à-la-feature-08)), la routine ([15](15-routine.md#ajouts-à-la-feature-08)) et la population ([17](17-population.md#ajouts-à-la-feature-08)).
+- Ajoutée à la page de profil ([02](02-auth-profile.md)). Sa description dit ce qu'un assistant peut faire : consulter les bacs, saisir des relevés, tenir le journal ([13](13-log.md#ajouts-à-la-feature-08)), la routine ([15](15-routine.md#ajouts-à-la-feature-08)) et la population ([17](17-population.md#ajouts-à-la-feature-08)), et voir les photos ([23](23-log-photos.md#assistants-08)).
 - Elle affiche l'**URL du serveur MCP** (`APP_URL` + `/mcp`) avec un bouton de copie et une phrase qui explique où la coller (connecteur personnalisé de son assistant). Le pas à pas par assistant est dans la [doc de déploiement](../deployment.md#assistants-ia-mcp), pas dans l'application.
 - Elle liste les applications connectées non expirées de l'utilisateur, de la plus récente à la plus ancienne. Pour chacune : nom et domaine du client, droits (« Lecture seule » / « Lecture et saisie »), date de connexion, dernière utilisation (« jamais » si aucune).
 - **Révoquer** demande une confirmation, supprime l'application connectée et ses jetons, puis revient au profil avec un message. L'appel suivant de l'assistant reçoit un 401.
@@ -116,7 +117,7 @@ Consulter ses bacs, saisir un relevé et tenir le journal ([13](13-log.md)) en p
   - `GET /mcp` et `DELETE /mcp` répondent 405 ;
   - les versions du protocole acceptées sont celles que gère le SDK, y compris 2025-11-25 pour les assistants qui ne sont pas encore passés à 2026-07-28.
 - Une requête avec un en-tête `Origin` différent de l'origine de `APP_URL` est refusée (403). Sans `Origin`, comme pour les appels de serveur à serveur, elle est acceptée.
-- Le serveur se présente sous le nom `AquaTracking`, avec la version de `package.json`. Il n'expose que des **outils** : ni ressources ni prompts. Ses instructions, en anglais, présentent ce que l'instance suit : les paramètres des bacs et leur journal ([13](13-log.md#ajouts-à-la-feature-08)), ce qui est à mesurer ([14](14-measure-schedule.md#ajouts-à-la-feature-08)), la routine et les entrées prévues ([15](15-routine.md#ajouts-à-la-feature-08)), et la population ([17](17-population.md#ajouts-à-la-feature-08)).
+- Le serveur se présente sous le nom `AquaTracking`, avec la version de `package.json`. Il n'expose que des **outils** : ni ressources ni prompts. Ses instructions, en anglais, présentent ce que l'instance suit : les paramètres des bacs et leur journal ([13](13-log.md#ajouts-à-la-feature-08)), ce qui est à mesurer ([14](14-measure-schedule.md#ajouts-à-la-feature-08)), la routine et les entrées prévues ([15](15-routine.md#ajouts-à-la-feature-08)), la population ([17](17-population.md#ajouts-à-la-feature-08)), et les photos ([23](23-log-photos.md#assistants-08)).
 - La liste des outils dépend des droits : une application connectée en lecture seule ne voit pas les outils de saisie. Un appel à un outil de saisie sans le droit `write` est refusé par le SDK comme un outil inconnu.
 - Les noms, descriptions et schémas des outils sont en anglais. Les **messages d'erreur** renvoyés à l'assistant (validation, règles métier) sont dans la **langue de l'utilisateur**, avec les mêmes textes que l'interface, chaque message de validation précédé du champ concerné (`values.ph: …`).
 - Exception : un argument qui ne respecte pas le schéma de l'outil (type JSON inattendu, champ requis absent, valeur hors de l'énumération) et un outil inconnu sont refusés par le SDK avant l'outil, en anglais, comme une erreur de protocole ou d'outil : ces appels ne sont pas journalisés par l'application.
@@ -137,6 +138,7 @@ Chaque outil passe par les mêmes validators, la même policy (`VivariumPolicy`)
 | `list_log_entries`, `list_log_suggestions`, `create_log_entry`, `update_log_entry` | `read` / `read` / `write` / `write` | Voir [13](13-log.md#assistants-08) | Entrées du journal et suggestions de saisie. Ajoutés par [13](13-log.md), qui en donne les règles ; le lien d'une entrée à une tâche récurrente ou une entrée prévue (`recurringTaskId`, `plannedEntryId`) est ajouté par [15](15-routine.md#assistants-08) |
 | `list_inhabitants`, `create_inhabitant`, `update_inhabitant` | `read` / `write` / `write` | Voir [17](17-population.md#assistants-08) | Population. Ajoutés par [17](17-population.md), qui en donne les règles, avec la catégorie `inhabitants` de `create_log_entry` et le modèle des outils de la routine ; les habitants prévus (`planned`) et l'arrivée partielle sont ajoutés par [18](18-planned-inhabitants.md#assistants-08) |
 | `list_recurring_tasks`, `list_planned_entries`, `list_agenda`, `create_recurring_task`, `update_recurring_task`, `create_planned_entry`, `update_planned_entry` | `read` / `read` / `read` / `write` / `write` / `write` / `write` | Voir [15](15-routine.md#assistants-08) | Routine, entrées prévues et agenda. Ajoutés par [15](15-routine.md), qui en donne les règles |
+| `list_photos`, `get_photo` | `read` / `read` | Voir [23](23-log-photos.md#assistants-08) | Photos du bac, puis une image par appel : `get_photo` est le seul outil dont le résultat n'est pas que du texte. Ajoutés par [23](23-log-photos.md), qui en donne les règles, avec les photos des entrées du journal |
 
 **Filtre par dates de `list_readings`** : `from` et `to` sont des jours locaux de l'utilisateur, inclus ; un jour local va de minuit à minuit dans son fuseau (23 à 25 heures aux changements d'heure). Une date mal formée, ou un `to` antérieur à `from`, est refusé avec un message dans sa langue.
 
@@ -177,7 +179,7 @@ Les limites passent par `@adonisjs/limiter` (store existant). Un dépassement r�
 Chaque appel d'outil est journalisé dans les logs JSON de l'application. Chaque ligne contient :
 - l'utilisateur, l'application connectée (identifiant et domaine du client) et l'outil ;
 - le résultat (succès ou code d'erreur) et la durée ;
-- **jamais** les valeurs saisies ni les jetons, ni le contenu d'une entrée du journal ([13](13-log.md#assistants-08)).
+- **jamais** les valeurs saisies ni les jetons, ni le contenu d'une entrée du journal ([13](13-log.md#assistants-08)), ni la légende ou l'image d'une photo ([23](23-log-photos.md#assistants-08)).
 
 Rien n'est conservé en base : un relevé saisi par un assistant ne garde pas son origine.
 
