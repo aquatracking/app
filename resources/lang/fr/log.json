@@ -65,7 +65,25 @@
     "delete": "Supprimer",
     "delete_title": "Supprimer cette entrée ?",
     "delete_description": "{category} du {date}. Elle sera supprimée définitivement.",
+    "delete_hidden_photos": "{count, plural, one {Sa photo sera supprimée.} other {Ses # photos seront supprimées.}}",
+    "delete_some_photos": "{deleted, plural, one {# photo sera supprimée} other {# photos seront supprimées}}, {kept, plural, one {# restera} other {# resteront}} dans la galerie.",
+    "delete_gallery_photos": "{count, plural, one {Sa photo restera dans la galerie.} other {Ses # photos resteront dans la galerie.}}",
     "delete_submit": "Supprimer",
     "actions": "Actions de l'entrée « {category} » du {date}"
+  },
+  "photos": {
+    "label": "Photos",
+    "add": "Ajouter des photos",
+    "remove": "Retirer",
+    "remove_named": "Retirer {name}",
+    "add_to_gallery": "Ajouter à la galerie",
+    "too_many": "10 photos au plus par entrée : {count, plural, one {# n'a pas été ajoutée} other {# n'ont pas été ajoutées}}",
+    "sending": "Envoi des photos",
+    "retry": "Réessayer",
+    "finish": "Terminer",
+    "not_sent": "Les photos ne sont pas parties. Vérifiez que l'entrée est enregistrée, puis modifiez-la pour les ajouter.",
+    "position": "Photo {current} sur {total}",
+    "more": "+{count}",
+    "more_label": "{label} et {count, plural, one {# autre photo} other {# autres photos}}"
   }
 }

@@ -1,12 +1,20 @@
+<script lang="ts">
+/** In Photos, a photo comes with its entry of the log, if any. */
+export type OpenedPhoto = Data.Photo & Partial<Data.Photo.Variants['withLogEntry']>
+</script>
+
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { ChevronLeft, ChevronRight, XIcon } from '@lucide/vue'
 import { DialogContent, DialogDescription, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
+import { Link } from '@adonisjs/inertia/vue'
 import { urlFor } from '~/client'
 import type { Data } from '@generated/data'
 import { Button } from '~/components/ui/button'
 import { useI18n } from '~/composables/use_i18n'
+import { useLog } from '~/composables/use_log'
 import { useDates } from '~/composables/use_dates'
+import { entryPlace } from '#helpers/entry_photos'
 import PhotoStage from '~/components/photos/photo_stage.vue'
 import PhotoActions from '~/components/photos/photo_actions.vue'
 
@@ -18,7 +26,12 @@ import PhotoActions from '~/components/photos/photo_actions.vue'
  */
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forViewer']
-  photo: Data.Photo
+  photo: OpenedPhoto
+  /**
+   * Opened from an entry of the log (docs/features/23-log-photos.md): what
+   * goes back to it. The neighbours are then the photos of the entry.
+   */
+  entryQs?: Record<string, string | number>
   neighbours: { previousId: string | null; nextId: string | null } | null
 }>()
 const emit = defineEmits<{
@@ -32,6 +45,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const { formatDay } = useDates()
+const { categoryLabel } = useLog()
 
 const content = useTemplateRef<InstanceType<typeof DialogContent>>('content')
 const stage = useTemplateRef('stage')
@@ -48,6 +62,16 @@ const author = computed(() => {
   if (!props.photo.author) return null
   const { name } = props.photo.author
   return name === null ? t('photos.deleted_author') : t('photos.author', { name })
+})
+
+/**
+ * The entry itself, on the activity from its day.
+ */
+const entryHref = computed(() => {
+  const entry = props.photo.logEntry
+  if (!entry) return null
+  const { qs, hash } = entryPlace(entry)
+  return urlFor('activity.index', { id: props.vivarium.id }, { qs }) + hash
 })
 
 function show(id: string | null | undefined) {
@@ -121,6 +145,7 @@ watch(
             v-if="!props.vivarium.isArchived"
             :vivarium="props.vivarium"
             :photo="props.photo"
+            :entry-qs="props.entryQs"
             :readable="readable"
             @gallery="(inGallery) => emit('gallery', inGallery)"
             @delete="emit('delete')"
@@ -180,6 +205,14 @@ watch(
           <DialogDescription v-if="props.photo.caption" class="break-words whitespace-pre-line">
             {{ props.photo.caption }}
           </DialogDescription>
+          <p v-if="props.photo.logEntry && entryHref" class="text-sm">
+            <Link :href="entryHref" class="underline underline-offset-4" data-attached-to>{{
+              t('photos.attached_to', {
+                category: categoryLabel(props.photo.logEntry.category),
+                date: formatDay(props.photo.logEntry.date),
+              })
+            }}</Link>
+          </p>
           <p v-if="author" class="text-sm text-muted-foreground">{{ author }}</p>
         </div>
       </DialogContent>

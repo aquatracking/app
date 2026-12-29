@@ -1,10 +1,11 @@
 import User from '#models/user'
+import Photo from '#models/photo'
 import Inhabitant from '#models/inhabitant'
-import { belongsTo } from '@adonisjs/lucid/orm'
+import { belongsTo, hasMany } from '@adonisjs/lucid/orm'
 import { compose } from '@adonisjs/core/helpers'
 import { LogEntrySchema } from '#database/schema'
 import { withUuidV7 } from '#models/mixins/with_uuid_v7'
-import type { BelongsTo } from '@adonisjs/lucid/types/relations'
+import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import type { DoseUnit, LogCategory, Movement } from '#catalog/log_categories'
 
 /**
@@ -30,6 +31,13 @@ export default class LogEntry extends compose(LogEntrySchema, withUuidV7) {
    */
   @belongsTo(() => Inhabitant)
   declare inhabitant: BelongsTo<typeof Inhabitant>
+
+  /**
+   * Its photos, in the order they were sent
+   * (docs/features/23-log-photos.md).
+   */
+  @hasMany(() => Photo, { onQuery: (query) => query.orderBy('id') })
+  declare photos: HasMany<typeof Photo>
 
   /**
    * Share of the net volume of the vivarium a water change renews, in

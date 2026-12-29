@@ -10,6 +10,32 @@ import { imageFormat } from '#validators/rules/image_format'
 type Meta = { timezone: string; takenOn?: string }
 
 /**
+ * Whether the photo is added to an entry of the log
+ * (docs/features/23-log-photos.md).
+ */
+function hasLogEntry(field: FieldContext) {
+  return (field.parent.logEntryId ?? null) !== null
+}
+
+/**
+ * A photo of an entry takes its date from it.
+ */
+const withoutLogEntry = vine.createRule((_, __, field) => {
+  if (hasLogEntry(field)) {
+    field.report('The {{ field }} field is that of the log entry', 'withoutLogEntry', field)
+  }
+})
+
+/**
+ * Only a photo of an entry may be kept out of the gallery.
+ */
+const withLogEntry = vine.createRule((_, __, field) => {
+  if (!hasLogEntry(field)) {
+    field.report('The {{ field }} field needs a log entry', 'withLogEntry', field)
+  }
+})
+
+/**
  * The date and the caption (docs/features/22-gallery.md).
  */
 const fields = {
@@ -25,7 +51,7 @@ const fields = {
       DateTime.isDateTime(field.value) && field.value.toISODate() === takenOn && takenOn
     return unchanged && unchanged > today ? unchanged : today
   }),
-  caption: vine.string().trim().maxLength(500).nullable().optional(),
+  caption: vine.string().trim().maxLength(500).nullable(),
 }
 
 /**
@@ -64,18 +90,34 @@ const cropSide = (start: 'cropX' | 'cropY') =>
 /**
  * A photo to add: a JPEG, PNG or WebP image of 15 MB at most
  * (docs/features/22-gallery.md), and the part of it to keep, in
- * fractions of the photo once oriented.
+ * fractions of the photo once oriented. With an entry of the log
+ * (docs/features/23-log-photos.md), it takes its date, and may be put in
+ * the gallery too.
  */
 export const createPhotoValidator = vine.withMetaData<Meta>().create({
   image: vine.file({ size: '15mb', extnames: ['jpg', 'jpeg', 'png', 'webp'] }).use(imageFormat()),
-  ...fields,
+  takenOn: fields.takenOn
+    .clone()
+    .use(withoutLogEntry())
+    .optional()
+    .requiredWhen((field) => !hasLogEntry(field)),
+  caption: fields.caption.clone().optional(),
+  logEntryId: vine.string().uuid().optional(),
+  inGallery: vine.boolean().use(withLogEntry()).optional(),
   cropX: cropStart(),
   cropY: cropStart(),
   cropWidth: cropSide('cropX'),
   cropHeight: cropSide('cropY'),
 })
 
-export const updatePhotoValidator = vine.withMetaData<Meta & { takenOn: string }>().create(fields)
+/**
+ * Without a date, it does not change; PhotoService refuses one for a photo
+ * of an entry of the log. The caption is always sent, null without any: a
+ * body that is not read is refused rather than taken for an empty one.
+ */
+export const updatePhotoValidator = vine
+  .withMetaData<Meta & { takenOn: string }>()
+  .create({ ...fields, takenOn: fields.takenOn.clone().optional() })
 
 export const updatePhotoGalleryValidator = vine.create({ inGallery: vine.boolean() })
 

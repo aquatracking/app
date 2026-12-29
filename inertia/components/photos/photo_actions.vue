@@ -9,6 +9,7 @@ import MoreButton from '~/components/more_button.vue'
 import { ACTION_PROPS } from '~/composables/use_photos_page'
 import { useReturnFocus } from '~/composables/use_return_focus'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
+import type { OpenedPhoto } from '~/components/photos/photo_viewer.vue'
 import EditPhotoDialog from '~/components/photos/edit_photo_dialog.vue'
 import FramingForm from '~/components/vivariums/framing_form.vue'
 import { returnQs, type WindowReturn } from '~/composables/use_window_return'
@@ -32,12 +33,16 @@ import {
 /**
  * The "⋯" menu of the photo in full screen, with the actions the user may
  * do (docs/features/22-gallery.md): what concerns the cover is for the
- * owner. The page itself hides, puts back and deletes, as the photo then
- * leaves the full screen, with this menu.
+ * owner. The page itself hides, puts back and deletes, as the photo may
+ * then leave the full screen, with this menu. Opened from an entry of the
+ * log, the cover is neither chosen nor framed
+ * (docs/features/23-log-photos.md).
  */
 const props = defineProps<{
   vivarium: Data.Vivarium.Variants['forViewer']
-  photo: Data.Photo
+  photo: OpenedPhoto
+  /** Opened from an entry of the log: what goes back to it. */
+  entryQs?: Record<string, string | number>
   /** Whether its file can be loaded: it is not framed otherwise. */
   readable: boolean
 }>()
@@ -58,6 +63,8 @@ const returnTo = computed<WindowReturn>(() => ({
   tab: props.photo.inGallery ? 'gallery' : 'hidden',
   photo: props.photo.id,
 }))
+
+const mayChooseCover = computed(() => props.vivarium.isOwner && !props.entryQs)
 
 const editing = ref(false)
 const framing = ref(false)
@@ -135,15 +142,15 @@ function ask(action: 'hide' | 'delete') {
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="min-w-48">
       <DropdownMenuItem @select="editing = true">
-        <Pencil />{{ t('photos.actions.edit') }}
+        <Pencil />{{ t(props.entryQs ? 'photos.actions.edit_caption' : 'photos.actions.edit') }}
       </DropdownMenuItem>
       <DropdownMenuItem
-        v-if="props.vivarium.isOwner && props.photo.inGallery && !isCover"
+        v-if="mayChooseCover && props.photo.inGallery && !isCover"
         @select="useAsCover"
       >
         <Image />{{ t('photos.actions.use_as_cover') }}
       </DropdownMenuItem>
-      <template v-if="props.vivarium.isOwner && isCover">
+      <template v-if="mayChooseCover && isCover">
         <DropdownMenuItem v-if="props.readable" @select="framing = true">
           <Crop />{{ t('vivariums.framing.action') }}
         </DropdownMenuItem>
@@ -152,7 +159,13 @@ function ask(action: 'hide' | 'delete') {
         </DropdownMenuItem>
       </template>
       <DropdownMenuItem v-if="!props.photo.inGallery" @select="emit('gallery', true)">
-        <Eye />{{ t('photos.actions.restore') }}
+        <Eye />{{
+          t(
+            props.entryQs || props.photo.logEntry
+              ? 'photos.actions.add_to_gallery'
+              : 'photos.actions.restore'
+          )
+        }}
       </DropdownMenuItem>
       <DropdownMenuItem v-else-if="mayLeave" @select="hide">
         <EyeOff />{{ t('photos.actions.hide') }}
@@ -170,6 +183,7 @@ function ask(action: 'hide' | 'delete') {
     v-model:open="editing"
     :vivarium-id="props.vivarium.id"
     :photo="props.photo"
+    :entry-qs="props.entryQs"
     @saved="(photo, change) => emit('edited', photo, change)"
   />
 

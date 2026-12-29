@@ -117,7 +117,7 @@ export function logEntryNotFound(context: AssistantContext) {
 
 /**
  * The entry as sent back after a change, read again with its author, its
- * inhabitant and the number after it.
+ * inhabitant and the number after it, and its photos.
  */
 export async function assistantLogEntry(
   context: AssistantContext,
@@ -130,5 +130,6 @@ export async function assistantLogEntry(
     throw logEntryNotFound(context)
   }
   await service.withInhabitant(entry)
+  await entry.load('photos')
   return AssistantLogEntryTransformer.transform(entry, vivarium, context.timezone, context.i18n)
 }

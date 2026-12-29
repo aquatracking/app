@@ -17,12 +17,15 @@
   },
   "author": "Ajoutée par {name}",
   "deleted_author": "Ajoutée par : compte supprimé",
+  "attached_to": "Jointe à : {category}, {date}",
   "actions": {
     "edit": "Modifier",
+    "edit_caption": "Modifier la légende",
     "use_as_cover": "Utiliser comme couverture",
     "remove_cover": "Revenir au dessin",
     "hide": "Masquer",
     "restore": "Remettre dans la galerie",
+    "add_to_gallery": "Ajouter à la galerie",
     "delete": "Supprimer"
   },
   "notifications": {
@@ -32,6 +35,7 @@
     "cover_removed": "La cuve montre de nouveau son dessin.",
     "hidden": "Photo masquée.",
     "restored": "Photo remise dans la galerie.",
+    "added_to_gallery": "Photo ajoutée à la galerie.",
     "deleted": "Photo supprimée."
   },
   "upload_errors": {
@@ -60,6 +64,8 @@
   },
   "edit": {
     "title": "Modifier la photo",
+    "caption_title": "Modifier la légende",
+    "attached_date": "La date suit celle de l'entrée.",
     "submit": "Enregistrer"
   },
   "hide_cover": {

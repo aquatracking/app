@@ -114,6 +114,8 @@ Composants propres à l'application, un seul de chaque :
 | État de mesure (`MeasureState`) | Icône, libellé et couleur d'un état ou d'un niveau : **seul** composant qui connaît les couleurs d'état, avec les limites d'alerte tracées sur un graphe |
 | Rangée d'agenda (`AgendaRow`) | Une ligne de tâche, de prévision, de projection ou de mesure due, partagée par À faire, l'agenda global, le tableau de bord et « Prévu » de la population ; groupée par date dans une feuille (`AgendaSheet`) sur les deux premiers, avec sa date dans la ligne sur la dernière |
 | Vignette de photo (`PhotoThumbnail`) | Photo carrée de la grille, d'une entrée du journal et des fenêtres où l'on choisit des photos, case neutre si son fichier ne se charge pas |
+| Photos d'une entrée (`EntryPhotos`) | Rangée de 4 vignettes au plus sous le commentaire d'une entrée, dans Activité et sur la page d'un habitant ; la dernière porte « +N ». Ouvre `PhotoViewer` par-dessus la page |
+| Progression d'un envoi de photos (`BatchProgress`) et sa confirmation d'arrêt (`StopSendingDialog`) | Partagées par « Ajouter des photos » et « Envoi des photos » |
 | Barre du bas (`BottomBar`), sélecteur de bac (`VivariumSwitcher`) | Navigation |
 | Courbe en escalier (`StepCurve`), et la petite (`StepSparkline`) | Nombre d'un habitant entre ses entrées, sur un axe temporel réel et depuis 0, en pointillés s'il n'est pas compté. Une différence qui en toucherait une autre n'est pas écrite |
 

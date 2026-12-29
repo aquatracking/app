@@ -217,7 +217,7 @@ export class PasswordResetTokenSchema extends BaseModel {
 }
 
 export class PhotoSchema extends BaseModel {
-  static $columns = ['authorId', 'caption', 'createdAt', 'framingHeight', 'framingPhotoRatio', 'framingX', 'framingY', 'id', 'inGallery', 'isCover', 'takenOn', 'updatedAt', 'vivariumId'] as const
+  static $columns = ['authorId', 'caption', 'createdAt', 'framingHeight', 'framingPhotoRatio', 'framingX', 'framingY', 'id', 'inGallery', 'isCover', 'logEntryId', 'takenOn', 'updatedAt', 'vivariumId'] as const
   $columns = PhotoSchema.$columns
   @column()
   declare authorId: string | null
@@ -239,6 +239,8 @@ export class PhotoSchema extends BaseModel {
   declare inGallery: boolean
   @column()
   declare isCover: boolean
+  @column()
+  declare logEntryId: string | null
   @column.date()
   declare takenOn: DateTime
   @column.dateTime({ autoCreate: true, autoUpdate: true })

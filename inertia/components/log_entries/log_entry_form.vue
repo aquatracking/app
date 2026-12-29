@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, watch } from 'vue'
+import type { Page } from '@inertiajs/core'
 import { Form } from '@adonisjs/inertia/vue'
 import type { Data } from '@generated/data'
 import { Input } from '~/components/ui/input'
@@ -8,11 +9,13 @@ import { Button } from '~/components/ui/button'
 import { DialogFooter } from '~/components/ui/dialog'
 import { Textarea } from '~/components/ui/textarea'
 import SuggestionInput from '~/components/suggestion_input.vue'
+import PhotosField from '~/components/log_entries/photos_field.vue'
 import CompletesField from '~/components/log_entries/completes_field.vue'
 import InhabitantFields from '~/components/inhabitants/inhabitant_fields.vue'
 import type { Completion } from '#helpers/completion'
 import { useI18n } from '~/composables/use_i18n'
 import { type LogEntryDraft, parseVolume, useLog } from '~/composables/use_log'
+import { type ChosenPhotos, useLogPhotos } from '~/composables/use_log_photos'
 import { useWindowData } from '~/composables/use_window_data'
 import { useMeasures } from '~/composables/use_measures'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
@@ -56,6 +59,10 @@ const props = defineProps<{
    * that has one.
    */
   inhabitantFixed?: boolean
+  /**
+   * The photos chosen, held by the window (docs/features/23-log-photos.md).
+   */
+  photos: ChosenPhotos
 }>()
 
 /**
@@ -159,6 +166,22 @@ function prefillDose() {
 watch(() => fields.productName, prefillDose)
 
 /**
+ * The photos leave with the answer to this very form. Not from the window:
+ * it may be gone by then, with the page, and would hear nothing.
+ */
+const logPhotos = useLogPhotos()
+let sendPhotos: ReturnType<typeof logPhotos.prepare> | undefined
+
+function onStart() {
+  sendPhotos = logPhotos.prepare(props.vivarium.id, props.photos.chosen)
+}
+
+function onSuccess({ flash }: Page) {
+  sendPhotos?.(flash)
+  emit('success')
+}
+
+/**
  * The suggestions are not loaded with the window: each is once its
  * category is chosen. Without network, the field stays a free one.
  */
@@ -178,7 +201,8 @@ onMounted(() => {
     :qs="props.qs"
     :options="{ preserveScroll: true }"
     class="flex flex-col gap-4"
-    @success="emit('success')"
+    @start="onStart"
+    @success="onSuccess"
   >
     <input type="hidden" name="category" :value="props.category.code" />
     <FieldError v-if="errors.category" :errors="[errors.category]" class="px-1" />
@@ -329,6 +353,13 @@ onMounted(() => {
         />
         <FieldError :errors="[errors.comment]" />
       </Field>
+
+      <PhotosField
+        v-if="!noInhabitant"
+        :attached="props.entry?.photos ?? []"
+        :photos="props.photos"
+        :disabled="processing"
+      />
 
       <CompletesField
         v-if="!noInhabitant"

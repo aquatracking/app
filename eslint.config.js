@@ -12,9 +12,10 @@ export default configApp(
   },
   {
     /**
-     * The preselection of the "Completes" field, the frame of a photo and
-     * the route the selector opens are computed by the page, and tested by
-     * the functional tests: they live in pure helpers of the server,
+     * The preselection of the "Completes" field, the frame of a photo, the
+     * photos an entry shows, how photos are sent and the route the
+     * selector opens are computed by the page, and tested by the
+     * functional tests: they live in pure helpers of the server,
      * without dependency.
      */
     name: 'helpers shared with the pages',
@@ -22,7 +23,15 @@ export default configApp(
     rules: {
       '@adonisjs/no-backend-import-in-frontend': [
         'error',
-        { allowed: ['#helpers/completion', '#helpers/framing', '#helpers/navigation'] },
+        {
+          allowed: [
+            '#helpers/completion',
+            '#helpers/entry_photos',
+            '#helpers/framing',
+            '#helpers/navigation',
+            '#helpers/photo_batch',
+          ],
+        },
       ],
     },
   },

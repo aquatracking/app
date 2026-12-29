@@ -13,6 +13,7 @@ import type AssistantAgendaItemTransformer from '#transformers/assistant_agenda_
 import type AssistantDeviceTransformer from '#transformers/assistant_device_transformer'
 import type AssistantInhabitantTransformer from '#transformers/assistant_inhabitant_transformer'
 import type AssistantLogEntryTransformer from '#transformers/assistant_log_entry_transformer'
+import type AssistantPhotoTransformer from '#transformers/assistant_photo_transformer'
 import type AssistantPlannedEntryTransformer from '#transformers/assistant_planned_entry_transformer'
 import type AssistantReadingTransformer from '#transformers/assistant_reading_transformer'
 import type AssistantRecurringTaskTransformer from '#transformers/assistant_recurring_task_transformer'
@@ -76,6 +77,10 @@ export namespace Data {
   export type AssistantLogEntry = InferData<AssistantLogEntryTransformer>
   export namespace AssistantLogEntry {
     export type Variants = InferVariants<AssistantLogEntryTransformer>
+  }
+  export type AssistantPhoto = InferData<AssistantPhotoTransformer>
+  export namespace AssistantPhoto {
+    export type Variants = InferVariants<AssistantPhotoTransformer>
   }
   export type AssistantPlannedEntry = InferData<AssistantPlannedEntryTransformer>
   export namespace AssistantPlannedEntry {

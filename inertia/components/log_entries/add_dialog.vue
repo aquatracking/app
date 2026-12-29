@@ -7,6 +7,7 @@ import { Button } from '~/components/ui/button'
 import { useLog } from '~/composables/use_log'
 import { useNow } from '~/composables/use_now'
 import { useI18n } from '~/composables/use_i18n'
+import { useChosenPhotos } from '~/composables/use_log_photos'
 import { dateIn } from '~/composables/use_vivarium'
 import { useMeasures } from '~/composables/use_measures'
 import PlanForm from '~/components/routine/plan_form.vue'
@@ -67,6 +68,7 @@ const occurredAt = ref<string>()
  * category changes, like the date and time of a reading and an entry.
  */
 const draft = reactive({ ...entryDraft(), category: '' })
+const photos = useChosenPhotos()
 
 watch(
   open,
@@ -77,9 +79,12 @@ watch(
     Object.assign(draft, entryDraft(), {
       category: props.inhabitant ? 'inhabitants' : (props.initialCategory ?? ''),
     })
+    photos.reset()
   },
   { immediate: true }
 )
+// A reading and a plan have no photo
+watch(choice, () => photos.reset())
 
 const category = computed(() => data.logCategories?.find(({ code }) => code === draft.category))
 const LABELS = {
@@ -153,6 +158,7 @@ const LABELS = {
             :draft="draft"
             :qs="qs"
             :inhabitant="props.inhabitant"
+            :photos="photos"
             @success="open = false"
             @cancel="open = false"
           />

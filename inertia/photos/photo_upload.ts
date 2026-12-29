@@ -1,23 +1,21 @@
 import { urlFor } from '~/client'
 import type { Crop } from '~/photos/crop'
+import type { Outcome } from '#helpers/photo_batch'
 
-export interface PhotoToSend {
+/** A photo of the gallery. */
+interface GalleryPhoto {
   file: File
   takenOn: string
   caption: string
   crop: Crop | null
 }
 
-/**
- * What became of a photo (docs/features/22-gallery.md, "Erreurs"): added;
- * refused, and the next ones leave; or stopped, as the next ones would
- * fail too. The messages of the server are in the language of the user;
- * without any (the page of a proxy), the window has its own.
- */
-export type Outcome =
-  | { kind: 'added' }
-  | { kind: 'refused'; tooLarge: boolean; message?: string; errors: Record<string, string> }
-  | { kind: 'stopped'; offline: boolean; message?: string }
+/** A photo of an entry of the log, which gives it its date. */
+interface EntryPhoto {
+  file: File
+  logEntryId: string
+  inGallery: boolean
+}
 
 /**
  * The token that AdonisJS shield keeps in a cookie, as the Inertia client
@@ -61,18 +59,23 @@ function outcomeOf(status: number, text: string): Outcome {
  */
 export function sendPhoto(
   vivariumId: string,
-  { file, takenOn, caption, crop }: PhotoToSend,
+  photo: GalleryPhoto | EntryPhoto,
   { onProgress, signal }: { onProgress: (part: number) => void; signal: AbortSignal }
 ): Promise<Outcome> {
   const body = new FormData()
-  body.append('image', file)
-  body.append('takenOn', takenOn)
-  body.append('caption', caption)
-  if (crop) {
-    body.append('cropX', String(crop.x))
-    body.append('cropY', String(crop.y))
-    body.append('cropWidth', String(crop.width))
-    body.append('cropHeight', String(crop.height))
+  body.append('image', photo.file)
+  if ('logEntryId' in photo) {
+    body.append('logEntryId', photo.logEntryId)
+    body.append('inGallery', photo.inGallery ? '1' : '0')
+  } else {
+    body.append('takenOn', photo.takenOn)
+    body.append('caption', photo.caption)
+    if (photo.crop) {
+      body.append('cropX', String(photo.crop.x))
+      body.append('cropY', String(photo.crop.y))
+      body.append('cropWidth', String(photo.crop.width))
+      body.append('cropHeight', String(photo.crop.height))
+    }
   }
 
   return new Promise((resolve) => {

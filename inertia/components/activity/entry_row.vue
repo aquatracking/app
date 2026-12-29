@@ -7,19 +7,23 @@ import { useDates } from '~/composables/use_dates'
 import { LOG_ICONS, useLog } from '~/composables/use_log'
 import type { EntryItem } from '~/composables/use_activity'
 import { usePopulation } from '~/composables/use_population'
+import { entryAnchor } from '#helpers/entry_photos'
+import EntryPhotos from '~/components/photos/entry_photos.vue'
 import LogEntryActions from '~/components/log_entries/log_entry_actions.vue'
 
 /**
  * An entry of the log in the activity (docs/features/20-activity.md):
  * what was done, its time, its comment in full, and its author on a
- * shared vivarium. The name of an inhabitant leads to its page.
+ * shared vivarium, with its photos. The name of an inhabitant leads to its page.
  */
 const props = defineProps<{
   vivarium: Pick<Data.Vivarium, 'id' | 'isArchived'>
   entry: EntryItem
   qs: Record<string, string>
+  /** What a link to this entry leads to, for a moment. */
+  highlighted: boolean
 }>()
-const emit = defineEmits<{ edit: [] }>()
+const emit = defineEmits<{ edit: []; photo: [id: string] }>()
 
 const { t } = useI18n()
 const { formatTime } = useDates()
@@ -28,7 +32,13 @@ const { movementLabel, quantityDetails } = usePopulation()
 </script>
 
 <template>
-  <li class="flex items-start gap-3 px-4 py-3" :data-entry="props.entry.id">
+  <li
+    :id="entryAnchor(props.entry.id)"
+    tabindex="-1"
+    class="flex scroll-mt-20 items-start gap-3 px-4 py-3 outline-none transition-colors duration-700 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-reduce:transition-none"
+    :class="{ 'bg-accent': props.highlighted }"
+    :data-entry="props.entry.id"
+  >
     <component
       :is="LOG_ICONS[props.entry.category]"
       class="mt-1 size-4 shrink-0 text-muted-foreground"
@@ -64,6 +74,7 @@ const { movementLabel, quantityDetails } = usePopulation()
       <p v-if="props.entry.comment" class="text-sm wrap-anywhere whitespace-pre-line">
         {{ props.entry.comment }}
       </p>
+      <EntryPhotos :entry="props.entry" @open="(id) => emit('photo', id)" />
       <p v-if="props.entry.author" class="text-sm text-muted-foreground" data-author>
         {{ t('log.author', { name: props.entry.author.name ?? t('log.deleted_account') }) }}
       </p>

@@ -4,7 +4,6 @@ import type User from '#models/user'
 import LogEntry from '#models/log_entry'
 import type Vivarium from '#models/vivarium'
 import db from '@adonisjs/lucid/services/db'
-import { errors as lucidErrors } from '@adonisjs/lucid'
 import type { LogEntryData } from '#validators/log_entry'
 import RecurringTask from '#models/recurring_task'
 import PlannedEntry from '#models/planned_entry'
@@ -13,6 +12,7 @@ import LogEntryRecorded from '#events/log_entry_recorded'
 import LogEntryCorrected from '#events/log_entry_corrected'
 import LogEntryDeleted from '#events/log_entry_deleted'
 import PopulationException from '#exceptions/population_exception'
+import { PhotoService } from '#services/photo_service'
 import { InhabitantService } from '#services/inhabitant_service'
 import { visibleVivariumIds } from '#helpers/visible_vivariums'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
@@ -67,7 +67,10 @@ export interface LogPage {
  */
 @inject()
 export class LogEntryService {
-  constructor(protected inhabitantService: InhabitantService) {}
+  constructor(
+    protected inhabitantService: InhabitantService,
+    protected photoService: PhotoService
+  ) {}
 
   /**
    * A page of the log: the 20 most recent local days of the time zone
@@ -78,7 +81,7 @@ export class LogEntryService {
    * lists nothing. Optionally limited to entries from "from" included to
    * "to" excluded, starts of local days (the assistants). An
    * "inhabitants" entry comes with its inhabitant and the number after
-   * it. A constant number of queries.
+   * it, and each entry with its photos. A constant number of queries.
    */
   async list(
     vivarium: Vivarium,
@@ -148,6 +151,7 @@ export class LogEntryService {
       .orderBy('id', 'desc')
       .preload('author')
       .preload('inhabitant')
+      .preload('photos')
     await this.inhabitantService.addCounts(entries)
 
     return { entries, currentPage: page, lastPage, totalDays }
@@ -268,6 +272,8 @@ export class LogEntryService {
    * The recurring task it completes is replaced when "recurringTaskId" is
    * given, null removing the link; undefined keeps it, unless the
    * category changes, which removes it (docs/features/15-routine.md).
+   * When its instant changes, its photos take its day in the time zone of
+   * the user who changes it (docs/features/23-log-photos.md).
    *
    * @throws E_ROW_NOT_FOUND when the entry no longer exists, deleted
    * since it was read: it is not created again
@@ -279,7 +285,8 @@ export class LogEntryService {
   async update(
     vivarium: Vivarium,
     entry: LogEntry,
-    data: Omit<LogEntryData, 'recurringTaskId'> & { recurringTaskId?: string | null }
+    data: Omit<LogEntryData, 'recurringTaskId'> & { recurringTaskId?: string | null },
+    timezone: string
   ) {
     const updated = await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
@@ -307,9 +314,13 @@ export class LogEntryService {
           : locked.category === data.category
             ? locked.recurringTaskId
             : null
+      const previousInstant = locked.occurredAt.toMillis()
       await locked.merge({ ...this.attributes(data), recurringTaskId }).save()
       if (locked.inhabitantId) {
         await this.inhabitantService.checkNumber(trx, locked.inhabitantId, locked)
+      }
+      if (locked.occurredAt.toMillis() !== previousInstant) {
+        await this.photoService.moveTo(trx, locked, timezone)
       }
       return locked
     })
@@ -398,30 +409,36 @@ export class LogEntryService {
   }
 
   /**
-   * Deletes the entry, and only it.
+   * Deletes the entry, with its photos that are not in the gallery; the
+   * others stay there, detached (docs/features/23-log-photos.md). The
+   * entry is locked before its photos, so that none is added meanwhile.
+   * The files are deleted last: a failure leaves orphan files, never a
+   * photo without its image.
    *
    * @throws E_ROW_NOT_FOUND when it was already deleted
    * @throws PopulationException, as a notification, when the entries of
    * its inhabitant would break a rule of its number without it
    */
   async destroy(vivarium: Vivarium, entry: LogEntry) {
-    await db.transaction(async (trx) => {
+    const deletedPhotos = await db.transaction(async (trx) => {
       await vivarium.lockUnarchived(trx)
       if (entry.inhabitantId) {
         await this.inhabitantService.lockFor(trx, vivarium, entry.inhabitantId, 'noKeyUpdate')
       }
-      const deleted = await LogEntry.query({ client: trx })
+      const locked = await LogEntry.query({ client: trx })
         .where('vivarium_id', vivarium.id)
         .where('id', entry.id)
-        .delete()
-      if (Number(deleted[0]) === 0) {
-        throw new lucidErrors.E_ROW_NOT_FOUND()
-      }
+        .forUpdate()
+        .firstOrFail()
+      const photos = await this.photoService.deleteHiddenOf(trx, locked)
+      await locked.delete()
       if (entry.inhabitantId) {
         await this.inhabitantService.checkNumber(trx, entry.inhabitantId, 'deletion')
       }
+      return photos
     })
     await LogEntryDeleted.dispatch(vivarium)
+    await Promise.all(deletedPhotos.map((photo) => this.photoService.deleteFiles(photo)))
   }
 
   /**

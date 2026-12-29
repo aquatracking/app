@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import type { Data } from '@generated/data'
 import { useI18n } from '~/composables/use_i18n'
+import { useChosenPhotos } from '~/composables/use_log_photos'
 import { type LogEntryDraft, useLog } from '~/composables/use_log'
 import { provideWindowData } from '~/composables/use_window_data'
 import WindowLoading from '~/components/window_loading.vue'
@@ -39,6 +40,7 @@ const { data, ready, failure, load } = provideWindowData(() =>
 const choice = ref('')
 const occurredAt = ref<string>()
 const draft = ref<LogEntryDraft>()
+const photos = useChosenPhotos()
 
 /**
  * Filled when an entry is opened, not at each visit: a refused form
@@ -51,6 +53,7 @@ watch(
     choice.value = props.entry?.category ?? ''
     occurredAt.value = props.entry?.localOccurredAt
     draft.value = props.entry ? entryDraft(props.entry) : undefined
+    photos.reset()
   },
   { immediate: true }
 )
@@ -80,6 +83,7 @@ const category = computed(() => data.logCategories?.find(({ code }) => code === 
         :entry="props.entry"
         :draft="draft"
         :qs="props.qs"
+        :photos="photos"
         @success="emit('close')"
         @cancel="emit('close')"
       />

@@ -426,6 +426,7 @@ export class ActivityService {
       .orderBy('id', 'desc')
       .preload('author')
       .preload('inhabitant')
+      .preload('photos', (query) => query.preload('author'))
     await this.inhabitantService.addCounts(entries)
     return entries
   }

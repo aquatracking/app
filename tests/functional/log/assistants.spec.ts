@@ -79,6 +79,7 @@ test.group('Assistants: log', (group) => {
           waterChangePercent: 33,
           comment: 'Weekly',
           authorName: 'Ada Lovelace',
+          photos: [],
         },
         {
           id: data.entries[1].id,
@@ -89,6 +90,7 @@ test.group('Assistants: log', (group) => {
           doseUnit: 'ml',
           comment: null,
           authorName: null,
+          photos: [],
         },
       ],
     })
@@ -189,6 +191,7 @@ test.group('Assistants: log', (group) => {
       doseUnit: 'ml',
       comment: 'After the water change',
       authorName: 'Ada Lovelace',
+      photos: [],
     })
 
     const now = await callTool(client, token, 'create_log_entry', {

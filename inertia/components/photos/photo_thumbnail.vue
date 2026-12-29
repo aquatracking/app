@@ -3,8 +3,8 @@ import { ImageOff } from '@lucide/vue'
 import { onMounted, ref, useTemplateRef, watch } from 'vue'
 
 /**
- * A square photo, of the grid of the photos and of the "Add photos" window
- * (docs/features/22-gallery.md): a neutral square without any, or when its
+ * A square photo, of the grid of the photos, of an entry of the log and of
+ * the windows where photos are chosen (docs/ui.md): a neutral square without any, or when its
  * file cannot be loaded. The slot is over the photo. What holds it names
  * it: it is hidden from screen readers.
  */

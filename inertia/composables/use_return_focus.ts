@@ -1,4 +1,4 @@
-import { nextTick } from 'vue'
+import { nextTick, onBeforeUnmount } from 'vue'
 
 /**
  * The element that has focus, or, from a menu, whose item is gone once it
@@ -63,23 +63,63 @@ function placeOf(opener: HTMLElement) {
   }
 }
 
+/** What a window gives focus back to. */
+interface FocusReturn {
+  opener: HTMLElement | null
+  place: ReturnType<typeof placeOf>
+  /** That of the window it was opened from, which may close before it. */
+  outer: FocusReturn | null
+  closed: boolean
+}
+
+/** That of the last window opened, among those still open. Written in the browser only. */
+let latest: FocusReturn | null = null
+
+/** What is still there to take focus, from the window to the outer ones. */
+function targetOf(from: FocusReturn | null) {
+  for (let current = from; current; current = current.outer) {
+    if (current.opener?.isConnected) return current.opener
+    const target = current.place?.()
+    if (target) return target
+  }
+  return null
+}
+
 /**
  * Where focus goes when a window closes: to what had it when the window
  * opened ("remember"), or, when a line of what is to do is gone with it,
- * to the line that takes its place. "restore" handles the
- * "close-auto-focus" event of the window; what was rendered with its
- * closing is awaited, as the lines may be replaced in the same update.
+ * to the line that takes its place. A window that follows another one, as
+ * "Sending photos" does, gives it back where the first would have.
+ * "restore" handles the "close-auto-focus" event of the window; what was
+ * rendered with its closing is awaited, as the lines may be replaced in the
+ * same update.
  */
 export function useReturnFocus() {
-  let opener: HTMLElement | null = null
-  let place: ReturnType<typeof placeOf> = null
+  let own: FocusReturn | null = null
 
   function remember() {
-    opener = focusedElement()
-    place = opener && placeOf(opener)
+    const opener = focusedElement()
+    // A window that closes as this one opens may have lost focus already
+    const onPage = opener && !opener.closest('[role="dialog"]')
+    own = {
+      opener,
+      place: opener && placeOf(opener),
+      outer: onPage ? null : latest,
+      closed: false,
+    }
+    latest = own
   }
 
+  function forget() {
+    if (own) own.closed = true
+    while (latest?.closed) latest = latest.outer
+  }
+
+  // A page left with its window open does not close it
+  onBeforeUnmount(forget)
+
   function restore(event: Event) {
+    forget()
     // Unless something else took focus meanwhile, other than a confirmation
     // that closes with the window
     const active = document.activeElement
@@ -87,12 +127,9 @@ export function useReturnFocus() {
       active !== document.body &&
       !(event.target as HTMLElement).contains(active) &&
       !active?.closest('[role="alertdialog"][data-state="closed"]')
-    if (moved || (!opener?.isConnected && !place)) return
+    if (moved || !targetOf(own)) return
     event.preventDefault()
-    nextTick(() => {
-      const target = opener?.isConnected ? opener : place?.()
-      target?.focus()
-    })
+    nextTick(() => targetOf(own)?.focus())
   }
 
   return { remember, restore }

@@ -29,8 +29,9 @@ export default class LogEntriesController {
       meta: this.validationMeta(user.timezone, vivarium),
     })
 
-    const { remainingPlanned } = await this.logEntryService.create(vivarium, user, data)
+    const { entry, remainingPlanned } = await this.logEntryService.create(vivarium, user, data)
 
+    session.flash('logEntryId', entry.id)
     const created = i18n.t('log.entry.created')
     session.notify(
       'success',
@@ -55,20 +56,24 @@ export default class LogEntriesController {
   async update({ params, auth, bouncer, request, response, session, i18n }: HttpContext) {
     const vivarium = await Vivarium.findOrFail(params.id)
     await bouncer.with(VivariumPolicy).authorize('record', vivarium)
+    const user = auth.getUserOrFail()
     const entry = await this.findEntryOrFail(vivarium, params.entryId)
     const data = await request.validateUsing(logEntryValidator, {
-      meta: this.validationMeta(auth.getUserOrFail().timezone, vivarium, entry),
+      meta: this.validationMeta(user.timezone, vivarium, entry),
     })
 
     /**
      * The form always sends the "Completes" field: "None" removes the
      * link (docs/features/15-routine.md).
      */
-    await this.logEntryService.update(vivarium, entry, {
-      ...data,
-      recurringTaskId: data.recurringTaskId ?? null,
-    })
+    await this.logEntryService.update(
+      vivarium,
+      entry,
+      { ...data, recurringTaskId: data.recurringTaskId ?? null },
+      user.timezone
+    )
 
+    session.flash('logEntryId', entry.id)
     session.notify('success', i18n.t('log.entry.updated'))
     return redirectFromWindow({ request, response }, vivarium, { otherwise: 'activity' })
   }

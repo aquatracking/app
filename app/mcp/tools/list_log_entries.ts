@@ -19,7 +19,7 @@ export function registerListLogEntries(server: McpServer, context: AssistantCont
     {
       title: 'List log entries',
       description:
-        'Returns the log of a tank, what was done to it (water changes, top-offs, products added, maintenance, pruning, notes), from the most recent entry, 20 local days per page. The "id" of an entry identifies it for update_log_entry. Filter by category, and by local dates of the user ("from" and "to" included, "YYYY-MM-DD").',
+        'Returns the log of a tank, what was done to it (water changes, top-offs, products added, maintenance, pruning, notes), from the most recent entry, 20 local days per page. The "id" of an entry identifies it for update_log_entry, and those of its "photos" give their images with get_photo. Filter by category, and by local dates of the user ("from" and "to" included, "YYYY-MM-DD").',
       inputSchema: z.object({
         vivariumId: z.string().describe('Id from list_vivariums'),
         category: z.string().optional().describe(categoryDescription),

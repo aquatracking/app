@@ -2,7 +2,6 @@ import { test } from '@japa/runner'
 import { DateTime } from 'luxon'
 import { randomUUID } from 'node:crypto'
 import Photo from '#models/photo'
-import db from '@adonisjs/lucid/services/db'
 import type Vivarium from '#models/vivarium'
 import type { ApiResponse } from '@japa/api-client'
 import drive from '@adonisjs/drive/services/main'
@@ -14,7 +13,7 @@ import { vivariumTracking } from '#tests/helpers/measures'
 import { countQueries } from '#tests/helpers/schedule'
 import { type ItemProps, storePlanned } from '#tests/helpers/routine'
 import { fieldErrors } from '#tests/helpers/responses'
-import { waitForLockWaiters } from '#tests/helpers/locks'
+import { sendWhileLocked } from '#tests/helpers/locks'
 import { sendDuringArchiving } from '#tests/helpers/vivariums'
 import {
   changePhoto,
@@ -627,26 +626,16 @@ test.group('Photos: changes on several connections', (group) => {
    * Sends requests while the vivarium is locked, changes a photo behind
    * them, then lets them go on.
    */
-  async function sendWhileChanging(
+  function sendWhileChanging(
     vivarium: Vivarium,
     sends: (() => PromiseLike<ApiResponse>)[],
     change?: { photoId: string; set: string }
   ) {
-    const blocker = await db.transaction()
-    try {
-      await blocker.rawQuery('select id from vivariums where id = ? for update', [vivarium.id])
-      const sent = sends.map((send) => Promise.resolve(send()))
-      await waitForLockWaiters(sends.length)
+    return sendWhileLocked('vivariums', vivarium.id, sends, async (blocker) => {
       if (change) {
         await blocker.rawQuery(`update photos set ${change.set} where id = ?`, [change.photoId])
       }
-      await blocker.commit()
-      return await Promise.all(sent)
-    } finally {
-      if (!blocker.isCompleted) {
-        await blocker.rollback()
-      }
-    }
+    })
   }
 
   test('GAL-24 a photo hidden while it is chosen as the cover is refused', async ({

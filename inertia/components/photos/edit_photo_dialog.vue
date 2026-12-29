@@ -12,15 +12,23 @@ import { useNow } from '~/composables/use_now'
 import { useI18n } from '~/composables/use_i18n'
 import { dateIn } from '~/composables/use_vivarium'
 import { PHOTO_PROPS } from '~/composables/use_photos_page'
+import type { OpenedPhoto } from '~/components/photos/photo_viewer.vue'
 import ResponsiveDialog from '~/components/responsive_dialog.vue'
 import { Field, FieldError, FieldGroup, FieldLabel } from '~/components/ui/field'
 
 /**
  * The date and the caption of a photo, which stays open in full screen
  * (docs/features/22-gallery.md). With another date, the photo changes
- * place: the grid is loaded again from its start with it.
+ * place: the grid is loaded again from its start with it. A photo of an
+ * entry of the log has the date of the entry: only its caption is changed
+ * (docs/features/23-log-photos.md).
  */
-const props = defineProps<{ vivariumId: string; photo: Data.Photo }>()
+const props = defineProps<{
+  vivariumId: string
+  photo: OpenedPhoto
+  /** Opened from an entry of the log: what goes back to it. */
+  entryQs?: Record<string, string | number>
+}>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ saved: [photo: Data.Photo, change: { dateChanged: boolean }] }>()
 
@@ -28,6 +36,8 @@ const { t } = useI18n()
 const now = useNow()
 const page = usePage()
 const today = computed(() => dateIn(now.value, page.props.timezone))
+
+const attached = computed(() => !!props.entryQs || !!props.photo.logEntry)
 
 const takenOn = ref(props.photo.takenOn)
 watch(open, () => (takenOn.value = props.photo.takenOn))
@@ -42,29 +52,39 @@ const options = computed(() => ({
   preserveScroll: true,
   preserveState: true,
   replace: true,
-  only: dateChanged.value ? [] : PHOTO_PROPS,
+  // The page of an entry has the photo in its entries
+  only: dateChanged.value || props.entryQs ? [] : PHOTO_PROPS,
 }))
 
 function onSuccess(response: Page) {
   open.value = false
-  const { photo } = response.props as unknown as { photo: Data.Photo | null }
+  const { photo } = props.entryQs
+    ? props
+    : (response.props as unknown as { photo: Data.Photo | null })
   if (photo) emit('saved', photo, { dateChanged: sentWithDate.value })
 }
 </script>
 
 <template>
-  <ResponsiveDialog v-model:open="open" :title="t('photos.edit.title')">
+  <ResponsiveDialog
+    v-model:open="open"
+    :title="t(props.entryQs ? 'photos.edit.caption_title' : 'photos.edit.title')"
+  >
     <Form
       v-slot="{ errors, processing }"
       route="photos.update"
       :params="{ id: props.vivariumId, photoId: props.photo.id }"
+      :qs="props.entryQs"
       :options="options"
       class="flex flex-col gap-4"
       @start="sentWithDate = dateChanged"
       @success="onSuccess"
     >
       <FieldGroup>
-        <Field :data-invalid="!!errors.takenOn">
+        <p v-if="props.photo.logEntry" class="text-sm text-muted-foreground">
+          {{ t('photos.edit.attached_date') }}
+        </p>
+        <Field v-if="!attached" :data-invalid="!!errors.takenOn">
           <FieldLabel for="photo-taken-on">{{ t('photos.form.taken_on') }}</FieldLabel>
           <Input
             id="photo-taken-on"

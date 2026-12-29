@@ -10,10 +10,13 @@ import { Button } from '~/components/ui/button'
 import { useNow } from '~/composables/use_now'
 import { urlFor } from '~/client'
 import FloatingButton from '~/components/floating_button.vue'
-import { returnQs, type WindowReturn } from '~/composables/use_window_return'
+import { returnQs } from '~/composables/use_window_return'
 import { useI18n } from '~/composables/use_i18n'
 import { useDates } from '~/composables/use_dates'
 import { usePopulation } from '~/composables/use_population'
+import { useEntryPhotos } from '~/composables/use_entry_photos'
+import EntryPhotos from '~/components/photos/entry_photos.vue'
+import PhotoViewer from '~/components/photos/photo_viewer.vue'
 import StepCurve from '~/components/charts/step_curve.vue'
 import PageHeader from '~/components/page_header.vue'
 import { DropdownMenuItem, DropdownMenuSeparator } from '~/components/ui/dropdown-menu'
@@ -63,12 +66,19 @@ const now = useNow()
 const pageQs = computed((): Record<string, number> =>
   props.pagination.currentPage > 1 ? { page: props.pagination.currentPage } : {}
 )
-const returnTo = computed<WindowReturn>(() => ({
-  from: 'inhabitant',
+const returnTo = computed(() => ({
+  from: 'inhabitant' as const,
   inhabitant: props.inhabitant.id,
   page: props.pagination.currentPage,
 }))
 const qs = computed(() => returnQs(returnTo.value))
+const { opened, photoReturnQs, open, show, close, setInGallery, remove, onEdited } = useEntryPhotos(
+  {
+    vivariumId: props.vivarium.id,
+    entries: () => props.entries,
+    returnTo: () => returnTo.value,
+  }
+)
 
 const adding = ref(false)
 const editingCard = ref(false)
@@ -265,6 +275,7 @@ const totals = computed(() => {
                   <p v-if="entry.comment" class="text-sm break-words whitespace-pre-line">
                     {{ entry.comment }}
                   </p>
+                  <EntryPhotos :entry="entry" @open="open" />
                   <p v-if="entry.author" class="text-sm text-muted-foreground" data-author>
                     {{ t('log.author', { name: entry.author.name ?? t('log.deleted_account') }) }}
                   </p>
@@ -356,4 +367,17 @@ const totals = computed(() => {
       />
     </template>
   </div>
+
+  <PhotoViewer
+    v-if="opened"
+    :vivarium="props.vivarium"
+    :photo="opened.photo"
+    :neighbours="opened.neighbours"
+    :entry-qs="photoReturnQs"
+    @close="close"
+    @show="show"
+    @gallery="setInGallery"
+    @delete="remove"
+    @edited="onEdited"
+  />
 </template>

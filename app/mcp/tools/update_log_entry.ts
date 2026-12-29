@@ -32,7 +32,7 @@ export function registerUpdateLogEntry(server: McpServer, context: AssistantCont
     'update_log_entry',
     {
       title: 'Update a log entry',
-      description: `Changes an existing entry of the log of a tank: the fields sent replace those of the entry, the others are kept. Its category cannot be changed, no field can be emptied and nothing can be deleted; only comment is removed, with null (not for a "note"). The inhabitant of an "inhabitants" entry cannot change, nor its quantity be removed; its movement and quantity can, if the number of the inhabitant never becomes negative. dose and doseUnit always go together. recurringTaskId links the entry to a recurring task of its category, which counts it as done; a link cannot be removed. ${reuseNames}`,
+      description: `Changes an existing entry of the log of a tank: the fields sent replace those of the entry, the others are kept. A new date is also that of its photos. Its category cannot be changed, no field can be emptied and nothing can be deleted; only comment is removed, with null (not for a "note"). The inhabitant of an "inhabitants" entry cannot change, nor its quantity be removed; its movement and quantity can, if the number of the inhabitant never becomes negative. dose and doseUnit always go together. recurringTaskId links the entry to a recurring task of its category, which counts it as done; a link cannot be removed. ${reuseNames}`,
       inputSchema: z.object({
         vivariumId: z.string().describe('Id from list_vivariums'),
         entryId: z.string().describe('Id of the entry, from list_log_entries'),
@@ -133,7 +133,7 @@ export function registerUpdateLogEntry(server: McpServer, context: AssistantCont
           entry
         )
         try {
-          await service.update(vivarium, entry, data)
+          await service.update(vivarium, entry, data, context.timezone)
         } catch (error) {
           /**
            * Deleted since it was read.
