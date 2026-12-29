@@ -2,13 +2,13 @@
 
 Suivi des paramètres de vos aquariums, terrariums et paludariums : relevés rapides, historique et graphes. Application auto-hébergée.
 
-La version **2.8** est livrée. La v2 est une réécriture complète (AdonisJS 7, Vue, PostgreSQL), qui succède à la 1.x.
+La version **2.9** est livrée. La v2 est une réécriture complète (AdonisJS 7, Vue, PostgreSQL), qui succède à la 1.x.
 
 ## Fonctionnalités
 
 - **Installation depuis le navigateur** : la première personne qui ouvre l'instance crée le compte administrateur.
 - **Comptes sur invitation**, gérés par les administrateurs ; envoi d'emails optionnel (sans SMTP, les liens sont affichés pour être transmis à la main).
-- **Vivariums** : aquariums, terrariums et paludariums, avec leurs caractéristiques et une image ; archivage en lecture seule.
+- **Vivariums** : aquariums, terrariums et paludariums, avec leurs caractéristiques, dessinés dans la forme de leur cuve avec leur photo ; archivage en lecture seule.
 - **Paramètres suivis** par vivarium, choisis et ordonnés dans un catalogue (température, pH, nitrites, humidité…), préremplis selon le type de bac.
 - **Relevés** saisis en quelques secondes depuis un téléphone, historique et correction.
 - **Tableau de bord et graphes** de l'évolution de chaque paramètre.
@@ -17,6 +17,7 @@ La version **2.8** est livrée. La v2 est une réécriture complète (AdonisJS 7
 - **Capteurs** : un appareil (thermomètre, sonde pH…), par exemple depuis Home Assistant, envoie ses valeurs à un bac sans saisie à la main.
 - **Journal** de chaque bac : changements d'eau, compensations d'évaporation, ajouts de produit, entretiens, tailles et notes, saisis depuis la même fenêtre que les relevés.
 - **Activité** de chaque bac : relevés, avec leur note, et entrées du journal réunis jour par jour, et mesures de capteur résumées par jour.
+- **Photos** de chaque bac : une galerie rangée par mois, et jusqu'à 10 photos jointes à une entrée du journal (blessure, algues, guérison), hors de la galerie par défaut.
 - **Rythme et péremption** de chaque paramètre : l'accueil, les tuiles et les graphes montrent ce qui est à mesurer et les valeurs trop anciennes pour s'y fier.
 - **Routine et entrées prévues** : tâches récurrentes (« changer 15 L chaque dimanche ») et actions ponctuelles, réunies avec les paramètres à mesurer sur la page « À faire » de chaque bac et dans l'agenda de tous les bacs.
 - **Mise à jour en direct** : une page ouverte suit sans rechargement les relevés d'un capteur, d'un membre ou d'un assistant et les tâches cochées depuis un autre appareil.
