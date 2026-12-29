@@ -35,7 +35,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(Math.max(val
  */
 export function dimensionOf(value: string | number) {
   const dimension = Number(value)
-  return dimension >= 1 && dimension <= 1000 ? dimension : null
+  return Number.isInteger(dimension) && dimension >= 1 && dimension <= 1000 ? dimension : null
 }
 
 /**

@@ -27,7 +27,7 @@ Rien ne dit, dans un formulaire, quel côté est la longueur : inverser la longu
 - C'est le bac en perspective, sa face avant nommée « Face avant », avec le nom et la valeur de chaque dimension sur son arête. Il est à l'échelle des trois dimensions et suit la saisie.
 - L'arête et le texte du champ qui a le focus sont mis en valeur.
 - La face avant a la forme de la cuve, avec les mêmes bornes et la même forme par défaut. La profondeur est bornée elle aussi, de 0,3 à 3 fois le côté moyen de la face avant (racine carrée de longueur × hauteur) : les textes restent lisibles. Les valeurs écrites sont celles saisies.
-- Un champ vide, ou hors de 1 à 1000 cm, n'a que son nom sur le schéma, et la proportion manquante est celle par défaut. Une valeur refusée reste signalée par son champ.
+- Un champ vide, ou dont la valeur serait refusée (hors de 1 à 1000 cm, décimale), n'a que son nom sur le schéma, et la proportion manquante est celle par défaut. Une valeur refusée reste signalée par son champ.
 - Les proportions passent d'une forme à l'autre en 250 ms ; les textes changent tout de suite. Sans animation si le système demande de réduire les mouvements.
 - Il fait 132 px de haut, dès le HTML du serveur, et ne répond ni au toucher ni au clavier.
 - Il est ignoré des lecteurs d'écran : l'aide sous les champs, rattachée au groupe « Dimensions », dit la même chose. « La longueur et la hauteur sont celles de la face avant, la largeur est la profondeur. »

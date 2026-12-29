@@ -64,7 +64,7 @@ const sideTexts = computed(() => [
 <template>
   <svg
     :viewBox="`0 0 ${SKETCH.width} ${SKETCH.height}`"
-    class="h-33 w-full rounded-lg bg-muted text-[13px]"
+    class="pointer-events-none h-33 w-full rounded-lg bg-muted text-[13px] select-none"
     aria-hidden="true"
     data-dimensions-sketch
   >

@@ -45,7 +45,7 @@ function shapeOf(html: string) {
  */
 function sketchOf(response: ApiResponse) {
   const [svg] = from(renderedPage(response), 'data-dimensions-sketch').split('</svg>')
-  const front = svg.match(/<rect[^>]*>/)![0]
+  const front = svg.match(/<rect[^>]* data-front[^>]*>/)![0]
   const size = (name: string) => Number(front.match(new RegExp(`\\s${name}="([\\d.]+)"`))?.[1])
   return { text: textOf(`<svg ${svg}`), shape: size('width') / size('height') }
 }
